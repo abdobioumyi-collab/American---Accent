@@ -7763,16 +7763,23 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 })();
 </script>
 
-<script id="acc-offline">/* ================= OFFLINE ALL + PWA ================= */
+<script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
   var DBNAME = 'accent-offline';
+  var AUDIO_CACHE = 'accent-audio-v1';
   var RANGES = { g1:[1,1753], g2:[1754,3506], g3:[3507,5259], g4:[5260,7012] };
-  var CONCURRENCY = 4;
+  var CONCURRENCY = 2;          /* low priority: two fetches at a time, never four */
+  var START_DELAY = 6000;       /* let the app finish drawing first */
+  var FRESH_MS = 3 * 864e5;     /* a finished fill is not re-listed for three days */
+  var PAUSE_MS = 900;           /* how often a paused fill re-checks */
+  var NET_PAUSE_MS = 3000;
+  /* the fill runs on any connection except two blockers: data saver on, or a 2g link */
 
+  /* ---------- tiny IndexedDB kv ---------- */
   var dbp = null;
   function db(){
     if(dbp) return dbp;
@@ -7808,6 +7815,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     });
   }
 
+  /* ---------- the course content itself ---------- */
   var CK = 'content-v2';
   function saveContent(){
     try{
@@ -7847,6 +7855,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     });
   }
 
+  /* ---------- app settings kept for offline ---------- */
   var SK = 'settings-v1';
   var _fetch = window.fetch;
   window.fetch = function(input, init){
@@ -7865,8 +7874,49 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     });
   };
 
-  var state = { running:false, stop:false, done:0, total:0, bytes:0, skipped:0, failed:0 };
-  var doneSet = {}, doneDirty = 0;
+  /* ---------- network gate: only Wi-Fi ---------- */
+  function conn(){
+    try{ return navigator.connection || navigator.mozConnection || navigator.webkitConnection || null; }catch(e){ return null; }
+  }
+  /* two blockers only: the student turned data saver on, or the link is 2g.
+     Chrome never says Wi-Fi vs cellular (it reports 4g for both), so anything
+     else is allowed; a phone on Wi-Fi and a phone on LTE both get the fill. */
+  function netGate(){
+    var out = { ok:true, why:'ok', type:'', et:'' };
+    var c = conn();
+    if(!c) return out;
+    try{
+      out.type = String(c.type || '').toLowerCase();
+      out.et = String(c.effectiveType || '').toLowerCase();
+      if(c.saveData === true){ out.ok = false; out.why = 'save-data'; return out; }
+      if(out.et === '2g' || out.et === 'slow-2g'){ out.ok = false; out.why = 'slow:' + out.et; return out; }
+      if(out.type === 'none'){ out.ok = false; out.why = 'type:none'; return out; }
+      out.why = out.type ? ('type:' + out.type) : ('et:' + (out.et || 'unknown'));
+    }catch(e){ out.ok = false; out.why = 'error'; }
+    return out;
+  }
+  function netLabel(){
+    var g = netGate();
+    var what = g.et || g.type || '';
+    if(g.ok) return '\u0627\u0644\u0634\u0628\u0643\u0629: \u0645\u0633\u0645\u0648\u062d \u0628\u0627\u0644\u062a\u0646\u0632\u064a\u0644' + (what ? ' (' + what + ')' : '');
+    if(g.why === 'save-data') return '\u0648\u0636\u0639 \u062a\u0648\u0641\u064a\u0631 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a \u0634\u063a\u0627\u0644\u060c \u0641\u0645\u0634 \u0647\u064a\u0646\u0632\u0651\u0644 \u0644\u0648\u062d\u062f\u0647';
+    if(g.why.indexOf('slow:') === 0) return '\u0627\u0644\u0634\u0628\u0643\u0629 \u0636\u0639\u064a\u0641\u0629 (' + g.et + ')\u060c \u0641\u0645\u0634 \u0647\u064a\u0646\u0632\u0651\u0644 \u0644\u0648\u062d\u062f\u0647';
+    if(g.why === 'type:none') return '\u0645\u0641\u064a\u0634 \u0627\u062a\u0635\u0627\u0644 \u062f\u0644\u0648\u0642\u062a\u064a';
+    return '\u0645\u0634 \u0647\u064a\u0646\u0632\u0651\u0644 \u0644\u0648\u062d\u062f\u0647 (' + g.why + ')';
+  }
+  function audioBusy(){
+    try{
+      var au = document.getElementById('accAu');
+      if(au && !au.paused && !au.ended && au.currentTime > 0) return true;
+    }catch(e){}
+    try{ if(window.speechSynthesis && window.speechSynthesis.speaking) return true; }catch(e){}
+    return false;
+  }
+
+  /* ---------- fill ---------- */
+  var FILL_KEY = 'fill-v1';
+  var state = { phase:'idle', running:false, stop:false, done:0, total:0, bytes:0, stored:0, had:0, skipped:0, failed:0, why:'', pausedAudio:0, pausedNet:0 };
+  var doneSet = {}, doneDirty = 0, waitTimer = null, iPtr = 0, activeN = 0, fillInfo = null;
 
   function fetchT(url, ms, init){
     return new Promise(function(res, rej){
@@ -7923,142 +7973,109 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     if(doneDirty >= 20){ doneDirty = 0; kvPut('done-v1', Object.keys(doneSet)); }
   }
 
-  function oneClip(it){
+  /* an item only counts when its bytes are really on the device: fetch, store,
+     then read it back and check the size. A zero-byte entry is not a stored clip. */
+  function oneClip(it, tries){
+    tries = tries || 0;
     var url = BUCKET + '/' + it.grade + '/' + it.name;
-    if(doneSet[url]) return Promise.resolve(-1);
+    if(!window.__acc || !window.__acc.getStored || !window.__acc.saveStored){ state.failed++; return Promise.resolve(4); }
     return window.__acc.getStored(url).then(function(b){
-      if(b){ markDone(url); return -1; }
+      if(b && b.size > 0){ state.had++; markDone(url); return 2; }
       return fetchT(url, 20000).then(function(r){
-        if(r.status === 404 || r.status === 400){ state.skipped++; return 0; }
-        if(r.status === 429){ return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return oneClip(it); }); }
+        if(r.status === 404 || r.status === 400){ state.skipped++; return 3; }
+        if(r.status === 429 || r.status === 503){
+          if(tries >= 4){ state.failed++; return 4; }
+          var wait = Math.min(60000, 2000 * Math.pow(2, tries));
+          return new Promise(function(res){ setTimeout(res, wait); }).then(function(){ return oneClip(it, tries + 1); });
+        }
         if(!r.ok) throw new Error('http ' + r.status);
-        return r.blob().then(function(bl){ window.__acc.saveStored(url, bl); markDone(url); return bl.size; });
+        return r.blob().then(function(bl){
+          if(!bl || !bl.size) throw new Error('empty body');
+          return Promise.resolve(window.__acc.saveStored(url, bl)).then(function(){
+            return window.__acc.getStored(url);
+          }).then(function(back){
+            if(!back || !back.size) throw new Error('store failed');
+            state.stored++; state.bytes += back.size;
+            markDone(url);
+            return 1;
+          });
+        });
       });
-    }).catch(function(){ state.failed++; return 0; });
+    }).catch(function(){ state.failed++; return 4; });
+  }
+
+  function saveFill(finished, stored){
+    fillInfo = { t: Date.now(), total: state.total, done: state.done, bytes: state.bytes, stored: (typeof stored === 'number' ? stored : null), finished: !!finished };
+    kvPut(FILL_KEY, fillInfo);
+  }
+
+  /* how many clips are really on the device right now (not how many we think) */
+  function storedCount(){
+    try{
+      if(!('caches' in window)) return Promise.resolve(-1);
+      return caches.open(AUDIO_CACHE).then(function(c){ return c.keys(); }).then(function(list){
+        var n = 0;
+        for(var i = 0; i < list.length; i++){ if(String(list[i].url).indexOf('/accent-audio/') >= 0) n++; }
+        return n;
+      }, function(){ return -1; });
+    }catch(e){ return Promise.resolve(-1); }
   }
 
   function runAll(items){
-    state.running = true; state.stop = false; state.done = 0; state.bytes = 0; state.skipped = 0; state.failed = 0;
+    state.running = true; state.stop = false; state.phase = 'running';
+    state.done = 0; state.bytes = 0; state.stored = 0; state.had = 0; state.skipped = 0; state.failed = 0;
     state.total = items.length;
-    var i = 0, active = 0;
+    iPtr = 0; activeN = 0;
     return new Promise(function(resolve){
-      function finish(){
+      function finish(ph){
+        if(waitTimer){ clearTimeout(waitTimer); waitTimer = null; }
         state.running = false;
+        state.phase = ph || 'done';
         kvPut('done-v1', Object.keys(doneSet));
-        paint(true);
-        resolve(state);
+        storedCount().then(function(n){ saveFill(state.phase === 'done' && state.failed === 0 && state.total > 0, n); paint(true); resolve(state); });
       }
-      function pump(){
-        if(state.stop && active === 0){ finish(); return; }
-        while(active < CONCURRENCY && i < items.length){
-          var it = items[i++]; active++;
-          oneClip(it).then(function(sz){
-            if(sz > 0) state.bytes += sz;
-            state.done++;
-            paint();
-          }).then(function(){
-            active--;
-            if(i >= items.length && active === 0){ finish(); return; }
-            pump();
-          });
+      function tick(){
+        if(waitTimer) return;
+        if(iPtr >= items.length && activeN === 0){ finish('done'); return; }
+        if(state.stop){ if(activeN === 0) finish('stopped'); return; }
+        if(activeN < CONCURRENCY && iPtr < items.length){
+          if(audioBusy()){
+            state.pausedAudio++;
+            waitTimer = setTimeout(function(){ waitTimer = null; tick(); }, PAUSE_MS);
+            return;
+          }
+          if(!netGate().ok){
+            state.pausedNet++;
+            waitTimer = setTimeout(function(){ waitTimer = null; tick(); }, NET_PAUSE_MS);
+            return;
+          }
+          var it = items[iPtr++]; activeN++;
+          oneClip(it).then(function(){ activeN--; state.done++; paint(); tick(); });
+          tick();
         }
-        if(i >= items.length && active === 0) finish();
       }
-      pump();
+      tick();
     });
   }
 
-  var css = document.createElement('style');
-  css.textContent = ''
-    + '#accOffBtn{position:fixed;left:12px;bottom:12px;z-index:9000;font-family:inherit;font-weight:900;font-size:.72rem;'
-    + 'padding:10px 13px;border-radius:999px;border:1px solid rgba(139,128,115,.3);background:var(--card-bg,#FFFDF8);color:var(--text-dark,#332B24);'
-    + 'box-shadow:0 8px 22px rgba(0,0,0,.16);cursor:pointer;display:flex;align-items:center;gap:7px;max-width:74vw}'
-    + '#accOffPanel{position:fixed;inset:0;z-index:9500;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(20,14,26,.45)}'
-    + '#accOffPanel.show{display:flex}'
-    + '#accOffPanel .ao-card{width:100%;max-width:420px;background:var(--card-bg,#FFFDF8);border-radius:22px;padding:20px 18px;box-shadow:0 24px 60px rgba(0,0,0,.3);border:1px solid rgba(139,128,115,.2);direction:rtl}'
-    + '#accOffPanel h3{font-size:1rem;font-weight:900;margin-bottom:6px;color:var(--text-dark,#332B24)}'
-    + '#accOffPanel p{font-size:.76rem;font-weight:700;color:var(--text-light,#8B8073);line-height:1.9;margin-bottom:12px}'
-    + '#accOffPanel .ao-bar{height:12px;border-radius:999px;background:rgba(139,128,115,.18);overflow:hidden;margin:10px 0 8px}'
-    + '#accOffPanel .ao-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#E1654B,#2E9C93);transition:width .25s}'
-    + '#accOffPanel .ao-stat{font-size:.78rem;font-weight:900;color:var(--text-dark,#332B24);text-align:center}'
-    + '#accOffPanel .ao-foot{display:flex;gap:8px;margin-top:14px}'
-    + '#accOffPanel .ao-foot button{flex:1;font-family:inherit;font-weight:900;font-size:.8rem;padding:11px;border-radius:14px;border:none;cursor:pointer;background:rgba(139,128,115,.14);color:var(--text-dark,#332B24)}'
-    + '#accOffPanel .ao-foot button.primary{background:var(--primary,#E1654B);color:#fff}';
-  document.head.appendChild(css);
-
-  var btn = document.createElement('button');
-  btn.id = 'accOffBtn';
-  btn.type = 'button';
-  btn.innerHTML = '\u2b07\ufe0f <span>نزّل الكل عشان يشتغل من غير نت</span>';
-  document.body.appendChild(btn);
-
-  var panel = document.createElement('div');
-  panel.id = 'accOffPanel';
-  panel.innerHTML = '<div class="ao-card"><h3>التنزيل الكامل للعمل بدون نت</h3>'
-    + '<p>بينزّل كل الدروس والكلمات وأسئلة الاختبار، وكل الأصوات الموجودة على السيرفر. لو قفلت البرنامج ورجعت تاني بيكمّل من مكانه.</p>'
-    + '<div class="ao-bar"><i id="aoBar"></i></div>'
-    + '<div class="ao-stat" id="aoStat">جاهز</div>'
-    + '<div id="aoStore" style="font-size:.68rem;font-weight:800;color:#8B8073;text-align:center;margin-top:6px"></div>'
-    + '<div class="ao-foot"><button type="button" id="aoStart" class="primary">ابدأ التنزيل</button>'
-    + '<button type="button" id="aoClose">تم</button></div></div>';
-  document.body.appendChild(panel);
-
-  function el(id){ return document.getElementById(id); }
-  function mb(n){ return (n / 1048576).toFixed(1) + ' ميجا'; }
-  function paint(finished){
-    var st = el('aoStat'), bar = el('aoBar');
-    if(!st || !bar) return;
-    if(state.running){
-      var pct = state.total ? Math.round(state.done * 100 / state.total) : 0;
-      bar.style.width = pct + '%';
-      st.textContent = 'تم ' + state.done + ' من ' + state.total + ' (' + pct + '%) — ' + mb(state.bytes);
-    } else if(finished || state.done){
-      bar.style.width = (state.total ? Math.round(state.done * 100 / state.total) : 100) + '%';
-      st.textContent = 'خلص: ' + state.done + ' مقطع، ' + mb(state.bytes)
-        + (state.skipped ? ' — اتخطى ' + state.skipped + ' مش موجود' : '')
-        + (state.failed ? ' — فشل ' + state.failed : '');
-    }
+  /* ---------- storage self test ---------- */
+  var PERSIST = { granted:false, asked:false };
+  function askPersist(){
+    try{
+      if(!navigator.storage || !navigator.storage.persist) return;
+      PERSIST.asked = true;
+      navigator.storage.persisted().then(function(p){
+        PERSIST.granted = !!p;
+        if(p) return;
+        return navigator.storage.persist().then(function(g){ PERSIST.granted = !!g; });
+      }).catch(function(){});
+    }catch(e){}
   }
 
-  function startDownload(){
-    if(state.running){ state.stop = true; el('aoStart').textContent = 'بيوقف...'; return; }
-    el('aoStart').textContent = 'إيقاف';
-    el('aoStat').textContent = 'بنجهّز قايمة الأصوات...';
-    Promise.resolve().then(function(){
-      try{ if(typeof dcPreload === 'function') return dcPreload(); }catch(e){}
-    }).catch(function(){}).then(function(){
-      return listAll();
-    }).then(function(items){
-      if(window.__accDownloadLimit) items = items.slice(0, window.__accDownloadLimit);
-      state.total = items.length;
-      return kvGet('done-v1').then(function(list){
-        (list || []).forEach(function(u){ doneSet[u] = 1; });
-        el('aoStart').textContent = 'إيقاف';
-        return runAll(items);
-      });
-    }).then(function(){
-      el('aoStart').textContent = 'ابدأ التنزيل';
-      paint(true);
-    }).catch(function(){
-      el('aoStart').textContent = 'ابدأ التنزيل';
-      el('aoStat').textContent = 'حصلت مشكلة في التنزيل، جرّب تاني';
-    });
-  }
+  var STORE = { idb:false, cache:false, sw:false, file:false, ok:false, checked:false };
+  var storageResolve;
+  var storageReady = new Promise(function(res){ storageResolve = res; });
 
-  function paintStore(){
-    var e2 = el('aoStore');
-    if(!e2) return;
-    var parts = [];
-    parts.push(STORE.idb ? 'التخزين: شغال' : 'التخزين: مش شغال');
-    if(STORE.file) parts.push('الملف مفتوح من الجهاز');
-    if(!STORE.sw) parts.push('التثبيت: من الموقع بس');
-    e2.textContent = parts.join(' · ');
-  }
-  btn.onclick = function(){ panel.classList.add('show'); paint(); paintStore(); };
-  el('aoClose').onclick = function(){ panel.classList.remove('show'); };
-  el('aoStart').onclick = startDownload;
-
-  var STORE = { idb:false, cache:false, sw:false, file:false, ok:false };
   function checkStorage(){
     STORE.file = (location.protocol === 'file:');
     STORE.sw = ('serviceWorker' in navigator) && !STORE.file;
@@ -8069,9 +8086,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
         var rq = indexedDB.open('accent-offline', 1);
         rq.onupgradeneeded = function(){ try{ rq.result.createObjectStore('kv'); }catch(e){} };
         rq.onsuccess = function(){
-          var db = rq.result;
+          var d = rq.result;
           try{
-            var tx = db.transaction('kv','readwrite').objectStore('kv').put(1, 'selftest');
+            var tx = d.transaction('kv','readwrite').objectStore('kv').put(1, 'selftest');
             tx.onsuccess = function(){ if(!done){ done = true; clearTimeout(timer); STORE.idb = true; res(true); } };
             tx.onerror = function(){ if(!done){ done = true; clearTimeout(timer); res(false); } };
           }catch(e){ if(!done){ done = true; clearTimeout(timer); res(false); } }
@@ -8082,44 +8099,236 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       try{
         if('caches' in window){
           return caches.open('accent-audio-v1')
-            .then(function(c){ return c.put('https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio/selftest.txt', new Response('ok')); })
+            .then(function(c){ return c.put(BUCKET + '/selftest.txt', new Response('ok')); })
             .then(function(){ STORE.cache = true; }, function(){});
         }
       }catch(e){}
     }).then(function(){
       STORE.ok = !!(STORE.idb || STORE.cache);
-      if(!STORE.ok || STORE.file) showStorageWarning();
+      STORE.checked = true;
+      if(!STORE.ok) showStorageWarning();
+      askPersist();
+      paintStore();
       return STORE;
     });
   }
+
+  /* one quiet line, once, and only when nothing can be written at all */
   function showStorageWarning(){
     try{
       if(document.getElementById('accStoreWarn')) return;
       try{ if(localStorage.getItem('accStoreWarned') === '1') return; }catch(e){}
       var box = document.createElement('div');
       box.id = 'accStoreWarn';
-      box.style.cssText = 'position:fixed;left:10px;right:10px;bottom:64px;z-index:9100;direction:rtl;font-family:inherit;'
-        + 'background:#FFF6E5;border:1px solid #E1654B55;border-radius:16px;padding:11px 13px;font-size:.74rem;font-weight:800;'
-        + 'color:#332B24;line-height:1.8;box-shadow:0 10px 26px rgba(0,0,0,.14)';
-      box.innerHTML = '<b>تنبيه مهم:</b> انت فاتح الملف من على الجهاز، والتنزيل ممكن يضيع لما تفتح نسخة تانية من الملف أو تمسحه. '
-        + 'عشان يفضل محفوظ: افتح البرنامج من الموقع وثبّته على الشاشة. '
-        + '<span style="cursor:pointer;text-decoration:underline" id="accStoreWarnX">تمام</span>';
-      document.body.appendChild(box);
+      box.style.cssText = 'position:fixed;left:10px;right:10px;bottom:14px;z-index:9100;direction:rtl;font-family:inherit;'
+        + 'background:#FFF6E5;border:1px solid rgba(225,101,75,.35);border-radius:14px;padding:9px 12px;font-size:.7rem;font-weight:800;'
+        + 'color:#332B24;line-height:1.7;box-shadow:0 8px 20px rgba(0,0,0,.12)';
+      box.textContent = '\u0645\u0634 \u0642\u0627\u062f\u0631 \u0623\u062d\u0641\u0637 \u0627\u0644\u062f\u0631\u0648\u0633 \u0639\u0644\u0649 \u0627\u0644\u062c\u0647\u0627\u0632 \u062f\u0647\u060c \u0641\u0647\u064a\u062d\u062a\u0627\u062c \u0646\u062a \u0643\u0644 \u0645\u0631\u0629. \u062c\u0631\u0651\u0628 \u062a\u0641\u062a\u062d\u0647 \u0645\u0646 \u0645\u062a\u0635\u0641\u062d \u062a\u0627\u0646\u064a.';
+      box.onclick = function(){ try{ box.parentNode.removeChild(box); }catch(e){} };
+      (document.body || document.documentElement).appendChild(box);
       try{ localStorage.setItem('accStoreWarned', '1'); }catch(e){}
-      var x = document.getElementById('accStoreWarnX');
-      if(x) x.onclick = function(){ try{ box.parentNode.removeChild(box); }catch(e){} };
     }catch(e){}
   }
 
+  /* ---------- start ---------- */
+  function contentReady(){
+    return new Promise(function(res){
+      var t0 = Date.now();
+      (function chk(){
+        var ok = (typeof DC !== 'undefined' && DC && DC.ready);
+        if(ok) return res(true);
+        if(Date.now() - t0 > 25000) return res(false);
+        setTimeout(chk, 500);
+      })();
+    });
+  }
+
+  function listAndRun(){
+    state.phase = 'listing'; paint();
+    return listAll().then(function(items){
+      if(window.__accDownloadLimit) items = items.slice(0, window.__accDownloadLimit);
+      return kvGet('done-v1').then(function(list){
+        (list || []).forEach(function(u){ doneSet[u] = 1; });
+        return runAll(items);
+      });
+    });
+  }
+
+  function autoStart(force){
+    if(state.running) return Promise.resolve('running');
+    var g = netGate();
+    state.why = g.why;
+    if(!force && !g.ok){ state.phase = 'blocked'; paint(); return Promise.resolve('blocked:' + g.why); }
+    return storageReady.then(function(st){
+      if(!st || !st.ok){ state.phase = 'no-storage'; paint(); return 'no-storage'; }
+      if(force || !fillInfo || !fillInfo.finished || (Date.now() - (fillInfo.t || 0)) >= FRESH_MS) return listAndRun();
+      /* we believe it is finished: believe it only if the clips are still there */
+      return storedCount().then(function(n){
+        var want = (typeof fillInfo.stored === 'number' && fillInfo.stored > 0) ? fillInfo.stored : (fillInfo.done || 0);
+        if(n < 0 || n >= Math.max(10, Math.floor(want * 0.8))){ state.phase = 'done'; paint(); return 'fresh'; }
+        state.phase = 'refill'; paint();
+        return listAndRun();
+      });
+    }).catch(function(e){ state.phase = 'error'; state.why = String(e && e.message || e); paint(); return 'error'; });
+  }
+
+  function stopFill(){ state.stop = true; }
+
+  /* ---------- admin-only control ---------- */
+  function adminNow(){
+    try{ if(typeof adminVerifiedNow === 'function' && adminVerifiedNow()) return true; }catch(e){}
+    try{ return document.body.classList.contains('is-king'); }catch(e){ return false; }
+  }
+  var uiBuilt = false, btn = null, panel = null;
+
+  function mb(n){ return (n / 1048576).toFixed(1) + ' \u0645\u064a\u062c\u0627'; }
+
+  function buildUI(){
+    if(uiBuilt) return;
+    if(!document.body) return;
+    uiBuilt = true;
+    var css = document.createElement('style');
+    css.textContent = ''
+      + '#accOffBtn{position:fixed;left:12px;bottom:12px;z-index:9000;font-family:inherit;font-weight:900;font-size:.72rem;'
+      + 'padding:10px 13px;border-radius:999px;border:1px solid rgba(139,128,115,.3);background:var(--card-bg,#FFFDF8);color:var(--text-dark,#332B24);'
+      + 'box-shadow:0 8px 22px rgba(0,0,0,.16);cursor:pointer;display:flex;align-items:center;gap:7px;max-width:74vw}'
+      + '#accOffPanel{position:fixed;inset:0;z-index:9500;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(20,14,26,.45)}'
+      + '#accOffPanel.show{display:flex}'
+      + '#accOffPanel .ao-card{width:100%;max-width:430px;background:var(--card-bg,#FFFDF8);border-radius:22px;padding:20px 18px;box-shadow:0 24px 60px rgba(0,0,0,.3);border:1px solid rgba(139,128,115,.2);direction:rtl}'
+      + '#accOffPanel h3{font-size:1rem;font-weight:900;margin-bottom:6px;color:var(--text-dark,#332B24)}'
+      + '#accOffPanel p{font-size:.74rem;font-weight:700;color:var(--text-light,#8B8073);line-height:1.9;margin-bottom:12px}'
+      + '#accOffPanel .ao-bar{height:12px;border-radius:999px;background:rgba(139,128,115,.18);overflow:hidden;margin:10px 0 8px}'
+      + '#accOffPanel .ao-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#E1654B,#2E9C93);transition:width .25s}'
+      + '#accOffPanel .ao-stat{font-size:.78rem;font-weight:900;color:var(--text-dark,#332B24);text-align:center}'
+      + '#accOffPanel .ao-sub{font-size:.66rem;font-weight:800;color:#8B8073;text-align:center;margin-top:5px;line-height:1.7}'
+      + '#accOffPanel .ao-foot{display:flex;gap:8px;margin-top:14px}'
+      + '#accOffPanel .ao-foot button{flex:1;font-family:inherit;font-weight:900;font-size:.78rem;padding:11px;border-radius:14px;border:none;cursor:pointer;background:rgba(139,128,115,.14);color:var(--text-dark,#332B24)}'
+      + '#accOffPanel .ao-foot button.primary{background:var(--primary,#E1654B);color:#fff}';
+    document.head.appendChild(css);
+
+    btn = document.createElement('button');
+    btn.id = 'accOffBtn';
+    btn.type = 'button';
+    btn.innerHTML = '\u2b07\ufe0f <span>\u0627\u0644\u062a\u0646\u0632\u064a\u0644 \u0627\u0644\u0643\u0627\u0645\u0644 (\u0644\u0644\u0645\u0633\u062a\u0631 \u0628\u0633)</span>';
+    document.body.appendChild(btn);
+
+    panel = document.createElement('div');
+    panel.id = 'accOffPanel';
+    panel.innerHTML = '<div class="ao-card"><h3>\u0627\u0644\u062a\u0646\u0632\u064a\u0644 \u0627\u0644\u0643\u0627\u0645\u0644 \u0644\u0644\u0639\u0645\u0644 \u0628\u062f\u0648\u0646 \u0646\u062a</h3>'
+      + '<p>\u0627\u0644\u0637\u0627\u0644\u0628 \u0645\u0634 \u0634\u0627\u064a\u0641 \u0627\u0644\u0632\u0631\u0627\u0631 \u062f\u0647. \u0627\u0644\u062a\u0646\u0632\u064a\u0644 \u0628\u064a\u0634\u062a\u063a\u0644 \u0644\u0648\u062d\u062f\u0647 \u0641\u064a \u0627\u0644\u062e\u0644\u0641\u064a\u0629 \u0623\u0648\u0644 \u0645\u0627 \u064a\u0641\u062a\u062d \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062c \u0639\u0644\u0649 \u0627\u0644\u0648\u0627\u064a \u0641\u0627\u064a\u060c \u0648\u0628\u064a\u0643\u0645\u0651\u0644 \u0645\u0646 \u0645\u0643\u0627\u0646\u0647 \u0643\u0644 \u0645\u0631\u0629.</p>'
+      + '<div class="ao-bar"><i id="aoBar"></i></div>'
+      + '<div class="ao-stat" id="aoStat">\u062c\u0627\u0647\u0632</div>'
+      + '<div class="ao-sub" id="aoNet"></div>'
+      + '<div class="ao-sub" id="aoStore"></div>'
+      + '<div class="ao-foot"><button type="button" id="aoStart" class="primary">\u0627\u0628\u062f\u0623 / \u0643\u0645\u0651\u0644</button>'
+      + '<button type="button" id="aoReset">\u0645\u0646 \u0627\u0644\u0623\u0648\u0644</button>'
+      + '<button type="button" id="aoClose">\u062a\u0645</button></div></div>';
+    document.body.appendChild(panel);
+
+    btn.onclick = function(){ panel.classList.add('show'); paint(); paintStore(); };
+    el('aoClose').onclick = function(){ panel.classList.remove('show'); };
+    el('aoStart').onclick = function(){
+      if(state.running){ stopFill(); el('aoStart').textContent = '\u0628\u064a\u0648\u0642\u0641...'; return; }
+      el('aoStart').textContent = '\u0625\u064a\u0642\u0627\u0641';
+      autoStart(true).then(function(){ el('aoStart').textContent = '\u0627\u0628\u062f\u0623 / \u0643\u0645\u0651\u0644'; paint(true); });
+    };
+    el('aoReset').onclick = function(){
+      if(state.running) return;
+      try{ if(!confirm('\u0647\u064a\u0645\u0633\u062d \u0642\u0627\u064a\u0645\u0629 \u0627\u0644\u0644\u064a \u0627\u062a\u0646\u0632\u0651\u0644 \u0648\u064a\u0628\u062f\u0623 \u0645\u0646 \u0627\u0644\u0623\u0648\u0644. \u062a\u0645\u0627\u0645\u061f')) return; }catch(e){}
+      doneSet = {}; fillInfo = null;
+      kvPut('done-v1', []); kvPut(FILL_KEY, null);
+      el('aoStart').textContent = '\u0625\u064a\u0642\u0627\u0641';
+      autoStart(true).then(function(){ el('aoStart').textContent = '\u0627\u0628\u062f\u0623 / \u0643\u0645\u0651\u0644'; paint(true); });
+    };
+  }
+
+  function el(id){ return document.getElementById(id); }
+
+  function paint(){
+    if(!uiBuilt) return;
+    var st = el('aoStat'), bar = el('aoBar'), nt = el('aoNet');
+    if(nt) nt.textContent = netLabel();
+    if(!st || !bar) return;
+    if(state.running){
+      var pct = state.total ? Math.round(state.done * 100 / state.total) : 0;
+      bar.style.width = pct + '%';
+      st.textContent = state.done + ' \u0645\u0646 ' + state.total + ' (' + pct + '%) \u2014 ' + state.stored + ' \u062c\u062f\u064a\u062f\u060c ' + mb(state.bytes)
+        + (state.failed ? ' \u060c \u0641\u0634\u0644 ' + state.failed : '')
+        + (state.pausedAudio ? ' \u2014 \u0645\u0648\u0642\u0641 \u0644\u062d\u062f \u0645\u0627 \u0627\u0644\u0635\u0648\u062a \u064a\u062e\u0644\u0635' : '');
+    } else if(state.phase === 'blocked'){
+      bar.style.width = '0%';
+      st.textContent = '\u0645\u0633\u062a\u0646\u064a \u0648\u0627\u064a \u0641\u0627\u064a';
+    } else if(state.phase === 'no-storage'){
+      st.textContent = '\u0627\u0644\u062a\u062e\u0632\u064a\u0646 \u0645\u0634 \u0634\u063a\u0627\u0644 \u0639\u0644\u0649 \u0627\u0644\u062c\u0647\u0627\u0632 \u062f\u0647';
+    } else if(state.done || state.phase === 'done'){
+      bar.style.width = (state.total ? Math.round(state.done * 100 / state.total) : 100) + '%';
+      st.textContent = (state.failed === 0 ? '\u062a\u0645: ' : '\u0646\u0627\u0642\u0635 ' + state.failed + ' \u2014 ')
+        + state.stored + ' \u062c\u062f\u064a\u062f \u0648 ' + state.had + ' \u0645\u0648\u062c\u0648\u062f\u060c '
+        + mb(state.bytes) + ' \u0627\u062a\u0646\u0632\u0651\u0644\u062a \u062f\u0644\u0648\u0642\u062a\u064a'
+        + (state.skipped ? ' \u2014 \u0627\u062a\u062e\u0637\u0649 ' + state.skipped + ' \u0645\u0634 \u0645\u0648\u062c\u0648\u062f \u0639\u0644\u0649 \u0627\u0644\u0633\u064a\u0631\u0641\u0631' : '');
+    }
+  }
+  function paintStore(){
+    if(!uiBuilt) return;
+    var e2 = el('aoStore');
+    if(!e2) return;
+    var parts = [];
+    parts.push(STORE.idb ? '\u0627\u0644\u062a\u062e\u0632\u064a\u0646: \u0634\u063a\u0627\u0644' : '\u0627\u0644\u062a\u062e\u0632\u064a\u0646: \u0645\u0634 \u0634\u063a\u0627\u0644');
+    if(STORE.file) parts.push('\u0627\u0644\u0645\u0644\u0641 \u0645\u0641\u062a\u0648\u062d \u0645\u0646 \u0627\u0644\u062c\u0647\u0627\u0632');
+    if(!STORE.sw) parts.push('\u0627\u0644\u062a\u062b\u0628\u064a\u062a: \u0645\u0646 \u0627\u0644\u0645\u0648\u0642\u0639 \u0628\u0633');
+    if(fillInfo && fillInfo.t) parts.push('\u0622\u062e\u0631 \u062a\u0646\u0632\u064a\u0644: ' + new Date(fillInfo.t).toLocaleDateString('ar-EG'));
+    parts.push(PERSIST.granted ? '\u0627\u0644\u062a\u062e\u0632\u064a\u0646 \u0627\u0644\u062f\u0627\u0626\u0645: \u0646\u0639\u0645' : '\u0627\u0644\u062a\u062e\u0632\u064a\u0646 \u0627\u0644\u062f\u0627\u0626\u0645: \u0644\u0623');
+    e2.textContent = parts.join(' \u00b7 ');
+    storedCount().then(function(n){
+      if(n >= 0 && e2.textContent.indexOf('\u0645\u0642\u0627\u0637\u0639') < 0) e2.textContent += ' \u00b7 \u0645\u0642\u0627\u0637\u0639 \u0645\u062d\u0641\u0648\u0638\u0629: ' + n;
+    });
+  }
+
+  function syncAdminUI(){
+    var a = adminNow();
+    if(a && !uiBuilt) buildUI();
+    if(!uiBuilt) return;
+    btn.style.display = a ? 'flex' : 'none';
+    if(!a) panel.classList.remove('show');
+  }
+
+  function onNetChange(){
+    var g = netGate();
+    state.why = g.why;
+    paint();
+    if(!state.running && g.ok && (state.phase === 'blocked' || state.phase === 'idle')) autoStart(false);
+  }
+
+  /* ---------- boot ---------- */
   window.__accReady = restoreContent().catch(function(){ return false; });
-  setTimeout(function(){ try{ checkStorage(); }catch(e){} }, 1500);
+  kvGet(FILL_KEY).then(function(v){ fillInfo = v || null; });
+  setTimeout(function(){ try{ checkStorage().then(function(st){ storageResolve(st); }); }catch(e){ storageResolve(null); } }, 1200);
+
   try{
     if('serviceWorker' in navigator && location.protocol !== 'file:'){
       navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function(){});
     }
   }catch(e){}
 
-  window.__accOffline = { state: state, listAll: listAll, runAll: runAll, start: startDownload, saveContent: saveContent, doneSet: doneSet };
+  try{
+    var _c = conn();
+    if(_c){
+      if(_c.addEventListener) _c.addEventListener('change', onNetChange);
+      else _c.onchange = onNetChange;
+    }
+  }catch(e){}
+
+  contentReady().then(function(){
+    setTimeout(function(){ try{ autoStart(false); }catch(e){} }, START_DELAY);
+  });
+
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncAdminUI);
+  else syncAdminUI();
+  setInterval(syncAdminUI, 2000);
+
+  window.__accOffline = { state: state, netGate: netGate, netLabel: netLabel, autoStart: autoStart, stop: stopFill,
+                          listAll: listAll, runAll: runAll, saveContent: saveContent, doneSet: doneSet,
+                          STORE: STORE, storageReady: storageReady, adminNow: adminNow };
 })();</script>
 
 <style id="acc-css">
@@ -8236,18 +8445,24 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       .catch(function(){ return null; });
   }
   function cacheSave(url, blob){
-    if(!HAVE_CACHE) return;
+    if(!HAVE_CACHE) return Promise.reject(new Error('no cache'));
     try{
-      caches.open(CACHE_NAME).then(function(c){ return c.put(url, new Response(blob)); })
-        .then(function(){ stats.cachePuts++; }).catch(function(){});
-    }catch(e){}
+      return caches.open(CACHE_NAME).then(function(c){ return c.put(url, new Response(blob)); })
+        .then(function(){ stats.cachePuts++; }, function(e){ stats.cacheFails = (stats.cacheFails || 0) + 1; throw e; });
+    }catch(e){ return Promise.reject(e); }
   }
   function getStored(url){
     return cacheMatch(url).then(function(b){ return b || idbGet(url); });
   }
+  /* one copy on the device, not two: Cache Storage is the primary store (it is also
+     the cache the service worker reads), IndexedDB only catches the case where the
+     cache refuses the write, so a 103 MB course does not cost 206 MB on a phone */
   function saveStored(url, blob){
-    cacheSave(url, blob);
+    var p = null;
+    try{ p = cacheSave(url, blob); }catch(e){ p = null; }
+    if(p && p.then) return p.then(null, function(){ return idbPut(url, blob); });
     idbPut(url, blob);
+    return Promise.resolve();
   }
 
   function gradeMap(){

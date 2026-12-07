@@ -1,4 +1,4 @@
-const SHELL = 'acc-shell-v1';
+const SHELL = 'acc-shell-v2';
 const AUDIO = 'accent-audio-v1';
 const SHELL_FILES = ['./', './index.html'];
 
@@ -28,11 +28,16 @@ self.addEventListener('fetch', (e) => {
   }
 
   if (url.origin === self.location.origin) {
+    /* show the cached page at once, and refresh it in the background so a new
+       build lands on the student's next open without touching this file */
     e.respondWith(caches.open(SHELL).then((c) =>
-      c.match(req).then((hit) => hit || fetch(req).then((r) => {
-        try { c.put(req, r.clone()); } catch (err) {}
-        return r;
-      }).catch(() => hit))
+      c.match(req).then((hit) => {
+        const net = fetch(req).then((r) => {
+          if (r && r.ok) { try { c.put(req, r.clone()); } catch (err) {} }
+          return r;
+        }).catch(() => hit);
+        return hit || net;
+      })
     ));
   }
 });
