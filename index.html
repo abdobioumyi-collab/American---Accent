@@ -7933,7 +7933,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 
   /* ---------- fill ---------- */
   var FILL_KEY = 'fill-v1';
-  var state = { phase:'idle', running:false, stop:false, done:0, total:0, bytes:0, stored:0, had:0, skipped:0, failed:0, why:'', pausedAudio:0, pausedNet:0 };
+  var state = { phase:'idle', running:false, stop:false, done:0, total:0, bytes:0, stored:0, had:0, skipped:0, failed:0, why:'', pausedAudio:0, pausedNet:0, quietUntil:0 };
   var doneSet = {}, doneDirty = 0, waitTimer = null, iPtr = 0, activeN = 0, fillInfo = null;
 
   function fetchT(url, ms, init){
@@ -7972,11 +7972,18 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 
   function listAll(){
     var out = [];
-    return listOne('g2').then(function(a){ out = out.concat(a); return listOne('g3'); })
-      .then(function(b){ out = out.concat(b); return listOne('g4'); })
-      .then(function(c){ out = out.concat(c); return listOne('g1'); })
+    function note(g, items){
+      try{
+        if(!window.__acc) return;
+        if(items && items.length){ if(window.__acc.markAlive) window.__acc.markAlive(g); }
+        else if(window.__acc.markDead) window.__acc.markDead(g);
+      }catch(e){}
+    }
+    return listOne('g2').then(function(a){ out = out.concat(a); note('g2', a); return listOne('g3'); })
+      .then(function(b){ out = out.concat(b); note('g3', b); return listOne('g4'); })
+      .then(function(c){ out = out.concat(c); note('g4', c); return listOne('g1'); })
       .then(function(d){
-        out = out.concat(d);
+        out = out.concat(d); note('g1', d);
         if(!out.length){
           ['g2','g3'].forEach(function(g){
             for(var n = RANGES[g][0]; n <= RANGES[g][1]; n++) out.push({ grade:g, name:n + '.mp3', size:0 });
@@ -8057,6 +8064,10 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
         if(iPtr >= items.length && activeN === 0){ finish('done'); return; }
         if(state.stop){ if(activeN === 0) finish('stopped'); return; }
         if(activeN < CONCURRENCY && iPtr < items.length){
+          if(Date.now() < (state.quietUntil || 0)){
+            waitTimer = setTimeout(function(){ waitTimer = null; tick(); }, 800);
+            return;
+          }
           if(audioBusy()){
             state.pausedAudio++;
             waitTimer = setTimeout(function(){ waitTimer = null; tick(); }, PAUSE_MS);
@@ -8178,11 +8189,11 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     if(!force && !g.ok){ state.phase = 'blocked'; return Promise.resolve('blocked:' + g.why); }
     return storageReady.then(function(st){
       if(!st || !st.ok){ state.phase = 'no-storage'; return 'no-storage'; }
-      if(force || !fillInfo || !fillInfo.finished || (Date.now() - (fillInfo.t || 0)) >= FRESH_MS) return listAndRun();
-      /* we believe it is finished: believe it only if the clips are still there */
+      if(force || !fillInfo) return listAndRun();
+      /* only re-walk the bucket when the device is actually short of clips */
       return storedCount().then(function(n){
-        var want = (typeof fillInfo.stored === 'number' && fillInfo.stored > 0) ? fillInfo.stored : (fillInfo.done || 0);
-        if(n < 0 || n >= Math.max(10, Math.floor(want * 0.8))){ state.phase = 'done'; return 'fresh'; }
+        var want = fillInfo.total || fillInfo.stored || fillInfo.done || 0;
+        if(want > 0 && n >= 0 && n >= Math.max(10, Math.floor(want * 0.9))){ state.phase = 'done'; return 'fresh'; }
         state.phase = 'refill';
         return listAndRun();
       });
@@ -8276,6 +8287,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     net: function(){ return netGate(); },
     start: function(){ return autoStart(true); },
     stop: function(){ stopFill(); return 'stopping'; },
+    hold: function(ms){ state.quietUntil = Date.now() + (ms || 5000); return state.quietUntil; },
     reset: function(){ doneSet = {}; fillInfo = null; kvPut('done-v1', []); kvPut(FILL_KEY, null); return 'cleared'; },
     stored: function(){ return storedCount().then(function(n){ return { clips: n }; }); },
     info: function(){ return fillInfo; }
@@ -8471,11 +8483,13 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     return BUCKET + '/' + grade + '/' + (BASE[grade] + pos - 1) + '.mp3';
   }
 
-  /* ---- at most four fetches in flight ---- */
-  var MAX = 4, live = 0, waiting = [];
-  function acquire(){
+  /* ---- at most four background fetches in flight; a tap never queues behind them ---- */
+  var MAX = 4, MAX_TAP = 7, live = 0, waiting = [];
+  function acquire(prio){
     return new Promise(function(res){
-      if(live < MAX){ live++; res(); } else { waiting.push(res); }
+      if(live < MAX || (prio && live < MAX_TAP)){ live++; res(); }
+      else if(prio){ waiting.unshift(res); }
+      else { waiting.push(res); }
     });
   }
   function release(){
@@ -8521,23 +8535,48 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     });
   }
   var FALLBACK_GRADE = 'g3';
-  function getClip(pos, grade){
-    return oneClip(pos, grade).catch(function(err){
-      if(grade !== FALLBACK_GRADE) return oneClip(pos, FALLBACK_GRADE);
+  /* a grade with no files in the bucket must never cost a network round trip:
+     level 3 maps to g4 and the bucket has no g4 clips, so every tap used to
+     fire a doomed request and wait for the 404 before falling back */
+  var DEAD_KEY = 'accDeadGrades';
+  var DEAD = (function(){ try{ return JSON.parse(localStorage.getItem(DEAD_KEY) || '{}') || {}; }catch(e){ return {}; } })();
+  function markDead(g){
+    try{
+      if(!g || g === FALLBACK_GRADE) return;
+      if(!DEAD[g]){ DEAD[g] = Date.now(); try{ localStorage.setItem(DEAD_KEY, JSON.stringify(DEAD)); }catch(e){} }
+    }catch(e){}
+  }
+  function markAlive(g){
+    try{ if(DEAD[g]){ delete DEAD[g]; localStorage.setItem(DEAD_KEY, JSON.stringify(DEAD)); } }catch(e){}
+  }
+  function gradeDead(g){
+    if(!DEAD[g]) return false;
+    if(Date.now() - (DEAD[g] || 0) > 86400000){ markAlive(g); return false; }   /* retry once a day */
+    return true;
+  }
+  function getClip(pos, grade, prio){
+    if(grade !== FALLBACK_GRADE && gradeDead(grade)) grade = FALLBACK_GRADE;
+    return oneClip(pos, grade, prio).catch(function(err){
+      var m = String((err && err.message) || '');
+      if(m.indexOf('404') >= 0) markDead(grade);
+      if(grade !== FALLBACK_GRADE) return oneClip(pos, FALLBACK_GRADE, prio);
       throw err;
     });
   }
-  function oneClip(pos, grade){
+  var gone = {};
+  var lastTap = 0;   /* a tap is being served: background work steps aside for a moment */
+  function oneClip(pos, grade, prio){
     var url = clipURL(pos, grade);
     if(mem[url]) return Promise.resolve(mem[url]);
+    if(gone[url]) return Promise.reject(new Error('http 404'));
     return getStored(url).then(function(stored){
       if(stored) return stored;
-      return acquire().then(function(){
+      return acquire(prio).then(function(){
         return fetchRetry(url).then(function(res){ return res.blob(); }).then(function(blob){
           release();
           saveStored(url, blob);
           return blob;
-        }, function(err){ release(); throw err; });
+        }, function(err){ release(); if(String((err && err.message) || '').indexOf('404') >= 0) gone[url] = 1; throw err; });
       });
     }).then(function(blob){
       var obj = URL.createObjectURL(blob);
@@ -8585,11 +8624,13 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   }
 
   window.speakText = function(text, cardEl, currentRepeat, onFinish){
+    try{ if(window.__accFill && window.__accFill.hold) window.__accFill.hold(6000); }catch(e){}
     var rep = currentRepeat || 1;
     var pos = seqForText(text);
     if(!pos) return origSpeak ? origSpeak(text, cardEl, rep, onFinish) : undefined;
+    lastTap = Date.now();
     var grade = currentGrade();
-    getClip(pos, grade).then(function(uri){
+    getClip(pos, grade, true).then(function(uri){
       playURI(uri, cardEl, rep, onFinish, text);
     }, function(){ fallback(text, cardEl, rep, onFinish); });
   };
@@ -8640,6 +8681,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   /* warm the lesson's clips, four at a time */
   function prefetch(){
     stats.prefetchRuns++;
+    if(Date.now() - lastTap < 4000) return;   /* a tap just happened: keep the pipe free for the next one */
     var grade = currentGrade();
     var seen = {};
     var list = [];
@@ -8670,7 +8712,8 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     prefetch();
   }
   window.__acc = { stats:stats, seqForText:seqForText, prefetch:prefetch, decorate:decorate, saveStored:saveStored, getStored:getStored,
-                   currentGrade:currentGrade, gradeMap:gradeMap, clipURL:clipURL, cacheName:CACHE_NAME };
+                   currentGrade:currentGrade, gradeMap:gradeMap, clipURL:clipURL, cacheName:CACHE_NAME,
+                   markDead:markDead, markAlive:markAlive, gradeDead:gradeDead };
   var origRender = window.renderWordsGrid;
   if(typeof origRender === 'function'){
     window.renderWordsGrid = function(){
