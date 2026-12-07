@@ -1,4 +1,4 @@
-const SHELL = 'acc-shell-v2';
+const SHELL = 'acc-shell-v3';
 const AUDIO = 'accent-audio-v1';
 const SHELL_FILES = ['./', './index.html'];
 
@@ -27,17 +27,29 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  if (url.origin === self.location.origin) {
-    /* show the cached page at once, and refresh it in the background so a new
-       build lands on the student's next open without touching this file */
+  if (url.origin !== self.location.origin) return;
+
+  if (req.mode === 'navigate') {
     e.respondWith(caches.open(SHELL).then((c) =>
       c.match(req).then((hit) => {
         const net = fetch(req).then((r) => {
           if (r && r.ok) { try { c.put(req, r.clone()); } catch (err) {} }
           return r;
-        }).catch(() => hit);
-        return hit || net;
+        }).catch(() => hit || null);
+        const slow = new Promise((res) => setTimeout(() => res(hit || null), 3000));
+        return Promise.race([net, slow]).then((r) => r || hit || net);
       })
     ));
+    return;
   }
+
+  e.respondWith(caches.open(SHELL).then((c) =>
+    c.match(req).then((hit) => {
+      const net = fetch(req).then((r) => {
+        if (r && r.ok) { try { c.put(req, r.clone()); } catch (err) {} }
+        return r;
+      }).catch(() => hit || null);
+      return hit || net;
+    })
+  ));
 });
