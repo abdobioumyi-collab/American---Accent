@@ -8899,7 +8899,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 .pron-score small{font-size:.6rem;font-weight:800;color:var(--text-light);margin-inline-start:1px}
 .pron-score.weak{color:var(--primary)}
 .pron-msg{flex:1;font-size:.84rem;font-weight:800;color:var(--text-dark);text-align:center}
-.pron-sentence{direction:ltr;text-align:left;font-size:1.02rem;line-height:2.15;margin-top:8px;font-weight:800;word-spacing:2px}
+.pron-sentence{direction:ltr;text-align:center;font-size:1.02rem;line-height:2.15;margin-top:8px;font-weight:800;word-spacing:2px}
 .pron-w{display:inline-block;padding:0 3px;border-radius:7px;color:var(--text-dark);white-space:nowrap}
 .pron-w.bad{background:var(--primary);color:#fff;font-weight:900;padding:0 6px}
 .pron-w.bad::after{content:attr(data-score);font-size:.58rem;font-weight:800;opacity:.92;margin-inline-start:5px;vertical-align:middle}
@@ -9251,10 +9251,11 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       + '.mic-bars{display:flex;align-items:flex-end;justify-content:center;gap:4px;height:26px}'
       + '.mic-bars i{display:block;width:5px;height:6px;border-radius:3px;background:var(--secondary,#16a085);opacity:.35;transition:height .09s linear,opacity .12s linear}'
       + '.mic-cap{font-size:.8rem;font-weight:800;color:var(--text-light);text-align:center;min-height:20px;line-height:1.6}'
-      + '.example-en{direction:ltr;unicode-bidi:isolate;text-align:left}'
+      + '.example-en{direction:ltr;unicode-bidi:isolate;text-align:center}'
       + '.example-ar{direction:rtl;unicode-bidi:isolate;text-align:right}'
-      + '.exam-option-btn[dir="ltr"]{direction:ltr;unicode-bidi:isolate;text-align:left}'
+      + '.exam-option-btn[dir="ltr"]{direction:ltr;unicode-bidi:isolate;text-align:center}'
       + '.qz-opt,.qz-prompt,.pron-sentence{unicode-bidi:isolate}'
+      + '.word-en,.example-en,.acc-line,.qz-prompt,.qz-sub,.qz-opt,.pron-sentence,.exam-option-btn,.lesson-tab,.unit-tab{text-align:center!important}'
       + '@keyframes micPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}'
       + '@keyframes micRing{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.42);opacity:0}}';
     var st = document.getElementById('pronScoreStyle');
