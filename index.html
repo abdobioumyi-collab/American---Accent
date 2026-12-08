@@ -14230,15 +14230,39 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   }
 
   var REC = null, REC_WANT = false, REC_TEXT = '', REC_FINAL = '', REC_AT = 0;
+  var REC_ERR = '', REC_EV = 0, REC_ENDS = 0, REC_STARTED = false;
   function srSupported(){
     /* iOS and Safari included on purpose: there recognition is the only capture, so it has
        to be allowed to own the microphone instead of being switched off */
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     return !!SR;
   }
+  /* سطر تشخيص صغير بيظهر لما مفيش كلام يتقارن: بيقول المتصفح عمل إيه بالظبط
+     (مفيش تعرف صوت / ما بدأش / بدأ وما رجّعش ولا كلمة / err:network…) */
+  function recLine(){
+    var has = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+    var bits = [];
+    bits.push('SR:' + (has ? 'yes' : 'no'));
+    bits.push('lang:en-US');
+    bits.push('start:' + (REC_STARTED ? 'yes' : 'no'));
+    bits.push('results:' + REC_EV);
+    bits.push('end:' + REC_ENDS);
+    if(REC_ERR) bits.push('err:' + REC_ERR);
+    try{
+      var t = window.__lastTake;
+      if(t && t.seconds) bits.push('rec:' + Math.round(t.seconds) + 's');
+    }catch(e){}
+    bits.push('mic:' + (MM.real ? 'metered' : 'unmetered'));
+    return bits.join(' · ');
+  }
+  function recDiagHtml(){
+    return '<div class="mic-diag" dir="ltr" style="font-size:.62rem;font-weight:700;color:#8C7B8A;'
+      + 'letter-spacing:.2px;text-align:center;margin-top:8px;line-height:1.7">🎙 ' + esc(recLine()) + '</div>';
+  }
   function recStart(){
     REC_TEXT = ''; REC_FINAL = ''; REC_AT = 0;
-    if(!srSupported()) return;
+    REC_ERR = ''; REC_EV = 0; REC_ENDS = 0; REC_STARTED = false;
+    if(!srSupported()){ REC_ERR = 'not-supported'; return; }
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     try{
       REC = new SR();
@@ -14257,9 +14281,17 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
         REC_TEXT = all.replace(/\s+/g, ' ').trim();
         REC_FINAL = fin.replace(/\s+/g, ' ').trim();
         REC_AT = Date.now();
+        REC_EV++;
       };
-      REC.onerror = function(){};
-      REC.onend = function(){ if(REC_WANT){ try{ REC.start(); }catch(e){} } };
+      REC.onstart = function(){ REC_STARTED = true; };
+      REC.onerror = function(e){ REC_ERR = String((e && (e.error || e.message)) || 'error'); };
+      REC.onend = function(){
+        REC_ENDS++;
+        if(!REC_WANT) return;
+        /* not-allowed / service-not-allowed مش هيظبطوا بإعادة المحاولة: بنسجّل الخطأ ونسيبها */
+        if(/not-allowed|service-not-allowed|audio-capture/i.test(REC_ERR)) return;
+        try{ REC.start(); }catch(e){ if(!REC_ERR) REC_ERR = 'restart-failed'; }
+      };
       REC_WANT = true;
       REC.start();
     }catch(e){ REC = null; }
@@ -14573,6 +14605,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
           '<div class="rw-para" dir="ltr" style="color:#8C7B8A">' + esc(para) + '</div>' +
           '<div class="rw-praise" style="color:#8E3856">مقدرتش أسمع كلام أقارنه بالفقرة 🎤</div>' +
           '<div class="rw-tail">دوس على الميك واقرا الفقرة تاني، وخلي صوتك واضح.</div>' +
+          recDiagHtml() +
           '<div class="sq-foot"><button type="button" class="sq-btn" id="sqAgain">🎤 جرّب تاني</button></div>' +
         '</div>';
       BOX.querySelector('#sqX').onclick = close;
@@ -14705,6 +14738,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
         if(c){ c.textContent = 'مقدرتش أسمعك — دوس على الميك واتكلم'; c.className = 'mic-cap'; }
         try{ if(typeof showToast === 'function') showToast('🎤 جرّب تاني، ودوس على الميك الأول'); }catch(e){}
       }
+      if(h) h.innerHTML = recDiagHtml();
       return;
     }
     if(state && state.kind === 'read') state.recs = (state.recs || 0) + 1;
