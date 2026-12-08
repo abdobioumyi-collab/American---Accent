@@ -14417,6 +14417,58 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       stopTake(false); state.i = parseInt(p.getAttribute('data-i'), 10) || 0; renderReader();
     };
   }
+  /* فقرة واحدة بس: الطالب بيختار برجراف ويقراه، وأول ما يتقبل الخطوة بتخلص وبيتحرك
+     على اللي بعدها فورًا — مش بيلف على باقي القصة. */
+  function nextStoryAfter(st){
+    try{
+      var list = (typeof lessons !== 'undefined' && lessons) ? lessons : [];
+      var chain = list.filter(function(l){ return !!BY_ID[String(l.id)]; });
+      for(var i = 0; i < chain.length; i++){
+        if(String(chain[i].id) === String(st.id)) return chain[i + 1] || null;
+      }
+    }catch(e){}
+    return null;
+  }
+  function finishRead(){
+    var st = state.story;
+    markRead(st);
+    var quizOk = quizPassed(st);
+    var next = nextStoryAfter(st);
+    var head = quizOk
+      ? '<div class="sub">القراءة والتسجيل خلصوا ✅</div>'
+      : '<div class="sub">الفقرة دي اتقبلت ✅</div>';
+    var msg = quizOk
+      ? 'سجلت الفقرة بصوتك والخطوة محسوبة. القصة دي بقت كاملة — تقدر تكمّل اللي بعدها.'
+      : 'سجلت الفقرة بصوتك والخطوة محسوبة. فاضل اختبار القصة وهتكون خلصتها.';
+    var btns = '';
+    if(!quizOk){
+      btns = '<button type="button" class="sq-btn" id="sqGoQuiz">🎯 اختبر نفسك</button>'
+           + '<button type="button" class="sq-btn ghost" id="sqAgain">اقرأ فقرة تانية</button>';
+    } else if(next){
+      btns = '<button type="button" class="sq-btn" id="sqGoNext">➡️ ' + esc(next.name) + '</button>'
+           + '<button type="button" class="sq-btn ghost" id="sqAgain">اقرأ فقرة تانية</button>';
+    } else {
+      btns = '<button type="button" class="sq-btn ghost" id="sqAgain">اقرأ فقرة تانية</button>';
+    }
+    BOX.innerHTML =
+      '<button type="button" class="sq-x" id="sqX">✕</button>' +
+      '<div class="sq-score"><div class="big">🎉</div>' + head +
+      '<div class="msg">' + msg + '</div>' +
+      '<div class="sq-foot">' + btns + '</div></div>';
+    BOX.querySelector('#sqX').onclick = close;
+    var g = BOX.querySelector('#sqAgain'); if(g) g.onclick = function(){ state.i = 0; renderReader(); };
+    var q = BOX.querySelector('#sqGoQuiz'); if(q) q.onclick = function(){ openQuiz(); };
+    var nx = BOX.querySelector('#sqGoNext');
+    if(nx) nx.onclick = function(){
+      try{
+        close();
+        currentLessonId = next.id;
+        try{ renderLessonsNav(); }catch(e){}
+        fetchWordsFromSupabase();
+        window.scrollTo({top:0, behavior:'smooth'});
+      }catch(e){}
+    };
+  }
   function nextPara(){
     var ps = state.story.chapter_paragraphs || [];
     if(state.i < ps.length - 1){ state.i++; renderReader(); return; }
@@ -14480,7 +14532,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     if(h) h.textContent = heard ? ('«' + heard + '»') : '';
     setTimeout(function(){
       if(!state) return;
-      if(state.kind === 'read') nextPara();
+      if(state.kind === 'read') finishRead();
       else if(state.kind === 'quiz') creditSpeak();
     }, 650);
   }
@@ -14762,6 +14814,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     quizPassed: quizPassed, sayAr: sayAr, syncBar: syncBar,
     storyLocks: applyStoryLocks, pushRow: pushRow,
     _setRec: function(v){ SQ_HAS_REC = v; }, _recFlag: function(){ return SQ_HAS_REC; },
+    stateOf: function(){ return state; },
     resetStory: function(id){ try{ localStorage.removeItem('sq_pass_' + id); localStorage.removeItem('sq_read_' + id); syncBar(currentStory()); }catch(e){} }
   };
 })();
@@ -15256,6 +15309,309 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   installGateHook();
 })();
 </script>
+
+<script id="voice-takes-js">
+/* ===== تسجيلات الطالب + بروفايلات الطلبة =====
+   - كل تسجيل بيتحفظ: الطالب بيسمع صوته، والمستر بيسمع كل التسجيلات.
+   - الصوت مرفوع على بكت مقفول، ومفيش أي قراءة مباشرة من الصفحة:
+     الصفحة بتطلب من الدالة voice-takes وهي بترجّع لينك قصير الأجل. */
+(function(){
+  'use strict';
+  var ANIMALS = ['🦁','🐯','🦊','🐼','🐨','🦉','🐸','🐵','🦅','🐺','🐻','🐧'];
+  var MAX_MS = 30000, MAX_BYTES = 2500000;
+  var rec = null, chunks = [], startedAt = 0, lastCtx = {};
+  var TTL_TIMER = null;
+
+  function sb(){ try{ return (typeof _supabase !== 'undefined') ? _supabase : null; }catch(e){ return null; } }
+  function cfg(){
+    var c = sb(); if(!c) return null;
+    var u = c.supabaseUrl || c.url || '', k = c.supabaseKey || c.key || '';
+    if(!u || !k) return null;
+    return { u: u, k: k };
+  }
+  function digits(v){ return String(v == null ? '' : v).replace(/\D/g, ''); }
+  function myCode(){ try{ return digits(typeof studentCode !== 'undefined' ? studentCode : ''); }catch(e){ return ''; } }
+  function myName(){ try{ return String(typeof studentName !== 'undefined' && studentName ? studentName : ''); }catch(e){ return ''; } }
+  function isAdmin(){ try{ return document.body.classList.contains('is-king') || (typeof qgIsAdminView === 'function' && qgIsAdminView()); }catch(e){ return false; } }
+  function toast(m){ try{ if(typeof showToast === 'function') showToast(m); }catch(e){} }
+  function esc(t){ try{ return window.escapeHtml(t); }catch(e){ return String(t == null ? '' : t).replace(/[<>&]/g, ''); } }
+
+  function callFn(body){
+    var c = cfg();
+    if(!c) return Promise.reject(new Error('no client'));
+    return fetch(c.u + '/functions/v1/voice-takes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: c.k, Authorization: 'Bearer ' + c.k },
+      body: JSON.stringify(body)
+    }).then(function(r){ if(!r.ok) throw new Error('fn ' + r.status); return r.json(); });
+  }
+
+  /* ---------- السياق: أي درس/قصة/فقرة ---------- */
+  function ctx(){
+    var out = { lesson: null, story: null, para: null };
+    try{ if(typeof currentLessonId !== 'undefined' && currentLessonId != null) out.lesson = Number(currentLessonId); }catch(e){}
+    try{ var st = window.SQ && SQ.currentStory ? SQ.currentStory() : null; if(st) out.story = String(st.id); }catch(e){}
+    try{ var s2 = window.SQ && SQ.stateOf ? SQ.stateOf() : null; if(s2 && s2.kind === 'read' && s2.i != null) out.para = Number(s2.i) + 1; }catch(e){}
+    return out;
+  }
+
+  /* ---------- التسجيل نفسه: بنسجّل على نفس الميكروفون اللي التطبيق فتحه ---------- */
+  function begin(stream){
+    try{
+      if(rec || !window.MediaRecorder) return;
+      var mime = '';
+      var tries = ['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/aac'];
+      for(var i = 0; i < tries.length; i++){ if(MediaRecorder.isTypeSupported(tries[i])){ mime = tries[i]; break; } }
+      if(!mime) return;
+      lastCtx = ctx();
+      rec = new MediaRecorder(stream, { mimeType: mime });
+      chunks = []; startedAt = Date.now();
+      rec.ondataavailable = function(e){ if(e.data && e.data.size) chunks.push(e.data); };
+      rec.onstop = function(){ finish(mime); };
+      rec.start(1000);
+      setTimeout(function(){ stop(); }, MAX_MS + 150);
+      try{ stream.getAudioTracks().forEach(function(t){ t.addEventListener('ended', stop); }); }catch(e){}
+    }catch(e){ rec = null; }
+  }
+  function stop(){
+    try{ if(rec && rec.state === 'recording') rec.stop(); }catch(e){}
+  }
+  function finish(mime){
+    var blob = null;
+    try{ blob = new Blob(chunks, { type: mime.split(';')[0] }); }catch(e){}
+    var secs = Math.round((Date.now() - startedAt) / 100) / 10;
+    rec = null; chunks = [];
+    if(!blob || !blob.size || blob.size > MAX_BYTES) return;
+    var url = '';
+    try{ url = URL.createObjectURL(blob); }catch(e){}
+    window.__lastTake = { url: url, seconds: secs, at: Date.now() };
+    showHearPill();
+    upload(blob, mime.split(';')[0], secs, lastCtx);
+  }
+  function upload(blob, mime, secs, c){
+    var code = myCode();
+    if(!code || code.length < 10) return;
+    callFn({ action:'save', code: code, name: myName(), lesson_id: c.lesson, story_id: c.story,
+             para_index: c.para, mime: mime, bytes: blob.size, seconds: secs })
+      .then(function(res){
+        if(!res || !res.token || !res.path) return;
+        var cl = sb(); if(!cl) return;
+        return cl.storage.from('voice-takes').uploadToSignedUrl(res.path, res.token, blob, { contentType: mime });
+      })
+      .catch(function(){ /* الدالة لسه مش منشورة: التسجيل بيفضل على الجهاز، مفيش أي إزعاج */ });
+  }
+
+  try{
+    var md = navigator.mediaDevices;
+    if(md && md.getUserMedia && !md.__vtWrapped){
+      var orig = md.getUserMedia.bind(md);
+      md.getUserMedia = function(c){
+        return orig(c).then(function(stream){
+          try{ if(c && c.audio) begin(stream); }catch(e){}
+          return stream;
+        });
+      };
+      md.__vtWrapped = true;
+    }
+  }catch(e){}
+
+  /* ---------- زرار «اسمع صوتك» بعد أي تسجيل ---------- */
+  function showHearPill(){
+    var old = document.getElementById('vtHear');
+    if(old && old.parentNode) old.parentNode.removeChild(old);
+    var t = window.__lastTake; if(!t || !t.url) return;
+    var d = document.createElement('div');
+    d.id = 'vtHear';
+    d.style.cssText = 'position:fixed;bottom:78px;left:50%;transform:translateX(-50%);z-index:400;display:flex;gap:8px;'
+      + 'align-items:center;padding:10px 16px;border-radius:999px;background:#2E6B62;color:#fff;font-family:Cairo,sans-serif;'
+      + 'font-weight:900;font-size:.86rem;box-shadow:0 10px 26px rgba(0,0,0,.28);cursor:pointer';
+    d.innerHTML = '🔊 اسمع صوتك';
+    d.onclick = function(){ hearSelf(); };
+    document.body.appendChild(d);
+    clearTimeout(TTL_TIMER);
+    TTL_TIMER = setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); }, 25000);
+  }
+  function hearSelf(){
+    var t = window.__lastTake;
+    if(!t || !t.url) return;
+    try{
+      var a = new Audio(t.url);
+      a.play().catch(function(){ toast('مش قادر أشغّل التسجيل على الجهاز ده'); });
+    }catch(e){}
+  }
+  window.__vtHear = hearSelf;
+
+  /* ---------- شاشة التسجيلات ---------- */
+  function modal(){
+    var m = document.getElementById('sqModal'), b = document.getElementById('sqBox');
+    if(!m || !b){ return null; }
+    m.classList.add('show');
+    return b;
+  }
+  function closeModal(){ try{ var m = document.getElementById('sqModal'); if(m) m.classList.remove('show'); }catch(e){} }
+  function when(iso){
+    var t = Date.parse(iso || ''); if(!t) return '';
+    var d = Math.round((Date.now() - t) / 60000);
+    if(d < 1) return 'دلوقتي';
+    if(d < 60) return 'من ' + d + ' دقيقة';
+    var h = Math.round(d / 60); if(h < 24) return 'من ' + h + ' ساعة';
+    return 'من ' + Math.round(h / 24) + ' يوم';
+  }
+  function takeRow(t, admin){
+    var who = admin ? ('<b>' + esc(t.student_name || 'طالب') + '</b> <span style="direction:ltr">' + esc(t.student_code || '') + '</span>') : '';
+    var what = (t.lesson_id ? ('درس ' + t.lesson_id) : '') + (t.para_index ? (' · فقرة ' + t.para_index) : '');
+    return '<div class="vt-row" style="display:flex;gap:8px;align-items:center;padding:9px 10px;border-radius:14px;'
+      + 'background:rgba(0,0,0,.035);margin-bottom:8px">'
+      + '<button type="button" class="vt-play" data-url="' + esc(t.url || '') + '" style="flex:none;width:38px;height:38px;border-radius:50%;'
+      + 'border:none;background:#2E6B62;color:#fff;font-size:1rem;cursor:pointer">▶</button>'
+      + '<div style="flex:1;min-width:0;font-size:.8rem;font-weight:800;line-height:1.5">' + who
+      + '<div style="color:#7d7388;font-weight:700">' + esc(what) + (what ? ' · ' : '') + esc(when(t.created_at)) + '</div></div>'
+      + (admin ? '<button type="button" class="vt-del" data-id="' + esc(t.id || '') + '" style="flex:none;border:none;background:#fee2e2;color:#b91c1c;'
+          + 'border-radius:10px;padding:8px 10px;font-weight:900;font-family:Cairo,sans-serif;cursor:pointer">حذف</button>' : '')
+      + '</div>';
+  }
+  function bindRows(box, admin){
+    Array.prototype.forEach.call(box.querySelectorAll('.vt-play'), function(b){
+      b.onclick = function(){
+        var u = b.getAttribute('data-url'); if(!u) return;
+        try{ new Audio(u).play().catch(function(){ toast('اللينك انتهى، حدّث القائمة'); }); }catch(e){}
+      };
+    });
+    if(!admin) return;
+    Array.prototype.forEach.call(box.querySelectorAll('.vt-del'), function(b){
+      b.onclick = function(){
+        var id = b.getAttribute('data-id'); if(!id) return;
+        b.disabled = true; b.textContent = '...';
+        callFn({ action:'del', id: id, pass: (appSettings && appSettings.admin_password) || '' })
+          .then(function(){ openAll(); })
+          .catch(function(){ b.disabled = false; b.textContent = 'حذف'; toast('مش قادر أحذف دلوقتي'); });
+      };
+    });
+  }
+  function openMine(){
+    var b = modal(); if(!b) return;
+    var code = myCode();
+    b.innerHTML = '<h3>🎧 تسجيلاتي <button class="sq-x" id="vtX">✕</button></h3>'
+      + '<div id="vtList" style="font-size:.85rem;color:#7d7388;font-weight:800">بجيب تسجيلاتك…</div>';
+    b.querySelector('#vtX').onclick = closeModal;
+    if(!code){ b.querySelector('#vtList').textContent = 'سجّل دخولك الأول عشان تسجّل صوتك.'; return; }
+    callFn({ action:'mine', code: code }).then(function(res){
+      var list = (res && res.takes) || [];
+      var box = b.querySelector('#vtList');
+      if(!box) return;
+      box.innerHTML = list.length ? list.map(function(t){ return takeRow(t, false); }).join('')
+        : 'لسه مفيش تسجيلات. سجّل فقرة من القصة وهتلاقيها هنا.';
+      bindRows(box, false);
+    }).catch(function(){
+      var box = b.querySelector('#vtList');
+      if(box) box.innerHTML = 'التسجيلات على السيرفر لسه مش مظبوطة. تسجيلك الأخير تقدر تسمعه من الزرار اللي تحت.';
+    });
+  }
+  function openAll(){
+    var b = modal(); if(!b) return;
+    b.innerHTML = '<h3>🎧 تسجيلات الطلبة <button class="sq-x" id="vtX">✕</button></h3>'
+      + '<div id="vtList" style="font-size:.85rem;color:#7d7388;font-weight:800">بجيب التسجيلات…</div>';
+    b.querySelector('#vtX').onclick = closeModal;
+    callFn({ action:'all', pass: (appSettings && appSettings.admin_password) || '' }).then(function(res){
+      var list = (res && res.takes) || [];
+      var box = b.querySelector('#vtList');
+      if(!box) return;
+      box.innerHTML = list.length ? list.map(function(t){ return takeRow(t, true); }).join('') : 'لسه مفيش تسجيلات من الطلبة.';
+      bindRows(box, true);
+    }).catch(function(){
+      var box = b.querySelector('#vtList');
+      if(box) box.innerHTML = 'الدالة voice-takes لسه مش منشورة على Supabase، فمفيش قائمة تجيبها دلوقتي.';
+    });
+  }
+
+  /* ---------- صفوف في القائمة السريعة ---------- */
+  function addRows(){
+    var menu = document.getElementById('sqPanel');
+    if(!menu || !menu.classList.contains('show')) return;
+    if(document.getElementById('vtMineRow')) return;
+    var wrap = document.createElement('div');
+    wrap.id = 'vtRows';
+    var rows = '';
+    if(isAdmin()){
+      rows += '<div class="sq-div"></div><button type="button" class="sq-row" id="vtAllRow">'
+        + '<span class="sq-ic p">🎧</span><span class="sq-lb">تسجيلات الطلبة<small>اسمع كل اللي الطلبة سجلوه</small></span></button>';
+    } else {
+      rows += '<div class="sq-div"></div><button type="button" class="sq-row" id="vtMineRow">'
+        + '<span class="sq-ic p">🎧</span><span class="sq-lb">تسجيلاتي<small>اسمع صوتك</small></span></button>';
+    }
+    wrap.innerHTML = rows;
+    menu.appendChild(wrap);
+    var a = document.getElementById('vtAllRow'); if(a) a.onclick = function(){ openAll(); };
+    var m = document.getElementById('vtMineRow'); if(m) m.onclick = function(){ openMine(); };
+  }
+  function wrapMenu(){
+    if(window.__vtMenuWrapped) return;
+    var orig = window.sqToggle;
+    if(typeof orig !== 'function'){ setTimeout(wrapMenu, 800); return; }
+    window.__vtMenuWrapped = true;
+    window.sqToggle = function(){
+      var r = orig.apply(this, arguments);
+      try{ addRows(); }catch(e){}
+      return r;
+    };
+  }
+  wrapMenu();
+
+  /* ---------- بروفايل الطالب: حاجات بسيطة، مفيش أرقام ولا بيانات شخصية ---------- */
+  function animalOf(key){
+    var h = 0, s = String(key || '');
+    for(var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 100000;
+    return ANIMALS[h % ANIMALS.length];
+  }
+  function arNum(n){
+    var d = '٠١٢٣٤٥٦٧٨٩';
+    return String(n).replace(/\d/g, function(x){ return d[+x]; });
+  }
+  function profileSheet(row){
+    var b = modal(); if(!b) return;
+    b.innerHTML = '<h3>بروفايل الطالب <button class="sq-x" id="vtX">✕</button></h3>'
+      + '<div style="text-align:center;font-weight:900;color:#7d7388">بلاش تزعل مني… بجيب بياناته 🙈</div>';
+    b.querySelector('#vtX').onclick = closeModal;
+    var name = String(row.full_name || '').trim();
+    var cl = sb(); if(!cl) return;
+    cl.from('students').select('*').eq('full_name', name).limit(1).then(function(r){
+      var st = (r && r.data && r.data[0]) || null;
+      var anim = animalOf(name);
+      var days = st && st.created_at ? Math.max(1, Math.round((Date.now() - Date.parse(st.created_at)) / 86400000)) : 0;
+      var hours = st ? Math.round((st.total_seconds_active || 0) / 3600) : 0;
+      var active = st && st.last_seen_at ? (Date.now() - Date.parse(st.last_seen_at)) < 7 * 86400000 : false;
+      var since = days < 30 ? ('معانا من حوالي ' + arNum(days) + ' يوم') : ('معانا من حوالي ' + arNum(Math.round(days / 30)) + ' شهر');
+      var study = hours < 1 ? 'لسه في أول الطريق' : ('ذاكر حوالي ' + arNum(hours) + ' ساعة');
+      b.innerHTML = '<h3>بروفايل الطالب <button class="sq-x" id="vtX">✕</button></h3>'
+        + '<div style="text-align:center;padding:6px 0 10px">'
+        + '<div style="width:92px;height:92px;margin:0 auto 10px;border-radius:50%;display:flex;align-items:center;justify-content:center;'
+        + 'font-size:2.6rem;background:linear-gradient(135deg,#EDE5FF,#FDE7EF)">' + anim + '</div>'
+        + '<div style="font-size:1.05rem;font-weight:900">' + esc(name) + '</div>'
+        + '<div style="font-size:.78rem;font-weight:800;color:#7d7388;margin-top:2px">' + (active ? 'نشيط الأسبوع ده ✨' : 'بعيد عننا شوية 🌙') + '</div>'
+        + '</div>'
+        + '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">'
+        + '<span style="padding:9px 14px;border-radius:999px;background:rgba(0,0,0,.045);font-weight:900;font-size:.8rem">📅 ' + esc(since) + '</span>'
+        + '<span style="padding:9px 14px;border-radius:999px;background:rgba(0,0,0,.045);font-weight:900;font-size:.8rem">📚 ' + esc(study) + '</span>'
+        + '</div>'
+        + '<div style="text-align:center;font-size:.72rem;font-weight:800;color:#a99fae;margin-top:14px">مفيش أي أرقام ولا بيانات شخصية هنا 👌</div>';
+      var x = b.querySelector('#vtX'); if(x) x.onclick = closeModal;
+    }).catch(function(){ closeModal(); });
+  }
+  document.addEventListener('click', function(e){
+    var el = e.target && e.target.closest ? e.target.closest('.honor-card .hp, .honor-card .honor-row') : null;
+    if(!el) return;
+    var nm = el.getAttribute('data-name');
+    if(!nm) return;
+    e.preventDefault(); e.stopPropagation();
+    profileSheet({ full_name: nm });
+  }, true);
+
+  window.__vtMine = openMine;
+  window.__vtAll = openAll;
+  window.__vtProfile = profileSheet;
+})();
+</script>
+
 </body>
 </html>
 
