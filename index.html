@@ -9310,6 +9310,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       + '.mic-btn.hearing{background:linear-gradient(135deg,#27ae60,#1e8449)!important;box-shadow:0 10px 24px rgba(39,174,96,.45)!important}'
       + '.mic-btn.hearing::after{border-color:rgba(39,174,96,.6)!important}'
       + '.mic-cap.ok{color:#1e8449!important}'
+      + '.mic-cap.wait{color:#8E1F3C!important;animation:micwait 1s ease-in-out infinite}@keyframes micwait{0%,100%{opacity:.45}50%{opacity:1}}'
       + '.mic-wrap .mic-btn{width:92px;height:92px;font-size:1.85rem;border:3px solid rgba(255,255,255,.9);'
       + 'box-shadow:0 16px 34px rgba(231,76,60,.4),inset 0 -4px 12px rgba(0,0,0,.18),0 0 0 8px rgba(231,76,60,.08)}'
       + '.mic-wrap .mic-btn.rec{box-shadow:0 16px 38px rgba(231,76,60,.55),inset 0 -4px 12px rgba(0,0,0,.2),0 0 0 10px rgba(231,76,60,.12)}'
@@ -10428,6 +10429,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 .mic-bars i{display:block;width:5px;height:6px;border-radius:99px;background:var(--primary,#C2577A);opacity:.35;transition:height .08s linear}
 .mic-cap{font-size:.86rem;font-weight:800;color:var(--ink-soft,#8C7B8A);text-align:center;min-height:20px}
 .mic-cap.ok{color:#1E6B49}.mic-cap.bad{color:#9B2F27}
+.mic-cap.wait{color:#8E1F3C;animation:micwait 1s ease-in-out infinite}@keyframes micwait{0%,100%{opacity:.45}50%{opacity:1}}
 .sq-heard{direction:ltr;text-align:center;font-size:.86rem;font-weight:700;color:#6b5b66;min-height:20px;margin:4px 0}
 .sq-score{text-align:center;padding:8px 0 2px}
 .sq-score .big{font-family:'Poppins',sans-serif;font-size:2.6rem;font-weight:900;color:var(--primary-deep,#8E3856);line-height:1.1}
@@ -14172,48 +14174,67 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       }).catch(function(){});
     }
   }catch(e){}
+  /* ===== المقياس: أرقام حقيقية من نفس الستريم اللي بيتسجل عليه =====
+     كل خطوة هنا لو فشلت بتكتب سببها في MM.err، ومفيش catch بيسكت.
+     والتك بيتحرك بـ setInterval مش بـ requestAnimationFrame،
+     لأن rAF بيتوقف في الخلفية وبيخلي المقياس أعمى من غير ما حد يعرف. */
+  var MIC_TICK = 0, MIC_TICKS = 0, MIC_PEAK = 0;
   function meterStart(){
+    MIC_TICKS = 0; MIC_PEAK = 0;
+    MM.quietSince = 0; MM.err = ''; MM.lastReal = false; MM.lvl = 0;
     try{
       meterStop(true);
       MM.spoke = false; MM.loudAt = Date.now(); MM.startedAt = Date.now(); MM.where = 'sq';
-      MM.fake = false; MM.real = false; MM.err = ''; MM.quietSince = 0;
+      MM.fake = false; MM.real = false;
       var c0 = capEl(); if(c0){ c0.textContent = 'بسمعك... اتكلم'; c0.className = 'mic-cap'; }
-      /* the context is created here, before any await and inside the tap */
       var actx = sqAudio();
       if(!actx){ MM.err = 'no-audiocontext'; startFake(); return; }
-      /* المقياس بيقيس على نفس الستريم اللي بيسجل عليه: ستريم واحد، مفيش تخمين */
-      function attach(stream){
-        if(!stream || !stream.getAudioTracks) return false;
-        try{
-          if(actx.state !== 'running'){ try{ actx.resume(); }catch(e){} }
-          MM.stream = stream;
-          MM.src = actx.createMediaStreamSource(stream);
-          MM.an = actx.createAnalyser();
-          MM.an.fftSize = 512; MM.an.smoothingTimeConstant = 0.65;
-          MM.src.connect(MM.an);
-          MM.buf = new Uint8Array(MM.an.fftSize);
-          MM.real = true;
-          MM.raf = window.requestAnimationFrame(meterTick);
-          return true;
-        }catch(e){ MM.err = 'analyser:' + String((e && (e.name || e.message)) || 'threw'); return false; }
+      function attach(stream, ctx){
+        if(!stream || !stream.getAudioTracks) throw new Error('no-stream');
+        MM.stream = stream;
+        if(ctx.state !== 'running'){ try{ ctx.resume(); }catch(e){} }
+        MM.src = ctx.createMediaStreamSource(stream);
+        MM.an = ctx.createAnalyser();
+        MM.an.fftSize = 512; MM.an.smoothingTimeConstant = 0.65;
+        MM.src.connect(MM.an);
+        MM.buf = new Uint8Array(MM.an.fftSize);
+        MM.real = true; MM.lastReal = true;
+        if(!MIC_TICK) MIC_TICK = setInterval(function(){
+          try{ meterTick(); }catch(e){ MM.err = MM.err || ('tick:' + String((e && (e.name || e.message)) || 'threw')); }
+        }, 100);
+      }
+      function tryAttach(stream){
+        try{ attach(stream, actx); return true; }
+        catch(e1){
+          MM.err = 'analyser:' + String((e1 && (e1.name || e1.message)) || 'threw');
+          try{
+            var ctx2 = new (window.AudioContext || window.webkitAudioContext)();
+            MM.actx = ctx2;
+            attach(stream, ctx2);
+            MM.err = '';
+            return true;
+          }catch(e2){
+            MM.err += '|again:' + String((e2 && (e2.name || e2.message)) || 'threw');
+            return false;
+          }
+        }
       }
       var live = window.__vtStream || null;
       try{
         if(live && live.getAudioTracks && !live.getAudioTracks().some(function(t){ return t.readyState === 'live'; })) live = null;
       }catch(e){ live = null; }
-      if(live && attach(live)) return;
+      if(live && tryAttach(live)) return;
       if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){
-        MM.err = 'no-getusermedia'; startFake(); return;
+        MM.err = MM.err || 'no-getusermedia'; startFake(); return;
       }
       navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}})
         .then(function(stream){
           if(MM.where !== 'sq'){ try{ stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} return; }
           try{ if(!window.__vtStream) window.__vtStream = stream; }catch(e){}
-          if(attach(window.__vtStream || stream)) return;
+          if(tryAttach(stream)) return;
           startFake();
         })
         .catch(function(err){
-          /* الميك ما اتفتحش: بنسجّل السبب الحقيقي ونقوله بصراحة بدل ما نفضل «بسمعك» */
           MM.err = 'getUserMedia:' + String((err && (err.name || err.message)) || 'rejected');
           if(MM.where === 'sq') startFake();
           try{
@@ -14222,7 +14243,10 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
             var h = BOX.querySelector('#sqHeard'); if(h) h.innerHTML = recDiagHtml();
           }catch(e){}
         });
-    }catch(e){ try{ startFake(); }catch(e2){} }
+    }catch(e){
+      MM.err = MM.err || ('meter:' + String((e && (e.name || e.message)) || 'threw'));
+      try{ startFake(); }catch(e2){}
+    }
   }
   function meterTick(){
     if(MM.where !== 'sq') return;
@@ -14261,15 +14285,23 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     }
     /* الوقف التلقائي: 3 ثواني سكات مقاس على نفس ستريم التسجيل، وأي صوت حقيقي بيرجّع العدّاد من الأول */
     if(real && TAKE.on && MM.quietSince && (now - MM.quietSince) >= 3000){ try{ stopTake(true); }catch(e){} return; }
-    MM.raf = window.requestAnimationFrame(meterTick);
+    MIC_TICKS++; MIC_PEAK = Math.max(MIC_PEAK, lvl); MM.lvl = lvl;
+    /* لو المقياس مش بيقرا خالص: بنقوله يدوس على الميك بدل ما يستنى للأبد */
+    if(!real && TAKE.on && now - MM.startedAt > 8000){
+      var c2 = capEl();
+      if(c2){ c2.textContent = 'المقياس مش بيقرا صوت — دوس على الميك لما تخلص'; c2.className = 'mic-cap'; }
+    }
   }
   function meterStop(keepCaption){
     MM.where = '';
+    if(MIC_TICK){ try{ clearInterval(MIC_TICK); }catch(e){} MIC_TICK = 0; }
     if(MM.raf){ try{ cancelAnimationFrame(MM.raf); }catch(e){} MM.raf = 0; }
     try{ if(MM.src){ MM.src.disconnect(); } }catch(e){}
     try{ if(MM.an){ MM.an.disconnect(); } }catch(e){}
     try{ if(MM.stream){ MM.stream.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); } }catch(e){}
     MM.stream = null; MM.src = null; MM.an = null; MM.buf = null;
+    /* بنسيب آخر حالة معروفة للمقياس عشان سطر التشخيص يقول الحقيقة بعد ما نقف */
+    MM.lastReal = !!MM.real;
     MM.fake = false; MM.real = false;
     /* the shared context stays open: closing it is what forces a new, suspended one next time */
     if(!keepCaption){ resetBars(); }
@@ -14308,15 +14340,35 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     fd.append('audio', blob, 'take.' + ext);
     var done = false;
     var fin = function(txt, state){ if(done) return; done = true; clearTimeout(to); STT_STATE = state; cb(txt); };
-    var to = setTimeout(function(){ fin('', 'timeout'); }, 15000);
+    var to = setTimeout(function(){ fin('', 'timeout'); }, 25000);
+    /* لو الفانكشن مش مرفوعة خالص، السيرفر بيرجّع 404 NOT_FOUND،
+       والمتصفح بيقول Failed to fetch لما الاتصال نفسه يفشل.
+       الاتنين كانوا بيتكتبوا نفس الحاجة، فبقينا نفرّق بينهم بمسبار صغير. */
+    function probe(then){
+      try{
+        fetch(url, { method: 'GET', headers: { apikey: key, Authorization: 'Bearer ' + key } })
+          .then(function(r){ then(r.status === 404 ? 'notdeployed' : 'netfail'); })
+          .catch(function(){ then('unreachable'); });
+      }catch(e){ then('unreachable'); }
+    }
     try{
       fetch(url, { method: 'POST', headers: { apikey: key, Authorization: 'Bearer ' + key }, body: fd })
-        .then(function(r){ if(!r.ok) throw new Error('http-' + r.status); return r.json(); })
+        .then(function(r){
+          if(r.status === 404){ fin('', 'notdeployed'); return null; }
+          if(r.status === 401 || r.status === 403){ fin('', 'unauth'); return null; }
+          if(!r.ok) throw new Error('http-' + r.status);
+          return r.json();
+        })
         .then(function(j){
+          if(!j) return;
           var t = String((j && j.text) || '').replace(/\s+/g, ' ').trim();
           fin(t, t ? 'ok' : 'empty');
         })
-        .catch(function(e){ fin('', 'err:' + String((e && e.message) || 'fail').slice(0, 30)); });
+        .catch(function(e){
+          var msg = String((e && e.message) || 'fail');
+          if(/Failed to fetch|NetworkError|Load failed/i.test(msg)){ probe(function(st){ fin('', st); }); return; }
+          fin('', 'err:' + msg.slice(0, 26));
+        });
     }catch(e){ fin('', 'err:threw'); }
   }
 
@@ -14335,7 +14387,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       var t = window.__lastTake;
       if(t && t.seconds) bits.push('rec:' + Math.round(t.seconds) + 's');
     }catch(e){}
-    bits.push('mic:' + (MM.real ? 'metered' : 'unmetered'));
+    bits.push('mic:' + ((MM.real || MM.lastReal) ? 'metered' : 'unmetered'));
+    bits.push('ticks:' + MIC_TICKS);
+    bits.push('peak:' + (Math.round(MIC_PEAK * 100) / 100));
     if(MM.err) bits.push('micerr:' + MM.err);
     if(MIC_PERM) bits.push('perm:' + MIC_PERM);
     if(MIC_DEVS >= 0) bits.push('devs:' + MIC_DEVS);
@@ -14838,10 +14892,23 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
             if(h) h.innerHTML = recDiagHtml();
             return;
           }
-          if(c){ c.textContent = 'بستنى النص من السيرفر…'; c.className = 'mic-cap'; }
+          /* بنوريه إن السيرفر شغال: النقط بتزيد والثواني بتعد، مش كلمة ساكنة */
+          var t0 = Date.now(), dots = 0;
+          if(c){ c.textContent = 'بفرّغ اللي قلته…'; c.className = 'mic-cap wait'; }
+          var tick = setInterval(function(){
+            if(!c) return;
+            dots = (dots + 1) % 4;
+            c.textContent = 'بفرّغ اللي قلته' + '•••'.slice(0, dots) + ' ' + Math.round((Date.now() - t0) / 1000) + 'ث';
+          }, 450);
           sttTranscribe(blob, function(txt){
+            if(tick){ clearInterval(tick); tick = 0; }
             if(txt && state && state.kind === 'read'){ try{ finishRead(txt); return; }catch(e){} }
-            if(c){ c.textContent = 'مقدرتش أسمع كلام أقارنه — جرّب تاني'; c.className = 'mic-cap bad'; }
+            if(c){
+              c.textContent = (STT_STATE === 'timeout')
+                ? 'السيرفر اتأخر أكتر من ٢٥ ثانية — جرّب تاني 🙏'
+                : 'مقدرتش أسمع كلام أقارنه — جرّب تاني';
+              c.className = 'mic-cap bad';
+            }
             if(h) h.innerHTML = recDiagHtml();
           });
         };
