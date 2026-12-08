@@ -9343,6 +9343,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       + '.pm.ok{color:#1e8449}'
       + '.pm.no{color:#c0392b;text-decoration:underline wavy #c0392b;text-underline-offset:4px}'
       + '.pm.miss{color:#c77c02;border-bottom:2px dotted #c77c02}'
+      + '.pm.warn{color:#b8860b;border-bottom:2px dotted #b8860b}'
       + '.pm-legend{display:flex;gap:10px;justify-content:center;font-size:.72rem;font-weight:900;margin:2px 0 6px}'
       + '.pm-legend .pm{text-decoration:none;border:0}'
       + '.pm-focus{font-size:.82rem;font-weight:900;color:#8C7B8A;text-align:center;line-height:1.8;margin-bottom:6px}'
@@ -9415,10 +9416,16 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     for(i = 0; i < words.length; i++){
       w = words[i];
       cls = w.ok ? 'ok' : (w.heard ? 'no' : 'miss');
+      try{
+        if(window.SqJudge){
+          var jj = SqJudge.word(w.word, w.heard);
+          cls = (jj.cls === 'ok') ? 'ok' : (jj.cls === 'warn' ? 'warn' : (w.heard ? 'no' : 'miss'));
+        }
+      }catch(e){}
       out += '<span class="pm ' + cls + '">' + esc(prettyWord(w.word, i)) + '</span> ';
       if(cls !== 'ok') bad.push({ word: w.word, heard: w.heard, cls: cls });
     }
-    var legend = '<div class="pm-legend"><span class="pm ok">صح</span><span class="pm no">غلط</span><span class="pm miss">ما قلتهاش</span></div>';
+    var legend = '<div class="pm-legend"><span class="pm ok">صح</span><span class="pm no">غلط</span><span class="pm miss">ما قلتهاش</span><span class="pm warn">قريب</span></div>';
     var focus;
     if(bad.length){
       focus = '<div class="pm-focus">ركّز على: ' + bad.slice(0, 4).map(function(b){
@@ -14222,7 +14229,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     if(!keepCaption){ resetBars(); }
   }
 
-  var REC = null, REC_WANT = false, REC_TEXT = '';
+  var REC = null, REC_WANT = false, REC_TEXT = '', REC_FINAL = '', REC_AT = 0;
   function srSupported(){
     /* iOS and Safari included on purpose: there recognition is the only capture, so it has
        to be allowed to own the microphone instead of being switched off */
@@ -14230,17 +14237,26 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     return !!SR;
   }
   function recStart(){
-    REC_TEXT = '';
+    REC_TEXT = ''; REC_FINAL = ''; REC_AT = 0;
     if(!srSupported()) return;
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     try{
       REC = new SR();
       REC.lang = 'en-US'; REC.interimResults = true; REC.continuous = true; REC.maxAlternatives = 3;
+      /* كل حدث بيجي بقايمة النتايج كاملة: الكلام المؤقت بيتغيّر مكانه مش بيتزود.
+         الجمع التراكمي القديم كان بيكرر نفس الكلام ويفسد المقارنة. */
       REC.onresult = function(ev){
-        for(var i = ev.resultIndex; i < ev.results.length; i++){
+        var all = '', fin = '';
+        for(var i = 0; i < ev.results.length; i++){
           var r = ev.results[i];
-          if(r && r[0] && r[0].transcript) REC_TEXT += ' ' + r[0].transcript;
+          if(!r || !r[0]) continue;
+          var t = String(r[0].transcript || '');
+          all += ' ' + t;
+          if(r.isFinal) fin += ' ' + t;
         }
+        REC_TEXT = all.replace(/\s+/g, ' ').trim();
+        REC_FINAL = fin.replace(/\s+/g, ' ').trim();
+        REC_AT = Date.now();
       };
       REC.onerror = function(){};
       REC.onend = function(){ if(REC_WANT){ try{ REC.start(); }catch(e){} } };
@@ -14260,7 +14276,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     OV = document.createElement('div');
     OV.className = 'sq-ov';
     OV.innerHTML = '<div class="sq-box" role="dialog" aria-modal="true"></div>';
-    OV.addEventListener('click', function(e){ if(e.target === OV) close(); });
+    /* الضغط بره الكارت مبيقفلش: القفل بزرار ✕ بس */
     document.body.appendChild(OV);
     BOX = OV.querySelector('.sq-box');
     return OV;
@@ -14271,6 +14287,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     try{ meterStop(); }catch(e){}
     try{ if(typeof pauseSpeaking === 'function') pauseSpeaking(); }catch(e){}
     state = null;
+    try{ sessionStorage.removeItem('sq_reader_state'); }catch(e){}
     if(OV) OV.classList.remove('show');
   }
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && OV && OV.classList.contains('show')) close(); });
@@ -14338,7 +14355,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     var host = document.getElementById('wordsContainer');
     var st = currentStory();
     var old = document.getElementById('sqBar');
-    if(state && state.story && (!st || String(st.id) !== String(state.story.id))){ try{ close(); }catch(e){} }
+    /* مفيش قفل تلقائي: أي إعادة رسم في الخلفية ما تسحبش شاشة القارئ أو النتيجة من تحت إيده */
     if(!host || !st){ if(old && old.parentNode) old.parentNode.removeChild(old); return; }
     if(old && old.getAttribute('data-story') === String(st.id)){ syncBar(st); return; }
     if(old && old.parentNode) old.parentNode.removeChild(old);
@@ -14446,42 +14463,127 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     }catch(e){}
     return null;
   }
-  /* نتيجة الفقرة: كلمات ملوّنة + درجة تحت + زرار يسمع صوته جوه الكارت نفسه.
-     التقييم متسامح عن قصد: كلمة أو اتنين مش مضبوطة = 90، وأكتر = 80، وكل حاجة صح = 100. */
-  var PRAISE = ['إيه الجمال ده 👏','جامد جدًا والله 💪','كده بالظبط 🔥','تسلم إيدك، كلامك واضح ✨','برافو عليك 🌟'];
-  function paraScore(res){
-    var words = (res && res.words) || [], off = 0;
-    for(var i = 0; i < words.length; i++){ if(!words[i].ok) off++; }
-    if(!words.length) return { pct: 100, off: 0 };
-    return { pct: off === 0 ? 100 : (off <= 2 ? 90 : 80), off: off };
+  /* ===== الحكم على القراءة: مقارنة كلمة بكلمة على اللي اتعرف عليه فعلاً =====
+     محرك التعرف بيرجّع كلمات مكتوبة مش أصوات، فالمقارنة على الكلمات نفسها:
+       نفس الكلمة (أو فرق حرف في كلمة طويلة) = صح
+       نفس الحروف الساكنة والحركة مختلفة = قريب
+       كلمة تانية = غلط، وكلمة ما اتقالتش = غلط
+     المقارنة الصوتية القديمة كانت بترجّع «bimbo» و«Dembo» لنفس الحاجة،
+     فكل كلمة تطلع صح والدرجة 100 مهما غلط. */
+  function jLev(a, b){
+    var n = a.length, m = b.length, i, j, prev = [], cur = [], t, cost;
+    if(!n) return m;
+    if(!m) return n;
+    for(j = 0; j <= m; j++) prev[j] = j;
+    for(i = 1; i <= n; i++){
+      cur[0] = i;
+      for(j = 1; j <= m; j++){
+        cost = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+      }
+      t = prev; prev = cur; cur = t;
+    }
+    return prev[m];
   }
-  function colourPara(para, res){
-    var words = (res && res.words) || [];
-    if(!words.length) return '<span class="rw ok">' + esc(para) + '</span>';
-    /* بنلوّن كلمات النص الأصلي نفسه (بحروفه الكبيرة وعلاماته) لو العدد مطابق للمحاذاة */
-    var orig = String(para || '').split(/\s+/).filter(function(t){ return /[A-Za-z]/.test(t); });
-    function normTok(t){ return String(t || '').toLowerCase().replace(/[^a-z']/g, ''); }
+  function jKey(w){ return String(w == null ? '' : w).toLowerCase().replace(/[^a-z0-9']/g, '').replace(/'/g, ''); }
+  function jCons(w){ return jKey(w).replace(/[aeiouy]/g, ''); }
+  function judgeWord(target, heard){
+    var a = jKey(target), b = jKey(heard);
+    if(!a || !b) return { q: 0, cls: 'no' };
+    if(a === b) return { q: 1, cls: 'ok' };
+    var L = Math.max(a.length, b.length), sim = 1 - jLev(a, b) / L;
+    if(a.length >= 5 && sim >= 0.84) return { q: 1, cls: 'ok' };
+    if(sim >= 0.9) return { q: 1, cls: 'ok' };
+    if(a.length >= 4 && sim >= 0.7 && (a.indexOf(b) === 0 || b.indexOf(a) === 0)) return { q: 1, cls: 'ok' };
+    var ca = jCons(a), cb = jCons(b);
+    if(ca && ca === cb && sim >= 0.5) return { q: 0.45, cls: 'warn' };
+    if(sim >= 0.7) return { q: 0.45, cls: 'warn' };
+    return { q: 0, cls: 'no' };
+  }
+  function judgeRead(para, heard){
+    var txt = String(heard == null ? '' : heard).trim();
+    /* علامات الاقتباس المنحنية في النص بتلخبط المحاذاة: بنوحّدها قبل المقارنة
+       عشان «can’t» في الفقرة و«can't» من التعرف يتحسبوا نفس الكلمة */
+    function apost(t){ return String(t == null ? '' : t).replace(/[\u2018\u2019\u02BC\u00B4`]/g, "'"); }
+    var paraN = apost(para), txtN = apost(txt);
+    var base = null;
+    try{ base = (window.PronScore && txtN) ? PronScore.score(paraN, txtN) : null; }catch(e){ base = null; }
+    var tgt = (base && base.words && base.words.length) ? base.words : null;
+    if(!tgt){
+      var list = [];
+      try{ list = PronScore.normalize(paraN) || []; }catch(e){ list = String(paraN || '').toLowerCase().split(/\s+/); }
+      tgt = list.map(function(w){ return { word: w, heard: '' }; });
+    }
+    /* قرأ نفس الكلام بالظبط زي ما التعرف سمعه = 100 من غير أي لف */
+    var exact = false;
+    try{
+      var hn = PronScore.normalize(txtN) || [], tn = tgt.map(function(x){ return x.word; });
+      exact = hn.length > 0 && hn.length === tn.length && hn.join(' ') === tn.join(' ');
+    }catch(e){ exact = false; }
+    var out = [], nOk = 0, nClose = 0, nNo = 0, q = 0, i, w, j;
+    for(i = 0; i < tgt.length; i++){
+      w = tgt[i]; j = exact ? { q: 1, cls: 'ok' } : judgeWord(w.word, w.heard);
+      if(j.cls === 'ok') nOk++; else if(j.cls === 'warn') nClose++; else nNo++;
+      q += j.q;
+      out.push({ word: w.word, heard: w.heard || '', cls: j.cls, q: j.q });
+    }
+    var spoken = !!(base && !base.heardNothing && (base.heard || []).length);
+    var pct = out.length ? Math.max(55, Math.round(100 * q / out.length)) : 0;
+    if(spoken && nOk === out.length) pct = 100;
+    return { words: out, ok: nOk, close: nClose, no: nNo, pct: pct, spoken: spoken, heard: txt };
+  }
+  window.SqJudge = { word: judgeWord, read: judgeRead };
+
+  var PRAISE = ['إيه الجمال ده 👏','جامد جدًا والله 💪','كده بالظبط 🔥','تسلم إيدك، كلامك واضح ✨','برافو عليك 🌟'];
+  function praiseFor(pct){
+    if(pct >= 97) return PRAISE[Math.floor(Math.random() * PRAISE.length)];
+    if(pct >= 88) return ['قريب جدًا، كام كلمة وبس 👌','حلو أوي، نضّف الكلمات المعلّمة وكده تمام ✨','شغل جميل 💪'][Math.floor(Math.random() * 3)];
+    if(pct >= 70) return ['حلو، بصّ على الكلمات الأحمر وكرّرها 🎯','ماشي في السكة، ركّز على اللي معلّم أحمر 👇'][Math.floor(Math.random() * 2)];
+    return ['خلّينا نعيدها: اسمع الفقرة الأول وبعدين اقراها 🎧','هدّي واقراها كلمة كلمة، هتظبط 💪'][Math.floor(Math.random() * 2)];
+  }
+  /* الألوان مكتوبة inline كمان، عشان أي ثيم أو ستايل ما يسيبش الكلمة بلون الصفحة */
+  var RW_COL = { ok: '#1e8449', warn: '#b8860b', no: '#c0392b' };
+  function colourPara(para, judged){
+    var words = (judged && judged.words) || [];
+    if(!words.length) return '<span class="rw ok" style="color:#1e8449">' + esc(para) + '</span>';
+    /* بنلوّن كلمات النص الأصلي نفسه (بحروفه الكبيرة وعلاماته) */
+    var orig = String(para || '').split(/\s+/).filter(function(t){ return /[A-Za-z0-9]/.test(t); });
+    function normTok(t){ return String(t || '').toLowerCase().replace(/[^a-z0-9']/g, ''); }
     var out = '', k = 0;
     for(var i = 0; i < words.length; i++){
       var w = words[i], disp = w.word;
       for(var j = k; j < orig.length; j++){
-        if(normTok(orig[j]) === w.word){ disp = orig[j]; k = j + 1; break; }
+        if(normTok(orig[j]) === normTok(w.word)){ disp = orig[j]; k = j + 1; break; }
       }
-      var cls = w.ok ? 'ok' : ((!w.heard || w.saidOther) ? 'no' : 'warn');
-      out += '<span class="rw ' + cls + '">' + esc(disp) + '</span> ';
+      var cls = w.cls || 'no';
+      var deco = (cls === 'no') ? ';text-decoration:underline wavy #c0392b;text-underline-offset:4px' : '';
+      out += '<span class="rw ' + cls + '" style="color:' + (RW_COL[cls] || RW_COL.no) + deco + '">' + esc(disp) + '</span> ';
     }
     return out;
   }
   function finishRead(heard){
     var st = state.story;
     var para = (st.chapter_paragraphs || [])[state.i] || '';
-    var res = null;
-    try{ if(window.PronScore && String(heard || '').trim()) res = PronScore.score(para, heard); }catch(e){ res = null; }
-    var sc = paraScore(res);
+    var jd = judgeRead(para, heard);
+    if(!jd.spoken){
+      /* مفيش كلام اتعرف عليه: مفيش مقارنة، فمفيش ألوان ولا درجة — بنقول له جرّب تاني */
+      BOX.innerHTML =
+        '<button type="button" class="sq-x" id="sqX">✕</button>' +
+        '<div class="rw-card">' +
+          '<div class="rw-para" dir="ltr" style="color:#8C7B8A">' + esc(para) + '</div>' +
+          '<div class="rw-praise" style="color:#8E3856">مقدرتش أسمع كلام أقارنه بالفقرة 🎤</div>' +
+          '<div class="rw-tail">دوس على الميك واقرا الفقرة تاني، وخلي صوتك واضح.</div>' +
+          '<div class="sq-foot"><button type="button" class="sq-btn" id="sqAgain">🎤 جرّب تاني</button></div>' +
+        '</div>';
+      BOX.querySelector('#sqX').onclick = close;
+      BOX.querySelector('#sqAgain').onclick = function(){ renderReader(); };
+      return;
+    }
+    var sc = { pct: jd.pct };
     markRead(st);
     var quizOk = quizPassed(st);
     var next = nextStoryAfter(st);
-    var praise = PRAISE[Math.floor(Math.random() * PRAISE.length)];
+    var praise = praiseFor(jd.pct);
     var btns = '';
     if(!quizOk){
       btns = '<button type="button" class="sq-btn" id="sqGoQuiz">🎯 اختبر نفسك</button>'
@@ -14496,7 +14598,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     BOX.innerHTML =
       '<button type="button" class="sq-x" id="sqX">✕</button>' +
       '<div class="rw-card">' +
-        '<div class="rw-para" dir="ltr">' + colourPara(para, res) + '</div>' +
+        '<div class="rw-para" dir="ltr">' + colourPara(para, jd) + '</div>' +
         '<div class="rw-score" dir="ltr">' + sc.pct + ' / 100</div>' +
         '<div class="rw-praise">' + praise + '</div>' +
         '<button type="button" class="rw-hear" id="sqHear">🔊 اسمع صوتك</button>' +
@@ -14504,6 +14606,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
         '<div class="sq-foot">' + btns + '</div>' +
       '</div>';
     BOX.querySelector('#sqX').onclick = close;
+    try{ sessionStorage.setItem('sq_reader_state', JSON.stringify({ l: st.id, i: state.i, heard: jd.heard, at: Date.now() })); }catch(e){}
     var hb = BOX.querySelector('#sqHear');
     if(hb) hb.onclick = function(){ try{ if(window.__vtHear) window.__vtHear(); else if(typeof showToast === 'function') showToast('مفيش تسجيل محفوظ للتشغيل'); }catch(e){} };
     var g = BOX.querySelector('#sqAgain'); if(g) g.onclick = function(){ state.i = 0; renderReader(); };
@@ -14550,19 +14653,29 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     meterStart(); recStart();
     /* الميك بيقف لوحده: سكات 1.3 ثانية بعد ما بدأ يتكلم = خلص كلامه، والنتيجة تظهر على طول */
     if(TAKE.sil) clearInterval(TAKE.sil);
-    TAKE.sig = ''; TAKE.lastHeard = 0;
-    /* الميك بيقف لوحده لما يسكت: بنراقب الصوت المقاس والكلام اللي اتعرّف عليه،
-       وأي إشارة بتسكت 1.5 ثانية معناها إنه خلص كلامه والنتيجة تظهر على طول. */
+    TAKE.sig = ''; TAKE.lastHeard = Date.now(); TAKE.words = 0;
+    /* الميك بيقف لوحده لما يسكت — بس بسكات حقيقي ومتأكد منه، مش أول ما الكلام يبطّل يتحرك.
+       4.5 ثانية من غير أي كلمة جديدة (و4 ثواني من غير صوت مقاس لو الجهاز بيقيس)،
+       وسقف 90 ثانية للفقرة الطويلة. أي كلمة جديدة بترجّع العدّاد من الأول. */
     TAKE.sil = setInterval(function(){
       if(!TAKE.on){ clearInterval(TAKE.sil); TAKE.sil = 0; return; }
-      var el = Date.now() - (TAKE.at || 0);
+      var now = Date.now(), el = now - (TAKE.at || 0);
       var sig = String(REC_TEXT || '');
-      if(sig !== TAKE.sig){ TAKE.sig = sig; TAKE.lastHeard = Date.now(); }
-      if(el > 25000){ stopTake(true); return; }
-      if(sig.length > 2 && TAKE.lastHeard && (Date.now() - TAKE.lastHeard) > 1600){ stopTake(true); return; }
-      if(MM.spoke && MM.loudAt && (Date.now() - MM.loudAt) > 1500){ stopTake(true); return; }
-      if(el > 12000 && !MM.spoke && sig.length <= 2){ stopTake(true); return; }
-    }, 200);
+      if(sig !== TAKE.sig){ TAKE.sig = sig; TAKE.lastHeard = now; }
+      var words = (sig.match(/[A-Za-z']{2,}/g) || []).length;
+      if(words > TAKE.words) TAKE.words = words;
+      var quietWords = now - (TAKE.lastHeard || now);
+      var quietMic = MM.loudAt ? (now - MM.loudAt) : 0;
+      if(el > 90000){ stopTake(true); return; }
+      if(TAKE.words >= 3){
+        var micQuiet = (!MM.spoke) || (MM.loudAt && quietMic > 4000);
+        if(quietWords > 4500 && micQuiet){ stopTake(true); return; }
+        /* أمان: 9 ثواني من غير ولا كلمة جديدة معناها خلص، حتى لو عداد الصوت واقف */
+        if(quietWords > 9000){ stopTake(true); return; }
+      }
+      /* 22 ثانية من غير ولا كلمة متعرّف عليها = التعرف مش شغال، منقعدش نستنى أكتر */
+      if(!TAKE.words && el > 22000){ stopTake(true); return; }
+    }, 250);
   }
   function stopTake(judge){
     if(!TAKE.on) return;
@@ -14573,7 +14686,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     var tookMs = TAKE.at ? (Date.now() - TAKE.at) : 0;
     /* لو الجهاز مش بيقيس الصوت أصلاً (iOS/Safari) ما ينفعش نقول له «صوتك واطي» —
        بنقبل إنه اتكلم لو ساب الميك شغال وقت معقول، وبنسيبه يكمّل */
-    var spoke = MM.spoke || heard.length > 2 || (!wasReal && tookMs >= 1200);
+    /* من غير كلام اتعرّف عليه مفيش مقارنة ومفيش درجة: نقول له حاول تاني
+       بدل ما نطلّع نتيجة من الفراغ */
+    var spoke = /[A-Za-z]{2,}/.test(heard);
     TAKE.at = 0;
     meterStop(); recStop();
     var h = BOX.querySelector('#sqHeard'), c = capEl();
@@ -14582,12 +14697,12 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       return;
     }
     if(!spoke){
-      if(wasReal){
-        /* الميك قاس الصوت فعلاً وما لقاش صوت مسموع: هنا بس نقول له ارفع صوتك */
-        if(c){ c.textContent = 'Speak up please — raise your voice 🙏'; c.className = 'mic-cap bad'; }
-        try{ if(typeof showToast === 'function') showToast('🔊 Speak up please — raise your voice'); }catch(e){}
+      if(MM.spoke || wasReal){
+        /* سمعنا صوت بس مفيش كلام اتعرف عليه: بنقول الحقيقة مش بنخترع نتيجة */
+        if(c){ c.textContent = 'سمعت صوت بس مش كلام واضح — جرّب تاني 🙏'; c.className = 'mic-cap bad'; }
+        try{ if(typeof showToast === 'function') showToast('🎤 مسمعتش كلام أقارنه — جرّب تاني'); }catch(e){}
       } else {
-        if(c){ c.textContent = 'مقدرتش أسمعك — جرّب تاني'; c.className = 'mic-cap'; }
+        if(c){ c.textContent = 'مقدرتش أسمعك — دوس على الميك واتكلم'; c.className = 'mic-cap'; }
         try{ if(typeof showToast === 'function') showToast('🎤 جرّب تاني، ودوس على الميك الأول'); }catch(e){}
       }
       return;
@@ -14873,8 +14988,31 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   }
   setTimeout(function(){ try{ migrateLocal().then(function(){ return applyStoryLocks(); }).then(function(){ if(typeof renderLessonsNav === 'function') renderLessonsNav(); }); }catch(e){} }, 2500);
 
+  /* لو الصفحة اتعملها تحميل تاني (PWA على الموبايل أو أي حاجة تانية) ما يرميهوش
+     في أول الكورس: بنرجّعه لنفس الفقرة ونفس النتيجة اللي كان شايفها */
+  function restoreReader(){
+    var raw = null;
+    try{ raw = sessionStorage.getItem('sq_reader_state'); }catch(e){ raw = null; }
+    if(!raw) return;
+    var sv = null;
+    try{ sv = JSON.parse(raw); }catch(e){ sv = null; }
+    if(!sv || !sv.l) return;
+    if(Date.now() - (Number(sv.at) || 0) > 20 * 60000){ try{ sessionStorage.removeItem('sq_reader_state'); }catch(e){} return; }
+    var gate = document.getElementById('gateOverlay');
+    if(gate && gate.classList.contains('show')) return;
+    var st = BY_ID[String(sv.l)];
+    if(!st) return;
+    try{ currentLessonId = st.id; }catch(e){}
+    var ps = st.chapter_paragraphs || [];
+    state = { kind:'read', story: st, i: Math.max(0, Math.min(ps.length - 1, Number(sv.i) || 0)), recs: 1 };
+    show();
+    if(sv.heard){ try{ finishRead(sv.heard); return; }catch(e){} }
+    renderReader();
+  }
+  setTimeout(restoreReader, 2800);
+
   window.SQ = {
-    stories: STORIES, openQuiz: openQuiz, openReader: openReader,
+    stories: STORIES, openQuiz: openQuiz, openReader: openReader, restore: restoreReader,
     currentStory: currentStory, displayScore: displayScore, close: close,
     quizPassed: quizPassed, sayAr: sayAr, syncBar: syncBar,
     storyLocks: applyStoryLocks, pushRow: pushRow,
