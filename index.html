@@ -2233,10 +2233,10 @@ function examRenderSpeak(q){
       <div class="mic-cap" id="examMicCap">دوس على الميك واقرأها بصوتك 👇</div>
     </div>
     <div id="examHeard" style="min-height:24px;margin:8px 0;font-weight:800;font-size:.9rem;line-height:1.8;text-align:center;"></div>
-    <button type="button" class="exam-option-btn" style="font-size:.8rem;opacity:.8;" onclick="examSpeakToMcq()">الميكروفون مش شغال؟ حوّلها لاختيار من متعدد</button>`;
+    `;
   currentExam.speakTries = 0;
 }
-function examSpeakToMcq(){
+function examSpeakToMcq(){ return; /* اتشال خلاص: سؤال التسجيل مايتحولش لاختيارات */
   if(!currentExam || currentExam.pendingAnswer !== undefined) return;
   examStopRec();
   const q = currentExam.questions[currentExam.index]; if(q.type !== 'speak') return;
@@ -2356,7 +2356,9 @@ function stopExamProctoring(){
 // بيتنادى لما الطالب يسرّح لتطبيق تاني أو يخرج من وضع ملء الشاشة، وبيرصد رجوعه تاني
 function checkExamAway(){
   if(!examMonitorActive || !currentExam || currentExam.disqualified || examMicGrace) return;
-  const isAway = document.hidden || (!document.fullscreenElement && !document.webkitFullscreenElement);
+  /* الخروج من ملء الشاشة لوحده مش مخالفة: المتصفح بيسقطها لوحده مع الميك أو الكيبورد.
+     اللي بيتحسب غياب حقيقي هو إنه يسيب الصفحة نفسها. */
+  const isAway = !!document.hidden;
   if(isAway){
     currentExam.awayFlag = true;
   } else if(currentExam.awayFlag){
@@ -4276,7 +4278,7 @@ function qgRenderQ(){
         <div class="mic-cap" id="qzMicCap">دوس على الميك واقرأها 👇</div>
       </div>
       <div class="qz-heard" id="qzHeard"></div>
-      <button class="qz-skip" onclick="qgSpeakToMcq('')">الميكروفون مش شغال؟ حوّلها لاختيار</button>`;
+      `;
   }
   ov.innerHTML = `<div class="qz-box">
     <div class="qz-head"><button class="qz-x" onclick="qgClose()"><i class="fa-solid fa-xmark"></i></button>
@@ -4339,7 +4341,7 @@ function qgListen(){
   qgStopRec();
   speakText(r.qs[r.i].text, null);
 }
-function qgSpeakToMcq(msg){
+function qgSpeakToMcq(msg){ return; /* اتشال خلاص: سؤال التسجيل مايتحولش لاختيارات */
   const r = QG.run; if(!r || r.locked) return;
   const q = r.qs[r.i]; if(!q || q.type !== 'speak') return;
   qgStopRec(); r.noMic = true;
@@ -9322,6 +9324,20 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       + '.alt-open:active{transform:scale(.98)}'
       + '.alt-row{display:flex;gap:8px;margin-top:8px}'
       + '.alt-row[hidden]{display:none!important}'
+      + '.rw-card{text-align:center;padding:24px 2px 0}'
+      + '.rw-para{direction:ltr;unicode-bidi:isolate;font-family:Poppins,Cairo,sans-serif;font-size:1.08rem;line-height:2.1;font-weight:900;margin:6px 0 10px}'
+      + '.rw{display:inline-block;margin:0 2px}'
+      + '.rw.ok{color:#1e8449}'
+      + '.rw.warn{color:#b8860b}'
+      + '.rw.no{color:#c0392b;text-decoration:underline wavy #c0392b;text-underline-offset:4px}'
+      + '.rw-score{font-size:1.5rem;font-weight:900;color:var(--primary,#8E3856);line-height:1.4}'
+      + '.rw-praise{font-size:.95rem;font-weight:900;color:#2E6B62;margin:4px 0 12px}'
+      + '.rw-hear{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:999px;border:none;cursor:pointer;'
+      + 'font-family:Cairo,sans-serif;font-weight:900;font-size:.9rem;color:#fff;background:linear-gradient(135deg,#4FA69A,#2E6B62);'
+      + 'box-shadow:0 8px 20px rgba(46,107,98,.28)}'
+      + '.rw-hear:active{transform:scale(.97)}'
+      + '.rw-tail{font-size:.82rem;font-weight:800;color:#8C7B8A;margin:12px 0 4px}'
+      + '.pron-card .rw-hear{margin-top:8px}'
       + '.pron-marks{direction:ltr;unicode-bidi:isolate;text-align:center;font-size:1.06rem;line-height:2;font-weight:900;margin:6px 0 4px;font-family:Poppins,Cairo,sans-serif}'
       + '.pron-marks .pm{margin:0 2px}'
       + '.pm.ok{color:#1e8449}'
@@ -9426,6 +9442,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     if(marks) html += marks;
     else if(target) html += '<div class="pron-sentence" dir="ltr">' + esc(target) + '</div>';
     if(heardTxt) html += '<div class="pron-heard">سمعتك: <b dir="ltr">' + esc(heardTxt) + '</b></div>';
+    html += '<div style="text-align:center;margin:6px 0 2px"><button type="button" class="rw-hear" onclick="try{window.__vtHear&&window.__vtHear()}catch(e){}">🔊 اسمع صوتك</button></div>';
     html += '<div class="pron-actions">';
     if(target) html += '<button type="button" class="pron-say" data-t="' + esc(target) + '" onclick="pronSay(this.getAttribute(\'data-t\'))">🔊 اسمعها تاني</button>';
     if(retry) html += '<button type="button" class="pron-say" onclick="' + retry + '">🎤 حاول تاني</button>';
@@ -14429,17 +14446,42 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     }catch(e){}
     return null;
   }
-  function finishRead(){
+  /* نتيجة الفقرة: كلمات ملوّنة + درجة تحت + زرار يسمع صوته جوه الكارت نفسه.
+     التقييم متسامح عن قصد: كلمة أو اتنين مش مضبوطة = 90، وأكتر = 80، وكل حاجة صح = 100. */
+  var PRAISE = ['إيه الجمال ده 👏','جامد جدًا والله 💪','كده بالظبط 🔥','تسلم إيدك، كلامك واضح ✨','برافو عليك 🌟'];
+  function paraScore(res){
+    var words = (res && res.words) || [], off = 0;
+    for(var i = 0; i < words.length; i++){ if(!words[i].ok) off++; }
+    if(!words.length) return { pct: 100, off: 0 };
+    return { pct: off === 0 ? 100 : (off <= 2 ? 90 : 80), off: off };
+  }
+  function colourPara(para, res){
+    var words = (res && res.words) || [];
+    if(!words.length) return '<span class="rw ok">' + esc(para) + '</span>';
+    /* بنلوّن كلمات النص الأصلي نفسه (بحروفه الكبيرة وعلاماته) لو العدد مطابق للمحاذاة */
+    var orig = String(para || '').split(/\s+/).filter(function(t){ return /[A-Za-z]/.test(t); });
+    function normTok(t){ return String(t || '').toLowerCase().replace(/[^a-z']/g, ''); }
+    var out = '', k = 0;
+    for(var i = 0; i < words.length; i++){
+      var w = words[i], disp = w.word;
+      for(var j = k; j < orig.length; j++){
+        if(normTok(orig[j]) === w.word){ disp = orig[j]; k = j + 1; break; }
+      }
+      var cls = w.ok ? 'ok' : ((!w.heard || w.saidOther) ? 'no' : 'warn');
+      out += '<span class="rw ' + cls + '">' + esc(disp) + '</span> ';
+    }
+    return out;
+  }
+  function finishRead(heard){
     var st = state.story;
+    var para = (st.chapter_paragraphs || [])[state.i] || '';
+    var res = null;
+    try{ if(window.PronScore && String(heard || '').trim()) res = PronScore.score(para, heard); }catch(e){ res = null; }
+    var sc = paraScore(res);
     markRead(st);
     var quizOk = quizPassed(st);
     var next = nextStoryAfter(st);
-    var head = quizOk
-      ? '<div class="sub">القراءة والتسجيل خلصوا ✅</div>'
-      : '<div class="sub">الفقرة دي اتقبلت ✅</div>';
-    var msg = quizOk
-      ? 'سجلت الفقرة بصوتك والخطوة محسوبة. القصة دي بقت كاملة — تقدر تكمّل اللي بعدها.'
-      : 'سجلت الفقرة بصوتك والخطوة محسوبة. فاضل اختبار القصة وهتكون خلصتها.';
+    var praise = PRAISE[Math.floor(Math.random() * PRAISE.length)];
     var btns = '';
     if(!quizOk){
       btns = '<button type="button" class="sq-btn" id="sqGoQuiz">🎯 اختبر نفسك</button>'
@@ -14450,12 +14492,20 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     } else {
       btns = '<button type="button" class="sq-btn ghost" id="sqAgain">اقرأ فقرة تانية</button>';
     }
+    var tail = quizOk ? 'القراءة والتسجيل خلصوا — القصة دي بقت كاملة ✅' : 'فاضل اختبار القصة وهتكون خلصتها 🎯';
     BOX.innerHTML =
       '<button type="button" class="sq-x" id="sqX">✕</button>' +
-      '<div class="sq-score"><div class="big">🎉</div>' + head +
-      '<div class="msg">' + msg + '</div>' +
-      '<div class="sq-foot">' + btns + '</div></div>';
+      '<div class="rw-card">' +
+        '<div class="rw-para" dir="ltr">' + colourPara(para, res) + '</div>' +
+        '<div class="rw-score" dir="ltr">' + sc.pct + ' / 100</div>' +
+        '<div class="rw-praise">' + praise + '</div>' +
+        '<button type="button" class="rw-hear" id="sqHear">🔊 اسمع صوتك</button>' +
+        '<div class="rw-tail">' + tail + '</div>' +
+        '<div class="sq-foot">' + btns + '</div>' +
+      '</div>';
     BOX.querySelector('#sqX').onclick = close;
+    var hb = BOX.querySelector('#sqHear');
+    if(hb) hb.onclick = function(){ try{ if(window.__vtHear) window.__vtHear(); else if(typeof showToast === 'function') showToast('مفيش تسجيل محفوظ للتشغيل'); }catch(e){} };
     var g = BOX.querySelector('#sqAgain'); if(g) g.onclick = function(){ state.i = 0; renderReader(); };
     var q = BOX.querySelector('#sqGoQuiz'); if(q) q.onclick = function(){ openQuiz(); };
     var nx = BOX.querySelector('#sqGoNext');
@@ -14498,6 +14548,21 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     var h = BOX.querySelector('#sqHeard'); if(h) h.textContent = '';
     MM.spoke = false;
     meterStart(); recStart();
+    /* الميك بيقف لوحده: سكات 1.3 ثانية بعد ما بدأ يتكلم = خلص كلامه، والنتيجة تظهر على طول */
+    if(TAKE.sil) clearInterval(TAKE.sil);
+    TAKE.sig = ''; TAKE.lastHeard = 0;
+    /* الميك بيقف لوحده لما يسكت: بنراقب الصوت المقاس والكلام اللي اتعرّف عليه،
+       وأي إشارة بتسكت 1.5 ثانية معناها إنه خلص كلامه والنتيجة تظهر على طول. */
+    TAKE.sil = setInterval(function(){
+      if(!TAKE.on){ clearInterval(TAKE.sil); TAKE.sil = 0; return; }
+      var el = Date.now() - (TAKE.at || 0);
+      var sig = String(REC_TEXT || '');
+      if(sig !== TAKE.sig){ TAKE.sig = sig; TAKE.lastHeard = Date.now(); }
+      if(el > 25000){ stopTake(true); return; }
+      if(sig.length > 2 && TAKE.lastHeard && (Date.now() - TAKE.lastHeard) > 1600){ stopTake(true); return; }
+      if(MM.spoke && MM.loudAt && (Date.now() - MM.loudAt) > 1500){ stopTake(true); return; }
+      if(el > 12000 && !MM.spoke && sig.length <= 2){ stopTake(true); return; }
+    }, 200);
   }
   function stopTake(judge){
     if(!TAKE.on) return;
@@ -14532,7 +14597,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     if(h) h.textContent = heard ? ('«' + heard + '»') : '';
     setTimeout(function(){
       if(!state) return;
-      if(state.kind === 'read') finishRead();
+      if(state.kind === 'read') finishRead(heard);
       else if(state.kind === 'quiz') creditSpeak();
     }, 650);
   }
@@ -15385,7 +15450,6 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     var url = '';
     try{ url = URL.createObjectURL(blob); }catch(e){}
     window.__lastTake = { url: url, seconds: secs, at: Date.now() };
-    showHearPill();
     upload(blob, mime.split(';')[0], secs, lastCtx);
   }
   function upload(blob, mime, secs, c){
@@ -15431,13 +15495,20 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     clearTimeout(TTL_TIMER);
     TTL_TIMER = setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); }, 25000);
   }
+  var PLAYER = null;
+  function playUrl(url){
+    if(!url) return;
+    try{ if(PLAYER){ PLAYER.pause(); PLAYER.currentTime = 0; PLAYER = null; } }catch(e){}
+    try{
+      PLAYER = new Audio(url);
+      PLAYER.play().catch(function(){ toast('مش قادر أشغّل التسجيل على الجهاز ده'); });
+    }catch(e){}
+  }
+  window.__vtPlay = playUrl;
   function hearSelf(){
     var t = window.__lastTake;
     if(!t || !t.url) return;
-    try{
-      var a = new Audio(t.url);
-      a.play().catch(function(){ toast('مش قادر أشغّل التسجيل على الجهاز ده'); });
-    }catch(e){}
+    playUrl(t.url);
   }
   window.__vtHear = hearSelf;
 
@@ -15457,24 +15528,55 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     var h = Math.round(d / 60); if(h < 24) return 'من ' + h + ' ساعة';
     return 'من ' + Math.round(h / 24) + ' يوم';
   }
+  function css(){
+    if(document.getElementById('vtCss')) return;
+    var st = document.createElement('style');
+    st.id = 'vtCss';
+    st.textContent = ''
+      + '#sqBox .vt-head{display:flex;align-items:center;gap:10px;margin:2px 0 14px}'
+      + '#sqBox .vt-ic{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;'
+      + 'background:linear-gradient(135deg,#4FA69A,#8E3856);color:#fff;flex:none;box-shadow:0 8px 18px rgba(142,56,86,.25)}'
+      + '#sqBox .vt-tt{flex:1;min-width:0;text-align:right}'
+      + '#sqBox .vt-tt b{display:block;font-size:1rem;font-weight:900;line-height:1.3}'
+      + '#sqBox .vt-tt small{display:block;font-size:.7rem;font-weight:800;color:#9c8f9f;margin-top:2px}'
+      + '#sqBox .vt-x{border:none;background:rgba(0,0,0,.05);width:34px;height:34px;border-radius:50%;cursor:pointer;color:#8C7B8A;font-size:.95rem}'
+      + '#sqBox .vt-card{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:18px;margin-bottom:9px;'
+      + 'background:#fff;border:1px solid rgba(142,56,86,.10);box-shadow:0 6px 16px rgba(60,40,60,.07)}'
+      + '#sqBox .vt-play{flex:none;width:46px;height:46px;border-radius:50%;border:none;cursor:pointer;color:#fff;font-size:1rem;'
+      + 'background:linear-gradient(135deg,#4FA69A,#2E6B62);box-shadow:0 6px 14px rgba(46,107,98,.3);display:flex;align-items:center;justify-content:center}'
+      + '#sqBox .vt-play:active{transform:scale(.94)}'
+      + '#sqBox .vt-play.on{background:linear-gradient(135deg,#C2577A,#8E3856);box-shadow:0 6px 14px rgba(142,56,86,.32)}'
+      + '#sqBox .vt-mid{flex:1;min-width:0}'
+      + '#sqBox .vt-l1{font-size:.86rem;font-weight:900;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+      + '#sqBox .vt-l1 span{direction:ltr;unicode-bidi:isolate;color:#8E3856;font-size:.76rem;font-weight:800;margin-inline-start:6px}'
+      + '#sqBox .vt-l2{font-size:.72rem;font-weight:800;color:#9c8f9f;margin-top:2px}'
+      + '#sqBox .vt-del{flex:none;border:none;background:#fdeef0;color:#b3243b;border-radius:12px;padding:9px 11px;'
+      + 'font-weight:900;font-family:Cairo,sans-serif;font-size:.72rem;cursor:pointer}'
+      + '#sqBox .vt-empty{text-align:center;padding:26px 10px;color:#9c8f9f;font-weight:800;font-size:.85rem;line-height:1.9}'
+      + '#sqBox .vt-empty em{display:block;font-size:2.2rem;font-style:normal;margin-bottom:8px}';
+    document.head.appendChild(st);
+  }
   function takeRow(t, admin){
-    var who = admin ? ('<b>' + esc(t.student_name || 'طالب') + '</b> <span style="direction:ltr">' + esc(t.student_code || '') + '</span>') : '';
-    var what = (t.lesson_id ? ('درس ' + t.lesson_id) : '') + (t.para_index ? (' · فقرة ' + t.para_index) : '');
-    return '<div class="vt-row" style="display:flex;gap:8px;align-items:center;padding:9px 10px;border-radius:14px;'
-      + 'background:rgba(0,0,0,.035);margin-bottom:8px">'
-      + '<button type="button" class="vt-play" data-url="' + esc(t.url || '') + '" style="flex:none;width:38px;height:38px;border-radius:50%;'
-      + 'border:none;background:#2E6B62;color:#fff;font-size:1rem;cursor:pointer">▶</button>'
-      + '<div style="flex:1;min-width:0;font-size:.8rem;font-weight:800;line-height:1.5">' + who
-      + '<div style="color:#7d7388;font-weight:700">' + esc(what) + (what ? ' · ' : '') + esc(when(t.created_at)) + '</div></div>'
-      + (admin ? '<button type="button" class="vt-del" data-id="' + esc(t.id || '') + '" style="flex:none;border:none;background:#fee2e2;color:#b91c1c;'
-          + 'border-radius:10px;padding:8px 10px;font-weight:900;font-family:Cairo,sans-serif;cursor:pointer">حذف</button>' : '')
+    var who = admin ? ('<b>' + esc(t.student_name || 'طالب') + '</b><span>' + esc(t.student_code || '') + '</span>') : '';
+    var what = (t.lesson_id ? ('درس ' + t.lesson_id) : 'تسجيل') + (t.para_index ? (' · فقرة ' + t.para_index) : '');
+    var secs = t.seconds ? (' · ' + Math.round(t.seconds) + ' ثانية') : '';
+    return '<div class="vt-card">'
+      + '<button type="button" class="vt-play" data-url="' + esc(t.url || '') + '" aria-label="تشغيل">▶</button>'
+      + '<div class="vt-mid"><div class="vt-l1">' + (who || esc(what)) + '</div>'
+      + '<div class="vt-l2">' + (who ? esc(what) + ' · ' : '') + esc(when(t.created_at)) + esc(secs) + '</div></div>'
+      + (admin ? '<button type="button" class="vt-del" data-id="' + esc(t.id || '') + '">حذف</button>' : '')
       + '</div>';
   }
   function bindRows(box, admin){
     Array.prototype.forEach.call(box.querySelectorAll('.vt-play'), function(b){
       b.onclick = function(){
         var u = b.getAttribute('data-url'); if(!u) return;
-        try{ new Audio(u).play().catch(function(){ toast('اللينك انتهى، حدّث القائمة'); }); }catch(e){}
+        Array.prototype.forEach.call(box.querySelectorAll('.vt-play.on'), function(x){ x.classList.remove('on'); });
+        b.classList.add('on');
+        var a = window.__vtPlay ? null : null;
+        try{
+          if(window.__vtPlay) window.__vtPlay(u);
+        }catch(e){}
       };
     });
     if(!admin) return;
@@ -15488,39 +15590,46 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       };
     });
   }
+  function head(title, sub){
+    return '<div class="vt-head"><div class="vt-ic">🎧</div><div class="vt-tt"><b>' + esc(title) + '</b>'
+      + '<small>' + esc(sub) + '</small></div><button type="button" class="vt-x" id="vtX">✕</button></div>';
+  }
   function openMine(){
+    css();
     var b = modal(); if(!b) return;
     var code = myCode();
-    b.innerHTML = '<h3>🎧 تسجيلاتي <button class="sq-x" id="vtX">✕</button></h3>'
-      + '<div id="vtList" style="font-size:.85rem;color:#7d7388;font-weight:800">بجيب تسجيلاتك…</div>';
+    b.innerHTML = head('تسجيلاتي', 'اسمع صوتك زي ما سجلته') + '<div id="vtList"></div>';
     b.querySelector('#vtX').onclick = closeModal;
-    if(!code){ b.querySelector('#vtList').textContent = 'سجّل دخولك الأول عشان تسجّل صوتك.'; return; }
+    if(!code){ b.querySelector('#vtList').innerHTML = '<div class="vt-empty"><em>🎙️</em>سجّل دخولك الأول عشان تقدر تسجّل صوتك.</div>'; return; }
+    b.querySelector('#vtList').innerHTML = '<div class="vt-empty"><em>⏳</em>بجيب تسجيلاتك…</div>';
     callFn({ action:'mine', code: code }).then(function(res){
       var list = (res && res.takes) || [];
       var box = b.querySelector('#vtList');
       if(!box) return;
       box.innerHTML = list.length ? list.map(function(t){ return takeRow(t, false); }).join('')
-        : 'لسه مفيش تسجيلات. سجّل فقرة من القصة وهتلاقيها هنا.';
+        : '<div class="vt-empty"><em>🌱</em>لسه مفيش تسجيلات.<br>سجّل فقرة من القصة وهتلاقيها هنا على طول.</div>';
       bindRows(box, false);
     }).catch(function(){
       var box = b.querySelector('#vtList');
-      if(box) box.innerHTML = 'التسجيلات على السيرفر لسه مش مظبوطة. تسجيلك الأخير تقدر تسمعه من الزرار اللي تحت.';
+      if(box) box.innerHTML = '<div class="vt-empty"><em>🎧</em>التسجيلات على السيرفر لسه مش مظبوطة.<br>آخر تسجيل لسه تقدر تسمعه من كارت النتيجة.</div>';
     });
   }
   function openAll(){
+    css();
     var b = modal(); if(!b) return;
-    b.innerHTML = '<h3>🎧 تسجيلات الطلبة <button class="sq-x" id="vtX">✕</button></h3>'
-      + '<div id="vtList" style="font-size:.85rem;color:#7d7388;font-weight:800">بجيب التسجيلات…</div>';
+    b.innerHTML = head('تسجيلات الطلبة', 'كل اللي الطلبة سجلوه') + '<div id="vtList"></div>';
     b.querySelector('#vtX').onclick = closeModal;
+    b.querySelector('#vtList').innerHTML = '<div class="vt-empty"><em>⏳</em>بجيب التسجيلات…</div>';
     callFn({ action:'all', pass: (appSettings && appSettings.admin_password) || '' }).then(function(res){
       var list = (res && res.takes) || [];
       var box = b.querySelector('#vtList');
       if(!box) return;
-      box.innerHTML = list.length ? list.map(function(t){ return takeRow(t, true); }).join('') : 'لسه مفيش تسجيلات من الطلبة.';
+      box.innerHTML = list.length ? list.map(function(t){ return takeRow(t, true); }).join('')
+        : '<div class="vt-empty"><em>🌙</em>لسه مفيش تسجيلات من الطلبة.</div>';
       bindRows(box, true);
     }).catch(function(){
       var box = b.querySelector('#vtList');
-      if(box) box.innerHTML = 'الدالة voice-takes لسه مش منشورة على Supabase، فمفيش قائمة تجيبها دلوقتي.';
+      if(box) box.innerHTML = '<div class="vt-empty"><em>⚙️</em>الدالة voice-takes لسه مش منشورة على Supabase،<br>فمفيش قائمة تجيبها دلوقتي.</div>';
     });
   }
 
