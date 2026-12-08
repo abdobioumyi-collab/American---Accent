@@ -2228,7 +2228,7 @@ function examRenderSpeak(q){
     + (q.ar ? '<div style="font-size:.82rem;font-weight:700;opacity:.6;margin-top:8px;line-height:1.7">' + escapeHtml(q.ar) + '</div>' : '');
   const wrap = document.getElementById('examOptionsWrap');
   wrap.innerHTML = `<div class="mic-wrap">
-      <button type="button" class="mic-btn" id="examMicBtn" onclick="examRecord()" aria-label="دوس واقرأها بصوتك"><i class="fa-solid fa-microphone"></i></button>
+      <button type="button" class="mic-btn" id="examMicBtn" onclick="accSpeakExam()" aria-label="دوس واقرأها بصوتك"><i class="fa-solid fa-microphone"></i></button>
       <div class="mic-bars" id="examMicBars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="mic-cap" id="examMicCap">دوس على الميك واقرأها بصوتك 👇</div>
     </div>
@@ -2534,8 +2534,10 @@ async function finishExam(){
   stopExamProctoring();
   document.getElementById('examRunOverlay').classList.remove('show');
   const total = currentExam.questions.length;
+  const ungraded = currentExam.ungraded || 0;
+  const graded = Math.max(0, total - ungraded);
   const score = currentExam.score;
-  const percentage = Math.round((score / total) * 1000) / 10;
+  const percentage = graded ? Math.round((score / graded) * 1000) / 10 : 0;
   const level = currentExam.level;
   const names = {1:'الأول', 2:'الثاني', 3:'الثالث'};
 
@@ -2553,11 +2555,11 @@ async function finishExam(){
       student_code: studentCode,
       student_name: studentName || '',
       cert_name: (currentExam && currentExam.certName) || '',
-      level, score, total, percentage
+      level, score, total: graded, percentage
     });
   }catch(e){ console.error(e); }
   const examPts = (passed && firstPass) ? ptsCfg().levelExam : 0;
-  const tier = examGradeTier(score, total);
+  const tier = examGradeTier(score, graded);
   const tierLabels = { excellent: '🌟 ممتاز (Excellent)', verygood: '👍 جيد جدًا (Very Good)' };
   const tierLine = tier ? tierLabels[tier] : '📞 تواصل مع المستر لإعادة الامتحان';
 
@@ -2567,11 +2569,12 @@ async function finishExam(){
     <div class="exam-report-row"><span>الاسم:</span><b>${studentName || '—'}</b></div>
     <div class="exam-report-row"><span>الرقم:</span><b>${studentCode}</b></div>
     <div class="exam-report-row"><span>المستوى:</span><b>${names[level] || level}</b></div>
-    <div class="exam-report-row"><span>النتيجة:</span><b>${score} من ${total}</b></div>
+    <div class="exam-report-row"><span>النتيجة:</span><b>${score} من ${graded}</b></div>
     <div class="exam-report-row"><span>النسبة:</span><b>${percentage}%</b></div>
+    ${ungraded ? `<div class="exam-report-row"><span>أسئلة لم يتم تقييمها:</span><b>${ungraded} — مش محسوبة لك ولا عليك</b></div>` : ''}
     <div class="exam-report-row"><span>التقدير:</span><b>${tierLine}</b></div>
     ${examPts ? `<div class="exam-report-row"><span>نقاط لوحة الشرف:</span><b>🏅 +${examPts} نقطة</b></div>` : ''}`;
-  currentExam.lastResult = { score, total, percentage, level, passed, tier, certName: currentExam.certName };
+  currentExam.lastResult = { score, total: graded, ungraded, percentage, level, passed, tier, certName: currentExam.certName };
   document.getElementById('examCertBtn').style.display = tier ? 'block' : 'none';
   document.getElementById('examResultOverlay').classList.add('show');
 }
@@ -2584,9 +2587,9 @@ function closeExamResultOverlay(){
 // إرسال تقرير النتيجة لمستر عبد الرحمن مباشرة على واتساب بعد ما الطالب يخلص الامتحان
 function sendExamResultToTeacher(){
   if(!currentExam || !currentExam.lastResult){ return; }
-  const { score, total, percentage, level, passed } = currentExam.lastResult;
+  const { score, total, percentage, level, passed, ungraded } = currentExam.lastResult;
   const names = {1:'الأول', 2:'الثاني', 3:'الثالث'};
-  const msg = `مرحبًا مستر عبد الرحمن 🌟\nده تقرير نتيجة اختباري:\nالاسم: ${studentName || '—'}\nالرقم: ${studentCode || '—'}\nالمستوى: ${names[level] || level}\nالنتيجة: ${score} من ${total} (${percentage}%)\nالحالة: ${passed ? 'ناجح ✅' : 'محتاج إعادة 💪'}`;
+  const msg = `مرحبًا مستر عبد الرحمن 🌟\nده تقرير نتيجة اختباري:\nالاسم: ${studentName || '—'}\nالرقم: ${studentCode || '—'}\nالمستوى: ${names[level] || level}\nالنتيجة: ${score} من ${total} (${percentage}%)\nالحالة: ${passed ? 'ناجح ✅' : 'محتاج إعادة 💪'}${ungraded ? `\nأسئلة لم يتم تقييمها: ${ungraded}` : ''}`;
 
   let waUrl = null;
   if(appSettings && appSettings.whatsapp_url){
@@ -4274,7 +4277,7 @@ function qgRenderQ(){
       <div class="qz-prompt" dir="ltr">${escapeHtml(q.text)}</div>
       ${q.ar ? `<div class="qz-sub" dir="rtl" style="font-size:.8rem;opacity:.7;margin-top:-4px">${escapeHtml(q.ar)}</div>` : ''}
       <div class="mic-wrap">
-        <button type="button" class="mic-btn" id="qzMic" onclick="qgRecord()" aria-label="دوس واقرأها"><i class="fa-solid fa-microphone"></i></button>
+        <button type="button" class="mic-btn" id="qzMic" onclick="accSpeakQuiz()" aria-label="دوس واقرأها"><i class="fa-solid fa-microphone"></i></button>
         <div class="mic-bars" id="qzMicBars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <div class="mic-cap" id="qzMicCap">دوس على الميك واقرأها 👇</div>
       </div>
@@ -14920,12 +14923,14 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   }
   /* ===== دوس على أي كلمة تسمع نطقها ===== */
   /* النطق من ملفات الصوت بتاعتنا بس. لو الكلمة ملهاش ملف، مفيش صوت موبايل بدالها. */
-  var MISSED = {}, missTold = 0;
+  /* الكلمة اللي ملهاش مقطع: مفيش صوت ومفيش أي رسالة.
+     التنبيه كان بيوصل للطالب إن حاجة بايظة، والسكوت أنضف. بنسجّل بس للدياجنوستيك. */
+  var MISSED = {};
   function missWord(w){
     var k = String(w == null ? '' : w).toLowerCase();
-    if(!k || MISSED[k]) return;
+    if(!k) return;
     MISSED[k] = 1;
-    if(missTold < 3){ missTold++; try{ if(typeof showToast === 'function') showToast('🔇 «' + k + '» ملهاش مقطع صوت'); }catch(e){} }
+    try{ window.__missCount = Object.keys(MISSED).length; }catch(e){}
   }
   function sayWord(w, el){
     try{
@@ -14972,6 +14977,113 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     }
     return out;
   }
+
+  /* ===== محرك واحد للقراءة في كل مكان =====
+     نفس التسجيل (voice-takes)، نفس دالة stt، نفس الحكم (SqJudge)، ونفس كارت القراءة.
+     أي شاشة فيها «اقرا بصوتك» بتستخدم الدوال دي، مفيش مُقيّم تاني. */
+  var ASK = { on:false, where:'', cb:null, at:0, busy:false };
+  function askEls(where){
+    if(where === 'exam') return { btn: document.getElementById('examMicBtn'), cap: document.getElementById('examMicCap'), out: document.getElementById('examHeard') };
+    if(where === 'story') return { btn: BOX ? BOX.querySelector('#sqMic') : null, cap: BOX ? BOX.querySelector('#sqCap') : null, out: BOX ? BOX.querySelector('#sqHeard') : null };
+    return { btn: document.getElementById('qzMic'), cap: document.getElementById('qzMicCap'), out: document.getElementById('qzHeard') };
+  }
+  function accCard(o){
+    o = o || {};
+    var jd = o.jd || { pct: 0, words: [], spoken: false };
+    var btns = (o.buttons || []).map(function(b, i){
+      return '<button type="button" class="sq-btn' + (b.ghost ? ' ghost' : '') + '" data-acc="' + i + '"' +
+             (b.primary ? ' style="font-size:1.02rem;padding:15px 18px"' : '') + '>' + esc(b.label) + '</button>';
+    }).join('');
+    return '<div class="rw-card" style="animation:ac-pop .45s ease;margin-top:10px">' +
+      (o.emoji ? '<div style="text-align:center;font-size:2.4rem;line-height:1;margin:2px 0 6px">' + o.emoji + '</div>' : '') +
+      (o.head ? '<div style="text-align:center;font-weight:900;font-size:1rem;color:#1E6B49;margin:0 0 8px">' + esc(o.head) + '</div>' : '') +
+      (o.sub ? '<div style="text-align:center;font-size:.8rem;font-weight:800;color:#8C7B8A;margin:0 0 10px;line-height:1.7">' + o.sub + '</div>' : '') +
+      '<div class="rw-para" dir="ltr">' + colourPara(String(o.para || ''), jd, jd.pct < 70) + '</div>' +
+      '<div class="rw-score" dir="ltr"' + (jd.pct < 70 ? ' style="color:#8C7B8A"' : '') + '>' + jd.pct + ' / 100</div>' +
+      '<div class="rw-praise">' + praiseFor(jd.pct) + '</div>' +
+      '<div class="rw-tail">دوس على أي كلمة تسمع نطقها 👆</div>' +
+      (btns ? '<div class="sq-foot">' + btns + '</div>' : '') +
+    '</div>';
+  }
+  function accBind(root, buttons){
+    if(!root) return;
+    var bs = root.querySelectorAll('[data-acc]');
+    for(var i = 0; i < bs.length; i++){
+      (function(b){
+        b.onclick = function(){
+          var k = Number(b.getAttribute('data-acc'));
+          var f = buttons && buttons[k] && buttons[k].fn;
+          if(typeof f === 'function') f();
+        };
+      })(bs[i]);
+    }
+  }
+  function askStart(where, cb){
+    if(ASK.on){ askStop(); return; }
+    if(ASK.busy) return;
+    var e = askEls(where);
+    ASK.on = true; ASK.where = where; ASK.cb = cb; ASK.at = Date.now();
+    try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(x){}
+    if(e.btn) e.btn.classList.add('rec');
+    if(e.cap){ e.cap.textContent = 'بسمعك... اتكلم'; e.cap.className = 'mic-cap'; }
+    if(e.out) e.out.innerHTML = '';
+    try{ sttWarm(); }catch(x){}
+    var md = navigator.mediaDevices;
+    if(!md || !md.getUserMedia){
+      ASK.on = false;
+      if(e.cap){ e.cap.textContent = 'الميكروفون مش متاح هنا 🎤'; e.cap.className = 'mic-cap bad'; }
+      return;
+    }
+    md.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}}).catch(function(){
+      ASK.on = false;
+      if(e.cap){ e.cap.textContent = 'الميكروفون مش متاح — اسمح للميكروفون 🎤'; e.cap.className = 'mic-cap bad'; }
+    });
+  }
+  function askStop(){
+    if(!ASK.on) return;
+    ASK.on = false;
+    var e = askEls(ASK.where);
+    if(e.btn) e.btn.classList.remove('rec');
+    var at = ASK.at, cb = ASK.cb;
+    ASK.cb = null;
+    try{ if(window.__vtStopTake) window.__vtStopTake(); }catch(x){}
+    if(e.cap){ e.cap.className = 'mic-cap wait'; e.cap.innerHTML = 'جاري تجهيز صوتك<span class="dt">.</span><span class="dt">.</span><span class="dt">.</span>'; }
+    ASK.busy = true;
+    var tries = 0;
+    (function waitBlob(){
+      var t = window.__lastTake;
+      if(!t || !t.blob || !t.blob.size || (t.at || 0) < at - 50){
+        if(++tries < 20){ setTimeout(waitBlob, 150); return; }
+        ASK.busy = false;
+        if(e.cap){ e.cap.textContent = 'مسمعتش حاجة — جرّب تاني 🎤'; e.cap.className = 'mic-cap bad'; }
+        if(cb) cb('', 'noblob');
+        return;
+      }
+      sttTranscribe(t.blob, function(txt){
+        ASK.busy = false;
+        if(e.cap){
+          if(txt){ e.cap.textContent = 'سمعتك! تمام 👏'; e.cap.className = 'mic-cap ok'; }
+          else { e.cap.textContent = (STT_STATE === 'timeout') ? 'السيرفر اتأخر — جرّب تاني 🙏' : 'مقدرتش أسمع كلام واضح — جرّب تاني'; e.cap.className = 'mic-cap bad'; }
+        }
+        if(cb) cb(txt || '', STT_STATE);
+      });
+    })();
+  }
+  window.AccSpeak = {
+    toggle: function(where, cb){ if(ASK.on) askStop(); else askStart(where, cb); },
+    isOn: function(){ return ASK.on; },
+    card: accCard,
+    bind: accBind,
+    judge: judgeRead
+  };
+  /* دوس على أي كلمة في كارت التقييم بره القارئ = تسمع نطقها من ملفاتنا */
+  document.addEventListener('click', function(e){
+    var el = e.target && e.target.closest ? e.target.closest('#qzHeard .sw, #examHeard .sw') : null;
+    if(!el) return;
+    e.preventDefault(); e.stopPropagation();
+    try{ sayWord(el.getAttribute('data-w') || el.textContent, el); }catch(x){}
+  }, true);
+
   function finishRead(heard){
     var st = state.story;
     var para = (st.chapter_paragraphs || [])[state.i] || '';
@@ -15115,6 +15227,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
           if(c){ c.className = 'mic-cap wait'; c.innerHTML = 'جاري تجهيز صوتك<span class="dt">.</span><span class="dt">.</span><span class="dt">.</span>'; }
           sttTranscribe(blob, function(txt){
             if(txt && state && state.kind === 'read'){ try{ finishRead(txt); return; }catch(e){} }
+            if(txt && state && state.kind === 'quiz'){ try{ creditSpeak(txt); return; }catch(e){} }
             if(c){
               c.textContent = (STT_STATE === 'timeout')
                 ? 'السيرفر اتأخر — جرّب تاني 🙏'
@@ -15134,7 +15247,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     setTimeout(function(){
       if(!state) return;
       if(state.kind === 'read') finishRead(heard);
-      else if(state.kind === 'quiz') creditSpeak();
+      else if(state.kind === 'quiz') creditSpeak(heard);
     }, 650);
   }
 
@@ -15223,14 +15336,93 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       BOX.querySelector('#sqNextQ').onclick = function(){ state.i++; if(state.i >= state.qs.length) renderEnd(); else renderQ(); };
     }
   }
-  function creditSpeak(){
+  /* ===== درس/اختبار: نفس المحرك ونفس الكارت ===== */
+  window.accSpeakQuiz = function(){
+    var r = QG.run; if(!r) return;
+    var q = r.qs[r.i]; if(!q || q.type !== 'speak') return;
+    var out = document.getElementById('qzHeard');
+    window.AccSpeak.toggle('quiz', function(txt){
+      var jd = judgeRead(String(q.text || ''), txt);
+      var pass = !!jd.spoken && jd.pct >= 60;
+      var btns = [];
+      if(pass){
+        r.locked = true; r.score++;
+        btns.push({ label: (r.i >= r.qs.length - 1) ? 'شوف النتيجة 🏁' : 'التالي ⬅️', primary:true, fn:function(){ qgNext(); } });
+      } else {
+        btns.push({ label:'🎤 جرّب تاني', primary:true, fn:function(){ window.accSpeakQuiz(); } });
+      }
+      if(out){ out.innerHTML = accCard({ para:String(q.text || ''), jd:jd, head: pass ? 'نطقك تمام 👏' : 'قريب، ركّز على الكلمات المعلّمة', buttons: btns }); accBind(out, btns); }
+      if(pass){ var fb = document.getElementById('qzFb'); if(fb){ fb.className = 'qz-fb ok'; fb.innerHTML = '✅ تمام!'; } }
+    });
+  };
+  /* الامتحان: التقييم من السيرفر بس (مفيش تعرّف المتصفح في أي درجة)،
+     ومفيش سؤال بيعطّل الطالب: لو السيرفر فشل مرتين على نفس السؤال بيتعلّم «لم يتم التقييم»
+     وبيعدّي، والسؤال ما بيتحسبش لا له ولا عليه. */
+  window.accSpeakExam = function(){
+    var ex = currentExam; if(!ex) return;
+    var q = ex.questions[ex.index]; if(!q || q.type !== 'speak') return;
+    var out = document.getElementById('examHeard');
+    var ungarded = function(){
+      var html = '<div class="rw-card" style="animation:ac-pop .45s ease;margin-top:10px">' +
+        '<div style="text-align:center;font-size:2.2rem;line-height:1;margin:2px 0 6px">🕓</div>' +
+        '<div style="text-align:center;font-weight:900;font-size:1rem;color:#8C7B8A;margin:0 0 8px">لم يتم التقييم</div>' +
+        '<div class="rw-para" dir="ltr" style="color:#8C7B8A">' + esc(String(q.text || '')) + '</div>' +
+        '<div style="text-align:center;font-size:.82rem;font-weight:800;color:#8C7B8A;line-height:1.8;margin-top:8px">' +
+          'السيرفر ما قدرش يقيّم السؤال ده، فمش محسوب لك ولا عليك.<br>كمّل عادي، والنتيجة هتوضّح كام سؤال ما اتقيّمش.' +
+        '</div>' +
+      '</div>';
+      if(out) out.innerHTML = html;
+      var btn = document.getElementById('examMicBtn');
+      if(btn){ btn.classList.remove('correct-answer','wrong-answer'); btn.disabled = true; }
+      var nx = document.getElementById('examNextBtn');
+      if(nx) nx.disabled = false;
+    };
+    window.AccSpeak.toggle('exam', function(txt){
+      if(ex.srvFailAt !== ex.index){ ex.srvFail = 0; ex.srvFailAt = ex.index; }
+      if(!txt){
+        ex.srvFail = (ex.srvFail || 0) + 1;
+        if(ex.srvFail >= 2){
+          ex.pendingAnswer = 'speak_ungraded';
+          ex.ungraded = (ex.ungraded || 0) + 1;
+          ungarded();
+          return;
+        }
+        if(out) out.innerHTML = '<div style="font-weight:800;color:#8E3856;font-size:.86rem;line-height:1.8">مقدرتش أسمع جملة أقيّمها — دوس على الميك وجرّب تاني 🎤<br><span style="color:#8C7B8A;font-size:.8rem">لو السيرفر واقع تاني، السؤال هيتعلّم «لم يتم التقييم» وتكمّل عادي.</span></div>';
+        var b2 = document.getElementById('examMicBtn'); if(b2) b2.disabled = false;
+        return;
+      }
+      ex.srvFail = 0;
+      var jd = judgeRead(String(q.text || ''), txt);
+      var th = (typeof SPEAK_PASS === 'number') ? SPEAK_PASS : 0.6;
+      var pass = !!jd.spoken && (jd.pct / 100) >= th;
+      if(pass) ex.pendingAnswer = 'speak_ok';
+      else if(ex.pendingAnswer === undefined){ ex.speakTries = (ex.speakTries || 0) + 1; if(ex.speakTries >= 2) ex.pendingAnswer = 'speak_bad'; }
+      var btn = document.getElementById('examMicBtn');
+      if(btn){ btn.classList.remove('correct-answer','wrong-answer'); btn.classList.add(pass ? 'correct-answer' : 'wrong-answer'); btn.disabled = false; }
+      var nx = document.getElementById('examNextBtn');
+      if(nx && (pass || ex.pendingAnswer === 'speak_bad')) nx.disabled = false;
+      if(out) out.innerHTML = accCard({ para:String(q.text || ''), jd:jd, head: pass ? 'نطقك تمام 👏' : 'قريب، ركّز على الكلمات المعلّمة', buttons: [] });
+    });
+  };
+  function creditSpeak(heard){
     if(!state || state.answered) return;
     state.answered = true;
-    state.score++;
     state.done = (state.done || 0) + 1;
+    var q = state.qs[state.i] || {};
+    var tgt = String(q.sentence_en || q.text || q.prompt || '');
+    var jd = judgeRead(tgt, heard || '');
+    var pass = !!jd.spoken && jd.pct >= 60;
+    if(pass) state.score++;
     var fb = BOX.querySelector('#sqFb');
-    if(fb){ fb.className = 'sq-fb ok'; fb.textContent = '✅ سمعتك، تمام'; }
+    if(fb){ fb.className = 'sq-fb ' + (pass ? 'ok' : 'no'); fb.textContent = pass ? '✅ سمعتك، تمام' : 'سمعتك — بصّ على الكلمات المعلّمة 👇'; }
     var nx = BOX.querySelector('#sqNextQ'); if(nx) nx.disabled = false;
+    var host = BOX.querySelector('#sqHeard');
+    if(host && tgt){
+      var btns = [];
+      if(!pass) btns.push({ label:'🎤 جرّب تاني', primary:true, fn:function(){ state.answered = false; state.done = Math.max(0, (state.done || 1) - 1); if(state.score > 0 && pass) state.score--; renderQ(); } });
+      host.innerHTML = accCard({ para: tgt, jd: jd, head: pass ? 'نطقك تمام 👏' : 'قريب، ركّز على الكلمات المعلّمة', buttons: btns });
+      accBind(host, btns);
+    }
   }
   function answerMcq(picked){
     if(state.answered) return;
