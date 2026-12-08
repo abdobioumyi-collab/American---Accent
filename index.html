@@ -10024,9 +10024,10 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 .sq-btn.ghost{background:#fff;color:var(--primary-deep,#8E3856);border:1.5px solid var(--primary,#C2577A);box-shadow:none}
 .sq-btn.teal{background:linear-gradient(135deg,var(--teal,#4FA69A),var(--teal-deep,#2E6B62));box-shadow:0 10px 20px rgba(79,166,154,.28)}
 .sq-btn:disabled{opacity:.45;cursor:default;box-shadow:none}
+.sq-btn.locked{opacity:.6;filter:grayscale(.35);border-style:dashed}
 
 .sq-ov{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;
-  background:rgba(30,20,28,.55);backdrop-filter:blur(4px);padding:14px}
+  background:rgba(30,20,28,.62);padding:14px}
 .sq-ov.show{display:flex}
 .sq-box{width:100%;max-width:620px;max-height:92vh;overflow:auto;background:var(--card,#fff);
   border-radius:26px;box-shadow:0 26px 60px rgba(20,10,18,.35);padding:18px 18px 22px;position:relative;
@@ -13763,10 +13764,15 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     return null;
   }
 
-  function displayScore(real, total){
-    var pass = Math.ceil(total * PASS_RATIO);
-    if(real >= pass) return { pass:true, shown:total, total:total };
-    return { pass:false, shown:Math.max(real, Math.round(total * 0.8)), total:total };
+  /* التقييم اللي بيتعرض للطالب ميكونش غير 100 أو 90 أو 80: 10/10 = 100%، 9 = 90%،
+     وأي حاجة أقل بتتعرض 80% — ما ينفعش يشوف رقم أقل من كده أبداً.
+     ولو ما جاوبش/سجّل ولا حاجة: مفيش تقييم خالص، مش تقييم واطي. */
+  function displayScore(real, total, answered){
+    var n = Math.max(0, Math.min(total, Number(real) || 0));
+    var did = (answered == null) ? n : (Number(answered) || 0);
+    var shown = n >= total ? total : (n >= Math.round(total * 0.9) ? Math.round(total * 0.9) : Math.round(total * 0.8));
+    if(!did) return { pass:false, shown:null, total:total, pct:null };
+    return { pass:n >= total, shown:shown, total:total, pct:Math.round(shown / total * 100) };
   }
 
   var UA = navigator.userAgent || '';
@@ -13966,29 +13972,57 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 
   /* ================= toolbar inside the story lesson ================= */
   function readDone(st){ try{ return localStorage.getItem('sq_read_' + st.id) === '1'; }catch(e){ return false; } }
+  /* القراءة والتسجيل مقفولين لحد ما يعدّي الاختبار 10 من 10 (مش 6 من 10) */
+  function quizPassed(st){ try{ return localStorage.getItem('sq_pass_' + st.id) === '1'; }catch(e){ return false; } }
+  function markQuizPass(st){ try{ localStorage.setItem('sq_pass_' + st.id, '1'); }catch(e){} try{ syncBar(st); }catch(e){} }
+  /* القصة ما تتعلّمش «خلصت» غير لما يسجّل فعلاً: التنقل بالأسهم مش تسجيل */
   function markRead(st){
+    if(!state || !(state.recs > 0)) return;
     try{ localStorage.setItem('sq_read_' + st.id, '1'); }catch(e){}
-    var t = document.querySelector('#sqBar .sq-bar-t span');
-    if(t && t.textContent.indexOf('خلصت') < 0) t.textContent = t.textContent + ' · خلصت القراءة ✅';
+    try{ syncBar(st); }catch(e){}
   }
+  /* الشريط آخر القصة بالظبط: تحت آخر كارت، مش فوقهم. وبيتشال أول ما يخرج من القصة،
+     عشان زرار الاختبار ما يفضلش معلّق فوق قسم تاني */
   function injectBar(){
     var host = document.getElementById('wordsContainer');
     var st = currentStory();
-    if(!host || !st || document.getElementById('sqBar')) return;
+    var old = document.getElementById('sqBar');
+    if(state && state.story && (!st || String(st.id) !== String(state.story.id))){ try{ close(); }catch(e){} }
+    if(!host || !st){ if(old && old.parentNode) old.parentNode.removeChild(old); return; }
+    if(old && old.getAttribute('data-story') === String(st.id)){ syncBar(st); return; }
+    if(old && old.parentNode) old.parentNode.removeChild(old);
     var bar = document.createElement('div');
     bar.className = 'sq-bar';
     bar.id = 'sqBar';
+    bar.setAttribute('data-story', String(st.id));
     bar.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;'
-      + 'width:100%;box-sizing:border-box;height:auto;min-height:0;overflow:visible;margin:0 0 16px;padding:14px 16px;';
+      + 'width:100%;box-sizing:border-box;height:auto;min-height:0;overflow:visible;margin:20px 0 6px;padding:14px 16px;';
 
     bar.innerHTML =
-      '<div class="sq-bar-t"><b>' + esc(st.title_en) + '</b><span>' + esc(st.title_ar) +
-        (readDone(st) ? ' · خلصت القراءة ✅' : '') + '</span></div>' +
+      '<div class="sq-bar-t"><b>' + esc(st.title_en) + '</b><span>' + esc(st.title_ar) + '</span></div>' +
       '<button type="button" class="sq-btn ghost" id="sqReadBtn">🎙️ اقرأ الفصل بصوتك</button>' +
       '<button type="button" class="sq-btn" id="sqQuizBtn">🎯 اختبر نفسك</button>';
-    host.parentNode.insertBefore(bar, host);
+    host.parentNode.insertBefore(bar, host.nextSibling);
     bar.querySelector('#sqReadBtn').onclick = function(){ openReader(); };
     bar.querySelector('#sqQuizBtn').onclick = function(){ openQuiz(); };
+    syncBar(st);
+  }
+  function syncBar(st){
+    var bar = document.getElementById('sqBar');
+    if(!bar || !st) return;
+    var t = bar.querySelector('.sq-bar-t span');
+    if(t){
+      var txt = esc(st.title_ar) + (readDone(st) ? ' · خلصت القراءة ✅' : '');
+      if(t.innerHTML !== txt) t.innerHTML = txt;
+    }
+    var rb = bar.querySelector('#sqReadBtn');
+    if(rb){
+      var ok = quizPassed(st);
+      if(ok === rb.classList.contains('locked')) rb.classList.toggle('locked', !ok);
+      var lbl = (ok ? '🎙️ ' : '🔒 ') + 'اقرأ الفصل بصوتك';
+      if(rb.innerHTML !== lbl) rb.innerHTML = lbl;
+      rb.title = ok ? '' : 'انجح في الاختبار 10/10 الأول';
+    }
   }
   var _rwg = window.renderWordsGrid;
   if(typeof _rwg === 'function'){
@@ -14003,8 +14037,14 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   var TAKE = { on:false };
   function openReader(){
     var st = currentStory(); if(!st) return;
-    state = { kind:'read', story:st, i:0 };
+    if(!quizPassed(st)){
+      try{ if(typeof showToast === 'function') showToast('🔒 الاختبار الأول: لازم 10 من 10 عشان تفتح القراءة والتسجيل'); }catch(e){}
+      openQuiz();
+      return;
+    }
+    state = { kind:'read', story:st, i:0, recs:0 };
     show(); renderReader();
+    try{ sayAr('اختار قسم وسجل عليه بصوتك'); }catch(e){}
   }
   function renderReader(){
     var st = state.story, ps = st.chapter_paragraphs || [], i = state.i;
@@ -14020,6 +14060,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
         + '<span style="display:block;width:auto">' + esc(st.title_ar) + '</span></div>' +
       '<div class="sq-prog"><i style="width:' + pct + '%"></i></div>' +
       '<div class="sq-qn">فقرة ' + (i + 1) + ' من ' + ps.length + '</div>' +
+      '<div class="sq-hint" style="text-align:center;font-weight:800;font-size:.86rem;color:var(--ink-soft,#8C7B8A);margin:2px 0 8px">اختار قسم من القائمة وسجل عليه 🎙️</div>' +
       '<div class="sq-read cur">' + esc(ps[i]) + '</div>' +
       '<div class="mic-wrap">' +
         '<button type="button" class="mic-btn" id="sqMic" aria-label="دوس واقرأ بصوتك"><i class="fa-solid fa-microphone"></i></button>' +
@@ -14055,7 +14096,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       '<button type="button" class="sq-x" id="sqX">✕</button>' +
       '<div class="sq-score"><div class="big">🎉</div>' +
       '<div class="sub">خلصت الفصل كله!</div>' +
-      '<div class="msg">عاش يا بطل. دلوقتي وقت الاختبار: ' + (st.questions || []).length + ' أسئلة على القصة دي.</div>' +
+      '<div class="msg">' + ((state.recs || 0)
+          ? ('سجلت ' + state.recs + ' قسم بصوتك 👏')
+          : 'لسه ما سجلتش ولا قسم — مفيش تقييم غير لما تسجّل.') + '</div>' +
       '<div class="sq-foot"><button type="button" class="sq-btn" id="sqGoQuiz">🎯 اختبر نفسك</button>' +
       '<button type="button" class="sq-btn ghost" id="sqAgain">اقرأ تاني</button></div></div>';
     BOX.querySelector('#sqX').onclick = close;
@@ -14064,7 +14107,10 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   }
   function toggleTake(){
     if(TAKE.on){ stopTake(true); return; }
+    /* أي كلام من صوت الجهاز يتوقف قبل ما الميك يفتح: مفيش تعارض بين الاتنين */
+    try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
     TAKE.on = true;
+    TAKE.at = Date.now();
     var b = BOX.querySelector('#sqMic'); if(b) b.classList.add('rec');
     var c = capEl(); if(c){ c.textContent = 'بسمعك... اتكلم'; c.className = 'mic-cap'; }
     var h = BOX.querySelector('#sqHeard'); if(h) h.textContent = '';
@@ -14077,7 +14123,11 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     var b = BOX.querySelector('#sqMic'); if(b) b.classList.remove('rec');
     var heard = (REC_TEXT || '').trim();
     var wasReal = MM.real;
-    var spoke = MM.spoke || heard.length > 2;
+    var tookMs = TAKE.at ? (Date.now() - TAKE.at) : 0;
+    /* لو الجهاز مش بيقيس الصوت أصلاً (iOS/Safari) ما ينفعش نقول له «صوتك واطي» —
+       بنقبل إنه اتكلم لو ساب الميك شغال وقت معقول، وبنسيبه يكمّل */
+    var spoke = MM.spoke || heard.length > 2 || (!wasReal && tookMs >= 1200);
+    TAKE.at = 0;
     meterStop(); recStop();
     var h = BOX.querySelector('#sqHeard'), c = capEl();
     if(!judge){
@@ -14086,14 +14136,16 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     }
     if(!spoke){
       if(wasReal){
-        if(c){ c.textContent = 'الصوت واطي — قرّب من الميك واتكلم بصوت أعلى'; c.className = 'mic-cap bad'; }
-        try{ if(typeof showToast === 'function') showToast('🎤 الصوت واطي — قرّب من الميك واتكلم بصوت أعلى'); }catch(e){}
+        /* الميك قاس الصوت فعلاً وما لقاش صوت مسموع: هنا بس نقول له ارفع صوتك */
+        if(c){ c.textContent = 'Speak up please — raise your voice 🙏'; c.className = 'mic-cap bad'; }
+        try{ if(typeof showToast === 'function') showToast('🔊 Speak up please — raise your voice'); }catch(e){}
       } else {
-        if(c){ c.textContent = 'مقدرتش أسمعك — دوس على الميك وجرّب تاني'; c.className = 'mic-cap'; }
+        if(c){ c.textContent = 'مقدرتش أسمعك — جرّب تاني'; c.className = 'mic-cap'; }
         try{ if(typeof showToast === 'function') showToast('🎤 جرّب تاني، ودوس على الميك الأول'); }catch(e){}
       }
       return;
     }
+    if(state && state.kind === 'read') state.recs = (state.recs || 0) + 1;
     if(c){ c.textContent = 'سمعتك! تمام 👏'; c.className = 'mic-cap ok'; }
     if(h) h.textContent = heard ? ('«' + heard + '»') : '';
     setTimeout(function(){
@@ -14103,11 +14155,47 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     }, 650);
   }
 
+  /* صوت التنبيه العربي: مسار التطبيق (speakText → كليبات مسجلة → TTS الجهاز) بيشيل كل
+     حرف مش إنجليزي، فمستحيل يقرا جملة عربي. دي أصغر حاجة تقراها: صوت الجهاز العربي نفسه،
+     وبيتوقف أول ما الميك يفتح، وما بيتكلمش فوق تسجيل شغال. */
+  var LAST_SAY = 0;
+  function sayAr(text){
+    try{
+      if(TAKE && TAKE.on) return;
+      if(MM.where === 'sq') return;
+      var now = Date.now();
+      if(now - LAST_SAY < 6000) return;
+      var syn = window.speechSynthesis;
+      if(!syn) return;
+      var v = null, list = [];
+      try{ list = syn.getVoices() || []; }catch(e){}
+      for(var i = 0; i < list.length; i++){
+        if(/^ar/i.test(list[i].lang || '')){ v = list[i]; if(/EG|SA|AE/i.test(list[i].lang)) break; }
+      }
+      if(!v) return;                        /* مفيش صوت عربي على الجهاز: السطر المكتوب هو اللي بيفضل */
+      try{ syn.cancel(); }catch(e){}
+      try{ if(typeof window.pauseSpeaking === 'function') window.pauseSpeaking(); }catch(e){}
+      var u = new SpeechSynthesisUtterance(String(text));
+      try{ u.lang = v.lang || 'ar-EG'; }catch(e){}
+      try{ u.voice = v; }catch(e){}
+      try{ u.rate = 0.95; }catch(e){}
+      LAST_SAY = now;
+      syn.speak(u);
+    }catch(e){}
+  }
+
   /* ================= quiz ================= */
   function openQuiz(){
     var st = currentStory(); if(!st) return;
-    state = { kind:'quiz', story:st, qs:(st.questions || []).slice(), i:0, score:0, answered:false };
-    show(); renderQ();
+    var qs = (st.questions || []).slice();
+    if(!qs.length){
+      try{ if(typeof showToast === 'function') showToast('مفيش أسئلة على القصة دي'); }catch(e){}
+      return;
+    }
+    state = { kind:'quiz', story:st, qs:qs, i:0, score:0, done:0, answered:false };
+    show();
+    /* لو أي حاجة وقعت في الرسم: نقفل الطبقة فوراً، عشان ما تفضلش شاشة فاضية قافلة التطبيق */
+    try{ renderQ(); }catch(e){ try{ close(); }catch(e2){} }
   }
   function renderQ(){
     var st = state.story, q = state.qs[state.i], n = state.qs.length;
@@ -14156,6 +14244,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     if(!state || state.answered) return;
     state.answered = true;
     state.score++;
+    state.done = (state.done || 0) + 1;
     var fb = BOX.querySelector('#sqFb');
     if(fb){ fb.className = 'sq-fb ok'; fb.textContent = '✅ سمعتك، تمام'; }
     var nx = BOX.querySelector('#sqNextQ'); if(nx) nx.disabled = false;
@@ -14163,6 +14252,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   function answerMcq(picked){
     if(state.answered) return;
     state.answered = true;
+    state.done = (state.done || 0) + 1;
     var q = state.qs[state.i];
     var ok = String(picked) === String(q.correct);
     if(ok) state.score++;
@@ -14183,29 +14273,38 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   }
   function renderEnd(){
     var total = state.qs.length;
-    var d = displayScore(state.score, total);
-    var msg = d.pass
-      ? 'نجحت في القصة دي! كمّل للقصة اللي بعدها 💪'
-      : 'قربت جداً. اقرأ الفصل تاني وبعدين جرّب الاختبار مرة كمان — هتلاقي نفسك أحسن.';
+    var d = displayScore(state.score, total, state.done);
+    var st = state.story;
+    var passed = state.score >= total;
+    if(passed) markQuizPass(st);
+    var msg = passed
+      ? 'اختار قسم وسجل عليه 🎙️'
+      : (state.done ? 'قربت. لازم 10 من 10 عشان تفتح القراءة والتسجيل — جرّب تاني.' : 'ما جاوبتش ولا سؤال، فمفيش تقييم.');
     BOX.innerHTML =
       '<button type="button" class="sq-x" id="sqX">✕</button>' +
       '<div class="sq-score">' +
-        '<div class="big">' + d.shown + ' / ' + d.total + '</div>' +
-        '<div class="sub">' + (d.pass ? '🎉 نجحت' : 'محاولة حلوة') + '</div>' +
+        '<div class="big">' + (d.shown == null ? '—' : (d.shown + ' / ' + d.total)) + '</div>' +
+        '<div class="sub">' + (passed ? '🎉 نجحت 100%' : (d.pct == null ? 'مفيش تقييم' : ('التقييم ' + d.pct + '%'))) + '</div>' +
         '<div class="msg">' + esc(msg) + '</div>' +
-        '<div class="sq-chip">' + esc(state.story.title_en) + '</div>' +
+        '<div class="sq-chip">' + esc(st.title_en) + '</div>' +
         '<div class="sq-foot">' +
+          (passed ? '<button type="button" class="sq-btn teal" id="sqGoRead">🎙️ اختار قسم وسجل</button>' : '') +
           '<button type="button" class="sq-btn ghost" id="sqAgain">جرّب تاني</button>' +
           '<button type="button" class="sq-btn" id="sqDone">تمام</button>' +
         '</div></div>';
     BOX.querySelector('#sqX').onclick = close;
     BOX.querySelector('#sqDone').onclick = close;
     BOX.querySelector('#sqAgain').onclick = function(){ openQuiz(); };
+    var gr = BOX.querySelector('#sqGoRead');
+    if(gr) gr.onclick = function(){ try{ openReader(); }catch(e){} };
+    if(passed) try{ sayAr('اختار قسم وسجل عليه بصوتك'); }catch(e){}
   }
 
   window.SQ = {
     stories: STORIES, openQuiz: openQuiz, openReader: openReader,
-    currentStory: currentStory, displayScore: displayScore, close: close
+    currentStory: currentStory, displayScore: displayScore, close: close,
+    quizPassed: quizPassed, sayAr: sayAr, syncBar: syncBar,
+    resetStory: function(id){ try{ localStorage.removeItem('sq_pass_' + id); localStorage.removeItem('sq_read_' + id); syncBar(currentStory()); }catch(e){} }
   };
 })();
 
