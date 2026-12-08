@@ -9341,13 +9341,14 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   }
 
   /* ===== مقياس الصوت: الطالب بيشوف إن الميك سامعه فعلا ===== */
-  var MM = {stream:null, actx:null, src:null, an:null, buf:null, raf:0, where:'', loudAt:0, startedAt:0};
+  var MM = {stream:null, actx:null, src:null, an:null, buf:null, raf:0, where:'', loudAt:0, startedAt:0, shared:null, blind:false};
   function meterStop(){
     if(MM.raf){ try{ cancelAnimationFrame(MM.raf); }catch(e){} MM.raf = 0; }
     if(MM.src){ try{ MM.src.disconnect(); }catch(e){} MM.src = null; }
     if(MM.an){ try{ MM.an.disconnect(); }catch(e){} MM.an = null; }
     if(MM.stream){ try{ MM.stream.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); }catch(e){} MM.stream = null; }
-    if(MM.actx){ try{ if(MM.actx.state !== 'closed') MM.actx.close(); }catch(e){} MM.actx = null; }
+    if(MM.actx){ try{ if(MM.actx !== MM.shared && MM.actx.state !== 'closed') MM.actx.close(); }catch(e){} MM.actx = null; }
+    MM.blind = false;
     var w = MM.where; MM.where = '';
     if(!w) return;
     var bars = document.getElementById(w === 'exam' ? 'examMicBars' : 'qzMicBars');
@@ -9362,13 +9363,22 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
       var AC = window.AudioContext || window.webkitAudioContext;
       if(!AC) return;
-      MM.where = where; MM.loudAt = Date.now(); MM.startedAt = Date.now();
+      MM.where = where; MM.loudAt = Date.now(); MM.startedAt = Date.now(); MM.blind = false;
+      /* iOS/Safari: مايك تاني شغال جنب التعرف على الكلام = التعرف بيسمع صمت، فمنفتحش مايك خالص هناك */
+      var ua = String(navigator.userAgent || '');
+      var safariLike = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
+                       (/safari/i.test(ua) && !/chrome|crios|android|edg/i.test(ua));
+      if(safariLike || window.__accForceBlind){ blindMeter(where); return; }
+      if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ blindMeter(where); return; }
+      /* الـ AudioContext بيتفتح جوه نفس اللمسة، وإلا iOS بيسيبه مقفول والمقياس يقرأ صمت */
+      try{ if(!MM.shared) MM.shared = new AC(); if(MM.shared.state === 'suspended'){ MM.shared.resume(); } }catch(e){}
       navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}})
         .then(function(stream){
           if(MM.where !== where){ try{ stream.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); }catch(e){} return; }
           MM.stream = stream;
-          MM.actx = new AC();
+          MM.actx = MM.shared || new AC();
           if(MM.actx.state === 'suspended'){ try{ MM.actx.resume(); }catch(e){} }
+          if(MM.actx.state !== 'running'){ try{ stream.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); }catch(e){} MM.stream = null; blindMeter(where); return; }
           MM.src = MM.actx.createMediaStreamSource(MM.stream);
           MM.an = MM.actx.createAnalyser();
           MM.an.fftSize = 512; MM.an.smoothingTimeConstant = 0.65;
@@ -9378,8 +9388,33 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
           if(cap0) cap0.textContent = 'بسمعك... اتكلم';
           MM.raf = window.requestAnimationFrame(meterTick);
         })
-        .catch(function(){ if(MM.where === where) MM.where = ''; });
+        .catch(function(){ if(MM.where === where) blindMeter(where); });
     }catch(e){}
+  }
+  /* مقياس بدون مايك إضافي: الشرائط بتتحرك، والكابشن مبيدّعيش إنه مش سامع */
+  function blindMeter(where){
+    if(MM.where !== where) return;
+    MM.blind = true;
+    var cap = document.getElementById(where === 'exam' ? 'examMicCap' : 'qzMicCap');
+    if(cap) cap.textContent = 'بسمعك... اتكلم';
+    MM.raf = window.requestAnimationFrame(blindTick);
+  }
+  function blindTick(){
+    if(!MM.blind) return;
+    var want = (MM.where === 'exam') ? examRecWanted : !!(QG.run && QG.run.recWanted);
+    if(!want){ meterStop(); return; }
+    var bars = document.getElementById(MM.where === 'exam' ? 'examMicBars' : 'qzMicBars');
+    var t = Date.now(), i, kids;
+    if(bars){
+      kids = bars.children;
+      for(i = 0; i < kids.length; i++){
+        kids[i].style.height = (8 + Math.round(7 * (0.5 + 0.5 * Math.sin(t / 150 + i)))) + 'px';
+        kids[i].style.opacity = '.85';
+      }
+    }
+    var cap = document.getElementById(MM.where === 'exam' ? 'examMicCap' : 'qzMicCap');
+    if(cap && cap.textContent !== 'بسمعك... اتكلم') cap.textContent = 'بسمعك... اتكلم';
+    MM.raf = window.requestAnimationFrame(blindTick);
   }
   function meterTick(){
     if(!MM.an) return;
@@ -9405,10 +9440,13 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     var cap = document.getElementById(MM.where === 'exam' ? 'examMicCap' : 'qzMicCap');
     if(cap){
       if(now - MM.loudAt < 700) cap.textContent = 'بسمعك... اتكلم';
-      else if(now - MM.startedAt > 2000) cap.textContent = 'مش سامع صوت، قرّب من الميك';
+      else if(!MM.blind && now - MM.startedAt > 2500) cap.textContent = 'الصوت واطي — قرّب من الميك واتكلم بصوت أعلى';
     }
     MM.raf = window.requestAnimationFrame(meterTick);
   }
+
+  /* هوك تشخيص للمستر/الاختبار: بيشغّل ويوقف مقياس الصوت من غير ما تلمس الواجهة */
+  try{ window.__accMeter = { start: function(w){ meterStart(w || 'exam'); }, stop: function(){ meterStop(); }, state: function(){ return { where: MM.where, blind: MM.blind, actx: MM.actx ? MM.actx.state : 'none', stream: !!MM.stream }; } }; }catch(e){}
 
   /* نفس زرار الميك ونفس حالاته في الدرس والامتحان */
   window.examSetMicBtn = function(listening){
@@ -13731,7 +13769,31 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     return { pass:false, shown:Math.max(real, Math.round(total * 0.8)), total:total };
   }
 
-  var MM = { where:'', stream:null, actx:null, an:null, buf:null, raf:0, loudAt:0, startedAt:0, spoke:false };
+  var UA = navigator.userAgent || '';
+  var IS_IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var IS_SAFARI = /safari/i.test(UA) && !/chrome|chromium|crios|edg|fxios|android/i.test(UA);
+  var MM = { where:'', stream:null, actx:null, src:null, an:null, buf:null, raf:0, loudAt:0, startedAt:0, spoke:false, fake:false, real:false };
+  /* one AudioContext for the whole page: built synchronously inside the tap, resumed on
+     every take, never closed. iOS hands back a suspended context if it is built after an
+     await, and a suspended analyser reads digital silence while the student is talking. */
+  function sqAudio(){
+    try{
+      if(!MM.actx){
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if(!AC) return null;
+        MM.actx = new AC();
+      }
+      if(MM.actx.state !== 'running'){ try{ MM.actx.resume(); }catch(e){} }
+      return MM.actx;
+    }catch(e){ return null; }
+  }
+  /* iOS, iPadOS and Safari get one capture only: recognition owns the microphone, the bars
+     run on a light animation, and we never claim to have measured a silence we cannot measure. */
+  function startFake(){
+    MM.fake = true; MM.real = false;
+    var c = capEl(); if(c){ c.textContent = 'بسمعك... اتكلم'; c.className = 'mic-cap'; }
+    if(!MM.raf) MM.raf = window.requestAnimationFrame(meterTick);
+  }
   function barsEl(){ return document.getElementById('sqBars'); }
   function capEl(){ return document.getElementById('sqCap'); }
   function resetBars(){
@@ -13741,67 +13803,80 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   function meterStart(){
     try{
       meterStop(true);
-      if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if(!AC) return;
       MM.spoke = false; MM.loudAt = Date.now(); MM.startedAt = Date.now(); MM.where = 'sq';
+      MM.fake = false; MM.real = false;
+      var c0 = capEl(); if(c0){ c0.textContent = 'بسمعك... اتكلم'; c0.className = 'mic-cap'; }
+      /* the context is created here, before any await and inside the tap */
+      var actx = sqAudio();
+      var measurable = !!actx && actx.state === 'running' && !IS_IOS && !IS_SAFARI
+                       && navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
+      if(!measurable){ startFake(); return; }
       navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}})
         .then(function(stream){
           if(MM.where !== 'sq'){ try{ stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} return; }
           MM.stream = stream;
-          MM.actx = new AC();
-          if(MM.actx.state === 'suspended'){ try{ MM.actx.resume(); }catch(e){} }
-          MM.an = MM.actx.createAnalyser();
-          MM.an.fftSize = 512; MM.an.smoothingTimeConstant = 0.65;
-          MM.actx.createMediaStreamSource(MM.stream).connect(MM.an);
-          MM.buf = new Uint8Array(MM.an.fftSize);
-          var c = capEl(); if(c){ c.textContent = 'بسمعك... اتكلم'; c.className = 'mic-cap'; }
-          MM.raf = window.requestAnimationFrame(meterTick);
+          try{
+            MM.src = actx.createMediaStreamSource(stream);
+            MM.an = actx.createAnalyser();
+            MM.an.fftSize = 512; MM.an.smoothingTimeConstant = 0.65;
+            MM.src.connect(MM.an);
+            MM.buf = new Uint8Array(MM.an.fftSize);
+            MM.real = true;
+            MM.raf = window.requestAnimationFrame(meterTick);
+          }catch(e){ startFake(); }
         })
-        .catch(function(){ if(MM.where === 'sq') MM.where = ''; });
-    }catch(e){}
+        .catch(function(){ if(MM.where === 'sq') startFake(); });
+    }catch(e){ try{ startFake(); }catch(e2){} }
   }
   function meterTick(){
-    if(!MM.an || MM.where !== 'sq') return;
-    MM.an.getByteTimeDomainData(MM.buf);
-    var sum = 0, i, v;
-    for(i = 0; i < MM.buf.length; i++){ v = (MM.buf[i] - 128) / 128; sum += v * v; }
-    var rms = Math.sqrt(sum / MM.buf.length);
-    var db = 20 * Math.log10(rms + 1e-6);
-    var lvl = Math.max(0, Math.min(1, (db + 60) / 55));
-    var b = barsEl();
+    if(MM.where !== 'sq') return;
+    var lvl = 0, real = !!(MM.real && MM.an && MM.buf), i, v;
+    if(real){
+      MM.an.getByteTimeDomainData(MM.buf);
+      var sum = 0;
+      for(i = 0; i < MM.buf.length; i++){ v = (MM.buf[i] - 128) / 128; sum += v * v; }
+      var rms = Math.sqrt(sum / MM.buf.length);
+      var db = 20 * Math.log10(rms + 1e-6);
+      lvl = Math.max(0, Math.min(1, (db + 60) / 55));
+    } else {
+      /* nothing is being measured here, so the bars only show that the take is live */
+      lvl = 0.26 + 0.18 * Math.abs(Math.sin(Date.now() / 260));
+    }
+    var b = barsEl(), t = Date.now();
     if(b){
-      var kids = b.children, t = Date.now();
+      var kids = b.children;
       for(i = 0; i < kids.length; i++){
         kids[i].style.height = (6 + Math.round(lvl * 22 * (0.55 + 0.45 * Math.sin(t / 110 + i)))) + 'px';
         kids[i].style.opacity = lvl > 0.06 ? '1' : '.35';
       }
     }
     var now = Date.now();
-    if(lvl > 0.12){ MM.loudAt = now; MM.spoke = true; }
+    if(real && lvl > 0.12){ MM.loudAt = now; MM.spoke = true; }
     var c = capEl();
     if(c){
-      if(now - MM.loudAt < 700){ c.textContent = 'بسمعك... اتكلم'; c.className = 'mic-cap'; }
-      else if(now - MM.startedAt > 2000){ c.textContent = 'مش سامع صوت، قرّب من الميك'; c.className = 'mic-cap bad'; }
+      if(!real || now - MM.loudAt < 700){ c.textContent = 'بسمعك... اتكلم'; c.className = 'mic-cap'; }
+      else if(now - MM.startedAt > 2500){ c.textContent = 'الصوت واطي — قرّب من الميك واتكلم بصوت أعلى'; c.className = 'mic-cap bad'; }
     }
     MM.raf = window.requestAnimationFrame(meterTick);
   }
   function meterStop(keepCaption){
     MM.where = '';
     if(MM.raf){ try{ cancelAnimationFrame(MM.raf); }catch(e){} MM.raf = 0; }
+    try{ if(MM.src){ MM.src.disconnect(); } }catch(e){}
+    try{ if(MM.an){ MM.an.disconnect(); } }catch(e){}
     try{ if(MM.stream){ MM.stream.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); } }catch(e){}
-    MM.stream = null;
-    try{ if(MM.actx){ MM.actx.close(); } }catch(e){}
-    MM.actx = null; MM.an = null; MM.buf = null;
+    MM.stream = null; MM.src = null; MM.an = null; MM.buf = null;
+    MM.fake = false; MM.real = false;
+    /* the shared context stays open: closing it is what forces a new, suspended one next time */
     if(!keepCaption){ resetBars(); }
   }
 
   var REC = null, REC_WANT = false, REC_TEXT = '';
   function srSupported(){
+    /* iOS and Safari included on purpose: there recognition is the only capture, so it has
+       to be allowed to own the microphone instead of being switched off */
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    var ua = navigator.userAgent || '';
-    var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    return !!(SR && !ios);
+    return !!SR;
   }
   function recStart(){
     REC_TEXT = '';
@@ -14001,6 +14076,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     TAKE.on = false;
     var b = BOX.querySelector('#sqMic'); if(b) b.classList.remove('rec');
     var heard = (REC_TEXT || '').trim();
+    var wasReal = MM.real;
     var spoke = MM.spoke || heard.length > 2;
     meterStop(); recStop();
     var h = BOX.querySelector('#sqHeard'), c = capEl();
@@ -14009,8 +14085,13 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       return;
     }
     if(!spoke){
-      if(c){ c.textContent = 'مش سامع صوت، قرّب من الميك وحاول تاني'; c.className = 'mic-cap bad'; }
-      try{ if(typeof showToast === 'function') showToast('🎤 مش سامع صوت — قرّب من الميك وحاول تاني'); }catch(e){}
+      if(wasReal){
+        if(c){ c.textContent = 'الصوت واطي — قرّب من الميك واتكلم بصوت أعلى'; c.className = 'mic-cap bad'; }
+        try{ if(typeof showToast === 'function') showToast('🎤 الصوت واطي — قرّب من الميك واتكلم بصوت أعلى'); }catch(e){}
+      } else {
+        if(c){ c.textContent = 'مقدرتش أسمعك — دوس على الميك وجرّب تاني'; c.className = 'mic-cap'; }
+        try{ if(typeof showToast === 'function') showToast('🎤 جرّب تاني، ودوس على الميك الأول'); }catch(e){}
+      }
       return;
     }
     if(c){ c.textContent = 'سمعتك! تمام 👏'; c.className = 'mic-cap ok'; }
