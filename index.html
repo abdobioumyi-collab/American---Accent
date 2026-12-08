@@ -14130,7 +14130,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   var UA = navigator.userAgent || '';
   var IS_IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var IS_SAFARI = /safari/i.test(UA) && !/chrome|chromium|crios|edg|fxios|android/i.test(UA);
-  var MM = { where:'', stream:null, actx:null, src:null, an:null, buf:null, raf:0, loudAt:0, startedAt:0, spoke:false, fake:false, real:false };
+  var MM = { where:'', stream:null, actx:null, src:null, an:null, buf:null, raf:0, loudAt:0, startedAt:0, spoke:false, fake:false, real:false, err:'', quietSince:0 };
   /* one AudioContext for the whole page: built synchronously inside the tap, resumed on
      every take, never closed. iOS hands back a suspended context if it is built after an
      await, and a suspended analyser reads digital silence while the student is talking. */
@@ -14158,32 +14158,70 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     var b = barsEl(); if(!b) return;
     for(var i = 0; i < b.children.length; i++){ b.children[i].style.height = '6px'; b.children[i].style.opacity = '.35'; }
   }
+  /* إذن الميك وحالة الأجهزة: بنسأل مرة واحدة وبنعرضها في سطر التشخيص */
+  var MIC_PERM = '', MIC_DEVS = -1;
+  try{
+    if(navigator.permissions && navigator.permissions.query){
+      navigator.permissions.query({ name: 'microphone' }).then(function(p){ MIC_PERM = p.state; }).catch(function(){ MIC_PERM = '?'; });
+    } else { MIC_PERM = 'no-api'; }
+  }catch(e){ MIC_PERM = 'no-api'; }
+  try{
+    if(navigator.mediaDevices && navigator.mediaDevices.enumerateDevices){
+      navigator.mediaDevices.enumerateDevices().then(function(l){
+        MIC_DEVS = (l || []).filter(function(d){ return d.kind === 'audioinput'; }).length;
+      }).catch(function(){});
+    }
+  }catch(e){}
   function meterStart(){
     try{
       meterStop(true);
       MM.spoke = false; MM.loudAt = Date.now(); MM.startedAt = Date.now(); MM.where = 'sq';
-      MM.fake = false; MM.real = false;
+      MM.fake = false; MM.real = false; MM.err = ''; MM.quietSince = 0;
       var c0 = capEl(); if(c0){ c0.textContent = 'بسمعك... اتكلم'; c0.className = 'mic-cap'; }
       /* the context is created here, before any await and inside the tap */
       var actx = sqAudio();
-      var measurable = !!actx && actx.state === 'running' && !IS_IOS && !IS_SAFARI
-                       && navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
-      if(!measurable){ startFake(); return; }
+      if(!actx){ MM.err = 'no-audiocontext'; startFake(); return; }
+      /* المقياس بيقيس على نفس الستريم اللي بيسجل عليه: ستريم واحد، مفيش تخمين */
+      function attach(stream){
+        if(!stream || !stream.getAudioTracks) return false;
+        try{
+          if(actx.state !== 'running'){ try{ actx.resume(); }catch(e){} }
+          MM.stream = stream;
+          MM.src = actx.createMediaStreamSource(stream);
+          MM.an = actx.createAnalyser();
+          MM.an.fftSize = 512; MM.an.smoothingTimeConstant = 0.65;
+          MM.src.connect(MM.an);
+          MM.buf = new Uint8Array(MM.an.fftSize);
+          MM.real = true;
+          MM.raf = window.requestAnimationFrame(meterTick);
+          return true;
+        }catch(e){ MM.err = 'analyser:' + String((e && (e.name || e.message)) || 'threw'); return false; }
+      }
+      var live = window.__vtStream || null;
+      try{
+        if(live && live.getAudioTracks && !live.getAudioTracks().some(function(t){ return t.readyState === 'live'; })) live = null;
+      }catch(e){ live = null; }
+      if(live && attach(live)) return;
+      if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){
+        MM.err = 'no-getusermedia'; startFake(); return;
+      }
       navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}})
         .then(function(stream){
           if(MM.where !== 'sq'){ try{ stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} return; }
-          MM.stream = stream;
-          try{
-            MM.src = actx.createMediaStreamSource(stream);
-            MM.an = actx.createAnalyser();
-            MM.an.fftSize = 512; MM.an.smoothingTimeConstant = 0.65;
-            MM.src.connect(MM.an);
-            MM.buf = new Uint8Array(MM.an.fftSize);
-            MM.real = true;
-            MM.raf = window.requestAnimationFrame(meterTick);
-          }catch(e){ startFake(); }
+          try{ if(!window.__vtStream) window.__vtStream = stream; }catch(e){}
+          if(attach(window.__vtStream || stream)) return;
+          startFake();
         })
-        .catch(function(){ if(MM.where === 'sq') startFake(); });
+        .catch(function(err){
+          /* الميك ما اتفتحش: بنسجّل السبب الحقيقي ونقوله بصراحة بدل ما نفضل «بسمعك» */
+          MM.err = 'getUserMedia:' + String((err && (err.name || err.message)) || 'rejected');
+          if(MM.where === 'sq') startFake();
+          try{
+            var c = capEl();
+            if(c){ c.textContent = 'الميكروفون مش متاح — اقفل أي مكالمة واسمح للميكروفون 🎤'; c.className = 'mic-cap bad'; }
+            var h = BOX.querySelector('#sqHeard'); if(h) h.innerHTML = recDiagHtml();
+          }catch(e){}
+        });
     }catch(e){ try{ startFake(); }catch(e2){} }
   }
   function meterTick(){
@@ -14208,13 +14246,21 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
         kids[i].style.opacity = lvl > 0.06 ? '1' : '.35';
       }
     }
-    var now = Date.now();
-    if(real && lvl > 0.12){ MM.loudAt = now; MM.spoke = true; }
+    var now = Date.now(), FLOOR = 0.12;
+    if(real && lvl > FLOOR){ MM.loudAt = now; MM.spoke = true; MM.quietSince = 0; }
+    else if(real && TAKE.on && !MM.quietSince){ MM.quietSince = now; }
     var c = capEl();
-    if(c){
-      if(!real || now - MM.loudAt < 700){ c.textContent = 'بسمعك... اتكلم'; c.className = 'mic-cap'; }
-      else if(now - MM.startedAt > 2500){ c.textContent = 'الصوت واطي — قرّب من الميك واتكلم بصوت أعلى'; c.className = 'mic-cap bad'; }
+    if(c && !MM.err){
+      if(!real){ c.textContent = 'بسمعك... اتكلم'; c.className = 'mic-cap'; }
+      else if(now - MM.loudAt < 500){ c.textContent = 'بسمعك... كمّل'; c.className = 'mic-cap'; }
+      else if(MM.quietSince){
+        var left = Math.max(0, 3 - (now - MM.quietSince) / 1000);
+        c.textContent = 'ساكت… هوقف لوحده بعد ' + (Math.round(left * 10) / 10) + ' ثانية (أو دوس على الميك)';
+        c.className = 'mic-cap';
+      }
     }
+    /* الوقف التلقائي: 3 ثواني سكات مقاس على نفس ستريم التسجيل، وأي صوت حقيقي بيرجّع العدّاد من الأول */
+    if(real && TAKE.on && MM.quietSince && (now - MM.quietSince) >= 3000){ try{ stopTake(true); }catch(e){} return; }
     MM.raf = window.requestAnimationFrame(meterTick);
   }
   function meterStop(keepCaption){
@@ -14237,6 +14283,43 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     return !!SR;
   }
+  /* ===== المسار الاحتياطي: نفس التسجيل بيتبعت للسيرفر يرجّع نص، والمقارنة شغالة عليه ===== */
+  var STT_ON = true, STT_STATE = '';
+  function sttEndpoint(){
+    try{
+      var c = (typeof _supabase !== 'undefined') ? _supabase : null;
+      var u = c && (c.supabaseUrl || c.url);
+      if(u) return String(u).replace(/\/+$/, '') + '/functions/v1/stt';
+    }catch(e){}
+    return '';
+  }
+  function sttTranscribe(blob, cb){
+    var url = sttEndpoint(), key = '', code = '';
+    try{
+      var c = (typeof _supabase !== 'undefined') ? _supabase : null;
+      key = String((c && (c.supabaseKey || c.key)) || '');
+    }catch(e){}
+    try{ code = String(typeof studentCode !== 'undefined' && studentCode ? studentCode : '').replace(/\D/g, ''); }catch(e){}
+    if(!STT_ON || !url || !key || !blob || !blob.size){ STT_STATE = 'off'; cb(''); return; }
+    STT_STATE = 'posting';
+    var fd = new FormData();
+    fd.append('code', code);
+    var ext = (String(blob.type || '').indexOf('mp4') >= 0) ? 'm4a' : 'webm';
+    fd.append('audio', blob, 'take.' + ext);
+    var done = false;
+    var fin = function(txt, state){ if(done) return; done = true; clearTimeout(to); STT_STATE = state; cb(txt); };
+    var to = setTimeout(function(){ fin('', 'timeout'); }, 15000);
+    try{
+      fetch(url, { method: 'POST', headers: { apikey: key, Authorization: 'Bearer ' + key }, body: fd })
+        .then(function(r){ if(!r.ok) throw new Error('http-' + r.status); return r.json(); })
+        .then(function(j){
+          var t = String((j && j.text) || '').replace(/\s+/g, ' ').trim();
+          fin(t, t ? 'ok' : 'empty');
+        })
+        .catch(function(e){ fin('', 'err:' + String((e && e.message) || 'fail').slice(0, 30)); });
+    }catch(e){ fin('', 'err:threw'); }
+  }
+
   /* سطر تشخيص صغير بيظهر لما مفيش كلام يتقارن: بيقول المتصفح عمل إيه بالظبط
      (مفيش تعرف صوت / ما بدأش / بدأ وما رجّعش ولا كلمة / err:network…) */
   function recLine(){
@@ -14253,6 +14336,10 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       if(t && t.seconds) bits.push('rec:' + Math.round(t.seconds) + 's');
     }catch(e){}
     bits.push('mic:' + (MM.real ? 'metered' : 'unmetered'));
+    if(MM.err) bits.push('micerr:' + MM.err);
+    if(MIC_PERM) bits.push('perm:' + MIC_PERM);
+    if(MIC_DEVS >= 0) bits.push('devs:' + MIC_DEVS);
+    if(STT_STATE) bits.push('stt:' + STT_STATE);
     return bits.join(' · ');
   }
   function recDiagHtml(){
@@ -14264,12 +14351,10 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     REC_ERR = ''; REC_EV = 0; REC_ENDS = 0; REC_STARTED = false;
     if(!srSupported()){ REC_ERR = 'not-supported'; return; }
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    try{
-      REC = new SR();
-      REC.lang = 'en-US'; REC.interimResults = true; REC.continuous = true; REC.maxAlternatives = 3;
+    function wire(rec){
       /* كل حدث بيجي بقايمة النتايج كاملة: الكلام المؤقت بيتغيّر مكانه مش بيتزود.
          الجمع التراكمي القديم كان بيكرر نفس الكلام ويفسد المقارنة. */
-      REC.onresult = function(ev){
+      rec.onresult = function(ev){
         var all = '', fin = '';
         for(var i = 0; i < ev.results.length; i++){
           var r = ev.results[i];
@@ -14283,18 +14368,40 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
         REC_AT = Date.now();
         REC_EV++;
       };
-      REC.onstart = function(){ REC_STARTED = true; };
-      REC.onerror = function(e){ REC_ERR = String((e && (e.error || e.message)) || 'error'); };
-      REC.onend = function(){
+      rec.onstart = function(){ REC_STARTED = true; };
+      rec.onerror = function(e){ REC_ERR = String((e && (e.error || e.message)) || 'error'); };
+      rec.onend = function(){
         REC_ENDS++;
         if(!REC_WANT) return;
         /* not-allowed / service-not-allowed مش هيظبطوا بإعادة المحاولة: بنسجّل الخطأ ونسيبها */
         if(/not-allowed|service-not-allowed|audio-capture/i.test(REC_ERR)) return;
-        try{ REC.start(); }catch(e){ if(!REC_ERR) REC_ERR = 'restart-failed'; }
+        try{ rec.start(); }catch(e){ if(!REC_ERR) REC_ERR = 'restart-failed'; }
       };
+    }
+    function make(){
+      var r = new SR();
+      r.lang = 'en-US'; r.interimResults = true; r.continuous = true; r.maxAlternatives = 3;
+      wire(r);
+      return r;
+    }
+    try{
+      REC = make();
       REC_WANT = true;
-      REC.start();
-    }catch(e){ REC = null; }
+      try{ REC.start(); }
+      catch(e){ REC_ERR = 'start:' + String((e && (e.name || e.message)) || 'threw'); }
+    }catch(e){ REC = null; REC_ERR = REC_ERR || ('new:' + String((e && (e.name || e.message)) || 'threw')); }
+    /* لو ما بدأش خلال 1.4 ثانية: بنقفل النسخة القديمة ونجرب نسخة جديدة مرة واحدة */
+    setTimeout(function(){
+      if(!REC_WANT || REC_STARTED) return;
+      if(!REC_ERR) REC_ERR = 'no-start-event';
+      try{ if(REC) REC.abort(); }catch(e){}
+      REC = null;
+      try{
+        REC = make();
+        REC.start();
+        REC_ERR += '|retry-sent';
+      }catch(e2){ REC_ERR += '|retry:' + String((e2 && (e2.name || e2.message)) || 'threw'); }
+    }, 1400);
   }
   function recStop(){
     REC_WANT = false;
@@ -14685,30 +14792,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     MM.spoke = false;
     meterStart(); recStart();
     /* الميك بيقف لوحده: سكات 1.3 ثانية بعد ما بدأ يتكلم = خلص كلامه، والنتيجة تظهر على طول */
-    if(TAKE.sil) clearInterval(TAKE.sil);
-    TAKE.sig = ''; TAKE.lastHeard = Date.now(); TAKE.words = 0;
-    /* الميك بيقف لوحده لما يسكت — بس بسكات حقيقي ومتأكد منه، مش أول ما الكلام يبطّل يتحرك.
-       4.5 ثانية من غير أي كلمة جديدة (و4 ثواني من غير صوت مقاس لو الجهاز بيقيس)،
-       وسقف 90 ثانية للفقرة الطويلة. أي كلمة جديدة بترجّع العدّاد من الأول. */
-    TAKE.sil = setInterval(function(){
-      if(!TAKE.on){ clearInterval(TAKE.sil); TAKE.sil = 0; return; }
-      var now = Date.now(), el = now - (TAKE.at || 0);
-      var sig = String(REC_TEXT || '');
-      if(sig !== TAKE.sig){ TAKE.sig = sig; TAKE.lastHeard = now; }
-      var words = (sig.match(/[A-Za-z']{2,}/g) || []).length;
-      if(words > TAKE.words) TAKE.words = words;
-      var quietWords = now - (TAKE.lastHeard || now);
-      var quietMic = MM.loudAt ? (now - MM.loudAt) : 0;
-      if(el > 90000){ stopTake(true); return; }
-      if(TAKE.words >= 3){
-        var micQuiet = (!MM.spoke) || (MM.loudAt && quietMic > 4000);
-        if(quietWords > 4500 && micQuiet){ stopTake(true); return; }
-        /* أمان: 9 ثواني من غير ولا كلمة جديدة معناها خلص، حتى لو عداد الصوت واقف */
-        if(quietWords > 9000){ stopTake(true); return; }
-      }
-      /* 22 ثانية من غير ولا كلمة متعرّف عليها = التعرف مش شغال، منقعدش نستنى أكتر */
-      if(!TAKE.words && el > 22000){ stopTake(true); return; }
-    }, 250);
+    /* مفيش وقف تلقائي خالص: التسجيل بيخلص لما هو يدوس على الميك.
+       المؤقت اللي كان بيوقف على السكات اتشال لأنه كان بيقطع عليه وهو بيقرا. */
+    TAKE.sig = ''; TAKE.lastHeard = Date.now(); TAKE.words = 0; MM.quietSince = 0;
   }
   function stopTake(judge){
     if(!TAKE.on) return;
@@ -14724,6 +14810,8 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     var spoke = /[A-Za-z]{2,}/.test(heard);
     TAKE.at = 0;
     meterStop(); recStop();
+    /* بنقفل المسجل نفسه عشان الملف يتقفل، وبعدها بنستنى البلوب */
+    try{ if(window.__vtStopTake) window.__vtStopTake(); }catch(e){}
     var h = BOX.querySelector('#sqHeard'), c = capEl();
     if(!judge){
       if(c){ c.textContent = 'دوس على الميك واقرأ الفقرة بصوتك 👇'; c.className = 'mic-cap'; }
@@ -14739,6 +14827,26 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
         try{ if(typeof showToast === 'function') showToast('🎤 جرّب تاني، ودوس على الميك الأول'); }catch(e){}
       }
       if(h) h.innerHTML = recDiagHtml();
+      /* المتصفح ما رجّعش كلام: بنبعت نفس التسجيل للسيرفر ونقارن النص اللي يرجع */
+      if(STT_ON){
+        /* الملف بيقفل بعد لحظة من إيقاف المسجل، فبنستنى البلوب شوية قبل ما نبعت */
+        var tries = 0;
+        var sendIt = function(){
+          var blob = (window.__lastTake && window.__lastTake.blob) || null;
+          if(!blob || !blob.size){
+            if(++tries < 14){ setTimeout(sendIt, 150); return; }
+            if(h) h.innerHTML = recDiagHtml();
+            return;
+          }
+          if(c){ c.textContent = 'بستنى النص من السيرفر…'; c.className = 'mic-cap'; }
+          sttTranscribe(blob, function(txt){
+            if(txt && state && state.kind === 'read'){ try{ finishRead(txt); return; }catch(e){} }
+            if(c){ c.textContent = 'مقدرتش أسمع كلام أقارنه — جرّب تاني'; c.className = 'mic-cap bad'; }
+            if(h) h.innerHTML = recDiagHtml();
+          });
+        };
+        sendIt();
+      }
       return;
     }
     if(state && state.kind === 'read') state.recs = (state.recs || 0) + 1;
@@ -15555,7 +15663,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 (function(){
   'use strict';
   var ANIMALS = ['🦁','🐯','🦊','🐼','🐨','🦉','🐸','🐵','🦅','🐺','🐻','🐧'];
-  var MAX_MS = 30000, MAX_BYTES = 2500000;
+  var MAX_MS = 180000, MAX_BYTES = 6000000;
   var rec = null, chunks = [], startedAt = 0, lastCtx = {};
   var TTL_TIMER = null;
 
@@ -15613,6 +15721,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   function stop(){
     try{ if(rec && rec.state === 'recording') rec.stop(); }catch(e){}
   }
+  window.__vtStopTake = stop;
   function finish(mime){
     var blob = null;
     try{ blob = new Blob(chunks, { type: mime.split(';')[0] }); }catch(e){}
@@ -15621,7 +15730,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     if(!blob || !blob.size || blob.size > MAX_BYTES) return;
     var url = '';
     try{ url = URL.createObjectURL(blob); }catch(e){}
-    window.__lastTake = { url: url, seconds: secs, at: Date.now() };
+    window.__lastTake = { url: url, blob: blob, seconds: secs, at: Date.now() };
     upload(blob, mime.split(';')[0], secs, lastCtx);
   }
   function upload(blob, mime, secs, c){
@@ -15643,7 +15752,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       var orig = md.getUserMedia.bind(md);
       md.getUserMedia = function(c){
         return orig(c).then(function(stream){
-          try{ if(c && c.audio) begin(stream); }catch(e){}
+          try{ if(c && c.audio){ window.__vtStream = stream; begin(stream); } }catch(e){}
           return stream;
         });
       };
