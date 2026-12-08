@@ -4111,6 +4111,7 @@ async function qgForceOpen(targetId, noConfirm){
 function qgGoLesson(id){
   qgClose(true);
   currentLessonId = id;
+  rememberLesson(id);
   renderLessonsNav(); pauseSpeaking(); fetchWordsFromSupabase();
   try{ window.scrollTo({ top:0, behavior:'smooth' }); }catch(e){}
 }
@@ -4489,10 +4490,11 @@ async function qgFinish(){
   let html;
   if(passed){
     const pts = res.earned > 0 ? `<div class="qz-prompt" style="color:#d4a017;">🏅 +${res.earned} نقطة</div>` : '<div class="qz-sub">(إعادة للمراجعة: من غير نقاط جديدة)</div>';
-    html = `<div class="qz-res-emoji">🎉</div><div class="qz-res-score">${r.score} / ${total}</div>
-      <div class="qz-prompt">عدّيت الاختبار! 💪</div>${pts}
-      <div class="qz-sub">${next ? 'الدرس اللي بعده مفتوح.' : 'خلّصت كل دروس الكورس... برافو عليك!'}</div>
-      <div class="qz-res-btns">${next ? `<button class="qz-main" onclick="qgGoLesson(${next.id})">الدرس اللي بعده 🔓</button>` : ''}
+    html = `<div class="qz-res-emoji" style="font-size:3.2rem;animation:qzPulse 1.1s ease-in-out 2">🎉</div>
+      <div class="qz-res-score">${r.score} / ${total}</div>
+      <div class="qz-prompt" style="font-size:1.1rem">عدّيت الاختبار! 💪</div>${pts}
+      <div class="qz-sub">${next ? 'الدرس اللي بعده مستنياك 👇' : 'خلّصت كل دروس الكورس... برافو عليك! 🏆'}</div>
+      <div class="qz-res-btns">${next ? `<button class="qz-main" style="font-size:1.02rem;padding:15px 18px" onclick="qgGoLesson(${next.id})">➡️ الدرس اللي بعده: ${escapeHtml(next.name)}</button>` : ''}
       <button class="qz-skip" onclick="qgClose(true)">رجوع للدرس</button></div>`;
   } else {
     html = `<div class="qz-res-emoji">💪</div><div class="qz-res-score">${r.score} / ${total}</div>
@@ -4763,6 +4765,9 @@ function populateCategorySelects(){
 // ---------------------------------------------------------
 // 5b. تحميل دروس الكورس المختار
 // ---------------------------------------------------------
+/* آخر درس كان فيه: عشان فتح التطبيق تاني ما يرجّعوش لكورس الحروف */
+function rememberLesson(id){ try{ if(id != null) localStorage.setItem('acc_last_lesson', String(id)); }catch(e){} }
+
 async function loadLessonsForCategory(categoryId){
   let allLessons = [];
   let hadLessons = false;
@@ -4844,8 +4849,16 @@ async function loadLessonsForCategory(categoryId){
   if(lessons.length > 0){
     await qgPrepare();
     const firstActive = lessons.find(l => l.is_active !== false);
-    currentLessonId = (firstActive || lessons[0]).id;
-    { const sid = qgStartLessonId(); if(sid) currentLessonId = sid; }
+    /* بيفضل مكانه: أي إعادة تحميل في الخلفية ما ترجّعوش لأول درس في الكورس (حروف A E I).
+       الدرس بيتغيّر بس لو الدرس اللي هو فيه مش موجود في القائمة الجديدة أصلاً. */
+    const keepHere = lessons.find(l => l.id === currentLessonId && l.is_active !== false);
+    let savedHere = null;
+    try{ const sv = parseInt(localStorage.getItem('acc_last_lesson'), 10); if(sv) savedHere = lessons.find(l => l.id === sv && l.is_active !== false) || null; }catch(e){}
+    let pick = keepHere ? keepHere.id : null;
+    if(!pick){ const sid = qgStartLessonId(); if(sid) pick = sid; }
+    if(!pick && savedHere) pick = savedHere.id;
+    currentLessonId = pick || (firstActive || lessons[0]).id;
+    rememberLesson(currentLessonId);
     renderLessonsNav();
     const current = lessons.find(l => l.id === currentLessonId);
     if(current && current.is_active === false){
@@ -4879,6 +4892,7 @@ function renderLessonsNav(){
       : lesson.name + (passedMark ? ' <i class="fa-solid fa-circle-check" style="margin-right:5px;color:#2ecc71;"></i>' : '');
     btn.onclick = () => {
       currentLessonId = lesson.id;
+      rememberLesson(lesson.id);
       document.querySelectorAll('.lesson-tab').forEach(el => el.classList.remove('active'));
       btn.classList.add('active');
       pauseSpeaking();
@@ -8553,6 +8567,107 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     }
     return 0;
   }
+  /* ===== نطق أي كلمة في القصص من ملفات الصوت بتاعتنا (مش صوت الموبايل) =====
+     الفهرس بيتبني مرة واحدة من كل كلمات الكورس (كل الدروس) + خريطة الصوت IDX،
+     فالكلمة اللي في القصة بتلاقي مقطعها حتى لو مش في درسها. */
+  var WIDX = null;
+  function buildWordIdx(){
+    if(WIDX) return WIDX;
+    WIDX = {};
+    var rows = [];
+    try{
+      if(typeof DC !== 'undefined' && DC && DC.ready && DC.wordsByLesson){
+        for(var k in DC.wordsByLesson){ var arr = DC.wordsByLesson[k]; if(arr && arr.length) rows = rows.concat(arr); }
+      }
+    }catch(e){}
+    if(!rows.length){ try{ rows = (currentWordsList || []).slice(); }catch(e){ rows = []; } }
+    for(var i = 0; i < rows.length; i++){
+      var w = rows[i]; if(!w || !w.word_en) continue;
+      var key = norm(w.word_en); if(!key || WIDX[key]) continue;
+      var a = IDX[w.lesson_id + '-' + w.id + '-w'] || IDX[w.lesson_id + '-' + w.id + '-p'];
+      if(a) WIDX[key] = a;
+    }
+    return WIDX;
+  }
+  /* الكلمة في القصة ممكن تكون جمع أو ماضي: بنجرّب صيغها قبل ما نقول مفيش مقطع */
+  function wordForms(k){
+    var out = [k];
+    function add(v){ if(v && v.length > 1 && out.indexOf(v) < 0) out.push(v); }
+    add(k.replace(/ies$/, 'y')); add(k.replace(/ied$/, 'y'));
+    add(k.replace(/es$/, '')); add(k.replace(/ed$/, '')); add(k.replace(/ing$/, ''));
+    add(k.replace(/([bcdfgklmnprstvz])\1(ed|ing)$/, '$1'));
+    add(k.replace(/s$/, '')); add(k.replace(/'s$/, '')); add(k.replace(/ly$/, ''));
+    return out;
+  }
+  function posForStoryWord(word){
+    var idx = buildWordIdx(), forms = wordForms(norm(word));
+    for(var i = 0; i < forms.length; i++){ if(idx[forms[i]]) return idx[forms[i]]; }
+    return 0;
+  }
+  window.__wordIdxKeys = function(){ return Object.keys(buildWordIdx()); };
+  window.__wordCoverage = function(words){
+    var idx = buildWordIdx(), miss = [], hit = 0, tok = 0, tokHit = 0;
+    for(var i = 0; i < (words || []).length; i++){
+      var k = norm(words[i]);
+      if(!k) continue;
+      tok++;
+      if(posForStoryWord(k)){ hit++; tokHit++; }
+      else if(miss.indexOf(k) < 0) miss.push(k);
+    }
+    return { tokens: tok, tokenHits: tokHit, distinct: hit + miss.length, distinctHits: hit,
+             missCount: miss.length, miss: miss, rows: Object.keys(idx).length };
+  };
+  /* ===== نطق الكلمة الواحدة من ملف مستقل: words/<key>.wav =====
+     بيتفحص قبل خريطة المقاطع، عشان أي كلمة نجهزلها ملف تبقى صوتنا بالظبط.
+     key = الكلمة بعد التوحيد ومن غير أي حرف غير a-z0-9 (can't -> cant). */
+  var WORDS_BASE = BUCKET + '/words/', WORDS_EXT = '.wav';
+  /* الكلمات اللي ليها ملف مستقل — بنعرفها مقدمًا عشان الكلمة اللي ليها مقطع
+     في الماستر وملهاش ملف ما تستناش رد 404 قبل ما تتشغل. */
+  var WORDKEYS = new Set('able about absorbed across advice afar affairs afraid after again agreed alex all almost alone along also always am among an anger animal animals annoyed another answer answered answers anxiously any anyone anything apologies appetites appreciated approached are aren-t aroma around arrived art as aseel ashamed asked asking asleep assigned assistance assumptions assured at ate attacked attacking away awfully baby bag bags banged barely be became become been before began behind being believe bell below better between biscuits bit blind bored both bought boy branches bread break bridge bright brooded brothers brought build bundle burrow business but buy by call called calmly came can can-t candle cannot capable carried carry carrying case cat cat-s catch catching celebrate certain chase chased chasing child-s city cleverness climbed closed closely closer coins color come comfortably coming common complain complaining completely constant content continue continued corner cotton could counted country covered covering crash cross crossed crossing crowed cry crying cunning cunningly dance danced day dear decided deep deeply defeat definitely delicious delighted dembo den desert designated destined destroyed did didn-t different digest digested dining disagreements disappeared disappointment dissolved distant do dog dogs doing don-t donkey donkey-s down during dust each easier easily eat eaten eating echo echoed educate eldest else emergency empty end energy enjoying enter entered entertain entire errand escape essential even every everybody everything explained eyelashes eyes face faced faces failed far farm fear feathers feeding feel feeling feet fell felt fetch few fight fighting fill filled finally find fine flapped flew flock followed following food forest forget forgot fought found free freely fresh friend friends friendship frightened from fruits full fun garden gathered generously get getting give go gobble going gold-s gone grain grass gravely great greed grocer grocer-s grocery ground group guarded guiding had handle happened happening happily happiness hard harm harmony hasn-t hat hats have haven-t having hay he-s headed heading hear heard hearing heavy heir held help helped here hey hid hidden hiding hill him himself holding hole home homes hooves house however hug hump humps hunting hurt i-ll i-m i-ve idea if illuminate imitating impaired importance in including increased indeed independently inflict inherit inside insight inspect instead instructed intellect intelligence into invited is isn-t issued it-s job join joke journeys jump jumped just keep kept kicked kill kinds king kingdom knew knocked know knowledge known lack lake lamb lamb-s lantern large late later laugh laughed law leads learned learning leave left legs lesson let let-s liar liars lied life like lion lion-s listen listened lit little live lived lives living location long longer look looked looking looks lose lost lot loud loudly love loved loyalty lying made madly majesty make making man market matter may maybe me meanwhile measured meat meeting melvin members met mice might mighty mind miser misery missing mommy monarch money monkey monkeys months more morning most mouse move movements moves much music must nation nature near neck needed neighbor never news next night nightfall no nobody none nor not notice noticed now occasion of off offered ok old on once one-s only opportunity or order other others out outside over overcome overjoyed own owned packed panicked passed passing path peace people people-s perfect person picked piece pieces pitch place play played pleased plentiful plenty poverty practical prey problem problems proceeded promised prompting prosperous protect purpose put qualities question quickly rabbit ran reach ready real realize realized realm received reflected reflection remained remaining remains repeat repeated repeating replied respectful rest return returned rid right ringing river roar roared room rooster rounded ruled running sacrifice safe said salesman salt same sand sank sat save saved saving saw saying scare scared scattered scholars science screamed screaming search searching secret secure see seek select sell seller sense separate separation shade shadow shake shape sharp sheep shepherd shining shocked shook should shouted show showed shut sighed sight sighted silent single sir sit sitting situation size skills sleep sleeping slowly slyly smallest smartlooking smelled smiled snake snake-s sneak so softly sold solution solve some someone something somewhere son-s sons sound sounds space spent spoiled standing started stay stepped stick sticks still stingy stone stones stood stopped store storing storm strayed strength strengths struggled stubborn stunned stupid successful suddenly suggested suggestion suitable summoned sun sure surface swing take task tasks taste teach tell tells tend tending terrified test that that-s the them then there there-s therefore these they-re thief think thinking this though thought threw throne tiger time tiptoes to together told tomorrow too took top totally tour toward travelers treats treaty tree trees trick tricks tried trust truth tucking tummy unable unaware undefeatable under understood unfair unhappy unintentional unite united unity untie untied until up upon us use used using vain valley very village villagers visually voice wait waited waiting walk walked wandered wanted warned was wasted wastes watched watching water water-s way weak weakest weakness wearing weather weeping weight well went were weren-t wet whenever while whole will william win wings wisdom wise with without woke wolf won-t wondered wooden words work worked worried worrying would wouldn-t years yelled yes yet you-ll you-re young younger yourselves zoo'.split(' '));
+  var wmem = {}, wgone = {};
+  function wordKey(w){
+    return norm(w).replace(/'/g, '-').replace(/[^a-z0-9-]/g, '').replace(/^-+|-+$/g, '');
+  }
+  function wordClipURL(w){ var k = wordKey(w); return k ? (WORDS_BASE + k + WORDS_EXT) : ''; }
+  window.__wordClipURL = wordClipURL;
+  function getWordClip(w, prio){
+    var url = wordClipURL(w);
+    if(!url) return Promise.reject(new Error('no-key'));
+    if(wmem[url]) return Promise.resolve(wmem[url]);
+    if(wgone[url]) return Promise.reject(new Error('http 404'));
+    return getStored(url).then(function(stored){
+      if(stored) return stored;
+      return acquire(prio).then(function(){
+        return fetchRetry(url).then(function(res){ return res.blob(); }).then(function(blob){
+          release(); saveStored(url, blob); return blob;
+        }, function(err){ release(); if(String((err && err.message) || '').indexOf('404') >= 0) wgone[url] = 1; throw err; });
+      });
+    }).then(function(blob){ var obj = URL.createObjectURL(blob); wmem[url] = obj; return obj; });
+  }
+  /* بترجّع true لو الكلمة اتشغلت من ملفاتنا، وfalse لو مفيش لها ملف (من غير صوت موبايل) */
+  window.__sayStoryWord = function(word, cardEl, onDone){
+    var finish = function(ok){ if(typeof onDone === 'function') onDone(ok); };
+    if(!wordKey(word)){ finish(false); return false; }
+    var token = ++tapToken;
+    var pos = posForStoryWord(word);
+    var fromMaster = function(){
+      if(token !== tapToken) return;
+      if(!pos){ finish(false); return; }
+      getClip(pos, currentGrade(), true).then(function(uri){
+        if(token !== tapToken) return;
+        playURI(uri, cardEl, 1, function(){ finish(true); }, null);
+      }, function(){ finish(false); });
+    };
+    /* 1) ملف الكلمة نفسه (لو متوقع وجوده، أو مفيش مقطع في الماستر)
+       2) مقطع الكلمة من الماستر  3) مفيش (مش صوت موبايل) */
+    if(!WORDKEYS.has(wordKey(word)) && pos){ fromMaster(); return true; }
+    getWordClip(word, true).then(function(uri){
+      if(token !== tapToken) return;
+      playURI(uri, cardEl, 1, function(){ finish(true); }, null);
+    }, fromMaster);
+    return true;
+  };
+
   function clipURL(pos, grade){
     return BUCKET + '/' + grade + '/' + (BASE[grade] + pos - 1) + '.mp3';
   }
@@ -10429,7 +10544,11 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 .mic-bars i{display:block;width:5px;height:6px;border-radius:99px;background:var(--primary,#C2577A);opacity:.35;transition:height .08s linear}
 .mic-cap{font-size:.86rem;font-weight:800;color:var(--ink-soft,#8C7B8A);text-align:center;min-height:20px}
 .mic-cap.ok{color:#1E6B49}.mic-cap.bad{color:#9B2F27}
-.mic-cap.wait{color:#8E1F3C;animation:micwait 1s ease-in-out infinite}@keyframes micwait{0%,100%{opacity:.45}50%{opacity:1}}
+.mic-cap.wait{color:#8E1F3C}
+.mic-cap.wait .dt{display:inline-block;animation:sqdot 1.2s ease-in-out infinite}
+.mic-cap.wait .dt:nth-child(2){animation-delay:.2s}
+.mic-cap.wait .dt:nth-child(3){animation-delay:.4s}
+@keyframes sqdot{0%,100%{opacity:.18;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
 .sq-heard{direction:ltr;text-align:center;font-size:.86rem;font-weight:700;color:#6b5b66;min-height:20px;margin:4px 0}
 .sq-score{text-align:center;padding:8px 0 2px}
 .sq-score .big{font-family:'Poppins',sans-serif;font-size:2.6rem;font-weight:900;color:var(--primary-deep,#8E3856);line-height:1.1}
@@ -14271,20 +14390,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       }
     }
     var now = Date.now(), FLOOR = 0.12;
-    if(real && lvl > FLOOR){ MM.loudAt = now; MM.spoke = true; MM.quietSince = 0; }
-    else if(real && TAKE.on && !MM.quietSince){ MM.quietSince = now; }
-    var c = capEl();
-    if(c && !MM.err){
-      if(!real){ c.textContent = 'بسمعك... اتكلم'; c.className = 'mic-cap'; }
-      else if(now - MM.loudAt < 500){ c.textContent = 'بسمعك... كمّل'; c.className = 'mic-cap'; }
-      else if(MM.quietSince){
-        var left = Math.max(0, 3 - (now - MM.quietSince) / 1000);
-        c.textContent = 'ساكت… هوقف لوحده بعد ' + (Math.round(left * 10) / 10) + ' ثانية (أو دوس على الميك)';
-        c.className = 'mic-cap';
-      }
-    }
-    /* الوقف التلقائي: 3 ثواني سكات مقاس على نفس ستريم التسجيل، وأي صوت حقيقي بيرجّع العدّاد من الأول */
-    if(real && TAKE.on && MM.quietSince && (now - MM.quietSince) >= 3000){ try{ stopTake(true); }catch(e){} return; }
+    if(real && lvl > FLOOR){ MM.loudAt = now; MM.spoke = true; }
+    /* مفيش وقف تلقائي على السكات خالص: التسجيل بيخلص لما هو يدوس على الميك وبس.
+       (كان فيه وقف بعد 3 ثواني سكات، وكان بيقطعه وهو بيفكر في نص الجملة.) */
     MIC_TICKS++; MIC_PEAK = Math.max(MIC_PEAK, lvl); MM.lvl = lvl;
     /* لو المقياس مش بيقرا خالص: بنقوله يدوس على الميك بدل ما يستنى للأبد */
     if(!real && TAKE.on && now - MM.startedAt > 8000){
@@ -14324,6 +14432,18 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       if(u) return String(u).replace(/\/+$/, '') + '/functions/v1/stt';
     }catch(e){}
     return '';
+  }
+  /* تسخين الدالة قبل ما يحتاجها: أول نداء بعد سكون بيكون بارد وبياخد وقت،
+     فبنبعت طلب خفيف أول ما القارئ يفتح عشان وقت التسجيل تكون سخنة. */
+  function sttWarm(){
+    try{
+      if(!STT_ON) return;
+      var url = sttEndpoint(); if(!url) return;
+      var c = (typeof _supabase !== 'undefined') ? _supabase : null;
+      var key = String((c && (c.supabaseKey || c.key)) || '');
+      if(!key) return;
+      fetch(url, { method: 'GET', headers: { apikey: key, Authorization: 'Bearer ' + key } }).catch(function(){});
+    }catch(e){}
   }
   function sttTranscribe(blob, cb){
     var url = sttEndpoint(), key = '', code = '';
@@ -14397,8 +14517,17 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     return bits.join(' · ');
   }
   function recDiagHtml(){
-    return '<div class="mic-diag" dir="ltr" style="font-size:.62rem;font-weight:700;color:#8C7B8A;'
+    /* سطر التشخيص بيتسجل لكنه مخفي: الطالب ما يشوفهوش، بيتفتح بضغطة طويلة على الكابشن أو الدرجة */
+    return '<div class="mic-diag" dir="ltr" style="display:none;font-size:.62rem;font-weight:700;color:#8C7B8A;'
       + 'letter-spacing:.2px;text-align:center;margin-top:8px;line-height:1.7">🎙 ' + esc(recLine()) + '</div>';
+  }
+  function diagToggle(){
+    try{
+      var ds = BOX ? BOX.querySelectorAll('.mic-diag') : [];
+      for(var i = 0; i < ds.length; i++){
+        ds[i].style.display = (ds[i].style.display === 'none') ? '' : 'none';
+      }
+    }catch(e){}
   }
   function recStart(){
     REC_TEXT = ''; REC_FINAL = ''; REC_AT = 0;
@@ -14472,6 +14601,36 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     /* الضغط بره الكارت مبيقفلش: القفل بزرار ✕ بس */
     document.body.appendChild(OV);
     BOX = OV.querySelector('.sq-box');
+    /* ضغطة طويلة على الكابشن أو الدرجة = تشخيص للدعم. مش ظاهر في الاستخدام العادي. */
+    (function(){
+      var t = 0, armed = false;
+      function target(e){
+        var el = e.target && e.target.closest ? e.target.closest('#sqCap, .rw-score, .rw-praise') : null;
+        return el || null;
+      }
+      function arm(e){ if(!target(e)) return; armed = true; clearTimeout(t); t = setTimeout(function(){ if(armed) diagToggle(); }, 700); }
+      function cancel(){ armed = false; clearTimeout(t); }
+      BOX.addEventListener('touchstart', arm, {passive:true});
+      BOX.addEventListener('touchend', cancel);
+      BOX.addEventListener('touchmove', cancel);
+      BOX.addEventListener('touchcancel', cancel);
+      BOX.addEventListener('mousedown', arm);
+      BOX.addEventListener('mouseup', cancel);
+      BOX.addEventListener('mouseleave', cancel);
+      BOX.addEventListener('contextmenu', function(e){ if(target(e)){ e.preventDefault(); diagToggle(); } });
+    })();
+    /* دوس على أي كلمة (في الفقرة أو في النتيجة) = تسمع نطقها */
+    BOX.addEventListener('click', function(e){
+      var el = e.target && e.target.closest ? e.target.closest('.sw') : null;
+      if(!el || !BOX.contains(el)) return;
+      e.preventDefault(); e.stopPropagation();
+      sayWord(el.getAttribute('data-w') || el.textContent, el);
+      try{
+        var old = el.style.background;
+        el.style.background = '#fff3c4';
+        setTimeout(function(){ try{ el.style.background = old || ''; }catch(e2){} }, 550);
+      }catch(e2){}
+    });
     return OV;
   }
   function show(){ overlay().classList.add('show'); }
@@ -14601,6 +14760,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     var st = currentStory(); if(!st) return;
     state = { kind:'read', story:st, i:0, recs:0 };
     show(); renderReader();
+    try{ sttWarm(); }catch(e){}
     try{ sayAr('اختار قسم وسجل عليه بصوتك'); }catch(e){}
   }
   function renderReader(){
@@ -14618,7 +14778,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       '<div class="sq-prog"><i style="width:' + pct + '%"></i></div>' +
       '<div class="sq-qn">فقرة ' + (i + 1) + ' من ' + ps.length + '</div>' +
       '<div class="sq-hint" style="text-align:center;font-weight:800;font-size:.86rem;color:var(--ink-soft,#8C7B8A);margin:2px 0 8px">اختار قسم من القائمة وسجل عليه 🎙️</div>' +
-      '<div class="sq-read cur">' + esc(ps[i]) + '</div>' +
+      '<div class="sq-read cur">' + wordSpans(ps[i]) + '</div>' +
       '<div class="mic-wrap">' +
         '<button type="button" class="mic-btn" id="sqMic" aria-label="دوس واقرأ بصوتك"><i class="fa-solid fa-microphone"></i></button>' +
         '<div class="mic-bars" id="sqBars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
@@ -14646,6 +14806,25 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   }
   /* فقرة واحدة بس: الطالب بيختار برجراف ويقراه، وأول ما يتقبل الخطوة بتخلص وبيتحرك
      على اللي بعدها فورًا — مش بيلف على باقي القصة. */
+  /* التنقل لقصة/درس تالي: بنفك الأقفال الأول وبنقفل الطبقة، وبعدها بنروح */
+  function goStory(next){
+    if(!next) return;
+    Promise.resolve().then(function(){ return applyStoryLocks(); }).catch(function(){}).then(function(){
+      try{
+        if(typeof QG !== 'undefined' && QG && QG.locked && QG.locked.has && QG.locked.has(next.id)){
+          if(typeof showToast === 'function') showToast('القصة دي لسه مقفولة — خلّص الاختبار الأول 🎯');
+          return;
+        }
+        close();
+        currentLessonId = next.id;
+        try{ rememberLesson(next.id); }catch(e){}
+        try{ renderLessonsNav(); }catch(e){}
+        try{ fetchWordsFromSupabase(); }catch(e){}
+        try{ window.scrollTo({top:0, behavior:'smooth'}); }catch(e){}
+        if(typeof showToast === 'function') showToast('➡️ ' + storyName(next));
+      }catch(e){}
+    });
+  }
   function nextStoryAfter(st){
     try{
       var list = (typeof lessons !== 'undefined' && lessons) ? lessons : [];
@@ -14653,9 +14832,14 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       for(var i = 0; i < chain.length; i++){
         if(String(chain[i].id) === String(st.id)) return chain[i + 1] || null;
       }
+      /* القصة مش في قائمة دروس الكاتيجوري الحالية: نمشي بترتيب القصص نفسه */
+      for(var k = 0; k < STORIES.length; k++){
+        if(String(STORIES[k].id) === String(st.id)) return STORIES[k + 1] || null;
+      }
     }catch(e){}
     return null;
   }
+  function storyName(st){ return st ? (st.name || st.title_ar || st.title_en || '') : ''; }
   /* ===== الحكم على القراءة: مقارنة كلمة بكلمة على اللي اتعرف عليه فعلاً =====
      محرك التعرف بيرجّع كلمات مكتوبة مش أصوات، فالمقارنة على الكلمات نفسها:
        نفس الكلمة (أو فرق حرف في كلمة طويلة) = صح
@@ -14734,9 +14918,40 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     if(pct >= 70) return ['حلو، بصّ على الكلمات الأحمر وكرّرها 🎯','ماشي في السكة، ركّز على اللي معلّم أحمر 👇'][Math.floor(Math.random() * 2)];
     return ['خلّينا نعيدها: اسمع الفقرة الأول وبعدين اقراها 🎧','هدّي واقراها كلمة كلمة، هتظبط 💪'][Math.floor(Math.random() * 2)];
   }
+  /* ===== دوس على أي كلمة تسمع نطقها ===== */
+  /* النطق من ملفات الصوت بتاعتنا بس. لو الكلمة ملهاش ملف، مفيش صوت موبايل بدالها. */
+  var MISSED = {}, missTold = 0;
+  function missWord(w){
+    var k = String(w == null ? '' : w).toLowerCase();
+    if(!k || MISSED[k]) return;
+    MISSED[k] = 1;
+    if(missTold < 3){ missTold++; try{ if(typeof showToast === 'function') showToast('🔇 «' + k + '» ملهاش مقطع صوت'); }catch(e){} }
+  }
+  function sayWord(w, el){
+    try{
+      var t = String(w == null ? '' : w).replace(/[^A-Za-z'\- ]+/g, ' ').replace(/\s+/g, ' ').trim();
+      if(!t) return;
+      if(window.__sayStoryWord && window.__sayStoryWord(t, el || null, function(ok){ if(!ok) missWord(t); })) return;
+      missWord(t);
+    }catch(e){}
+  }
+  /* كل كلمة في نص الفقرة بقت قابلة للدوس، ومحفوظ معاها الكلمة من غير علامات */
+  function wordSpans(text){
+    var parts = String(text == null ? '' : text).split(/(\s+)/);
+    var out = '';
+    for(var i = 0; i < parts.length; i++){
+      var t = parts[i];
+      if(!t) continue;
+      if(/^\s+$/.test(t)){ out += t; continue; }
+      var core = t.replace(/[\u2019\u2018]/g, "'").replace(/[^A-Za-z'\-]/g, '').replace(/^['\-]+|['\-]+$/g, '');
+      if(!core){ out += esc(t); continue; }
+      out += '<span class="sw" data-w="' + esc(core) + '" style="cursor:pointer">' + esc(t) + '</span>';
+    }
+    return out;
+  }
   /* الألوان مكتوبة inline كمان، عشان أي ثيم أو ستايل ما يسيبش الكلمة بلون الصفحة */
   var RW_COL = { ok: '#1e8449', warn: '#b8860b', no: '#c0392b' };
-  function colourPara(para, judged){
+  function colourPara(para, judged, soft){
     var words = (judged && judged.words) || [];
     if(!words.length) return '<span class="rw ok" style="color:#1e8449">' + esc(para) + '</span>';
     /* بنلوّن كلمات النص الأصلي نفسه (بحروفه الكبيرة وعلاماته) */
@@ -14749,8 +14964,11 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
         if(normTok(orig[j]) === normTok(w.word)){ disp = orig[j]; k = j + 1; break; }
       }
       var cls = w.cls || 'no';
+      var col = RW_COL[cls] || RW_COL.no;
       var deco = (cls === 'no') ? ';text-decoration:underline wavy #c0392b;text-underline-offset:4px' : '';
-      out += '<span class="rw ' + cls + '" style="color:' + (RW_COL[cls] || RW_COL.no) + deco + '">' + esc(disp) + '</span> ';
+      /* درجة واطية: مش بنصبغ الفقرة كلها أحمر في وشه — بنهدّي اللون ونشيل الخط المتموّج */
+      if(soft && cls === 'no'){ col = '#9A6B62'; deco = ';text-decoration:none'; }
+      out += '<span class="rw sw ' + cls + '" data-w="' + esc(disp.replace(/[\u2019\u2018]/g, "'").replace(/[^A-Za-z'\-]/g, '').replace(/^['\-]+|['\-]+$/g, '')) + '" style="color:' + col + deco + ';cursor:pointer">' + esc(disp) + '</span> ';
     }
     return out;
   }
@@ -14778,25 +14996,34 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     var quizOk = quizPassed(st);
     var next = nextStoryAfter(st);
     var praise = praiseFor(jd.pct);
+    var nextOpen = !!next && !(typeof QG !== 'undefined' && QG && QG.locked && QG.locked.has && QG.locked.has(next.id));
+    var head = quizOk ? 'خلصت القصة كلها!' : 'سجلت الشابتر بصوتك!';
+    var sub = quizOk
+      ? (next ? 'القراءة والاختبار تمام — القصة اللي بعدها مستنياك 👇' : 'القراءة والاختبار تمام — دي آخر قصة في المستوى 🏆')
+      : 'القراءة اتسجلت ✅ — فاضل الاختبار وهتكون خلصتها';
     var btns = '';
-    if(!quizOk){
-      btns = '<button type="button" class="sq-btn" id="sqGoQuiz">🎯 اختبر نفسك</button>'
+    if(quizOk && next && nextOpen){
+      /* الاختبار متعدّي: التقدّم للقصة اللي بعدها هو الزرار الأساسي */
+      btns = '<button type="button" class="sq-btn" id="sqGoNext" style="font-size:1.02rem;padding:15px 18px">➡️ القصة اللي بعدها: ' + esc(storyName(next)) + '</button>'
            + '<button type="button" class="sq-btn ghost" id="sqAgain">اقرأ فقرة تانية</button>';
-    } else if(next){
-      btns = '<button type="button" class="sq-btn" id="sqGoNext">➡️ ' + esc(next.name) + '</button>'
+    } else if(!quizOk){
+      btns = '<button type="button" class="sq-btn" id="sqGoQuiz" style="font-size:1.02rem;padding:15px 18px">🎯 اختبر نفسك</button>'
            + '<button type="button" class="sq-btn ghost" id="sqAgain">اقرأ فقرة تانية</button>';
     } else {
       btns = '<button type="button" class="sq-btn ghost" id="sqAgain">اقرأ فقرة تانية</button>';
     }
-    var tail = quizOk ? 'القراءة والتسجيل خلصوا — القصة دي بقت كاملة ✅' : 'فاضل اختبار القصة وهتكون خلصتها 🎯';
     BOX.innerHTML =
       '<button type="button" class="sq-x" id="sqX">✕</button>' +
-      '<div class="rw-card">' +
-        '<div class="rw-para" dir="ltr">' + colourPara(para, jd) + '</div>' +
-        '<div class="rw-score" dir="ltr">' + sc.pct + ' / 100</div>' +
+      '<div class="rw-card" style="animation:ac-pop .45s ease">' +
+        '<div style="text-align:center;font-size:2.7rem;line-height:1;margin:2px 0 6px;animation:qzPulse 1.1s ease-in-out 2">' + (quizOk ? '🎉' : '👏') + '</div>' +
+        '<div style="text-align:center;font-weight:900;font-size:1.06rem;color:#1E6B49;margin:0 0 3px">' + head + '</div>' +
+        '<div style="text-align:center;font-size:.82rem;font-weight:800;color:#8C7B8A;margin:0 0 10px;line-height:1.7">' + sub + '</div>' +
+        '<div class="rw-para" dir="ltr">' + colourPara(para, jd, jd.pct < 70) + '</div>' +
+        '<div class="rw-score" dir="ltr"' + (jd.pct < 70 ? ' style="color:#8C7B8A"' : '') + '>' + sc.pct + ' / 100</div>' +
         '<div class="rw-praise">' + praise + '</div>' +
         '<button type="button" class="rw-hear" id="sqHear">🔊 اسمع صوتك</button>' +
-        '<div class="rw-tail">' + tail + '</div>' +
+        '<div class="rw-tail">دوس على أي كلمة تسمع نطقها 👆</div>' +
+        recDiagHtml() +
         '<div class="sq-foot">' + btns + '</div>' +
       '</div>';
     BOX.querySelector('#sqX').onclick = close;
@@ -14806,15 +15033,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     var g = BOX.querySelector('#sqAgain'); if(g) g.onclick = function(){ state.i = 0; renderReader(); };
     var q = BOX.querySelector('#sqGoQuiz'); if(q) q.onclick = function(){ openQuiz(); };
     var nx = BOX.querySelector('#sqGoNext');
-    if(nx) nx.onclick = function(){
-      try{
-        close();
-        currentLessonId = next.id;
-        try{ renderLessonsNav(); }catch(e){}
-        fetchWordsFromSupabase();
-        window.scrollTo({top:0, behavior:'smooth'});
-      }catch(e){}
-    };
+    if(nx) nx.onclick = function(){ nx.disabled = true; goStory(next); };
   }
   function nextPara(){
     var ps = state.story.chapter_paragraphs || [];
@@ -14892,20 +15111,13 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
             if(h) h.innerHTML = recDiagHtml();
             return;
           }
-          /* بنوريه إن السيرفر شغال: النقط بتزيد والثواني بتعد، مش كلمة ساكنة */
-          var t0 = Date.now(), dots = 0;
-          if(c){ c.textContent = 'بفرّغ اللي قلته…'; c.className = 'mic-cap wait'; }
-          var tick = setInterval(function(){
-            if(!c) return;
-            dots = (dots + 1) % 4;
-            c.textContent = 'بفرّغ اللي قلته' + '•••'.slice(0, dots) + ' ' + Math.round((Date.now() - t0) / 1000) + 'ث';
-          }, 450);
+          /* حالة انتظار واحدة أنيقة: مفيش أرقام بتعد، بس نقط بتتنفس */
+          if(c){ c.className = 'mic-cap wait'; c.innerHTML = 'جاري تجهيز صوتك<span class="dt">.</span><span class="dt">.</span><span class="dt">.</span>'; }
           sttTranscribe(blob, function(txt){
-            if(tick){ clearInterval(tick); tick = 0; }
             if(txt && state && state.kind === 'read'){ try{ finishRead(txt); return; }catch(e){} }
             if(c){
               c.textContent = (STT_STATE === 'timeout')
-                ? 'السيرفر اتأخر أكتر من ٢٥ ثانية — جرّب تاني 🙏'
+                ? 'السيرفر اتأخر — جرّب تاني 🙏'
                 : 'مقدرتش أسمع كلام أقارنه — جرّب تاني';
               c.className = 'mic-cap bad';
             }
@@ -15051,15 +15263,21 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     var msg = passed
       ? 'اختار قسم وسجل عليه 🎙️'
       : (state.done ? 'قربت. لازم 10 من 10 عشان تفتح القراءة والتسجيل — جرّب تاني.' : 'ما جاوبتش ولا سؤال، فمفيش تقييم.');
+    var next = passed ? nextStoryAfter(st) : null;
+    var nextOpen = !!next && !(typeof QG !== 'undefined' && QG && QG.locked && QG.locked.has && QG.locked.has(next.id));
     BOX.innerHTML =
       '<button type="button" class="sq-x" id="sqX">✕</button>' +
       '<div class="sq-score">' +
+        (passed ? '<div style="text-align:center;font-size:2.7rem;line-height:1;margin:2px 0 6px;animation:qzPulse 1.1s ease-in-out 2">🎉</div>' : '') +
         '<div class="big">' + (d.shown == null ? '—' : (d.shown + ' / ' + d.total)) + '</div>' +
-        '<div class="sub">' + (passed ? '🎉 نجحت 100%' : (d.pct == null ? 'مفيش تقييم' : ('التقييم ' + d.pct + '%'))) + '</div>' +
-        '<div class="msg">' + esc(msg) + '</div>' +
+        '<div class="sub">' + (passed ? 'عدّيت الاختبار!' : (d.pct == null ? 'مفيش تقييم' : ('التقييم ' + d.pct + '%'))) + '</div>' +
+        '<div class="msg">' + esc(passed ? ((next && nextOpen) ? 'القصة اللي بعدها مستنياك 👇' : 'سجّل الشابتر بصوتك وهتكون خلّصتها 🎙️') : msg) + '</div>' +
         '<div class="sq-chip">' + esc(st.title_en) + '</div>' +
         '<div class="sq-foot">' +
-          (passed ? '<button type="button" class="sq-btn teal" id="sqGoRead">🎙️ اختار قسم وسجل</button>' : '') +
+          (passed && next && nextOpen
+            ? '<button type="button" class="sq-btn" id="sqGoNext" style="font-size:1.02rem;padding:15px 18px">➡️ القصة اللي بعدها: ' + esc(storyName(next)) + '</button>'
+              + '<button type="button" class="sq-btn ghost" id="sqGoRead">🎙️ سجّل الشابتر</button>'
+            : (passed ? '<button type="button" class="sq-btn teal" id="sqGoRead">🎙️ اختار قسم وسجل</button>' : '')) +
           '<button type="button" class="sq-btn ghost" id="sqAgain">جرّب تاني</button>' +
           '<button type="button" class="sq-btn" id="sqDone">تمام</button>' +
         '</div></div>';
@@ -15068,6 +15286,8 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     BOX.querySelector('#sqAgain').onclick = function(){ openQuiz(); };
     var gr = BOX.querySelector('#sqGoRead');
     if(gr) gr.onclick = function(){ try{ openReader(); }catch(e){} };
+    var gq = BOX.querySelector('#sqGoNext');
+    if(gq) gq.onclick = function(){ gq.disabled = true; goStory(next); };
     if(passed) try{ sayAr('اختار قسم وسجل عليه بصوتك'); }catch(e){}
   }
 
@@ -15124,7 +15344,8 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     try{ localStorage.setItem('sq_pass_migrated', '1'); }catch(e){}
   }
   async function applyStoryLocks(){
-    if(!myCode() || isTeacher()) return;
+    /* المدرس والأدمن مفيش عليهم أقفال — وأي قفل قديم متعلّق من جلسة طالب بنشيله */
+    if(!myCode() || isTeacher()){ try{ if(QG && QG.locked && QG.locked.clear) QG.locked.clear(); }catch(e){} return; }
     await probeRec();
     try{ if(typeof qgLoadProgress === 'function') await qgLoadProgress(); }catch(e){}
     var list = (typeof lessons !== 'undefined' && lessons) ? lessons : [];
@@ -15168,6 +15389,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   window.__sqGoto = function(id, mode){
     try{
       currentLessonId = Number(id);
+      rememberLesson(Number(id));
       try{ renderLessonsNav(); }catch(e){}
       if(mode === 'read') openReader(); else openQuiz();
     }catch(e){}
@@ -15776,7 +15998,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       for(var i = 0; i < tries.length; i++){ if(MediaRecorder.isTypeSupported(tries[i])){ mime = tries[i]; break; } }
       if(!mime) return;
       lastCtx = ctx();
-      rec = new MediaRecorder(stream, { mimeType: mime });
+      /* 24kbps كفاية جدًا لتحويل الكلام لنص، وبتقلل اللي بيترفع للسيرفر 4-5 مرات */
+      try{ rec = new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 24000 }); }
+      catch(e0){ rec = new MediaRecorder(stream, { mimeType: mime }); }
       chunks = []; startedAt = Date.now();
       rec.ondataavailable = function(e){ if(e.data && e.data.size) chunks.push(e.data); };
       rec.onstop = function(){ finish(mime); };
