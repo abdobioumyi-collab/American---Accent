@@ -1070,6 +1070,15 @@ body.is-king .king-ribbon{display:block}
   background:linear-gradient(135deg,#fff1b8,#e2b64a 55%,#c9962b);box-shadow:0 8px 24px rgba(201,150,43,.35),inset 0 1px 0 rgba(255,255,255,.6);animation:kingGlow 2.8s ease-in-out infinite}
 .king-ribbon-in span.k{font-size:1.4rem}
 @keyframes kingGlow{0%,100%{box-shadow:0 8px 24px rgba(201,150,43,.35),inset 0 1px 0 rgba(255,255,255,.6)}50%{box-shadow:0 10px 32px rgba(233,196,106,.65),inset 0 1px 0 rgba(255,255,255,.6)}}
+/* ===== كارت: إزاي تكسب نقاط ===== */
+.howto-wrap{max-width:850px;margin:6px auto 14px;padding:0 15px}
+.howto-card{position:relative;background:var(--card-bg);border:1px solid color-mix(in srgb,var(--accent) 34%,transparent);
+  border-inline-start:5px solid var(--accent);border-radius:22px;padding:14px 16px 13px;box-shadow:0 10px 24px rgba(51,43,36,.07)}
+.howto-h{font-size:.92rem;font-weight:900;color:var(--text-dark);line-height:1.7}
+.howto-h i{color:var(--accent);margin-inline-end:5px}
+.howto-nums{margin-top:7px;font-size:.78rem;font-weight:800;color:var(--text-light);line-height:2}
+.howto-nums b{color:var(--accent);font-weight:900;font-family:'Poppins',sans-serif}
+.howto-nums .sep{color:color-mix(in srgb,var(--text-light) 45%,transparent);margin:0 2px}
 /* ===== لوحة الشرف (نسخة فخمة: بوديوم أفضل 3 + عرض أفضل 10) ===== */
 .honor-wrap{max-width:850px;margin:6px auto 22px;padding:0 15px}
 .honor-card{position:relative;overflow:hidden;border-radius:28px;padding:20px 14px 14px;color:#f6ecd2;
@@ -1390,6 +1399,13 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
     </div>
     <div class="cefr-stops"><span>A0</span><span>A1</span><span>A2</span><span>B1</span><span>B2</span><span>C1</span></div>
     <div class="cefr-sub" id="cefrSub">بتتحرك مع كل درس بتخلّصه وكل امتحان بتعمله</div>
+  </div>
+</section>
+
+<section class="howto-wrap" id="pointsHowtoCard">
+  <div class="howto-card">
+    <div class="howto-h"><i class="fa-solid fa-lightbulb"></i>أفضل طريقة ترفع نقاطك هي إنك تحل الاختبارات وتفتح البرنامج كل يوم</div>
+    <div class="howto-nums" id="pointsHowtoNums"><b>5</b> لكل يوم دخول <span class="sep">·</span> <b>40</b> لكل درس <span class="sep">·</span> <b>60</b> لكل اختبار درس <span class="sep">·</span> <b>250</b> لامتحان المستوى <span class="sep">·</span> ومفيش نقاط للكلمات</div>
   </div>
 </section>
 
@@ -3692,6 +3708,20 @@ async function honorOpenStudent(name){
   if(sec) sec.scrollIntoView({ block: 'start' });
 }
 
+/* كارت النقاط اللي الطالب بيشوفه: الأرقام بتتكتب من إعدادات الإدارة نفسها */
+function paintPointsHowto(cfg){
+  const el = document.getElementById('pointsHowtoNums');
+  if(!el || !cfg) return;
+  const parts = [
+    '<b>' + cfg.open + '</b> لكل يوم دخول',
+    '<b>' + cfg.lesson + '</b> لكل درس',
+    '<b>' + cfg.quiz + '</b> لكل اختبار درس',
+    '<b>' + cfg.levelExam + '</b> لامتحان المستوى',
+    'ومفيش نقاط للكلمات'
+  ];
+  el.innerHTML = parts.join(' <span class="sep">·</span> ');
+}
+
 async function loadHonorBoard(){
   const box = document.getElementById('honorList');
   if(!box) return;
@@ -3730,6 +3760,7 @@ async function loadHonorBoard(){
         + (x.lessons_done || 0) * cfg.lesson + (x.quizzes_passed || 0) * cfg.quiz + (x.levels_passed || 0) * cfg.levelExam);
     };
     const keyEl = document.getElementById('honorKey');
+    paintPointsHowto(cfg);
     if(keyEl && extra) keyEl.textContent = `النقاط = ${cfg.open} لكل يوم دخول (بحد أقصى 40 يوم)` + ` + ${cfg.lesson} لكل درس + ${cfg.quiz} للنجاح في اختبار الدرس + ${cfg.levelExam} للنجاح في الاختبار الشامل للمستوى (مفيش نقاط لكلمات أو جمل أو دقايق)`;
     const rows = (data || []).filter(r => !isHonorExcluded(r.full_name)).map(r => Object.assign({}, r, { points: calc(r) }))
       .sort((a, b) => b.points - a.points).slice(0, 10).map((r, i) => Object.assign({}, r, { pos: i + 1 }));
