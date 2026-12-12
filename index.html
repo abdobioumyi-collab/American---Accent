@@ -19174,8 +19174,9 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
     var card = document.getElementById('cefrCard');
     if(!card){ setTimeout(boot, 500); return; }
     var honor = document.querySelector('section.honor-wrap');
-    if(honor && honor.parentNode && card.nextElementSibling !== honor){
-      try{ honor.parentNode.insertBefore(card, honor); }catch(e){}
+    var anchor = document.getElementById('pointsHowtoCard') || honor;
+    if(anchor && anchor.parentNode && card.nextElementSibling !== anchor){
+      try{ anchor.parentNode.insertBefore(card, anchor); }catch(e){}
     }
     refresh(true);
     var tries = 0;
