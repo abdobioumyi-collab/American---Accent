@@ -19525,505 +19525,1083 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
 
   var GX_LESSONS = {
     1: {
-      rule: 'a / an',
-      ar: 'أدوات النكرة للمفرد',
-      formula: 'a + consonant sound   |   an + vowel sound',
-      hook: 'الاتنين معناهم «واحد» من النوع ده، مش محدد. والفرق بينهم في الصوت اللي الكلمة بتبدأ بيه.',
-      explain: [
-        'بنحط <b>a / an</b> قبل اسم مفرد معدود، وأول مرة بنتكلم عن الحاجة. العربي بيسيب الاسم النكرة من غير أداة، لكن الإنجليزي لازم يبان فيها إنها نكرة.',
-        'الاختيار بينهم على حسب <b>الصوت</b> اللي الكلمة بتبدأ بيه، مش الحرف المكتوب: قبل الصوت الساكن بنحط a، وقبل الصوت المتحرك بنحط an.',
-        'الجمع والأسماء اللي مش بتتعد (الميّة والأرز مثلًا) مفيش قبلها أداة نكرة خالص.'
+      "rule": "a / an",
+      "hook": "A and an both mean one of something, used the first time you mention it. Which one you use depends on the sound, not the letter.",
+      "parts": [
+        {
+          "label": "Form",
+          "formula": "a + consonant sound   |   an + vowel sound",
+          "note": "Both go before a singular countable noun, the first time you talk about it.",
+          "ex": [
+            "I have a new book.",
+            "My brother is an engineer."
+          ]
+        },
+        {
+          "label": "The sound, not the letter",
+          "formula": "a university   |   an hour",
+          "note": "Judge the first sound you hear. University starts with a y sound, so a. Hour starts with a vowel sound, so an.",
+          "ex": [
+            "She studies at a university.",
+            "We waited an hour."
+          ]
+        },
+        {
+          "label": "No a or an",
+          "formula": "books   |   water",
+          "note": "Nothing before a plural or an uncountable noun.",
+          "ex": [
+            "I like books.",
+            "I need water."
+          ]
+        }
       ],
-      table: {
-        title: 'a ولا an؟ القرار على الصوت',
-        head: ['الكلمة بتبدأ بـ', 'الأداة', 'أمثلة'],
-        rows: [
-          ['صوت ساكن', 'a', 'a book · a car · a university'],
-          ['صوت متحرك', 'an', 'an apple · an egg · an hour']
+      "table": {
+        "title": "The decision is the sound",
+        "head": [
+          "Word starts with",
+          "Article",
+          "Examples"
         ],
-        note: 'خد بالك: الحكم على الصوت مش على الحرف. university صوتها «يو» ساكن، و hour أول حرف فيها مش بيتنطق، فالأداة بتتغير مع إن الحرف المكتوب عكس كده.'
+        "rows": [
+          [
+            "Consonant sound",
+            "a",
+            "a book · a car · a university"
+          ],
+          [
+            "Vowel sound",
+            "an",
+            "an apple · an egg · an hour"
+          ]
+        ],
+        "note": "University begins with a y sound and hour begins with a vowel sound, so the written letter can fool you."
       },
-      ar: [
-        { t: '«معايا كتاب جديد.»', en: 'I have a new book.', note: 'العربي ساب الاسم من غير أداة. الإنجليزي حط a عشان «كتاب» اسم مفرد معدود وأول مرة نتكلم عنه.' },
-        { t: '«أخويا مهندس.»', en: 'My brother is an engineer.', note: 'برضه من غير أداة في العربي، لكن engineer بتبدأ بصوت متحرك، فخدنا an' }
-      ],
-      en: [
-        { t: 'I ate an apple after lunch.', ar: 'أكلت تفاحة بعد الغدا.' },
-        { t: 'She works in a bank.', ar: 'هي بتشتغل في بنك.' }
-      ],
-      sum: [
-        'قبل اسم مفرد معدود، وأول مرة نتكلم عنه: a أو an.',
-        'قبل الصوت الساكن a، وقبل الصوت المتحرك an. الحكم على الصوت مش على الحرف.',
-        'الحرف بيخدع: a university و an hour. الصوت هو الحكم.',
-        'مفيش a / an قبل الجمع ولا قبل الأسماء اللي مش بتتعد.'
+      "sum": [
+        "a and an both mean one, before a singular countable noun.",
+        "a before a consonant sound, an before a vowel sound.",
+        "The sound decides: a university, an hour.",
+        "No a or an before plurals or uncountable nouns."
       ]
-    }
-    ,
+    },
     2: {
-      rule: 'This / That',
-      ar: 'إشارة للمفرد القريب والبعيد',
-      formula: 'this + singular near   |   that + singular far',
-      hook: 'الاتنين للمفرد. this للحاجة القريبة منك، و that للحاجة البعيدة عنك.',
-      explain: [
-        'this و that بيشاوروا على <b>حاجة واحدة</b> بس. الفرق بينهم في مكان الحاجة: قريبة ولا بعيدة.',
-        'this للقريب: اللي في إيدك أو جنبك. و that للبعيد: اللي في الناحية التانية من الأوضة مثلًا.',
-        'وبنستخدمهم في التعريف والسؤال كمان: This is my friend. / What is that?'
+      "rule": "This / That",
+      "hook": "This and that both point at one thing. This is near you, that is far from you.",
+      "parts": [
+        {
+          "label": "Form",
+          "formula": "this / that + singular noun",
+          "note": "Both are for one thing only, and the verb with them is is.",
+          "ex": [
+            "This book is new.",
+            "That car is old."
+          ]
+        },
+        {
+          "label": "Negative",
+          "formula": "this / that + is not (isn't)",
+          "note": "The negative goes after is.",
+          "ex": [
+            "This isn't my bag.",
+            "That isn't our car."
+          ]
+        },
+        {
+          "label": "Question",
+          "formula": "Is this / Is that ...?",
+          "note": "Short answers: Yes, it is. / No, it isn't.",
+          "ex": [
+            "Is this your pen?",
+            "Is that your house?"
+          ]
+        },
+        {
+          "label": "WH",
+          "formula": "What is this / that?",
+          "note": "What asks about the thing itself.",
+          "ex": [
+            "What is this?",
+            "What is that?"
+          ]
+        }
       ],
-      table: {
-        title: 'this ولا that؟',
-        head: ['القريب', 'البعيد', 'مثال'],
-        rows: [['this', 'that', 'this book · that car']],
-        note: 'الاتنين للمفرد بس. لو الحاجة جمع، بنستخدم these و those (الدرس اللي جاي).'
+      "table": {
+        "title": "Near or far",
+        "head": [
+          "Near",
+          "Far",
+          "Example"
+        ],
+        "rows": [
+          [
+            "this",
+            "that",
+            "this book · that car"
+          ]
+        ],
+        "note": "Both are singular. For more than one thing use these and those."
       },
-      ar: [
-        { t: '«الكتاب ده بتاعي.»', en: 'This book is mine.', note: 'الحاجة في إيدك أو جنبك، فبناخد this' },
-        { t: '«العربية اللي هناك دي جديدة.»', en: 'That car is new.', note: 'الحاجة بعيدة عنك، فبناخد that' }
-      ],
-      en: [
-        { t: 'This is my new phone.', ar: 'ده تليفوني الجديد.' },
-        { t: 'That is my school.', ar: 'دي مدرستي (اللي هناك).' }
-      ],
-      sum: [
-        'this و that للمفرد.',
-        'this للقريب، و that للبعيد.',
-        'بنسأل بيهم: What is this? / What is that?',
-        'الجمع ليه كلماته: these و those.'
+      "sum": [
+        "this and that are for one thing.",
+        "this for something near, that for something far.",
+        "The verb with them is is.",
+        "Questions: What is this? / Is that yours?"
       ]
     },
     3: {
-      rule: 'These / Those',
-      ar: 'إشارة للجمع القريب والبعيد',
-      formula: 'these + plural near   |   those + plural far',
-      hook: 'نفس فكرة this و that، بس للجمع: these للقريب، و those للبعيد.',
-      explain: [
-        'these و those بيشاوروا على <b>أكتر من حاجة</b>. القريب these، والبعيد those.',
-        'الاسم اللي بعدهم لازم يكون جمع: these books، those cars.',
-        'وفي التعريف والسؤال: These are my friends. / Those are my shoes. / What are those?'
+      "rule": "These / Those",
+      "hook": "These and those point at more than one thing. These is near you, those is far from you.",
+      "parts": [
+        {
+          "label": "Form",
+          "formula": "these / those + plural noun",
+          "note": "Both are for two or more things, and the verb is are.",
+          "ex": [
+            "These books are new.",
+            "Those cars are old."
+          ]
+        },
+        {
+          "label": "Negative",
+          "formula": "these / those + are not (aren't)",
+          "note": "The negative goes after are.",
+          "ex": [
+            "These aren't my keys.",
+            "Those aren't our bags."
+          ]
+        },
+        {
+          "label": "Question",
+          "formula": "Are these / Are those ...?",
+          "note": "Short answers: Yes, they are. / No, they aren't.",
+          "ex": [
+            "Are these your keys?",
+            "Are those your shoes?"
+          ]
+        },
+        {
+          "label": "WH",
+          "formula": "What are these / those?",
+          "note": "The answer takes they.",
+          "ex": [
+            "What are these?",
+            "What are those?"
+          ]
+        }
       ],
-      table: {
-        title: 'these ولا those؟',
-        head: ['القريب', 'البعيد', 'مثال'],
-        rows: [['these', 'those', 'these books · those cars']],
-        note: 'الفعل معاهم بيبقى are، مش is: These are my keys'
+      "table": {
+        "title": "Near or far, plural",
+        "head": [
+          "Near",
+          "Far",
+          "Example"
+        ],
+        "rows": [
+          [
+            "these",
+            "those",
+            "these books · those cars"
+          ]
+        ],
+        "note": "The noun after them is always plural and the verb is are."
       },
-      ar: [
-        { t: '«الكتب دي بتاعتك.»', en: 'These books are yours.', note: 'جمع وقريب: these' },
-        { t: '«الناس اللي هناك دول صحابي.»', en: 'Those people are my friends.', note: 'جمع وبعيد: those' }
-      ],
-      en: [
-        { t: 'These are my keys.', ar: 'دول مفاتيحي.' },
-        { t: 'Those flowers are beautiful.', ar: 'الورد اللي هناك جميل.' }
-      ],
-      sum: [
-        'these و those للجمع.',
-        'these للقريب، و those للبعيد.',
-        'الاسم بعدهم جمع دايمًا، والفعل are.',
-        'this/that للمفرد، و these/those للجمع.'
+      "sum": [
+        "these and those are for more than one thing.",
+        "these for something near, those for something far.",
+        "The noun after them is plural and the verb is are.",
+        "this and that are for one thing; these and those for many."
       ]
     },
     4: {
-      rule: 'Verb To Be',
-      ar: 'فعل يكون وإثباته ونفيه',
-      formula: 'am / is / are   |   am not, isn\'t, aren\'t   |   Am I...? Is he...? Are they...?',
-      hook: 'am و is و are هو فعل «يكون». بيثبت، بينفي، وبيسأل، ومش محتاج مساعد في التلاتة.',
-      explain: [
-        'فعل يكون بيتصرّف على حسب الضمير: I am، و he/she/it is، و you/we/they are. وهو اللي بيربط الاسم بصفة أو بتعريف: She is a doctor.',
-        'النفي بنحط <b>not</b> بعد الفعل: I am not، و he is not (isn\'t)، و they are not (aren\'t).',
-        'السؤال بنقدّم الفعل على الضمير: Are you ready? / Is she a teacher? والجواب: Yes, I am. / No, I\'m not.'
+      "rule": "Verb To Be",
+      "hook": "Be tells you who someone is or how they are. It has three present forms: am, is, are.",
+      "parts": [
+        {
+          "label": "Form",
+          "formula": "I am   |   he / she / it is   |   you / we / they are",
+          "note": "Short forms are normal in speech: I'm, he's, they're.",
+          "ex": [
+            "I am a teacher.",
+            "They are at home."
+          ]
+        },
+        {
+          "label": "Negative",
+          "formula": "am not   |   is not (isn't)   |   are not (aren't)",
+          "note": "Put not after the verb.",
+          "ex": [
+            "I am not tired.",
+            "She isn't here."
+          ]
+        },
+        {
+          "label": "Question",
+          "formula": "Am / Is / Are + subject ...?",
+          "note": "Short answers: Yes, I am. / No, she isn't.",
+          "ex": [
+            "Are you ready?",
+            "Is he a doctor?"
+          ]
+        },
+        {
+          "label": "WH",
+          "formula": "WH + am / is / are + subject ...?",
+          "note": "The question word comes first, then the verb, then the subject.",
+          "ex": [
+            "Where is my bag?",
+            "Why are you late?"
+          ]
+        }
       ],
-      table: {
-        title: 'الإثبات والنفي والسؤال',
-        head: ['الضمير', 'الإثبات', 'النفي', 'السؤال'],
-        rows: [
-          ['I', 'I am', 'I am not', 'Am I ...?'],
-          ['he / she / it', 'He is', 'He isn\'t', 'Is he ...?'],
-          ['you / we / they', 'They are', 'They aren\'t', 'Are they ...?']
+      "table": {
+        "title": "Positive, negative, question",
+        "head": [
+          "Subject",
+          "Positive",
+          "Negative",
+          "Question"
         ],
-        note: 'فيه اختصار في الإثبات كمان، وبنتكلم بيه في الكلام العادي',
-        noteEn: "I'm · he's · they're"
+        "rows": [
+          [
+            "I",
+            "I am",
+            "I am not",
+            "Am I ...?"
+          ],
+          [
+            "he / she / it",
+            "He is",
+            "He isn't",
+            "Is he ...?"
+          ],
+          [
+            "you / we / they",
+            "They are",
+            "They aren't",
+            "Are they ...?"
+          ]
+        ],
+        "note": "Short forms in speech: I'm · he's · they're"
       },
-      ar: [
-        { t: '«أنا طالب.»', en: 'I am a student.', note: 'مفيش فعل تاني في الجملة؛ الإنجليزي محتاج am عشان الجملة تبقى كاملة.' },
-        { t: '«هو مش في البيت.»', en: 'He isn\'t at home.', note: 'النفي بـ isn\'t، من غير do خالص.' }
-      ],
-      en: [
-        { t: 'She is a doctor.', ar: 'هي دكتورة.' },
-        { t: 'Are you ready?', ar: 'انت جاهز؟' }
-      ],
-      sum: [
-        'am مع I، و is مع he/she/it، و are مع you/we/they.',
-        'النفي: am not / isn\'t / aren\'t.',
-        'السؤال بتقديم الفعل: Is she...? / Are they...?',
-        'الإثبات بيتاخد اختصار: I\'m · he\'s · they\'re.'
+      "sum": [
+        "am with I, is with he / she / it, are with you / we / they.",
+        "Negative: am not, isn't, aren't.",
+        "Question: put the verb first, Is she ...?",
+        "Short forms: I'm, he's, they're."
       ]
     },
     5: {
-      rule: 'WH-questions',
-      ar: 'أدوات الاستفهام وتكوين السؤال',
-      formula: 'WH + am/is/are + subject   |   WH + do/does + base verb',
-      hook: 'أدوات الاستفهام بتبدأ السؤال وتسأل عن معلومة محددة، مش عن «نعم أو لا».',
-      explain: [
-        'أشهر الأدوات: what (إيه)، who (مين)، where (فين)، when (امتى)، why (ليه)، how (إزاي)، which (أنهي).',
-        'ترتيب السؤال: الأداة الأول، وبعدها الفعل المساعد، وبعدها الفاعل: Where are you from?',
-        'لو الجملة فيها فعل be، بنحط be بعد الأداة على طول. ولو فيها فعل عادي، بنحتاج <b>do</b> أو <b>does</b>: What do you want?'
+      "rule": "WH-questions",
+      "hook": "A WH question starts with a question word, then the helping verb, then the subject.",
+      "parts": [
+        {
+          "label": "Form with be",
+          "formula": "WH + am / is / are + subject ...?",
+          "note": "Use this when the sentence has no other verb.",
+          "ex": [
+            "Where is the lesson?",
+            "Who is he?"
+          ]
+        },
+        {
+          "label": "Form with a verb",
+          "formula": "WH + do / does + subject + base verb ...?",
+          "note": "After do and does the verb has no s.",
+          "ex": [
+            "Where do you live?",
+            "What does she want?"
+          ]
+        },
+        {
+          "label": "When the word is the subject",
+          "formula": "Who / What + verb ...?",
+          "note": "No do when who or what is the subject of the sentence.",
+          "ex": [
+            "Who called you?",
+            "What happened?"
+          ]
+        },
+        {
+          "label": "The question words",
+          "formula": "what · who · where · when · why · how · which",
+          "note": "Which chooses from a known group.",
+          "ex": [
+            "When is the class?",
+            "How are you?"
+          ]
+        }
       ],
-      table: {
-        title: 'الأداة وبتسأل عن إيه',
-        head: ['الأداة', 'بتسأل عن', 'مثال'],
-        rows: [
-          ['what', 'حاجة', 'What is this?'],
-          ['who', 'شخص', 'Who is he?'],
-          ['where', 'مكان', 'Where do you live?'],
-          ['when', 'وقت', 'When is the lesson?'],
-          ['why', 'سبب', 'Why are you late?'],
-          ['how', 'طريقة أو حال', 'How are you?']
+      "table": {
+        "title": "What each word asks about",
+        "head": [
+          "Word",
+          "Asks about",
+          "Example"
         ],
-        note: 'which بنختار بيها لما نختار من مجموعة معروفة.'
+        "rows": [
+          [
+            "what",
+            "a thing",
+            "What is this?"
+          ],
+          [
+            "who",
+            "a person",
+            "Who is he?"
+          ],
+          [
+            "where",
+            "a place",
+            "Where do you live?"
+          ],
+          [
+            "when",
+            "a time",
+            "When is the lesson?"
+          ],
+          [
+            "why",
+            "a reason",
+            "Why are you late?"
+          ],
+          [
+            "how",
+            "a way or a state",
+            "How are you?"
+          ]
+        ],
+        "note": "which chooses between known things: Which book do you want?"
       },
-      ar: [
-        { t: '«انت ساكن فين؟»', en: 'Where do you live?', note: 'السؤال عن المكان بـ where، والفعل العادي محتاج do' },
-        { t: '«ده إيه؟»', en: 'What is this?', note: 'الفعل be موجود، فمفيش داعي لـ do' }
-      ],
-      en: [
-        { t: 'Where is the station?', ar: 'فين المحطة؟' },
-        { t: 'Why do you study English?', ar: 'ليه بتدرس إنجليزي؟' }
-      ],
-      sum: [
-        'الأداة الأول، وبعدها الفعل المساعد، وبعدها الفاعل.',
-        'مع be: What is this? · مع فعل عادي: What do you want?',
-        'what · who · where · when · why · how · which.',
-        'بعد do/does الفعل بيرجع مصدر من غير s.'
+      "sum": [
+        "Question word first, then the helping verb, then the subject.",
+        "With be: Where is the lesson?",
+        "With a normal verb: Where do you live?",
+        "After do and does the verb goes back to its base form."
       ]
     },
     6: {
-      rule: 'Adjectives',
-      ar: 'الصفات وطريقة ترتيبها بالجملة',
-      formula: 'adjective + noun   |   be + adjective   |   opinion before fact',
-      hook: 'الصفة بتوصف الاسم، ومكانها ثابت في الجملة: قبل الاسم، أو بعد فعل يكون.',
-      explain: [
-        'الصفة كلمة بتوصف الاسم: big، smart، hot، Egyptian. وفي الإنجليزي مكانها <b>قبل</b> الاسم: a big house.',
-        'ولو الجملة فيها فعل يكون، الصفة بتيجي <b>بعد</b> الفعل: The house is big.',
-        'ولما يبقى فيه أكتر من صفة، الترتيب بيبدأ بالرأي وبعده الحقيقة: a beautiful small old Egyptian house.'
+      "rule": "Adjectives",
+      "hook": "An adjective describes a noun. In English it never takes s and it goes before the noun.",
+      "parts": [
+        {
+          "label": "Before the noun",
+          "formula": "adjective + noun",
+          "note": "This is the most common position.",
+          "ex": [
+            "a small car",
+            "two big cars"
+          ]
+        },
+        {
+          "label": "After be",
+          "formula": "be + adjective",
+          "note": "The adjective can come after is, are, was, were.",
+          "ex": [
+            "The car is small.",
+            "The rooms are clean."
+          ]
+        },
+        {
+          "label": "More than one adjective",
+          "formula": "opinion → size → age → origin",
+          "note": "Opinion comes first, then the facts.",
+          "ex": [
+            "a nice big old Egyptian car",
+            "a beautiful small garden"
+          ]
+        },
+        {
+          "label": "Watch out",
+          "formula": "two big cars (not bigs)",
+          "note": "The adjective never takes s, even with a plural noun.",
+          "ex": [
+            "They are happy.",
+            "Three small rooms."
+          ]
+        }
       ],
-      table: {
-        title: 'مكان الصفة في الجملة',
-        head: ['المكان', 'الشكل', 'مثال'],
-        rows: [
-          ['قبل الاسم', 'صفة + اسم', 'a small car'],
-          ['بعد فعل يكون', 'be + صفة', 'The car is small.'],
-          ['أكتر من صفة', 'رأي ← حجم ← عمر ← أصل', 'a nice big old Egyptian car']
+      "table": {
+        "title": "Where the adjective goes",
+        "head": [
+          "Position",
+          "Shape",
+          "Example"
         ],
-        note: 'الصفة مبتاخدش s مع الجمع',
-        noteEn: 'two big cars (not bigs)'
+        "rows": [
+          [
+            "Before the noun",
+            "adjective + noun",
+            "a small car"
+          ],
+          [
+            "After be",
+            "be + adjective",
+            "The car is small."
+          ],
+          [
+            "More than one",
+            "opinion → size → age → origin",
+            "a nice big old Egyptian car"
+          ]
+        ],
+        "note": "The adjective never takes s: two big cars, not two bigs."
       },
-      ar: [
-        { t: '«عندي عربية صغيرة.»', en: 'I have a small car.', note: 'الصفة قبل الاسم على طول.' },
-        { t: '«الأوضة دي باردة.»', en: 'This room is cold.', note: 'بعد فعل يكون الصفة بتيجي في الآخر.' }
-      ],
-      en: [
-        { t: 'She has long black hair.', ar: 'عندها شعر طويل أسود.' },
-        { t: 'The food is very tasty.', ar: 'الأكل لذيذ جدًا.' }
-      ],
-      sum: [
-        'الصفة قبل الاسم: a big house.',
-        'أو بعد فعل يكون: The house is big.',
-        'الصفة مبتاخدش s في الجمع.',
-        'أكتر من صفة: الرأي الأول، وبعده الحجم والعمر والأصل.'
+      "sum": [
+        "The adjective goes before the noun: a big house.",
+        "Or after be: The house is big.",
+        "It never takes s in the plural.",
+        "With several adjectives, opinion comes first, then size, age and origin."
       ]
-    }
-    ,
+    },
     7: {
-      rule: 'Countable and Uncountable Nouns',
-      ar: 'الأسماء المعدودة وغير المعدودة',
-      formula: 'countable: a book / two books   |   uncountable: water, rice (no a, no plural)',
-      hook: 'الأسماء نوعين: اللي بنقدر نعدّه، واللي بيتكال بالكمية من غير عدد.',
-      explain: [
-        'الاسم المعدود بنقدر نقول واحد واتنين وتلاتة، وليه جمع: a pen، و three pens.',
-        'الاسم اللي مش بيتعد مفيش منه جمع، ومفيش قبله a/an: water، rice، bread، milk، money.',
-        'وعشان نحدد كميته بنستخدم كلمة قياس: a glass of water، a piece of bread، a kilo of rice.'
+      "rule": "Countable and Uncountable Nouns",
+      "hook": "Countable nouns can be counted. Uncountable nouns cannot, so they take no a and no plural.",
+      "parts": [
+        {
+          "label": "Countable",
+          "formula": "a book   |   two books",
+          "note": "Takes a or an in the singular and s in the plural.",
+          "ex": [
+            "I have a pen.",
+            "She has three pens."
+          ]
+        },
+        {
+          "label": "Uncountable",
+          "formula": "water · rice · bread · money",
+          "note": "No a or an, and no plural.",
+          "ex": [
+            "I need water.",
+            "We need more money."
+          ]
+        },
+        {
+          "label": "Measuring",
+          "formula": "a glass of water   |   a piece of bread",
+          "note": "Measure uncountable nouns with a container or a piece.",
+          "ex": [
+            "Two cups of tea.",
+            "A bottle of water."
+          ]
+        },
+        {
+          "label": "Watch out",
+          "formula": "money · news · information",
+          "note": "These are plural in Arabic but uncountable in English.",
+          "ex": [
+            "The news is good.",
+            "I need some information."
+          ]
+        }
       ],
-      table: {
-        title: 'معدود ولا مش معدود',
-        head: ['النوع', 'علامته', 'أمثلة'],
-        rows: [
-          ['معدود', 'a/an للمفرد، و s للجمع', 'a pen · three pens'],
-          ['مش معدود', 'مفيش a/an ومفيش جمع', 'water · rice · bread · money']
+      "table": {
+        "title": "Countable or uncountable",
+        "head": [
+          "Type",
+          "Mark",
+          "Examples"
         ],
-        note: 'فيه أسماء في العربي جمع وفي الإنجليزي مش معدودة',
-        noteEn: 'money · information · news'
+        "rows": [
+          [
+            "Countable",
+            "a / an in the singular, s in the plural",
+            "a pen · three pens"
+          ],
+          [
+            "Uncountable",
+            "no a / an, no plural",
+            "water · rice · bread · money"
+          ]
+        ],
+        "note": "Some nouns are plural in Arabic and uncountable in English: money, news, information."
       },
-      ar: [
-        { t: '«عايز ميّة.»', en: 'I want water.', note: 'الميّة مش بتتعد، فمفيش a قبلها.' },
-        { t: '«عندي تلات أقلام.»', en: 'I have three pens.', note: 'القلم بيتعد، فبناخد جمع بعد الرقم.' }
-      ],
-      en: [
-        { t: 'There is some milk in the fridge.', ar: 'فيه لبن في التلاجة.' },
-        { t: 'I bought two books and a pen.', ar: 'اشتريت كتابين وقلم.' }
-      ],
-      sum: [
-        'المعدود: a/an للمفرد، و s للجمع.',
-        'غير المعدود: مفيش a/an ومفيش جمع.',
-        'بنقيس غير المعدود بكلمات: a glass of water.',
-        'money · news · information مش معدودة في الإنجليزي.'
+      "sum": [
+        "Countable: a or an for one, s for many.",
+        "Uncountable: no a or an, no plural.",
+        "Measure uncountable nouns: a glass of water.",
+        "money, news and information are uncountable in English."
       ]
     },
     8: {
-      rule: 'Plural Rules',
-      ar: 'قواعد جمع الأسماء بانتظام',
-      formula: '+s   |   +es (s, sh, ch, x, o)   |   y → ies   |   f/fe → ves',
-      hook: 'جمع الاسم مش حرف s وبس. فيه قواعد إملاء لازم تتظبط.',
-      explain: [
-        'الأصل إننا بنزود <b>s</b> في آخر الاسم: book ← books.',
-        'لو الاسم خالص بحرف s أو sh أو ch أو x أو o، بنزود <b>es</b>: bus ← buses، و watch ← watches، و box ← boxes، و tomato ← tomatoes.',
-        'لو خالص بحرف ساكن + y، بنحوّل الـ y لـ <b>ies</b>: city ← cities. ولو خالص بـ f أو fe، بنحوّلها <b>ves</b>: knife ← knives.',
-        'وفيه جمع شاذ بيتحفظ: man ← men، و child ← children، و foot ← feet، و woman ← women، و person ← people.'
+      "rule": "Plural Rules",
+      "hook": "Most plurals add s. The spelling changes in five patterns you can learn once.",
+      "parts": [
+        {
+          "label": "Most nouns",
+          "formula": "+ s",
+          "note": "The normal plural.",
+          "ex": [
+            "book → books",
+            "car → cars"
+          ]
+        },
+        {
+          "label": "After s, sh, ch, x, o",
+          "formula": "+ es",
+          "note": "The es adds a syllable you can hear.",
+          "ex": [
+            "bus → buses",
+            "watch → watches"
+          ]
+        },
+        {
+          "label": "Consonant + y",
+          "formula": "y → ies",
+          "note": "A vowel before the y keeps the s: days, boys.",
+          "ex": [
+            "city → cities",
+            "baby → babies"
+          ]
+        },
+        {
+          "label": "f / fe",
+          "formula": "f → ves",
+          "note": "Most nouns ending in f or fe change to ves.",
+          "ex": [
+            "knife → knives",
+            "leaf → leaves"
+          ]
+        },
+        {
+          "label": "Irregular",
+          "formula": "man → men · child → children",
+          "note": "These have to be memorised.",
+          "ex": [
+            "foot → feet",
+            "person → people"
+          ]
+        }
       ],
-      table: {
-        title: 'قواعد الجمع',
-        head: ['القاعدة', 'التغيير', 'أمثلة'],
-        rows: [
-          ['الأصل', '+ s', 'book → books'],
-          ['s / sh / ch / x / o', '+ es', 'bus → buses · watch → watches'],
-          ['ساكن + y', '→ ies', 'city → cities'],
-          ['f / fe', '→ ves', 'knife → knives'],
-          ['شاذ', 'بيتحفظ', 'man → men · child → children']
+      "table": {
+        "title": "The five patterns",
+        "head": [
+          "Rule",
+          "Change",
+          "Examples"
         ],
-        note: 'لو الاسم خالص بحرف متحرك + y، بنزود s عادي زي days'
+        "rows": [
+          [
+            "Most nouns",
+            "+ s",
+            "book → books"
+          ],
+          [
+            "s / sh / ch / x / o",
+            "+ es",
+            "bus → buses · watch → watches"
+          ],
+          [
+            "Consonant + y",
+            "→ ies",
+            "city → cities"
+          ],
+          [
+            "f / fe",
+            "→ ves",
+            "knife → knives"
+          ],
+          [
+            "Irregular",
+            "memorise",
+            "man → men · child → children"
+          ]
+        ],
+        "note": "A vowel before y keeps the s: days, boys."
       },
-      ar: [
-        { t: '«عندي كتابين.»', en: 'I have two books.', note: 'جمع عادي بـ s' },
-        { t: '«فيه أطفال كتير في الحديقة.»', en: 'There are many children in the garden.', note: 'جمع child هو children، مش childs' }
-      ],
-      en: [
-        { t: 'The cities are very big.', ar: 'المدن كبيرة جدًا.' },
-        { t: 'I need three boxes.', ar: 'محتاج تلات صناديق.' }
-      ],
-      sum: [
-        'الأصل + s، وبعد s/sh/ch/x/o + es.',
-        'ساكن + y ← ies، و f/fe ← ves.',
-        'الشاذ بيتحفظ: men · children · feet · people.',
-        'متحرك + y بتاخد s عادي: days.'
+      "sum": [
+        "Most nouns add s; after s, sh, ch, x, o add es.",
+        "Consonant + y becomes ies, and f or fe becomes ves.",
+        "Irregular plurals have to be memorised: men, children, feet, people.",
+        "A vowel before y takes a plain s: days."
       ]
     },
     9: {
-      rule: 'Quantifiers',
-      ar: 'محددات الكمية والعدد بالتفصيل',
-      formula: 'some / any   |   much / many   |   a few / a little   |   a lot of',
-      hook: 'محددات الكمية بتقول «قد إيه» قبل الاسم، والاختيار بينها على حسب نوع الاسم ونوع الجملة.',
-      explain: [
-        '<b>some</b> في الإثبات، و <b>any</b> في النفي والسؤال: I have some money. / I don\'t have any money. / Do you have any money?',
-        '<b>many</b> مع المعدود، و <b>much</b> مع اللي مش بيتعد، والاتنين أكتر في النفي والسؤال.',
-        '<b>a few</b> مع المعدود، و <b>a little</b> مع اللي مش بيتعد، و <b>a lot of</b> تصلح للاتنين في الإثبات.'
+      "rule": "Quantifiers",
+      "hook": "Quantifiers say how much or how many. The noun decides which one you use.",
+      "parts": [
+        {
+          "label": "Some and any",
+          "formula": "some (positive)   |   any (negative and question)",
+          "note": "Both work with countable and uncountable nouns.",
+          "ex": [
+            "I have some books.",
+            "Do you have any water?"
+          ]
+        },
+        {
+          "label": "Many and much",
+          "formula": "many + countable   |   much + uncountable",
+          "note": "many friends, but much time.",
+          "ex": [
+            "I have many friends.",
+            "We don't have much time."
+          ]
+        },
+        {
+          "label": "A few and a little",
+          "formula": "a few + countable   |   a little + uncountable",
+          "note": "A small amount, enough to be useful.",
+          "ex": [
+            "A few friends came.",
+            "Add a little salt."
+          ]
+        },
+        {
+          "label": "A lot of",
+          "formula": "a lot of + countable or uncountable",
+          "note": "Works with both, in positive sentences.",
+          "ex": [
+            "A lot of books.",
+            "A lot of water."
+          ]
+        }
       ],
-      table: {
-        title: 'المحدد ومع إيه',
-        head: ['المحدد', 'مع إيه', 'مثال'],
-        rows: [
-          ['some', 'الاتنين في الإثبات', 'some books · some water'],
-          ['any', 'الاتنين في النفي والسؤال', 'any books? · any water?'],
-          ['many', 'معدود', 'many friends'],
-          ['much', 'مش معدود', 'much time'],
-          ['a few', 'معدود', 'a few friends'],
-          ['a little', 'مش معدود', 'a little time'],
-          ['a lot of', 'الاتنين', 'a lot of books · a lot of water']
+      "table": {
+        "title": "Which quantifier with which noun",
+        "head": [
+          "Quantifier",
+          "Goes with",
+          "Example"
         ],
-        note: 'للسؤال عن العدد بنستخدم how many، وللسؤال عن الكمية بنستخدم how much'
+        "rows": [
+          [
+            "some",
+            "both, in positive sentences",
+            "some books · some water"
+          ],
+          [
+            "any",
+            "both, in negatives and questions",
+            "any books? · any water?"
+          ],
+          [
+            "many",
+            "countable",
+            "many friends"
+          ],
+          [
+            "much",
+            "uncountable",
+            "much time"
+          ],
+          [
+            "a few",
+            "countable",
+            "a few friends"
+          ],
+          [
+            "a little",
+            "uncountable",
+            "a little time"
+          ],
+          [
+            "a lot of",
+            "both",
+            "a lot of books · a lot of water"
+          ]
+        ],
+        "note": "Ask how many for countable nouns and how much for uncountable ones."
       },
-      ar: [
-        { t: '«عندي شوية فلوس.»', en: 'I have some money.', note: 'money مش معدود، و some بتيجي في الإثبات.' },
-        { t: '«مفيش عندي وقت كتير.»', en: 'I don\'t have much time.', note: 'في النفي بنستخدم much مع اللي مش بيتعد.' }
-      ],
-      en: [
-        { t: 'How many students are there?', ar: 'فيه كام طالب؟' },
-        { t: 'There is a little milk in the cup.', ar: 'فيه شوية لبن في الكوباية.' }
-      ],
-      sum: [
-        'some في الإثبات، و any في النفي والسؤال.',
-        'many للمعدود، و much لغير المعدود.',
-        'a few للمعدود، و a little لغير المعدود.',
-        'a lot of للاتنين، و How many / How much للسؤال.'
+      "sum": [
+        "some in positive sentences, any in negatives and questions.",
+        "many for countable nouns, much for uncountable ones.",
+        "a few for countable, a little for uncountable.",
+        "a lot of works with both; ask How many? and How much?"
       ]
     },
     10: {
-      rule: 'Pronouns & Possessives',
-      ar: 'ضمائر الملكية والمفعول به',
-      formula: 'I · me · my · mine',
-      hook: 'الضمير بيقف مكان الاسم. وكل ضمير ليه شكل للفاعل، وشكل للمفعول، وشكل للملكية.',
-      explain: [
-        'ضمير الفاعل هو اللي بيعمل الفعل: I، you، he، she، it، we، they.',
-        'ضمير المفعول بييجي بعد الفعل أو بعد حرف الجر: me، you، him، her، it، us، them. زي: Call me. / This is for them.',
-        'وضمير الملكية ليه شكلين: صفة قبل الاسم (my book)، وضمير لوحده من غير اسم (This book is mine).'
+      "rule": "Pronouns & Possessives",
+      "hook": "A pronoun replaces a noun. English has one form for the subject, one for the object, and two for ownership.",
+      "parts": [
+        {
+          "label": "Subject and object",
+          "formula": "I · me   |   he · him   |   they · them",
+          "note": "The subject does the action, the object receives it.",
+          "ex": [
+            "She called me.",
+            "I saw them."
+          ]
+        },
+        {
+          "label": "Possessive adjective",
+          "formula": "my · your · his · her · our · their + noun",
+          "note": "It stands before the noun.",
+          "ex": [
+            "my book",
+            "their house"
+          ]
+        },
+        {
+          "label": "Possessive pronoun",
+          "formula": "mine · yours · hers · ours · theirs",
+          "note": "It stands alone, with no noun after it.",
+          "ex": [
+            "This book is mine.",
+            "Those keys are hers."
+          ]
+        },
+        {
+          "label": "Watch out",
+          "formula": "its   |   it's",
+          "note": "its shows ownership, it's means it is.",
+          "ex": [
+            "The dog lost its ball.",
+            "It's cold today."
+          ]
+        }
       ],
-      table: {
-        title: 'جدول الضمائر',
-        head: ['فاعل', 'مفعول', 'ملكية + اسم', 'ملكية لوحده'],
-        rows: [
-          ['I', 'me', 'my', 'mine'],
-          ['you', 'you', 'your', 'yours'],
-          ['he', 'him', 'his', 'his'],
-          ['she', 'her', 'her', 'hers'],
-          ['it', 'it', 'its', '—'],
-          ['we', 'us', 'our', 'ours'],
-          ['they', 'them', 'their', 'theirs']
+      "table": {
+        "title": "The pronoun table",
+        "head": [
+          "Subject",
+          "Object",
+          "+ noun",
+          "Alone"
         ],
-        note: 'خد بالك: its من غير فاصلة، و it\'s معناها it is. دول حاجتين مختلفين.'
+        "rows": [
+          [
+            "I",
+            "me",
+            "my",
+            "mine"
+          ],
+          [
+            "you",
+            "you",
+            "your",
+            "yours"
+          ],
+          [
+            "he",
+            "him",
+            "his",
+            "his"
+          ],
+          [
+            "she",
+            "her",
+            "her",
+            "hers"
+          ],
+          [
+            "it",
+            "it",
+            "its",
+            "—"
+          ],
+          [
+            "we",
+            "us",
+            "our",
+            "ours"
+          ],
+          [
+            "they",
+            "them",
+            "their",
+            "theirs"
+          ]
+        ],
+        "note": "its has no apostrophe. it's means it is."
       },
-      ar: [
-        { t: '«ده كتابي.»', en: 'This is my book.', note: 'my صفة ملكية، وبتيجي قبل الاسم.' },
-        { t: '«الكتاب ده بتاعي.»', en: 'This book is mine.', note: 'mine ضمير ملكية لوحده من غير اسم بعده.' }
-      ],
-      en: [
-        { t: 'She called me yesterday.', ar: 'هي كلمتني امبارح.' },
-        { t: 'These are their bags.', ar: 'دي شنطهم.' }
-      ],
-      sum: [
-        'فاعل: I / he / they · مفعول: me / him / them.',
-        'صفة ملكية قبل الاسم: my book.',
-        'ضمير ملكية لوحده: mine / yours / hers.',
-        'its مش it\'s.'
+      "sum": [
+        "Subject: I, he, they. Object: me, him, them.",
+        "A possessive adjective comes before the noun: my book.",
+        "A possessive pronoun stands alone: mine, yours, hers.",
+        "its is not it's."
       ]
     },
     11: {
-      rule: 'Whose',
-      ar: 'السؤال عن ملكية الأشياء',
-      formula: 'Whose + noun + is/are ...?   |   Whose is this?',
-      hook: 'whose بتسأل عن صاحب الحاجة: بتاعة مين؟',
-      explain: [
-        'whose معناها «بتاع مين»، وبتيجي <b>قبل</b> الاسم اللي بنسأل عنه: Whose bag is this?',
-        'وممكن تيجي لوحدها لو الحاجة معروفة من الكلام: Whose is this?',
-        'والجواب بيكون بضمير ملكية أو بـ \'s: It\'s mine. / It\'s Ahmed\'s.'
+      "rule": "Whose",
+      "hook": "Whose asks who owns something.",
+      "parts": [
+        {
+          "label": "Form with a noun",
+          "formula": "Whose + noun + is / are ...?",
+          "note": "The noun comes straight after whose.",
+          "ex": [
+            "Whose book is this?",
+            "Whose keys are these?"
+          ]
+        },
+        {
+          "label": "Form alone",
+          "formula": "Whose is this?",
+          "note": "Whose can stand alone when the thing is clear.",
+          "ex": [
+            "Whose is this?",
+            "Whose are those?"
+          ]
+        },
+        {
+          "label": "The answer",
+          "formula": "mine · hers · theirs   |   Ali's",
+          "note": "Answer with a possessive pronoun or with a name and 's.",
+          "ex": [
+            "It's mine.",
+            "They're Ali's."
+          ]
+        },
+        {
+          "label": "Watch out",
+          "formula": "is / are follows the noun",
+          "note": "A plural noun takes are.",
+          "ex": [
+            "Whose bag is this?",
+            "Whose bags are these?"
+          ]
+        }
       ],
-      table: {
-        title: 'السؤال والجواب',
-        head: ['السؤال', 'المعنى', 'الجواب'],
-        rows: [
-          ['Whose book is this?', 'الكتاب ده بتاع مين؟', 'It\'s mine.'],
-          ['Whose keys are these?', 'المفاتيح دي بتاعة مين؟', 'They\'re Ali\'s.'],
-          ['Whose is this?', 'ده بتاع مين؟', 'It\'s hers.']
+      "table": {
+        "title": "Question and answer",
+        "head": [
+          "Question",
+          "Meaning",
+          "Answer"
         ],
-        note: 'مع الجمع بنستخدم are في السؤال، مش is'
+        "rows": [
+          [
+            "Whose book is this?",
+            "who owns this book",
+            "It's mine."
+          ],
+          [
+            "Whose keys are these?",
+            "who owns these keys",
+            "They're Ali's."
+          ],
+          [
+            "Whose is this?",
+            "who owns this",
+            "It's hers."
+          ]
+        ],
+        "note": "A plural noun in the question takes are."
       },
-      ar: [
-        { t: '«الشنطة دي بتاعة مين؟»', en: 'Whose bag is this?', note: 'whose بتيجي قبل الاسم اللي بنسأل عنه.' },
-        { t: '«دي بتاعة أخويا.»', en: 'It\'s my brother\'s.', note: 'الملكية بتتاخد بـ \'s على الاسم.' }
-      ],
-      en: [
-        { t: 'Whose car is that?', ar: 'العربية دي بتاعة مين؟' },
-        { t: 'Whose phone is on the table?', ar: 'تليفون مين اللي على الترابيزة؟' }
-      ],
-      sum: [
-        'whose = بتاع مين، وقبل الاسم: Whose bag is this?',
-        'ممكن تيجي لوحدها: Whose is this?',
-        'الجواب بـ mine / hers / theirs، أو بـ \'s.',
-        'مع الجمع: Whose keys are these?'
+      "sum": [
+        "whose asks who owns something.",
+        "Whose + noun: Whose bag is this?",
+        "It can stand alone: Whose is this?",
+        "Answer with mine, hers, theirs or a name with 's."
       ]
-    }
-    ,
+    },
     12: {
-      rule: 'Simple Present Tense',
-      ar: 'زمن المضارع البسيط واستخداماته',
-      formula: 'I / you / we / they + verb   |   he / she / it + verb-s',
-      hook: 'المضارع البسيط للعادات والحقايق، مش للحاجة اللي بتحصل دلوقتي.',
-      explain: [
-        'بنستخدمه للعادات والحقايق الثابتة: I drink coffee every morning. / The sun rises in the east.',
-        'الفعل بياخد <b>s</b> مع he / she / it بس: He works. / She likes tea. ومع باقي الضمائر بيفضل زي ما هو.',
-        'النفي: don\'t مع I/you/we/they، و doesn\'t مع he/she/it، والفعل بعدهم يفضل في المصدر: He doesn\'t work.',
-        'والسؤال: Do you...? / Does she...? والجواب: Yes, I do. / No, she doesn\'t.'
+      "rule": "Simple Present Tense",
+      "hook": "The simple present is for habits, facts and things that happen again and again.",
+      "parts": [
+        {
+          "label": "Form",
+          "formula": "I / you / we / they + verb   |   he / she / it + verb-s",
+          "note": "The s only appears with he, she and it.",
+          "ex": [
+            "I work here.",
+            "She works here."
+          ]
+        },
+        {
+          "label": "Negative",
+          "formula": "don't / doesn't + base verb",
+          "note": "After doesn't the verb loses its s.",
+          "ex": [
+            "I don't work here.",
+            "He doesn't work here."
+          ]
+        },
+        {
+          "label": "Question",
+          "formula": "Do / Does + subject + base verb ...?",
+          "note": "Short answers: Yes, I do. / No, she doesn't.",
+          "ex": [
+            "Do you work here?",
+            "Does he work here?"
+          ]
+        },
+        {
+          "label": "WH",
+          "formula": "WH + do / does + subject + base verb ...?",
+          "note": "The question word comes first, then do or does.",
+          "ex": [
+            "Where do you work?",
+            "What does she want?"
+          ]
+        }
       ],
-      table: {
-        title: 'المضارع البسيط كله في جدول',
-        head: ['الضمير', 'الإثبات', 'النفي', 'السؤال'],
-        rows: [
-          ['I / you / we / they', 'work', 'don\'t work', 'Do you work?'],
-          ['he / she / it', 'works', 'doesn\'t work', 'Does he work?']
+      "table": {
+        "title": "The whole tense in one table",
+        "head": [
+          "Subject",
+          "Positive",
+          "Negative",
+          "Question"
         ],
-        note: 'من الكلمات اللي بتدل عليه',
-        noteEn: 'every day · usually · always · sometimes · never'
+        "rows": [
+          [
+            "I / you / we / they",
+            "work",
+            "don't work",
+            "Do you work?"
+          ],
+          [
+            "he / she / it",
+            "works",
+            "doesn't work",
+            "Does he work?"
+          ]
+        ],
+        "note": "Time words: every day · usually · always · sometimes · never"
       },
-      ar: [
-        { t: '«بشرب قهوة كل صباح.»', en: 'I drink coffee every morning.', note: 'عادة متكررة، فبنستخدم المضارع البسيط.' },
-        { t: '«هو مش بيشتغل يوم الجمعة.»', en: 'He doesn\'t work on Friday.', note: 'بعد doesn\'t الفعل بيرجع مصدر من غير s' }
-      ],
-      en: [
-        { t: 'She studies English every day.', ar: 'هي بتدرس إنجليزي كل يوم.' },
-        { t: 'Do they live in Cairo?', ar: 'هم ساكنين في القاهرة؟' }
-      ],
-      sum: [
-        'للعادات والحقايق.',
-        's مع he/she/it في الإثبات.',
-        'don\'t / doesn\'t في النفي، والفعل بعدها مصدر.',
-        'Do / Does في السؤال.'
+      "sum": [
+        "The simple present is for habits and facts.",
+        "Add s with he, she and it in the positive.",
+        "don't and doesn't build the negative, and the verb goes back to its base form.",
+        "Do and Does build the question."
       ]
     },
     13: {
-      rule: 'Present Continuous Tense',
-      ar: 'زمن المضارع المستمر الآن',
-      formula: 'am / is / are + verb-ing',
-      hook: 'المضارع المستمر للحاجة اللي بتحصل دلوقتي، أو في الفترة دي من حياتك.',
-      explain: [
-        'الشكل: am / is / are + الفعل + <b>ing</b>: I am studying. / They are playing.',
-        'بنستخدمه للحاجة اللي بتحصل في لحظة الكلام: Look! It is raining.',
-        'النفي بنحط not بعد be: She isn\'t working. والسؤال بتقديم be: Are you listening?',
-        'وبييجي مع كلمات بتدل على دلوقتي زي now و at the moment'
+      "rule": "Present Continuous Tense",
+      "hook": "The present continuous is for something happening now or around now.",
+      "parts": [
+        {
+          "label": "Form",
+          "formula": "am / is / are + V-ing",
+          "note": "Be carries the tense, the main verb takes -ing.",
+          "ex": [
+            "I am working now.",
+            "They are studying."
+          ]
+        },
+        {
+          "label": "Negative",
+          "formula": "am not / isn't / aren't + V-ing",
+          "note": "Put not after be.",
+          "ex": [
+            "I'm not working now.",
+            "He isn't studying."
+          ]
+        },
+        {
+          "label": "Question",
+          "formula": "Am / Is / Are + subject + V-ing ...?",
+          "note": "Short answers: Yes, I am. / No, he isn't.",
+          "ex": [
+            "Are you working now?",
+            "Is she studying?"
+          ]
+        },
+        {
+          "label": "WH",
+          "formula": "WH + am / is / are + subject + V-ing ...?",
+          "note": "The question word comes first.",
+          "ex": [
+            "What are you doing?",
+            "Where is he going?"
+          ]
+        }
       ],
-      table: {
-        title: 'المضارع المستمر',
-        head: ['الضمير', 'الإثبات', 'النفي', 'السؤال'],
-        rows: [
-          ['I', 'I am working', 'I\'m not working', 'Am I working?'],
-          ['he / she / it', 'He is working', 'He isn\'t working', 'Is he working?'],
-          ['you / we / they', 'They are working', 'They aren\'t working', 'Are they working?']
+      "table": {
+        "title": "The present continuous",
+        "head": [
+          "Subject",
+          "Positive",
+          "Negative",
+          "Question"
         ],
-        note: 'في الإملاء بنضاعف الحرف في الأفعال القصيرة، وبنشيل الـ e من الأفعال اللي بتخلص بـ e',
-        noteEn: 'run → running · write → writing'
+        "rows": [
+          [
+            "I",
+            "I am working",
+            "I'm not working",
+            "Am I working?"
+          ],
+          [
+            "he / she / it",
+            "He is working",
+            "He isn't working",
+            "Is he working?"
+          ],
+          [
+            "you / we / they",
+            "They are working",
+            "They aren't working",
+            "Are they working?"
+          ]
+        ],
+        "note": "Spelling: double the last letter in short verbs, drop the e before -ing: run → running, write → writing"
       },
-      ar: [
-        { t: '«أنا بذاكر دلوقتي.»', en: 'I am studying now.', note: 'الحاجة بتحصل في لحظة الكلام، فمستمر.' },
-        { t: '«هي مش بتشتغل النهارده.»', en: 'She isn\'t working today.', note: 'النفي بـ isn\'t + الفعل + ing' }
-      ],
-      en: [
-        { t: 'Look! The bus is coming.', ar: 'بص! الأتوبيس جاي.' },
-        { t: 'They are watching a film now.', ar: 'هم بيتفرجوا على فيلم دلوقتي.' }
-      ],
-      sum: [
-        'am / is / are + ing.',
-        'للحاجة اللي بتحصل دلوقتي أو في الفترة دي.',
-        'النفي بـ not بعد be، والسؤال بتقديم be.',
-        'now · at the moment · Look! · Listen!'
+      "sum": [
+        "am, is, are plus V-ing.",
+        "Use it for something happening now or in this period.",
+        "Negative with not after be, question by putting be first.",
+        "Time words: now · at the moment · Look! · Listen!"
       ]
     },
     14: {
-      rule: 'Be vs Do',
-      ar: 'الفرق بين الأفعال المساعدة',
-      formula: 'be = identity / state   |   do / does = helper for questions and negatives',
-      hook: 'be بيقول «إيه» أو «إزاي»، و do بيساعد الأفعال العادية في السؤال والنفي.',
-      explain: [
-        '<b>be</b> (am/is/are) فعل كامل لوحده، بيربط الاسم بصفة أو تعريف: She is a teacher. / I am tired. ومش محتاج مساعد في السؤال ولا النفي: Is she a teacher? / She isn\'t tired.',
-        '<b>do</b> (do/does) هنا مش فعل أساسي، هو <b>فعل مساعد</b> بيدخل مع الأفعال العادية في النفي والسؤال: Do you like tea? / He doesn\'t work here.',
-        'فالقاعدة: لو الجملة فيها be، اسأل وانفي بـ be نفسه. ولو فيها فعل عادي، اسأل وانفي بـ do أو does.'
+      "rule": "Be vs Do",
+      "hook": "Every sentence has one helping verb: be for identity and states, do for actions.",
+      "parts": [
+        {
+          "label": "Be sentences",
+          "formula": "subject + am / is / are + noun or adjective",
+          "note": "There is no other verb in a be sentence.",
+          "ex": [
+            "She is a doctor.",
+            "They are tired."
+          ]
+        },
+        {
+          "label": "Do sentences",
+          "formula": "subject + verb (+ s)",
+          "note": "The do only appears in negatives and questions.",
+          "ex": [
+            "She works here.",
+            "They live in Cairo."
+          ]
+        },
+        {
+          "label": "Negative and question",
+          "formula": "Is she ...?   |   Does she ...?",
+          "note": "Never use both: Is she a doctor? not Does she be a doctor?",
+          "ex": [
+            "Is she a doctor?",
+            "Does she work here?"
+          ]
+        },
+        {
+          "label": "WH",
+          "formula": "Where is she?   |   Where does she work?",
+          "note": "Choose the helper that matches the sentence.",
+          "ex": [
+            "Where is she?",
+            "Where does she work?"
+          ]
+        }
       ],
-      table: {
-        title: 'مين المساعد في كل جملة',
-        head: ['الجملة', 'السؤال', 'النفي'],
-        rows: [
-          ['She is a doctor.', 'Is she a doctor?', 'She isn\'t a doctor.'],
-          ['She works here.', 'Does she work here?', 'She doesn\'t work here.']
+      "table": {
+        "title": "Which helper in each sentence",
+        "head": [
+          "Sentence",
+          "Question",
+          "Negative"
         ],
-        note: 'do بييجي فعل أساسي كمان بمعنى «بيعمل»، لكن كمساعد مبياخدش s في السؤال والنفي؛ الـ s بتروح لـ does'
+        "rows": [
+          [
+            "She is a doctor.",
+            "Is she a doctor?",
+            "She isn't a doctor."
+          ],
+          [
+            "She works here.",
+            "Does she work here?",
+            "She doesn't work here."
+          ]
+        ],
+        "note": "Do is also a normal verb meaning to perform: I do my homework. As a helper it never takes s; the s goes to does."
       },
-      ar: [
-        { t: '«انت بتحب الشاي؟»', en: 'Do you like tea?', note: 'فعل عادي، فالسؤال بـ do والفعل يفضل مصدر.' },
-        { t: '«هو مش جاهز.»', en: 'He isn\'t ready.', note: 'الجملة فيها be، فالنفي بـ isn\'t من غير do' }
-      ],
-      en: [
-        { t: 'Is he your brother?', ar: 'هو أخوك؟' },
-        { t: 'Does she speak French?', ar: 'هي بتتكلم فرنساوي؟' }
-      ],
-      sum: [
-        'be = am / is / are، وبيقف لوحده.',
-        'do / does مساعد للأفعال العادية في النفي والسؤال.',
-        'مع be مفيش do: Is she...? مش Does she be...?',
-        'بعد does الفعل بيرجع مصدر من غير s.'
+      "sum": [
+        "be is am, is, are, and it stands alone.",
+        "do and does are the helpers for normal verbs.",
+        "With be there is no do: Is she ...?",
+        "After does the verb goes back to its base form."
       ]
     },
     15: {
@@ -20065,185 +20643,375 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
       ]
     },
     16: {
-      rule: 'Continuous Past Tense',
-      ar: 'زمن الماضي المستمر وحدوثه',
-      formula: 'was / were + verb-ing',
-      hook: 'الماضي المستمر بيوصف حاجة كانت شغالة في وقت معين في الماضي، وغالبًا حدث تاني قطّعها.',
-      explain: [
-        'الشكل: was / were + الفعل + <b>ing</b>: I was studying. / They were playing.',
-        '<b>was</b> مع I / he / she / it، و <b>were</b> مع you / we / they.',
-        'بنستخدمه لحاجة كانت مستمرة، والحدث التاني قطّعها: I was walking when it started to rain.',
-        'النفي: wasn\'t / weren\'t + ing. والسؤال: Were you sleeping?'
+      "rule": "Continuous Past Tense",
+      "hook": "The past continuous is for something that was happening at a time in the past.",
+      "parts": [
+        {
+          "label": "Form",
+          "formula": "was / were + V-ing",
+          "note": "was with I, he, she, it; were with you, we, they.",
+          "ex": [
+            "I was working at eight.",
+            "They were playing outside."
+          ]
+        },
+        {
+          "label": "Negative",
+          "formula": "wasn't / weren't + V-ing",
+          "note": "Put not after was or were.",
+          "ex": [
+            "I wasn't working.",
+            "They weren't playing."
+          ]
+        },
+        {
+          "label": "Question",
+          "formula": "Was / Were + subject + V-ing ...?",
+          "note": "Short answers: Yes, I was. / No, they weren't.",
+          "ex": [
+            "Were you working at eight?",
+            "Was she sleeping?"
+          ]
+        },
+        {
+          "label": "WH",
+          "formula": "WH + was / were + subject + V-ing ...?",
+          "note": "The question word comes first.",
+          "ex": [
+            "What were you doing?",
+            "Where was he going?"
+          ]
+        }
       ],
-      table: {
-        title: 'الماضي المستمر',
-        head: ['الضمير', 'الإثبات', 'النفي'],
-        rows: [
-          ['I / he / she / it', 'was working', 'wasn\'t working'],
-          ['you / we / they', 'were working', 'weren\'t working']
+      "table": {
+        "title": "The past continuous",
+        "head": [
+          "Subject",
+          "Positive",
+          "Negative"
         ],
-        note: 'الفرق: الماضي البسيط حدث خلص، والماضي المستمر حاجة كانت شغالة في الوقت ده.'
+        "rows": [
+          [
+            "I / he / she / it",
+            "was working",
+            "wasn't working"
+          ],
+          [
+            "you / we / they",
+            "were working",
+            "weren't working"
+          ]
+        ],
+        "note": "The difference: the simple past is a finished action, the past continuous is an action that was in progress at that time."
       },
-      ar: [
-        { t: '«كنت بذاكر لما التليفون رن.»', en: 'I was studying when the phone rang.', note: 'حاجة كانت شغالة، وحدث قطّعها.' },
-        { t: '«هم ماكانوش بيلعبوا الساعة ٨.»', en: 'They weren\'t playing at 8.', note: 'were + not للنفي مع الجمع.' }
-      ],
-      en: [
-        { t: 'She was cooking when I arrived.', ar: 'هي كانت بتطبخ لما وصلت.' },
-        { t: 'Were you sleeping at midnight?', ar: 'كنت نايم الساعة ١٢؟' }
-      ],
-      sum: [
-        'was / were + ing.',
-        'was مع I/he/she/it، و were مع you/we/they.',
-        'حاجة كانت شغالة، وحدث تاني قطّعها.',
-        'النفي wasn\'t / weren\'t، والسؤال بتقديم was/were.'
+      "sum": [
+        "was or were plus V-ing.",
+        "was with I, he, she, it; were with you, we, they.",
+        "Use it for something in progress, often interrupted by another action.",
+        "Negative wasn't or weren't, question by putting was or were first."
       ]
-    }
-    ,
+    },
     17: {
-      rule: 'Conjunctions: When / While',
-      ar: 'أدوات الربط بين الأزمنة',
-      formula: 'While + past continuous   |   When + past simple',
-      hook: 'while بتحط الحاجة اللي كانت شغالة، و when بتحط الحدث اللي حصل.',
-      explain: [
-        '<b>while</b> معناها «بينما»، وبتيجي مع الماضي المستمر: While I was studying, the light went out.',
-        '<b>when</b> معناها «لما»، وبتيجي مع الماضي البسيط: I was studying when the light went out.',
-        'وممكن when تيجي مع الماضي المستمر كمان لما نتكلم عن فترة كاملة: When I was young, I lived in Cairo.'
+      "rule": "Conjunctions: When / While",
+      "hook": "When and while join two past actions: one was in progress, the other happened in the middle of it.",
+      "parts": [
+        {
+          "label": "While",
+          "formula": "while + past continuous",
+          "note": "While introduces the longer action.",
+          "ex": [
+            "While I was walking, I saw him.",
+            "While she was cooking, the phone rang."
+          ]
+        },
+        {
+          "label": "When",
+          "formula": "when + past simple",
+          "note": "When introduces the action that happened.",
+          "ex": [
+            "I was walking when I saw him.",
+            "He called when I was sleeping."
+          ]
+        },
+        {
+          "label": "The same idea",
+          "formula": "long action + past continuous",
+          "note": "Swap the order and the meaning stays the same.",
+          "ex": [
+            "While I was studying, it started to rain.",
+            "It started to rain when I was studying."
+          ]
+        },
+        {
+          "label": "When with a period",
+          "formula": "When I was young, ...",
+          "note": "When can also open a period of time, and then it takes the past continuous or past simple.",
+          "ex": [
+            "When I was young, I lived in Cairo.",
+            "When I was a student, I worked part time."
+          ]
+        }
       ],
-      table: {
-        title: 'مين مع مين',
-        head: ['الأداة', 'بتيجي مع', 'مثال'],
-        rows: [
-          ['while', 'الماضي المستمر', 'While I was walking, I saw him.'],
-          ['when', 'الماضي البسيط', 'I was walking when I saw him.']
+      "table": {
+        "title": "Which goes with which",
+        "head": [
+          "Word",
+          "Goes with",
+          "Example"
         ],
-        note: 'الاتنين بيوصلوا نفس الفكرة: حاجة شغالة، وحدث حصل في نصها. الفرق في ترتيب الجملة والتشديد.'
+        "rows": [
+          [
+            "while",
+            "past continuous",
+            "While I was walking, I saw him."
+          ],
+          [
+            "when",
+            "past simple",
+            "I was walking when I saw him."
+          ]
+        ],
+        "note": "Both join the same idea: one action was in progress, the other happened during it."
       },
-      ar: [
-        { t: '«بينما كنت بتكلم، التليفون قفل.»', en: 'While I was talking, the phone cut off.', note: 'while + الماضي المستمر.' },
-        { t: '«كنت لابس الجاكيت لما شفتك.»', en: 'I was wearing the jacket when I saw you.', note: 'when + الماضي البسيط.' }
-      ],
-      en: [
-        { t: 'While she was cooking, he was reading.', ar: 'بينما هي كانت بتطبخ، هو كان بيقرا.' },
-        { t: 'When he arrived, we were having dinner.', ar: 'لما وصل، كنا بنتعشى.' }
-      ],
-      sum: [
-        'while + الماضي المستمر.',
-        'when + الماضي البسيط.',
-        'الحاجة اللي كانت شغالة تاخد المستمر، والحدث اللي حصل ياخد البسيط.',
-        'when ممكن تيجي مع المستمر في وصف فترة: When I was young...'
+      "sum": [
+        "while goes with the past continuous.",
+        "when goes with the past simple.",
+        "The longer action takes the continuous, the shorter one takes the simple past.",
+        "when can also open a period: When I was young ..."
       ]
     },
     18: {
-      rule: 'Simple Future Tense',
-      ar: 'زمن المستقبل البسيط والتنبؤ',
-      formula: 'will + base verb   |   won\'t + base verb   |   Will ...?',
-      hook: 'المستقبل البسيط بـ will، وبنستخدمه للتنبؤ وللقرار اللي بناخده في اللحظة.',
-      explain: [
-        'الشكل: <b>will + الفعل في المصدر</b> مع كل الضمائر من غير أي تغيير: I will go. / She will come.',
-        'بنستخدمه للتنبؤ باللي هيحصل: It will rain tomorrow. وللقرار السريع: I\'ll help you.',
-        'النفي: <b>won\'t</b> + الفعل: He won\'t come. والسؤال: Will you...? والجواب: Yes, I will. / No, I won\'t.'
+      "rule": "Simple Future Tense",
+      "hook": "Will plus the base verb talks about the future: decisions, predictions and promises.",
+      "parts": [
+        {
+          "label": "Form",
+          "formula": "will + base verb",
+          "note": "Will never changes: it is the same with every subject.",
+          "ex": [
+            "They will travel tomorrow.",
+            "I will call you."
+          ]
+        },
+        {
+          "label": "Negative",
+          "formula": "won't + base verb",
+          "note": "won't is the short form of will not.",
+          "ex": [
+            "They won't travel.",
+            "She won't be late."
+          ]
+        },
+        {
+          "label": "Question",
+          "formula": "Will + subject + base verb ...?",
+          "note": "Short answers: Yes, I will. / No, I won't.",
+          "ex": [
+            "Will they travel?",
+            "Will you help me?"
+          ]
+        },
+        {
+          "label": "WH",
+          "formula": "WH + will + subject + base verb ...?",
+          "note": "The question word comes first.",
+          "ex": [
+            "When will they travel?",
+            "Where will you go?"
+          ]
+        }
       ],
-      table: {
-        title: 'المستقبل البسيط',
-        head: ['الجملة', 'الشكل', 'مثال'],
-        rows: [
-          ['إثبات', 'will + مصدر', 'They will travel.'],
-          ['نفي', 'won\'t + مصدر', 'They won\'t travel.'],
-          ['سؤال', 'Will + فاعل + مصدر', 'Will they travel?']
+      "table": {
+        "title": "The simple future",
+        "head": [
+          "Sentence",
+          "Shape",
+          "Example"
         ],
-        note: 'وبييجي مع كلمات بتدل على المستقبل',
-        noteEn: 'tomorrow · next week · soon · in the future'
+        "rows": [
+          [
+            "Positive",
+            "will + base verb",
+            "They will travel."
+          ],
+          [
+            "Negative",
+            "won't + base verb",
+            "They won't travel."
+          ],
+          [
+            "Question",
+            "Will + subject + base verb",
+            "Will they travel?"
+          ]
+        ],
+        "note": "Time words: tomorrow · next week · soon · in the future"
       },
-      ar: [
-        { t: '«هساعدك.»', en: 'I will help you.', note: 'قرار بناخده دلوقتي، و will + الفعل في المصدر.' },
-        { t: '«هو مش هيجي بكرة.»', en: 'He won\'t come tomorrow.', note: 'النفي بـ won\'t + المصدر.' }
-      ],
-      en: [
-        { t: 'It will rain tomorrow.', ar: 'هتمطر بكرة.' },
-        { t: 'Will you be at home tonight?', ar: 'هتكون في البيت النهارده بالليل؟' }
-      ],
-      sum: [
-        'will + الفعل في المصدر مع كل الضمائر.',
-        'للتنبؤ وللقرار اللحظي.',
-        'النفي won\'t + مصدر.',
-        'السؤال: Will + فاعل + مصدر؟'
+      "sum": [
+        "will plus the base verb, the same with every subject.",
+        "Use it for predictions and decisions made now.",
+        "Negative: won't plus the base verb.",
+        "Question: Will + subject + base verb?"
       ]
     },
     19: {
-      rule: 'Comparative Adjectives',
-      ar: 'مقارنة الصفات بين اثنين',
-      formula: 'short: adjective + er + than   |   long: more + adjective + than',
-      hook: 'المقارنة بين اتنين: واحد فيهم فيه الصفة أكتر من التاني.',
-      explain: [
-        'الصفة القصيرة بتاخد <b>er</b> وبعدها <b>than</b>: Ali is taller than Omar.',
-        'الصفة الطويلة بتاخد <b>more</b> قبلها: This book is more interesting than that one.',
-        'وفيه شواذ بتتحفظ: good ← better، و bad ← worse، و far ← further.',
-        'وفي الإملاء: big ← bigger (بنضاعف الحرف)، و easy ← easier (الـ y تتحول i).'
+      "rule": "Comparative Adjectives",
+      "hook": "Compare two things with -er than, or more ... than for long adjectives.",
+      "parts": [
+        {
+          "label": "Short adjectives",
+          "formula": "adjective + er + than",
+          "note": "One-syllable adjectives take er.",
+          "ex": [
+            "He is taller than me.",
+            "This room is bigger than that one."
+          ]
+        },
+        {
+          "label": "Long adjectives",
+          "formula": "more + adjective + than",
+          "note": "Two syllables or more usually take more.",
+          "ex": [
+            "It is more interesting than the first one.",
+            "She is more careful than him."
+          ]
+        },
+        {
+          "label": "Irregular",
+          "formula": "good → better · bad → worse",
+          "note": "These do not take er or more.",
+          "ex": [
+            "This one is better than that.",
+            "The weather is worse than yesterday."
+          ]
+        },
+        {
+          "label": "Watch out",
+          "formula": "than, not from",
+          "note": "English uses than for the comparison word.",
+          "ex": [
+            "older than me",
+            "more expensive than this"
+          ]
+        }
       ],
-      table: {
-        title: 'المقارنة بين اتنين',
-        head: ['الصفة', 'المقارنة', 'مثال'],
-        rows: [
-          ['tall (قصيرة)', 'taller than', 'He is taller than me.'],
-          ['interesting (طويلة)', 'more interesting than', 'It is more interesting than the first one.'],
-          ['good', 'better than', 'This one is better than that.'],
-          ['bad', 'worse than', 'The weather is worse than yesterday.']
+      "table": {
+        "title": "Comparing two things",
+        "head": [
+          "Adjective",
+          "Comparative",
+          "Example"
         ],
-        note: 'المقارنة بين اتنين بس. لو أكتر من اتنين، دي صيغة التفضيل (الدرس اللي جاي).'
+        "rows": [
+          [
+            "tall (short)",
+            "taller than",
+            "He is taller than me."
+          ],
+          [
+            "interesting (long)",
+            "more interesting than",
+            "It is more interesting than the first one."
+          ],
+          [
+            "good",
+            "better than",
+            "This one is better than that."
+          ],
+          [
+            "bad",
+            "worse than",
+            "The weather is worse than yesterday."
+          ]
+        ],
+        "note": "Comparison is between two things only. For more than two, use the superlative."
       },
-      ar: [
-        { t: '«أحمد أطول من عمر.»', en: 'Ahmed is taller than Omar.', note: 'صفة قصيرة: er + than' },
-        { t: '«الكتاب ده أمتع من اللي قبله.»', en: 'This book is more interesting than the previous one.', note: 'صفة طويلة: more قبلها.' }
-      ],
-      en: [
-        { t: 'This phone is cheaper than mine.', ar: 'التليفون ده أرخص من تليفوني.' },
-        { t: 'English is easier than Chinese.', ar: 'الإنجليزي أسهل من الصيني.' }
-      ],
-      sum: [
-        'المقارنة بين اتنين بس.',
-        'قصيرة: er + than · طويلة: more + than.',
-        'شواذ: better · worse · further.',
-        'إملاء: bigger · easier.'
+      "sum": [
+        "Comparison is between two things only.",
+        "Short adjectives: er + than. Long adjectives: more + than.",
+        "Irregular: better, worse, further.",
+        "Spelling: bigger, easier."
       ]
     },
     20: {
-      rule: 'Superlative Adjectives',
-      ar: 'صيغ التفضيل العليا للمجموعة',
-      formula: 'short: the + adjective + est   |   long: the most + adjective',
-      hook: 'التفضيل العالي: واحد فيهم فيه الصفة أكتر من كل الباقيين.',
-      explain: [
-        'الصفة القصيرة بتاخد <b>the + est</b>: He is the tallest in the class.',
-        'الصفة الطويلة بتاخد <b>the most</b> قبلها: This is the most interesting book.',
-        'وشواذ: good ← the best، و bad ← the worst، و far ← the furthest.',
-        'وبنستخدم in مع المكان أو المجموعة: the best student in the school.'
+      "rule": "Superlative Adjectives",
+      "hook": "The superlative compares one thing with a whole group: the tallest, the most interesting.",
+      "parts": [
+        {
+          "label": "Short adjectives",
+          "formula": "the + adjective + est",
+          "note": "One-syllable adjectives take est, with the before them.",
+          "ex": [
+            "He is the tallest in the class.",
+            "This is the biggest room."
+          ]
+        },
+        {
+          "label": "Long adjectives",
+          "formula": "the most + adjective",
+          "note": "Two syllables or more take the most.",
+          "ex": [
+            "It is the most interesting book.",
+            "She is the most careful student."
+          ]
+        },
+        {
+          "label": "Irregular",
+          "formula": "good → the best · bad → the worst",
+          "note": "These do not take est or most.",
+          "ex": [
+            "She is the best student.",
+            "It is the worst day."
+          ]
+        },
+        {
+          "label": "Watch out",
+          "formula": "in + place or group",
+          "note": "Use in with the group you compare against.",
+          "ex": [
+            "the tallest in the class",
+            "the best in the school"
+          ]
+        }
       ],
-      table: {
-        title: 'التفضيل بين مجموعة',
-        head: ['الصفة', 'التفضيل', 'مثال'],
-        rows: [
-          ['tall', 'the tallest', 'He is the tallest in the class.'],
-          ['interesting', 'the most interesting', 'It is the most interesting book.'],
-          ['good', 'the best', 'She is the best student.'],
-          ['bad', 'the worst', 'It is the worst day.']
+      "table": {
+        "title": "The best of the group",
+        "head": [
+          "Adjective",
+          "Superlative",
+          "Example"
         ],
-        note: 'الفرق: المقارنة بين اتنين (taller than)، والتفضيل بين مجموعة (the tallest).'
+        "rows": [
+          [
+            "tall",
+            "the tallest",
+            "He is the tallest in the class."
+          ],
+          [
+            "interesting",
+            "the most interesting",
+            "It is the most interesting book."
+          ],
+          [
+            "good",
+            "the best",
+            "She is the best student."
+          ],
+          [
+            "bad",
+            "the worst",
+            "It is the worst day."
+          ]
+        ],
+        "note": "Comparative compares two (taller than); superlative compares with the whole group (the tallest)."
       },
-      ar: [
-        { t: '«هو أطول واحد في الفصل.»', en: 'He is the tallest in the class.', note: 'the + est مع مجموعة كاملة.' },
-        { t: '«ده أحسن يوم في حياتي.»', en: 'It is the best day of my life.', note: 'good ← the best' }
-      ],
-      en: [
-        { t: 'This is the most expensive phone in the shop.', ar: 'ده أغلى تليفون في المحل.' },
-        { t: 'She is the best player in the team.', ar: 'هي أحسن لاعبة في الفريق.' }
-      ],
-      sum: [
-        'التفضيل بين مجموعة، مش بين اتنين.',
-        'قصيرة: the + est · طويلة: the most + صفة.',
-        'شواذ: the best · the worst · the furthest.',
-        'بنستخدم in مع المكان أو المجموعة.'
+      "sum": [
+        "The superlative compares one thing with a whole group.",
+        "Short adjectives: the + est. Long adjectives: the most + adjective.",
+        "Irregular: the best, the worst, the furthest.",
+        "Use in with the place or group."
       ]
-    }
+    },
   };
 
   /* ---------- أدوات ---------- */
