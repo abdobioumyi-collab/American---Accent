@@ -1072,68 +1072,72 @@ body.is-king .king-ribbon{display:block}
 .king-ribbon-in span.k{font-size:1.4rem}
 @keyframes kingGlow{0%,100%{box-shadow:0 8px 24px rgba(201,150,43,.35),inset 0 1px 0 rgba(255,255,255,.6)}50%{box-shadow:0 10px 32px rgba(233,196,106,.65),inset 0 1px 0 rgba(255,255,255,.6)}}
 /* ===== كارت: إزاي تكسب نقاط ===== */
-.howto-card{position:relative;z-index:1;margin-top:4px;background:rgba(255,255,255,.05);
-  border:1px solid rgba(233,196,106,.42);border-radius:18px;padding:12px 13px 11px}
-.howto-h{font-size:.82rem;font-weight:900;color:#f6ecd2;line-height:1.7}
-.howto-h i{color:#f3d98a;margin-inline-end:5px}
-.howto-nums{margin-top:6px;font-size:.72rem;font-weight:800;color:rgba(246,236,210,.72);line-height:1.95}
-.howto-nums b{color:#f3d98a;font-weight:900;font-family:'Poppins',sans-serif}
-.howto-nums .sep{color:rgba(246,236,210,.35);margin:0 2px}
-/* ===== لوحة الشرف (نسخة فخمة: بوديوم أفضل 3 + عرض أفضل 10) ===== */
+.howto-card{position:relative;z-index:1;margin-top:6px;background:color-mix(in srgb,var(--secondary) 8%,#fff);
+  border:1px solid color-mix(in srgb,var(--secondary) 26%,transparent);border-radius:18px;padding:12px 13px 11px}
+.howto-h{font-size:.82rem;font-weight:900;color:var(--text-dark);line-height:1.7}
+.howto-h i{color:var(--secondary);margin-inline-end:5px}
+.howto-nums{margin-top:6px;font-size:.72rem;font-weight:800;color:var(--text-light);line-height:1.95}
+.howto-nums b{color:var(--secondary);font-weight:900;font-family:'Poppins',sans-serif}
+.howto-nums .sep{color:color-mix(in srgb,var(--text-light) 45%,transparent);margin:0 2px}
+/* ===== لوحة الشرف (نسخة فاتحة ونضيفة: بوديوم أفضل 3 + عرض أفضل 10) ===== */
 .honor-wrap{max-width:850px;margin:6px auto 22px;padding:0 15px}
-.honor-card{position:relative;overflow:hidden;border-radius:28px;padding:20px 14px 14px;color:#f6ecd2;
-  background:radial-gradient(120% 90% at 50% 0%,#2f2748 0%,#1a1524 62%,#120e19 100%);
-  border:1px solid rgba(233,196,106,.5);
-  box-shadow:0 16px 40px rgba(20,12,30,.38),inset 0 1px 0 rgba(255,255,255,.09)}
-.honor-card::before{content:"";position:absolute;top:0;right:12%;left:12%;height:2px;border-radius:2px;
-  background:linear-gradient(90deg,transparent,#f3d98a,transparent)}
-.honor-card::after{content:"";position:absolute;top:-70px;left:50%;width:240px;height:140px;transform:translateX(-50%);
-  background:radial-gradient(closest-side,rgba(233,196,106,.28),transparent);pointer-events:none}
-.honor-h{position:relative;z-index:1;text-align:center;font-weight:900;font-size:1.25rem;letter-spacing:.3px;
-  background:linear-gradient(180deg,#fff3c4,#e2b64a);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
-.honor-sub{position:relative;z-index:1;text-align:center;font-size:.74rem;font-weight:700;color:rgba(246,236,210,.62);margin:3px 0 0}
-.honor-podium{position:relative;z-index:1;display:flex;justify-content:center;align-items:flex-end;gap:8px;margin-top:18px}
+.honor-card{position:relative;overflow:hidden;border-radius:26px;padding:20px 14px 14px;color:var(--text-dark);
+  background:linear-gradient(180deg,#FFFDF8 0%,#FFFAF0 100%);
+  border:1px solid color-mix(in srgb,var(--accent) 26%,transparent);
+  box-shadow:0 12px 30px rgba(51,43,36,.08),inset 0 1px 0 #fff}
+.honor-card::before{content:"";position:absolute;top:0;right:10%;left:10%;height:3px;border-radius:0 0 4px 4px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.55}
+.honor-card::after{content:"";position:absolute;top:-90px;left:50%;width:260px;height:150px;transform:translateX(-50%);
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 14%,transparent),transparent);pointer-events:none}
+.honor-h{position:relative;z-index:1;text-align:center;font-weight:900;font-size:1.18rem;letter-spacing:.2px;color:var(--text-dark)}
+.honor-sub{position:relative;z-index:1;text-align:center;font-size:.74rem;font-weight:700;color:var(--text-light);margin:3px 0 0}
+.honor-podium{position:relative;z-index:1;display:flex;justify-content:center;align-items:flex-end;gap:8px;margin-top:16px}
 .hp{flex:1;min-width:0;max-width:210px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px;
-  padding:14px 6px 12px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)}
-.hp.p1{flex:1.18;padding-top:18px;padding-bottom:16px;background:linear-gradient(180deg,rgba(233,196,106,.24),rgba(233,196,106,.05));
-  border-color:rgba(233,196,106,.6);box-shadow:0 8px 24px rgba(233,196,106,.16)}
-.hp-crown{font-size:1.25rem;line-height:1;height:1.25rem;filter:drop-shadow(0 2px 6px rgba(233,196,106,.6))}
-.hp-av{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.25rem;color:#1b1424;
-  background:linear-gradient(135deg,#d9dee5,#8f9aa8);box-shadow:0 0 0 3px rgba(190,200,212,.35)}
-.hp.p1 .hp-av{width:62px;height:62px;font-size:1.55rem;background:linear-gradient(135deg,#fbe9a0,#c9962b);box-shadow:0 0 0 4px rgba(233,196,106,.4),0 0 22px rgba(233,196,106,.4)}
-.hp.p3 .hp-av{background:linear-gradient(135deg,#e3a971,#a8642a);box-shadow:0 0 0 3px rgba(205,127,50,.38)}
-.hp-rank{font-size:.68rem;font-weight:900;letter-spacing:.5px;color:rgba(246,236,210,.7)}
-.hp.p1 .hp-rank{color:#f3d98a}
-.hp-name{width:100%;font-weight:800;font-size:.78rem;line-height:1.45;color:#fff;min-height:2.9em;
+  padding:14px 6px 12px;border-radius:20px;background:#fff;border:1px solid color-mix(in srgb,var(--text-light) 16%,transparent);
+  box-shadow:0 4px 12px rgba(51,43,36,.05)}
+.hp.p1{flex:1.18;padding-top:18px;padding-bottom:16px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 16%,#fff),#fff);
+  border-color:color-mix(in srgb,var(--accent) 55%,transparent);
+  box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 22%,transparent)}
+.hp-crown{font-size:1.25rem;line-height:1;height:1.25rem;filter:drop-shadow(0 2px 4px color-mix(in srgb,var(--accent) 55%,transparent))}
+.hp-av{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.25rem;color:#fff;
+  background:linear-gradient(135deg,#B9C2CC,#8B97A5);box-shadow:0 0 0 3px color-mix(in srgb,var(--text-light) 18%,transparent)}
+.hp.p1 .hp-av{width:62px;height:62px;font-size:1.55rem;color:#7a5a12;background:linear-gradient(135deg,#FBE9A0,#E0B44A);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 30%,transparent),0 6px 16px color-mix(in srgb,var(--accent) 30%,transparent)}
+.hp.p3 .hp-av{color:#fff;background:linear-gradient(135deg,#E3A971,#C4803A);box-shadow:0 0 0 3px color-mix(in srgb,#CD7F32 26%,transparent)}
+.hp-rank{font-size:.68rem;font-weight:900;letter-spacing:.5px;color:var(--text-light)}
+.hp.p1 .hp-rank{color:color-mix(in srgb,var(--accent) 85%,#6b4d00)}
+.hp-name{width:100%;font-weight:800;font-size:.78rem;line-height:1.45;color:var(--text-dark);min-height:2.9em;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 .hp.p1 .hp-name{font-size:.84rem}
-.hp-pts{font-weight:900;font-size:1.05rem;color:#f3d98a;line-height:1}
-.hp-pts small{font-size:.58rem;font-weight:700;color:rgba(246,236,210,.55);margin-right:3px}
-.hp.honor-me,.honor-row.honor-me{outline:2px solid #f3d98a;outline-offset:2px}
-.honor-king-hint{display:none;position:relative;z-index:1;text-align:center;font-size:.7rem;font-weight:800;color:#f3d98a;margin:8px 0 0}
+.hp-pts{font-weight:900;font-size:1.05rem;color:var(--primary);line-height:1}
+.hp-pts small{font-size:.58rem;font-weight:700;color:var(--text-light);margin-right:3px}
+.hp.honor-me,.honor-row.honor-me{outline:2px solid color-mix(in srgb,var(--secondary) 65%,transparent);outline-offset:2px}
+.honor-king-hint{display:none;position:relative;z-index:1;text-align:center;font-size:.7rem;font-weight:800;color:color-mix(in srgb,var(--accent) 90%,#6b4d00);margin:8px 0 0}
 body.is-king .honor-king-hint{display:block}
 body.is-king .honor-meta{display:block}
 body.is-king .honor-card .hp,body.is-king .honor-card .honor-row{cursor:pointer}
 body.is-king .honor-card .hp:active,body.is-king .honor-card .honor-row:active{transform:scale(.97)}
 .honor-toggle{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;
-  padding:11px 14px;border-radius:999px;cursor:pointer;font-family:inherit;font-weight:800;font-size:.86rem;color:#f3d98a;
-  background:rgba(233,196,106,.1);border:1px solid rgba(233,196,106,.45);transition:.25s}
-.honor-toggle:hover{background:rgba(233,196,106,.18)}
+  padding:11px 14px;border-radius:999px;cursor:pointer;font-family:inherit;font-weight:800;font-size:.86rem;
+  color:color-mix(in srgb,var(--accent) 92%,#5d4300);
+  background:color-mix(in srgb,var(--accent) 10%,#fff);border:1px solid color-mix(in srgb,var(--accent) 42%,transparent);transition:.25s}
+.honor-toggle:hover{background:color-mix(in srgb,var(--accent) 18%,#fff)}
 .honor-toggle i{transition:transform .3s;font-size:.75rem}
 .honor-toggle.open i{transform:rotate(180deg)}
 .honor-more{position:relative;z-index:1;display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s ease}
 .honor-more.open{grid-template-rows:1fr}
 .honor-more>div{overflow:hidden;min-height:0}
 .honor-more-in{padding-top:12px}
-.honor-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.05);
-  border:1px solid rgba(255,255,255,.07);margin-bottom:8px}
+.honor-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:#fff;
+  border:1px solid color-mix(in srgb,var(--text-light) 15%,transparent);margin-bottom:8px;box-shadow:0 2px 8px rgba(51,43,36,.04)}
 .honor-medal{width:34px;height:34px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.95rem;
-  color:#f3d98a;background:rgba(233,196,106,.12);border:1px solid rgba(233,196,106,.35)}
-.honor-name{flex:1;min-width:0;font-weight:800;line-height:1.5;font-size:.9rem;color:#fff}
-.honor-meta{display:none;font-size:.66rem;color:rgba(246,236,210,.58);font-weight:700}
-.honor-pts{font-weight:900;color:#f3d98a;font-size:1rem;white-space:nowrap;text-align:center}
-.honor-pts small{display:block;font-size:.58rem;color:rgba(246,236,210,.55)}
-.honor-empty,.honor-key{position:relative;z-index:1;text-align:center;color:rgba(246,236,210,.62);font-size:.78rem;font-weight:700;padding:10px 0 4px}
+  color:color-mix(in srgb,var(--accent) 92%,#5d4300);background:color-mix(in srgb,var(--accent) 12%,#fff);border:1px solid color-mix(in srgb,var(--accent) 34%,transparent)}
+.honor-name{flex:1;min-width:0;font-weight:800;line-height:1.5;font-size:.9rem;color:var(--text-dark)}
+.honor-meta{display:none;font-size:.66rem;color:var(--text-light);font-weight:700}
+.honor-pts{font-weight:900;color:var(--primary);font-size:1rem;white-space:nowrap;text-align:center}
+.honor-pts small{display:block;font-size:.58rem;color:var(--text-light)}
+.honor-empty{position:relative;z-index:1;text-align:center;color:var(--text-light);font-size:.78rem;font-weight:700;padding:10px 0 4px}
 @media (max-width:420px){.hp-av{width:44px;height:44px;font-size:1.1rem}.hp.p1 .hp-av{width:54px;height:54px}.hp-name{font-size:.7rem}.hp.p1 .hp-name{font-size:.76rem}}
 /* ===== تقرير الطلاب ===== */
 .stu-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 12px}
@@ -3763,7 +3767,11 @@ async function loadHonorBoard(){
     };
     paintPointsHowto(cfg);
 
-    const rows = (data || []).filter(r => !isHonorExcluded(r.full_name)).map(r => Object.assign({}, r, { points: calc(r) }))
+    /* الزملاء المزروعين (عرض بس) بياخدوا نقطة من نفس سلم اللوحة: نسبة من نقطة الأول الحقيقي */
+    const realPts = (data || []).filter(r => !r.__seed && !isHonorExcluded(r.full_name)).map(r => calc(r));
+    const realTop = realPts.length ? Math.max.apply(null, realPts) : 600;
+    const scoreOf = r => (r && r.__seed) ? Math.max(30, Math.round(realTop * (Number(r.__f) || 0.6))) : calc(r);
+    const rows = (data || []).filter(r => !isHonorExcluded(r.full_name)).map(r => Object.assign({}, r, { points: scoreOf(r) }))
       .sort((a, b) => b.points - a.points).slice(0, 10).map((r, i) => Object.assign({}, r, { pos: i + 1 }));
     if(!rows.length){
       box.innerHTML = '<div class="honor-empty">لسه مفيش حد ذاكر... كن أول واحد في لوحة الشرف! 🌱</div>';
@@ -17314,7 +17322,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     return visible().map(function(p, i){
       var target = Math.max(30, Math.round(base * p.f));
       var f = fieldsFor(target);
-      return { full_name: p.n, opens: f.opens, words: f.words, sentences: f.sentences, minutes: f.minutes, points: target, __seed: true, __i: i };
+      return { full_name: p.n, opens: f.opens, words: f.words, sentences: f.sentences, minutes: f.minutes, points: target, __seed: true, __f: p.f, __i: i };
     });
   }
 
