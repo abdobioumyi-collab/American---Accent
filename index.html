@@ -1403,13 +1403,6 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
   </div>
 </section>
 
-<section class="howto-wrap" id="pointsHowtoCard">
-  <div class="howto-card">
-    <div class="howto-h"><i class="fa-solid fa-lightbulb"></i>أفضل طريقة ترفع نقاطك هي إنك تحل الاختبارات وتفتح البرنامج كل يوم</div>
-    <div class="howto-nums" id="pointsHowtoNums"><b>5</b> لكل يوم دخول <span class="sep">·</span> <b>40</b> لكل درس <span class="sep">·</span> <b>60</b> لكل اختبار درس <span class="sep">·</span> <b>250</b> لامتحان المستوى <span class="sep">·</span> ومفيش نقاط للكلمات</div>
-  </div>
-</section>
-
 <section class="honor-wrap"><div class="honor-card">
   <div class="honor-h">👑 لوحة الشرف</div>
   <div class="honor-sub">نجوم المذاكرة — أكتر الطلاب التزامًا</div>
@@ -1421,6 +1414,13 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
     <div class="honor-key" id="honorKey">النقاط = نقطة لكل يوم دخول + نقاط الدروس واختباراتها وامتحان كل مستوى</div>
   </div></div></div>
 </div></section>
+
+<section class="howto-wrap" id="pointsHowtoCard">
+  <div class="howto-card">
+    <div class="howto-h"><i class="fa-solid fa-lightbulb"></i>أفضل طريقة ترفع نقاطك هي إنك تحل الاختبارات وتفتح البرنامج كل يوم</div>
+    <div class="howto-nums" id="pointsHowtoNums"><b>5</b> لكل يوم دخول <span class="sep">·</span> <b>40</b> لكل درس <span class="sep">·</span> <b>60</b> لكل اختبار درس <span class="sep">·</span> <b>250</b> لامتحان المستوى <span class="sep">·</span> ونص نقطة لكل <b>20</b> كلمة جديدة</div>
+  </div>
+</section>
 
 <div class="controls-wrapper">
   <div class="controls-card">
@@ -3357,7 +3357,7 @@ function speakWord(event, text, cardEl, kind){
   if(!text) return;
   if(!canPlayWord()) return;
   maybeShowMotivation();
-  trackHeardStat(kind || 'word');
+  trackHeardStat(kind || 'word', text);
   speakText(text, cardEl);
 }
 
@@ -3709,6 +3709,8 @@ async function honorOpenStudent(name){
   if(sec) sec.scrollIntoView({ block: 'start' });
 }
 
+function fmtPts(v){ const n = Math.round((Number(v) || 0) * 10) / 10; return Number.isInteger(n) ? String(n) : n.toFixed(1); }
+
 /* كارت النقاط اللي الطالب بيشوفه: الأرقام بتتكتب من إعدادات الإدارة نفسها */
 function paintPointsHowto(cfg){
   const el = document.getElementById('pointsHowtoNums');
@@ -3717,9 +3719,9 @@ function paintPointsHowto(cfg){
     '<b>' + cfg.open + '</b> لكل يوم دخول',
     '<b>' + cfg.lesson + '</b> لكل درس',
     '<b>' + cfg.quiz + '</b> لكل اختبار درس',
-    '<b>' + cfg.levelExam + '</b> لامتحان المستوى',
-    'ومفيش نقاط للكلمات'
+    '<b>' + cfg.levelExam + '</b> لامتحان المستوى'
   ];
+  if(cfg.word > 0) parts.push('ونص نقطة لكل <b>' + Math.round(0.5 / cfg.word) + '</b> كلمة جديدة');
   el.innerHTML = parts.join(' <span class="sep">·</span> ');
 }
 
@@ -3757,12 +3759,16 @@ async function loadHonorBoard(){
     const calc = r => {
       if(!extra) return Number(r.points) || 0; // لو الإعداد الجديد لسه متركّبش: النقاط القديمة زي ما هي
       const x = extra[String(r.full_name || '').trim()] || {};
-      return Math.round(dayOpens(r) * cfg.open
-        + (x.lessons_done || 0) * cfg.lesson + (x.quizzes_passed || 0) * cfg.quiz + (x.levels_passed || 0) * cfg.levelExam);
+      const raw = dayOpens(r) * cfg.open + (Number(r.words) || 0) * cfg.word
+        + (x.lessons_done || 0) * cfg.lesson + (x.quizzes_passed || 0) * cfg.quiz + (x.levels_passed || 0) * cfg.levelExam;
+      return Math.round(raw * 10) / 10;
     };
     const keyEl = document.getElementById('honorKey');
     paintPointsHowto(cfg);
-    if(keyEl && extra) keyEl.textContent = `النقاط = ${cfg.open} لكل يوم دخول (بحد أقصى 40 يوم)` + ` + ${cfg.lesson} لكل درس + ${cfg.quiz} للنجاح في اختبار الدرس + ${cfg.levelExam} للنجاح في الاختبار الشامل للمستوى (مفيش نقاط لكلمات أو جمل أو دقايق)`;
+    if(keyEl && extra){
+      const wLine = cfg.word > 0 ? ` + نصف نقطة لكل ${Math.round(0.5 / cfg.word)} كلمة جديدة (الكلمة بتتحسب مرة واحدة في الجلسة)` : '';
+      keyEl.textContent = `النقاط = ${cfg.open} لكل يوم دخول (بحد أقصى 40 يوم)` + ` + ${cfg.lesson} لكل درس + ${cfg.quiz} للنجاح في اختبار الدرس + ${cfg.levelExam} للنجاح في الاختبار الشامل للمستوى` + wLine;
+    }
     const rows = (data || []).filter(r => !isHonorExcluded(r.full_name)).map(r => Object.assign({}, r, { points: calc(r) }))
       .sort((a, b) => b.points - a.points).slice(0, 10).map((r, i) => Object.assign({}, r, { pos: i + 1 }));
     if(!rows.length){
@@ -3782,13 +3788,13 @@ async function loadHonorBoard(){
         <div class="hp-av">${escapeHtml(nm.charAt(0) || '★')}</div>
         <div class="hp-rank">${rankTxt[r.pos] || r.pos}</div>
         <div class="hp-name">${escapeHtml(nm)}</div>
-        <div class="hp-pts">${r.points}<small>نقطة</small></div></div>`;
+        <div class="hp-pts">${fmtPts(r.points)}<small>نقطة</small></div></div>`;
     }).join('') + '</div>';
     const rest = rows.slice(3);
     if(more) more.innerHTML = rest.map(r => `<div class="honor-row${mine(r)}" data-name="${escapeHtml(r.full_name)}">
       <div class="honor-medal">${r.pos}</div>
       <div class="honor-name">${escapeHtml(r.full_name)}<div class="honor-meta">🔁 ${r.opens} دخول · 🔤 ${r.words} كلمة · 💬 ${r.sentences} جملة · ⏱️ ${formatDuration(r.minutes * 60)}</div></div>
-      <div class="honor-pts">${r.points}<small>نقطة</small></div></div>`).join('');
+      <div class="honor-pts">${fmtPts(r.points)}<small>نقطة</small></div></div>`).join('');
     if(toggle) toggle.style.display = rest.length ? 'flex' : 'none';
   }catch(e){
     console.error(e);
@@ -3824,9 +3830,21 @@ function startStatsTracking(){
 }
 
 // يسجل إن كلمة أو جملة اتسمعت (يُجمّع محليًا وبيتبعت لقاعدة البيانات كل شوية بدل ما يبعت مع كل كلمة)
-function trackHeardStat(kind){
+/* الكلمة بتتحسب مرة واحدة في الجلسة: اللي بيدوس على نفس الكلمة عشر مرات مش بياخد غير مرة */
+var SESSION_WORDS = new Set();
+function wordKey(t){ return String(t == null ? '' : t).trim().toLowerCase().replace(/[^a-z' -]/g, ''); }
+function creditWordOnce(t){
+  var k = wordKey(t);
+  if(!k) return false;
+  if(SESSION_WORDS.has(k)) return false;
+  SESSION_WORDS.add(k);
+  return true;
+}
+function trackHeardStat(kind, text){
   if(!gateVerified || !studentCode) return;
-  if(kind === 'sentence') pendingSentencesHeard++; else pendingWordsHeard++;
+  if(kind === 'sentence'){ pendingSentencesHeard++; return; }
+  if(!creditWordOnce(text)) return;   /* اتسمعت قبل كده في نفس الجلسة */
+  pendingWordsHeard++;
 }
 
 function flushStudentStats(){
@@ -5296,7 +5314,7 @@ function playSequenceItem(index){
   if(!w.word_en){ playSequenceItem(index + 1); return; }
   const cardEl = document.getElementById(`wordCard-${index}`);
   maybeShowMotivation();
-  trackHeardStat('word');
+  trackHeardStat('word', w.word_en);
   speakText(w.word_en, cardEl, 1, () => {
     if(!isPlayingAll) return;
     if(w.example_en){
@@ -17659,8 +17677,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
         if(opens > days) opens = days;   /* يوم دخول واحد بس، مفيش نقاط لتكرار الفتح */
       }
       if(opens > 40) opens = 40;         /* سقف الحضور: 40 يوم */
-      return Math.round(opens * c.open
-        + (x.lessons_done || 0) * c.lesson + (x.quizzes_passed || 0) * c.quiz + (x.levels_passed || 0) * c.levelExam);
+      var raw = opens * c.open + (Number(st.total_words_heard) || 0) * c.word
+        + (x.lessons_done || 0) * c.lesson + (x.quizzes_passed || 0) * c.quiz + (x.levels_passed || 0) * c.levelExam;
+      return Math.round(raw * 10) / 10;
     }catch(e){ return null; }
   }
   function levelOf(ex, lp, lmap){
@@ -18374,8 +18393,9 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
         if(opens > days) opens = days;   /* يوم دخول واحد بس، مفيش نقاط لتكرار الفتح */
       }
       if(opens > 40) opens = 40;         /* سقف الحضور: 40 يوم */
-      return Math.round(opens * c.open
-        + (x.lessons_done || 0) * c.lesson + (x.quizzes_passed || 0) * c.quiz + (x.levels_passed || 0) * c.levelExam);
+      var raw = opens * c.open + (Number(st.total_words_heard) || 0) * c.word
+        + (x.lessons_done || 0) * c.lesson + (x.quizzes_passed || 0) * c.quiz + (x.levels_passed || 0) * c.levelExam;
+      return Math.round(raw * 10) / 10;
     }catch(e){ return null; }
   }
 
@@ -19188,7 +19208,7 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
     var card = document.getElementById('cefrCard');
     if(!card){ setTimeout(boot, 500); return; }
     var honor = document.querySelector('section.honor-wrap');
-    var anchor = document.getElementById('pointsHowtoCard') || honor;
+    var anchor = honor;
     if(anchor && anchor.parentNode && card.nextElementSibling !== anchor){
       try{ anchor.parentNode.insertBefore(card, anchor); }catch(e){}
     }
