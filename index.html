@@ -327,6 +327,7 @@ input:checked + .slider-toggle:before{transform:translateX(24px);}
 .example-lines{display:flex;flex-direction:column;align-items:center;margin:2px 0 6px}
 .example-line{font-family:'Poppins',sans-serif;font-size:1rem;font-weight:600;color:var(--text-dark);padding:7px 6px;line-height:1.35}
 .example-line + .example-line{border-top:1px dashed color-mix(in srgb, var(--accent) 42%, transparent);align-self:stretch}
+.ex-sound{color:#e0433c;font-weight:900}
 .example-ar{font-size:.88rem;color:var(--text-light);margin-top:4px;font-weight:600;}
 .speak-icon{
   display:inline-flex;align-items:center;gap:5px;font-size:.68rem;font-weight:800;letter-spacing:.3px;
@@ -2247,7 +2248,7 @@ async function examBuildSpeakQs(level){
   if(error) throw error;
   const seen = new Set(), pool = [];
   (data || []).forEach(w => {
-    const en = String(w.example_en || '').trim(), ar = String(w.example_ar || '').trim();
+    const en = exClean(w.example_en).trim(), ar = String(w.example_ar || '').trim();
     if((w.level || 1) !== level || w.video_url || !en || !ar) return;
     if(/->|\s\/\s/.test(en) || en.split(/\s+/).length < 2 || en.length > 90 || seen.has(en.toLowerCase())) return;
     seen.add(en.toLowerCase()); pool.push({ en, ar });
@@ -4232,7 +4233,7 @@ function qgSpeechSupported(){
 }
 function qgCanFill(it){
   if(!it.example_en || !it.word_en) return false;
-  try{ return new RegExp('\\b' + it.word_en.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(it.example_en); }catch(e){ return false; }
+  try{ return new RegExp('\\b' + it.word_en.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(exClean(it.example_en)); }catch(e){ return false; }
 }
 function qgMcq(item, kind, own, others){
   const eq = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
@@ -4240,9 +4241,9 @@ function qgMcq(item, kind, own, others){
   let prompt, hint = '', answer, field;
   if(kind === 'fill' && qgCanFill(item)){
     const re = new RegExp('\\b' + item.word_en.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
-    prompt = item.example_en.replace(re, '_____'); hint = item.example_ar || ''; answer = item.word_en.trim(); field = 'word_en';
+    prompt = exClean(item.example_en).replace(re, '_____'); hint = item.example_ar || ''; answer = item.word_en.trim(); field = 'word_en';
   } else if(hasEx && (!item.word_ar || Math.random() < 0.5)){
-    prompt = item.example_ar; answer = item.example_en.trim(); field = 'example_en';
+    prompt = item.example_ar; answer = exClean(item.example_en).trim(); field = 'example_en';
   } else {
     prompt = item.word_ar; answer = item.word_en.trim(); field = 'word_en';
   }
@@ -4250,7 +4251,7 @@ function qgMcq(item, kind, own, others){
   const seen = [answer.toLowerCase()];
   const take = [];
   qgShuffle(own).concat(qgShuffle(others)).forEach(w => {
-    const v = (w[field] || '').trim();
+    const v = (field === 'example_en' ? exClean(w.example_en) : (w[field] || '')).trim();
     if(v && take.length < 2 && !seen.some(s => eq(s, v)) && !eq(v, answer)){ seen.push(v.toLowerCase()); take.push(v); }
   });
   if(take.length < 1) return null;
@@ -4292,7 +4293,7 @@ function qgBuildQuestions(){
   const mcqOut = qs.slice();
   spk.forEach(c => {
     const ex = c.it.example_en && c.it.example_ar;
-    qs.push({ type:'speak', item:c.it, text: ex ? c.it.example_en : c.it.word_en, ar: ex ? c.it.example_ar : c.it.word_ar });
+    qs.push({ type:'speak', item:c.it, text: ex ? exClean(c.it.example_en) : c.it.word_en, ar: ex ? c.it.example_ar : c.it.word_ar });
   });
   return mcqOut.concat(qs.filter(q => q.type === 'speak')); // الاختيار الأول وبعدين النطق
 }
@@ -5095,6 +5096,12 @@ function warmWordImages(){
     });
   }catch(e){}
 }
+/* الحروف اللي بتعمل الصوت بتتعلّم في الداتا بـ [[ ]] — بنشيلها قبل أي نطق أو مقارنة، وبنلوّنها في الكارت بس */
+function exClean(t){ return String(t == null ? '' : t).replace(/\[\[|\]\]/g, ''); }
+function exColoredHTML(t){
+  const esc = v => String(v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  return esc(t).replace(/\[\[(.+?)\]\]/g, '<span class="ex-sound">$1</span>');
+}
 function renderWordsGrid(){
   warmWordImages();
   const container = document.getElementById('wordsContainer');
@@ -5196,7 +5203,7 @@ function renderWordsGrid(){
     if(w.example_en){
       const exampleBlock = document.createElement('div');
       exampleBlock.className = 'example-block';
-      exampleBlock.onclick = () => speakWord(null, w.example_en, card, 'sentence');
+      exampleBlock.onclick = () => speakWord(null, exClean(w.example_en), card, 'sentence');
       
       const speakIcon2 = document.createElement('div');
       speakIcon2.className = 'speak-icon';
@@ -5210,10 +5217,17 @@ function renderWordsGrid(){
       const parts = String(w.example_en).split(/\s*\/\s*/).map(s => s.trim()).filter(Boolean);
       if(parts.length > 1){
         exampleEn.className = 'example-lines';
-        parts.forEach(part => { const line = document.createElement('div'); line.className = 'example-line'; line.textContent = part; exampleEn.appendChild(line); });
+        parts.forEach(part => {
+          const line = document.createElement('div');
+          line.className = 'example-line';
+          if(part.indexOf('[[') > -1) line.innerHTML = exColoredHTML(part);
+          else line.textContent = part;
+          exampleEn.appendChild(line);
+        });
       } else {
         exampleEn.className = 'example-en';
-        exampleEn.textContent = w.example_en;
+        if(String(w.example_en).indexOf('[[') > -1) exampleEn.innerHTML = exColoredHTML(w.example_en);
+        else exampleEn.textContent = w.example_en;
       }
       exampleBlock.appendChild(exampleEn);
       
@@ -5289,7 +5303,7 @@ function playSequenceItem(index){
       setTimeout(() => {
         if(!isPlayingAll) return;
         trackHeardStat('sentence');
-        speakText(w.example_en, cardEl, 1, () => {
+        speakText(exClean(w.example_en), cardEl, 1, () => {
           if(!isPlayingAll) return;
           setTimeout(() => playSequenceItem(index + 1), 600);
         });
@@ -5496,7 +5510,7 @@ async function loadLessonWordsToTextarea(lessonId){
         if(item.video_url) return;
         let left = item.word_en;
         if(item.word_ar) left += ` - ${item.word_ar}`;
-        let right = item.example_en || '';
+        let right = exClean(item.example_en);
         if(item.example_ar) right += ` - ${item.example_ar}`;
         lines.push(right ? `${left} = ${right}` : left);
       });
@@ -8646,7 +8660,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
         var a = IDX[w.lesson_id + '-' + w.id + '-w'] || IDX[w.lesson_id + '-' + w.id + '-p'];
         if(a) return a;
       }
-      if(w.example_en && norm(w.example_en) === key){
+      if(w.example_en && norm(exClean(w.example_en)) === key){
         var b = IDX[w.lesson_id + '-' + w.id + '-e'];
         if(b) return b;
       }
