@@ -1414,7 +1414,6 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
       <div class="howto-h"><i class="fa-solid fa-lightbulb"></i>أفضل طريقة ترفع نقاطك هي إنك تحل الاختبارات وتفتح البرنامج كل يوم</div>
       <div class="howto-nums" id="pointsHowtoNums"><b>5</b> لكل يوم دخول <span class="sep">·</span> <b>40</b> لكل درس <span class="sep">·</span> <b>60</b> لكل اختبار درس <span class="sep">·</span> <b>250</b> لامتحان المستوى <span class="sep">·</span> ونص نقطة لكل <b>20</b> كلمة جديدة</div>
     </div>
-    <div class="honor-key" id="honorKey">النقاط = نقطة لكل يوم دخول + نقاط الدروس واختباراتها وامتحان كل مستوى</div>
   </div></div></div>
 </div></section>
 
@@ -3762,12 +3761,8 @@ async function loadHonorBoard(){
         + (x.lessons_done || 0) * cfg.lesson + (x.quizzes_passed || 0) * cfg.quiz + (x.levels_passed || 0) * cfg.levelExam;
       return Math.round(raw * 10) / 10;
     };
-    const keyEl = document.getElementById('honorKey');
     paintPointsHowto(cfg);
-    if(keyEl && extra){
-      const wLine = cfg.word > 0 ? ` + نصف نقطة لكل ${Math.round(0.5 / cfg.word)} كلمة جديدة (الكلمة بتتحسب مرة واحدة في الجلسة)` : '';
-      keyEl.textContent = `النقاط = ${cfg.open} لكل يوم دخول (بحد أقصى 40 يوم)` + ` + ${cfg.lesson} لكل درس + ${cfg.quiz} للنجاح في اختبار الدرس + ${cfg.levelExam} للنجاح في الاختبار الشامل للمستوى` + wLine;
-    }
+
     const rows = (data || []).filter(r => !isHonorExcluded(r.full_name)).map(r => Object.assign({}, r, { points: calc(r) }))
       .sort((a, b) => b.points - a.points).slice(0, 10).map((r, i) => Object.assign({}, r, { pos: i + 1 }));
     if(!rows.length){
