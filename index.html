@@ -18807,7 +18807,7 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
 </script>
 
 <script id="exam-pass-gate-js">
-/* ===== أي محاولة في مستوى بتفتح اللي بعده، واللي عدّى مستوى مبيتطلبش منه يعيده =====
+/* ===== النجاح في مستوى يفتح اللي بعده، واللي عدّى مستوى مبيتطلبش منه يعيده =====
    بيقرا من نفس مكان الحقيقة اللي المنصة بتقرا منه: exam_results (ونسبة النجاح من app_settings)
    + عدد المحاولات اللي المستر فتحها (students.exam_allowed_1/2/3).
    لو الطالب نجح في مستوى واللي بعده لسه مفتوحش من المستر، بيتفتح تلقائيًا وبيتسجل في صف الطالب. */
@@ -18816,7 +18816,7 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
   var NAMES = {1:'الأول', 2:'الثاني', 3:'الثالث'};
 
   async function readState(){
-    var st = { passed:{}, attempted:{}, allowed:{1:0,2:0,3:0}, used:{1:0,2:0,3:0}, ok:true };
+    var st = { passed:{}, allowed:{1:0,2:0,3:0}, used:{1:0,2:0,3:0}, ok:true };
     if(!studentCode) return st;
     var need = passNeed();
     try{
@@ -18826,7 +18826,6 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
         var lv = Number(x.level) || 0;
         if(!lv) return;
         st.used[lv] = (st.used[lv] || 0) + 1;
-        st.attempted[lv] = true;
         if(!x.disqualified && (Number(x.percentage) || 0) >= need) st.passed[lv] = true;
       });
     }catch(e){ console.error('exam pass gate: results', e); st.ok = false; }
@@ -18842,10 +18841,9 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
     return st;
   }
 
-  /* أي محاولة في المستوى اللي قبله (نجح أو لأ) بتفتح المستوى اللي بعده،
-     بنفس عدد المحاولات اللي المستر فتحه للمستوى اللي قبله وبحد أدنى محاولة واحدة. */
+  /* نفس عدد المحاولات اللي المستر فتحه للمستوى اللي الطالب عدّاه (10 مثلًا)، وبحد أدنى محاولة واحدة */
   function autoGrant(lvl, st){ return Math.max(1, Number(st.allowed[lvl - 1]) || 0); }
-  function autoOpen(lvl, st){ return lvl > 1 && (!!st.attempted[lvl - 1] || !!st.passed[lvl - 1]) && (Number(st.allowed[lvl]) || 0) === 0; }
+  function autoOpen(lvl, st){ return lvl > 1 && !!st.passed[lvl - 1] && (Number(st.allowed[lvl]) || 0) === 0; }
 
   function statusFor(lvl, st){
     var left = Math.max(0, (Number(st.allowed[lvl]) || 0) - (Number(st.used[lvl]) || 0));
@@ -18902,7 +18900,7 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
           ? ('✅ نجحت في المستوى ' + NAMES[i] + ' — المستوى ' + NAMES[i + 1] + ' مفتوح')
           : ('✅ نجحت في المستوى ' + NAMES[i] + ' — مبروك 🎉');
       } else if(s.kind === 'open'){
-        el.innerText = s.auto ? ('🔓 مفتوح — دخلت امتحان المستوى ' + NAMES[i - 1]) : ('✅ متاح: ' + s.left + ' محاولة متبقية');
+        el.innerText = s.auto ? ('🔓 مفتوح — نجحت في المستوى ' + NAMES[i - 1]) : ('✅ متاح: ' + s.left + ' محاولة متبقية');
       } else {
         el.innerText = '🔒 لسه المستر ما فتحلكش الفرصة';
       }
