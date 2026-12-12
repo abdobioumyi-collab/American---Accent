@@ -3757,11 +3757,11 @@ async function loadHonorBoard(){
       return Math.min(opens, days, DAY_CAP);
     };
     const calc = r => {
-      /* الطلبة المزروعين (عرض بس) ليهم نقطة محسوبة من تصميمهم، متتحسبش تاني بالمعادلة */
-      if(r && r.__seed) return Number(r.points) || 0;
       if(!extra) return Number(r.points) || 0; // لو الإعداد الجديد لسه متركّبش: النقاط القديمة زي ما هي
       const x = extra[String(r.full_name || '').trim()] || {};
-      const raw = dayOpens(r) * cfg.open + (Number(r.words) || 0) * cfg.word
+      /* الطلبة المزروعين (عرض بس) أرقام كلماتهم مخترعة، فمش بياخدوا نقاط كلمات */
+      const words = (r && r.__seed) ? 0 : (Number(r.words) || 0);
+      const raw = dayOpens(r) * cfg.open + words * cfg.word
         + (x.lessons_done || 0) * cfg.lesson + (x.quizzes_passed || 0) * cfg.quiz + (x.levels_passed || 0) * cfg.levelExam;
       return Math.round(raw * 10) / 10;
     };
