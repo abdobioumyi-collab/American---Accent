@@ -1174,6 +1174,20 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23E1654B'/%3E%3Cpath d='M8 20v-3a8 8 0 0 1 16 0v3' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3Crect x='6' y='19' width='4.6' height='7' rx='2.2' fill='%23fff'/%3E%3Crect x='21.4' y='19' width='4.6' height='7' rx='2.2' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<style id="cefr-progress-css">
+.cefr-wrap{max-width:850px;margin:6px auto 10px;padding:0 15px}
+.cefr-card{background:var(--card-bg);border:1px solid rgba(46,156,147,.35);border-radius:24px;padding:14px 16px 10px;box-shadow:0 10px 24px rgba(51,43,36,.08)}
+.cefr-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cefr-title{font-size:.9rem;font-weight:900;color:var(--text-dark)}
+.cefr-title i{color:var(--secondary);margin-inline-end:4px}
+.cefr-badge{font-family:'Poppins',sans-serif;font-weight:800;font-size:.86rem;color:#fff;background:linear-gradient(135deg,var(--secondary),var(--purple));border-radius:999px;padding:3px 12px;letter-spacing:.5px}
+.cefr-track{position:relative;height:12px;border-radius:999px;background:rgba(51,43,36,.09);margin:14px 0 0;overflow:visible}
+.cefr-fill{position:absolute;top:0;right:0;height:100%;border-radius:999px;background:linear-gradient(270deg,var(--secondary),var(--purple));transition:width .6s cubic-bezier(.175,.885,.32,1.1)}
+.cefr-knob{position:absolute;top:50%;transform:translate(50%,-50%);min-width:34px;height:26px;line-height:26px;text-align:center;border-radius:999px;background:#fff;border:2px solid var(--purple);color:var(--purple);font-family:'Poppins',sans-serif;font-weight:800;font-size:.72rem;box-shadow:0 3px 8px rgba(51,43,36,.18);transition:right .6s cubic-bezier(.175,.885,.32,1.1)}
+.cefr-stops{display:flex;justify-content:space-between;margin-top:8px;font-family:'Poppins',sans-serif;font-size:.66rem;font-weight:800;color:var(--text-light);letter-spacing:.4px}
+.cefr-sub{margin-top:6px;font-size:.72rem;font-weight:800;color:var(--text-light);text-align:center}
+</style>
+
 </head>
 <body>
 
@@ -1360,6 +1374,21 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
   </div>
 </header>
 <div class="king-ribbon" id="kingRibbon"><div class="king-ribbon-in"><span class="k">👑</span> أهلاً بالكينج مستر عبد الرحمن بيومي — المنصة منصتك <span class="k">👑</span></div></div>
+
+<section class="cefr-wrap" id="cefrCard" style="display:none">
+  <div class="cefr-card">
+    <div class="cefr-top">
+      <div class="cefr-title"><i class="fa-solid fa-chart-simple"></i> مستواك في الكورس</div>
+      <div class="cefr-badge" id="cefrBadge">A1</div>
+    </div>
+    <div class="cefr-track">
+      <div class="cefr-fill" id="cefrFill"></div>
+      <div class="cefr-knob" id="cefrKnob">A1</div>
+    </div>
+    <div class="cefr-stops"><span>A1</span><span>A2</span><span>B1</span><span>B2</span><span>C1</span></div>
+    <div class="cefr-sub" id="cefrSub">بتتحرك مع كل درس بتخلّصه وكل امتحان بتعمله</div>
+  </div>
+</section>
 
 <section class="honor-wrap"><div class="honor-card">
   <div class="honor-h">👑 لوحة الشرف</div>
@@ -18988,6 +19017,125 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
     }catch(e){}
   }, 2500);
 })();
+
+<script id="cefr-progress-js">
+/* ===== شريط تقدّم من A1 لـ C1 في حساب الطالب =====
+   مستقل تمامًا عن اختيار المستوى (1/2/3). بيتحرك بعدد الدروس اللي الطالب خلّصها
+   + امتحانات المستويات اللي عملها، ومكانه فوق لوحة الشرف. */
+(function(){
+  var BANDS = ['A1', 'A2', 'B1', 'B2', 'C1'];
+  var CACHE = { at: 0, state: null, forCode: null };
+
+  function ar(n){ try{ return (typeof arNum === 'function') ? arNum(n) : String(n); }catch(e){ return String(n); } }
+  function passNeed(){ try{ return (window.appSettings && appSettings.exam_pass_percent) || 60; }catch(e){ return 60; } }
+
+  async function compute(){
+    if(!studentCode) return null;
+    var need = passNeed();
+    var lessons = [], prog = [], res = [];
+    try{
+      var rl = await _supabase.from('lessons').select('id,is_active').limit(3000);
+      lessons = (rl && rl.data) || [];
+    }catch(e){ console.error('cefr: lessons', e); }
+    try{
+      var rp = await _supabase.from('lesson_progress').select('lesson_id,passed,quiz_passed,skipped').eq('student_code', studentCode);
+      prog = (rp && rp.data) || [];
+    }catch(e){ console.error('cefr: progress', e); }
+    try{
+      var rr = await _supabase.from('exam_results').select('level,percentage,disqualified').eq('student_code', studentCode);
+      res = (rr && rr.data) || [];
+    }catch(e){ console.error('cefr: results', e); }
+
+    var active = lessons.filter(function(l){ return l.is_active !== false; });
+    var cleared = {};
+    prog.forEach(function(p){ if(p && (p.passed || p.quiz_passed)) cleared[p.lesson_id] = true; });
+    var clearedCount = active.filter(function(l){ return cleared[l.id]; }).length;
+
+    var attempted = {}, passed = {};
+    res.forEach(function(x){
+      var lv = Number(x.level) || 0; if(!lv) return;
+      attempted[lv] = true;
+      if(!x.disqualified && (Number(x.percentage) || 0) >= need) passed[lv] = true;
+    });
+    var examScore = 0, passedCount = 0, attemptedOnly = 0;
+    [1, 2, 3].forEach(function(lv){
+      if(passed[lv]){ examScore += 1; passedCount++; }
+      else if(attempted[lv]){ examScore += 0.5; attemptedOnly++; }
+    });
+    examScore = examScore / 3;
+
+    var lessonScore = active.length ? Math.min(1, clearedCount / active.length) : 0;
+    var overall = Math.max(0, Math.min(1, 0.7 * lessonScore + 0.3 * examScore));
+    return { cleared: clearedCount, total: active.length, passedCount: passedCount, attemptedOnly: attemptedOnly, overall: overall };
+  }
+
+  function paint(st){
+    var card = document.getElementById('cefrCard'); if(!card) return;
+    if(!st){ card.style.display = 'none'; return; }
+    card.style.display = '';
+    var pct = Math.max(3, Math.round(st.overall * 100));
+    var band = Math.min(4, Math.floor(st.overall * 5));
+    var name = BANDS[band];
+    var fill = document.getElementById('cefrFill');
+    var knob = document.getElementById('cefrKnob');
+    var badge = document.getElementById('cefrBadge');
+    var sub = document.getElementById('cefrSub');
+    if(fill) fill.style.width = pct + '%';
+    if(knob){ knob.style.right = pct + '%'; knob.innerText = name; }
+    if(badge) badge.innerText = name;
+    if(sub){
+      var line = 'خلّصت ' + ar(st.cleared) + ' من ' + ar(st.total) + ' درس';
+      line += ' · عدّيت ' + ar(st.passedCount) + ' من ٣ امتحانات';
+      if(st.attemptedOnly && !st.passedCount) line += ' · امتحنت ومحتاج تعيد';
+      sub.innerText = line;
+    }
+  }
+
+  async function refresh(force){
+    var card = document.getElementById('cefrCard');
+    if(!card) return;
+    if(!studentCode){ card.style.display = 'none'; return; }
+    if(!force && CACHE.forCode === studentCode && (Date.now() - CACHE.at) < 20000){ paint(CACHE.state); return; }
+    var st = await compute();
+    CACHE = { at: Date.now(), state: st, forCode: studentCode };
+    paint(st);
+  }
+  window.cefrRefresh = refresh;
+
+  function boot(){
+    var card = document.getElementById('cefrCard');
+    if(!card){ setTimeout(boot, 500); return; }
+    /* مكانه فوق لوحة الشرف مباشرة */
+    var honor = document.querySelector('section.honor-wrap');
+    if(honor && honor.parentNode && card.nextElementSibling !== honor){
+      try{ honor.parentNode.insertBefore(card, honor); }catch(e){}
+    }
+    refresh(true);
+  }
+  boot();
+
+  /* بعد أي اختبار درس أو امتحان مستوى، الشريط يتحدّث فورًا */
+  ['qgFinish', 'finishExam'].forEach(function(fn){
+    var orig = window[fn];
+    if(typeof orig !== 'function') return;
+    window[fn] = function(){
+      var out = orig.apply(this, arguments);
+      try{ Promise.resolve(out).then(function(){ refresh(true); }, function(){ refresh(true); }); }catch(e){ refresh(true); }
+      return out;
+    };
+  });
+  var origHonor = window.loadHonorBoard;
+  if(typeof origHonor === 'function'){
+    window.loadHonorBoard = function(){
+      var out = origHonor.apply(this, arguments);
+      try{ refresh(false); }catch(e){}
+      return out;
+    };
+  }
+  setInterval(function(){ if(document.visibilityState === 'visible') refresh(false); }, 60000);
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') refresh(true); });
+})();
+</script>
 </script>
 
 </body>
