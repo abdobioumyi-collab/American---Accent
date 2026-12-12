@@ -19111,8 +19111,23 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
       try{ honor.parentNode.insertBefore(card, honor); }catch(e){}
     }
     refresh(true);
+    /* الطالب بيتعرف بعد التحميل بشوية، فبنستنى الكود يبان ونرسم */
+    var tries = 0;
+    var iv = setInterval(function(){
+      tries++;
+      if(studentCode){ clearInterval(iv); refresh(true); return; }
+      if(tries > 45) clearInterval(iv);
+    }, 1000);
   }
   boot();
+  if(typeof window.qgAfterLogin === 'function'){
+    var origAfter = window.qgAfterLogin;
+    window.qgAfterLogin = function(){
+      var out = origAfter.apply(this, arguments);
+      try{ setTimeout(function(){ refresh(true); }, 300); }catch(e){}
+      return out;
+    };
+  }
 
   /* بعد أي اختبار درس أو امتحان مستوى، الشريط يتحدّث فورًا */
   ['qgFinish', 'finishExam'].forEach(function(fn){
