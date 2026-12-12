@@ -19154,6 +19154,90 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') refresh(true); });
 })();
 </script>
+<script id="student-isolation-js">
+/* ===== كل طالب مستقل تمامًا =====
+   مفيش مستوى ولا تقدّم بيتورّث من طالب لطالب على نفس الموبايل.
+   بنقارن اللي الشرائط بتقوله دلوقتي بحساب الطالب الحقيقي، ولو مش متطابق (يعني حالة طالب تاني)
+   بنجهّز الحالة الصح ونعيد تحميل الصفحة مرة واحدة للطالب ده في الجلسة. */
+(function(){
+  var LAST = 'accLastStudentCode', FAV_OWNER = 'bayomyiFavOwner';
+
+  function code(){
+    try{ return (typeof studentCode !== 'undefined' && studentCode) || localStorage.getItem('bayomyiVerifiedCode') || null; }catch(e){ return null; }
+  }
+  function chips(){ return Array.prototype.slice.call(document.querySelectorAll('#levelSwitchRow > *')); }
+
+  async function fresh(c){
+    var passed = {}, allowed = {1:0, 2:0, 3:0};
+    var need = 60; try{ need = (window.appSettings && appSettings.exam_pass_percent) || 60; }catch(e){}
+    var r = await _supabase.from('exam_results').select('level,percentage,disqualified').eq('student_code', c);
+    (r.data || []).forEach(function(x){
+      var lv = Number(x.level) || 0; if(!lv) return;
+      if(!x.disqualified && (Number(x.percentage) || 0) >= need) passed[lv] = true;
+    });
+    var s = await _supabase.from('students').select('exam_allowed_1,exam_allowed_2,exam_allowed_3').eq('student_code', c).maybeSingle();
+    if(s && s.data){
+      allowed[1] = s.data.exam_allowed_1 || 0;
+      allowed[2] = s.data.exam_allowed_2 || 0;
+      allowed[3] = s.data.exam_allowed_3 || 0;
+    }
+    return { passed: passed, allowed: allowed };
+  }
+  function wantLock(f, n){ return !f.passed[n - 1] && !((Number(f.allowed[n]) || 0) > 0); }
+
+  async function check(){
+    var c = code(); if(!c) return;
+    var cs = chips(); if(cs.length < 3) return;
+    var guard = 'accStudentSync_' + c;
+    try{ if(sessionStorage.getItem(guard)) return; }catch(e){}
+    var f;
+    try{ f = await fresh(c); }catch(e){ return; }
+    var shown2 = cs[1].classList.contains('level-locked');
+    var shown3 = cs[2].classList.contains('level-locked');
+    if(shown2 === wantLock(f, 2) && shown3 === wantLock(f, 3)) return;
+    try{
+      localStorage.setItem('bayomyiLevelGate', JSON.stringify({ code: c, ts: Date.now(), passed: f.passed, allowed: f.allowed }));
+      sessionStorage.setItem(guard, '1');
+      location.reload();
+    }catch(e){}
+  }
+
+  function clearInherited(c){
+    var prev = null;
+    try{ prev = localStorage.getItem(LAST); }catch(e){}
+    if(prev && prev !== c){
+      try{ localStorage.removeItem('acc_last_lesson'); }catch(e){}
+      try{
+        if(localStorage.getItem(FAV_OWNER) !== c){
+          localStorage.removeItem('bayomyiFavWords');
+          try{ favoriteWords = []; }catch(e){}
+        }
+      }catch(e){}
+      try{ localStorage.removeItem('bayomyiSelectedLevel'); }catch(e){}
+    }
+    try{ localStorage.setItem(LAST, c); localStorage.setItem(FAV_OWNER, c); }catch(e){}
+  }
+
+  function tick(){
+    var c = code();
+    if(!c) return;
+    clearInherited(c);
+    try{ check(); }catch(e){}
+  }
+  tick();
+  setTimeout(tick, 3000);
+  setTimeout(tick, 8000);
+  if(typeof window.completeGateLogin === 'function'){
+    var a = window.completeGateLogin;
+    window.completeGateLogin = function(){ var out = a.apply(this, arguments); setTimeout(tick, 400); return out; };
+  }
+  if(typeof window.qgAfterLogin === 'function'){
+    var b = window.qgAfterLogin;
+    window.qgAfterLogin = function(){ var out = b.apply(this, arguments); setTimeout(tick, 600); return out; };
+  }
+})();
+</script>
+
 
 
 </body>
