@@ -1412,7 +1412,7 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
     <div id="honorMoreList"></div>
     <div class="howto-card" id="pointsHowtoCard">
       <div class="howto-h"><i class="fa-solid fa-lightbulb"></i>أفضل طريقة ترفع نقاطك هي إنك تحل الاختبارات وتفتح البرنامج كل يوم</div>
-      <div class="howto-nums" id="pointsHowtoNums"><b>5</b> لكل يوم دخول <span class="sep">·</span> <b>40</b> لكل درس <span class="sep">·</span> <b>60</b> لكل اختبار درس <span class="sep">·</span> <b>250</b> لامتحان المستوى <span class="sep">·</span> ونص نقطة لكل <b>20</b> كلمة جديدة</div>
+      <div class="howto-nums" id="pointsHowtoNums"><b>5</b> لكل يوم دخول <span class="sep">·</span> <b>40</b> لكل درس <span class="sep">·</span> <b>60</b> لكل اختبار درس <span class="sep">·</span> <b>250</b> لامتحان المستوى <span class="sep">·</span> <b>درجة كاملة</b> لكل <b>20</b> كلمة جديدة</div>
     </div>
   </div></div></div>
 </div></section>
@@ -2613,7 +2613,7 @@ async function finishExam(){
     <div class="exam-report-row"><span>الرقم:</span><b>${studentCode}</b></div>
     <div class="exam-report-row"><span>المستوى:</span><b>${names[level] || level}</b></div>
     <div class="exam-report-row"><span>النتيجة:</span><b>${score} من ${graded}</b></div>
-    <div class="exam-report-row"><span>النسبة:</span><b>${percentage}%</b></div>
+    <div class="exam-report-row"><span>النسبة:</span><b>${Math.floor(percentage)}%</b></div>
     ${ungraded ? `<div class="exam-report-row"><span>أسئلة لم يتم تقييمها:</span><b>${ungraded} — مش محسوبة لك ولا عليك</b></div>` : ''}
     <div class="exam-report-row"><span>التقدير:</span><b>${tierLine}</b></div>
     ${examPts ? `<div class="exam-report-row"><span>نقاط لوحة الشرف:</span><b>🏅 +${examPts} نقطة</b></div>` : ''}`;
@@ -2632,7 +2632,7 @@ function sendExamResultToTeacher(){
   if(!currentExam || !currentExam.lastResult){ return; }
   const { score, total, percentage, level, passed, ungraded } = currentExam.lastResult;
   const names = {1:'الأول', 2:'الثاني', 3:'الثالث'};
-  const msg = `مرحبًا مستر عبد الرحمن 🌟\nده تقرير نتيجة اختباري:\nالاسم: ${studentName || '—'}\nالرقم: ${studentCode || '—'}\nالمستوى: ${names[level] || level}\nالنتيجة: ${score} من ${total} (${percentage}%)\nالحالة: ${passed ? 'ناجح ✅' : 'محتاج إعادة 💪'}${ungraded ? `\nأسئلة لم يتم تقييمها: ${ungraded}` : ''}`;
+  const msg = `مرحبًا مستر عبد الرحمن 🌟\nده تقرير نتيجة اختباري:\nالاسم: ${studentName || '—'}\nالرقم: ${studentCode || '—'}\nالمستوى: ${names[level] || level}\nالنتيجة: ${score} من ${total} (${Math.floor(percentage)}%)\nالحالة: ${passed ? 'ناجح ✅' : 'محتاج إعادة 💪'}${ungraded ? `\nأسئلة لم يتم تقييمها: ${ungraded}` : ''}`;
 
   let waUrl = null;
   if(appSettings && appSettings.whatsapp_url){
@@ -3059,7 +3059,7 @@ async function renderCertificateCanvas({ name, code, level, score, total }){
   ctx.fillStyle = TEXT_DARK;
   ctx.font = '400 23px Poppins, sans-serif';
   ctx.fillText(`For successfully completing the Level ${levelNamesEn[level] || level} English Exam`, W/2, 968);
-  ctx.fillText(`with a remarkable score of ${score}/${total} (${percentage}%), showing true dedication`, W/2, 1002);
+  ctx.fillText(`with a remarkable score of ${score}/${total} (${Math.floor(percentage)}%), showing true dedication`, W/2, 1002);
   ctx.fillText('and outstanding performance.', W/2, 1036);
 
   // شارة التقدير
@@ -3705,7 +3705,7 @@ async function honorOpenStudent(name){
   if(sec) sec.scrollIntoView({ block: 'start' });
 }
 
-function fmtPts(v){ const n = Math.round((Number(v) || 0) * 10) / 10; return Number.isInteger(n) ? String(n) : n.toFixed(1); }
+function fmtPts(v){ return String(Math.round(Number(v) || 0)); }   /* مفيش أنصاص في أي درجة */
 
 /* كارت النقاط اللي الطالب بيشوفه: الأرقام بتتكتب من إعدادات الإدارة نفسها */
 function paintPointsHowto(cfg){
@@ -3717,7 +3717,7 @@ function paintPointsHowto(cfg){
     '<b>' + cfg.quiz + '</b> لكل اختبار درس',
     '<b>' + cfg.levelExam + '</b> لامتحان المستوى'
   ];
-  if(cfg.word > 0) parts.push('ونص نقطة لكل <b>' + Math.round(0.5 / cfg.word) + '</b> كلمة جديدة');
+  if(cfg.word > 0) parts.push('<b>درجة كاملة</b> لكل <b>' + Math.round(1 / cfg.word) + '</b> كلمة جديدة');
   el.innerHTML = parts.join(' <span class="sep">·</span> ');
 }
 
@@ -3759,7 +3759,7 @@ async function loadHonorBoard(){
       const words = (r && r.__seed) ? 0 : (Number(r.words) || 0);
       const raw = dayOpens(r) * cfg.open + words * cfg.word
         + (x.lessons_done || 0) * cfg.lesson + (x.quizzes_passed || 0) * cfg.quiz + (x.levels_passed || 0) * cfg.levelExam;
-      return Math.round(raw * 10) / 10;
+      return Math.round(raw);   /* الدرجات أرقام صحيحة دايمًا: مفيش أنصاص */
     };
     paintPointsHowto(cfg);
 
@@ -4749,7 +4749,7 @@ async function admStudentProgress(code){
       if(lv && (exams.length || allowed)){
         const best = exams.reduce((m, r) => Math.max(m, r.percentage || 0), 0);
         inner += `<div class="qz-adm-cat">📝 الاختبار الشامل: ${exams.length} محاولة من ${allowed} مسموحة${exams.length ? ' · أعلى نسبة ' + best + '%' : ''}</div>` +
-          exams.map(r => `<div class="qz-adm-row"><span>${r.disqualified ? '🚫 اتلغى' : (r.percentage >= passPct ? '✅ ناجح' : '❌ لم ينجح')} · ${r.score}/${r.total} (${r.percentage}%)<small>${new Date(r.created_at).toLocaleDateString('ar-EG', { day:'numeric', month:'short', year:'numeric' })}</small></span></div>`).join('');
+          exams.map(r => `<div class="qz-adm-row"><span>${r.disqualified ? '🚫 اتلغى' : (r.percentage >= passPct ? '✅ ناجح' : '❌ لم ينجح')} · ${r.score}/${r.total} (${Math.floor(r.percentage)}%)<small>${new Date(r.created_at).toLocaleDateString('ar-EG', { day:'numeric', month:'short', year:'numeric' })}</small></span></div>`).join('');
       }
       if(inner) body += `<div class="qz-adm-cat" style="font-size:1rem;border-top:2px solid color-mix(in srgb,var(--primary) 30%,transparent);padding-top:10px;">${lvlName[lv]}</div>` + inner;
     });
@@ -6113,8 +6113,8 @@ function renderExamResultsList(){
         let deltaHtml = '<span class="delta-flat">المحاولة الأولى</span>';
         if(prevPercentage !== null){
           const diff = Math.round((r.percentage - prevPercentage) * 10) / 10;
-          if(diff > 0) deltaHtml = `<span class="delta-up">▲ تحسّن ${diff}%</span>`;
-          else if(diff < 0) deltaHtml = `<span class="delta-down">▼ تراجع ${Math.abs(diff)}%</span>`;
+          if(diff > 0) deltaHtml = `<span class="delta-up">▲ تحسّن ${Math.round(diff)}%</span>`;
+          else if(diff < 0) deltaHtml = `<span class="delta-down">▼ تراجع ${Math.round(Math.abs(diff))}%</span>`;
           else deltaHtml = '<span class="delta-flat">= نفس النتيجة</span>';
         }
         const eligible = examGradeTier(r.score, r.total) !== null;
@@ -6124,7 +6124,7 @@ function renderExamResultsList(){
             ? `<div class="exam-attempt-certname">🏅 ${escapeHtml(r.cert_name)}</div>`
             : `<div class="exam-attempt-certname missing">⚠️ الطالب لسه ماكتبش اسمه بالإنجليزي — اضغط ✏️ لتحديده يدويًا</div>`) : '';
         inner += `<div class="exam-attempt-row">
-            <span>${passIcon} محاولة ${idx + 1}: ${r.score}/${r.total} (${r.percentage}%) · ${date}</span>
+            <span>${passIcon} محاولة ${idx + 1}: ${r.score}/${r.total} (${Math.floor(r.percentage)}%) · ${date}</span>
             <span>${deltaHtml} ${certBtn}${editBtn}</span>
           </div>${certNameLine}`;
         prevPercentage = r.percentage;
@@ -16695,7 +16695,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       + fact('الدروس', lpTxt)
       + fact('فتح التطبيق', openTxt)
       + '</div>'
-      + '<div class="pf-wide"><div class="pf-hrow"><span>نسبة النشاط (٤ أسابيع)</span><b>' + arNum(rate) + '٪</b></div>'
+      + '<div class="pf-wide"><div class="pf-hrow"><span>نسبة النشاط (٤ أسابيع)</span><b>' + arNum(Math.round(rate)) + '٪</b></div>'
       + '<div class="pf-bar"><i style="width:' + (rate ? Math.max(3, rate) : 0) + '%"></i></div></div>'
       + '<div class="pf-grid">'
       + fact('متوسط الدرجات', graded ? (arNum(Math.round(sum / graded)) + '٪') : 'مفيش امتحانات')
@@ -17673,7 +17673,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       if(opens > 40) opens = 40;         /* سقف الحضور: 40 يوم */
       var raw = opens * c.open + (Number(st.total_words_heard) || 0) * c.word
         + (x.lessons_done || 0) * c.lesson + (x.quizzes_passed || 0) * c.quiz + (x.levels_passed || 0) * c.levelExam;
-      return Math.round(raw * 10) / 10;
+      return Math.round(raw);   /* أرقام صحيحة: مفيش أنصاص */
     }catch(e){ return null; }
   }
   function levelOf(ex, lp, lmap){
@@ -17858,9 +17858,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       + (lpN === null ? 'مش باين' : (lpN ? arPlural(lpN, 'درس واحد', 'درسين', 'دروس', 'درس') : 'لسه مفتحش دروس')) + '</div></div>'
       + '<div class="pp-fact"><div class="pp-lab">فتح التطبيق</div><div class="pp-val">'
       + (d.st ? (opens ? arPlural(opens, 'مرة واحدة', 'مرتين', 'مرات', 'مرة') : 'لسه مابدأش') : 'مش باين') + '</div></div>'
-      + '<div class="pp-fact"><div class="pp-lab">متوسط الدرجات</div><div class="pp-val">' + (avg === null ? 'مفيش امتحانات' : (arNum(avg) + '٪')) + '</div></div>'
+      + '<div class="pp-fact"><div class="pp-lab">متوسط الدرجات</div><div class="pp-val">' + (avg === null ? 'مفيش امتحانات' : (arNum(Math.round(avg)) + '٪')) + '</div></div>'
       + '</div>'
-      + '<div class="pp-wide"><div class="pp-hrow"><span>نسبة النشاط (٤ أسابيع)</span><b>' + arNum(rate) + '٪</b></div>'
+      + '<div class="pp-wide"><div class="pp-hrow"><span>نسبة النشاط (٤ أسابيع)</span><b>' + arNum(Math.round(rate)) + '٪</b></div>'
       + '<div class="pp-bar"><i style="width:' + (rate ? Math.max(3, rate) : 0) + '%"></i></div></div>'
       + '<div class="pp-wide"><div class="pp-hrow"><span>نشاطه آخر ٦ أسابيع</span><b>آخر نشاط: ' + esc(ago(last)) + '</b></div>'
       + (hasAny ? ('<div class="pp-chart">' + bars + '</div><div class="pp-axis">' + axis + '</div>')
@@ -17876,7 +17876,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       if(e.disqualified) return;
       if(typeof e.percentage === 'number'){ sum += e.percentage; graded++; if(e.percentage > best) best = e.percentage; }
     });
-    var head = '<div class="pp-sh"><b>الامتحانات</b><span>' + (list.length ? (arNum(list.length) + ' امتحان · متوسط ' + arNum(graded ? Math.round(sum / graded) : 0) + '٪ · أعلى ' + arNum(best) + '٪') : '') + '</span></div>';
+    var head = '<div class="pp-sh"><b>الامتحانات</b><span>' + (list.length ? (arNum(list.length) + ' امتحان · متوسط ' + arNum(graded ? Math.round(sum / graded) : 0) + '٪ · أعلى ' + arNum(Math.round(best)) + '٪') : '') + '</span></div>';
     if(!list.length) return head + '<div class="pp-empty">لسه مفيش امتحانات.</div>';
     return head + list.map(function(e){
       var pct = typeof e.percentage === 'number' ? e.percentage : null;
@@ -18052,8 +18052,8 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     if(chips){
       var c = [];
       c.push('<span class="pp-chip p">' + esc(lvlName(lvl) || 'لسه مبدأش') + '</span>');
-      if(pts !== null) c.push('<span class="pp-chip g">' + arNum(pts) + ' نقطة</span>');
-      c.push('<span class="pp-chip">' + esc(f.graded ? ('متوسط ' + arNum(f.avg) + '٪') : 'مفيش امتحانات') + '</span>');
+      if(pts !== null) c.push('<span class="pp-chip g">' + arNum(Math.round(pts)) + ' نقطة</span>');
+      c.push('<span class="pp-chip">' + esc(f.graded ? ('متوسط ' + arNum(Math.round(f.avg)) + '٪') : 'مفيش امتحانات') + '</span>');
       chips.innerHTML = c.join('');
     }
     wirePhoto(name, code);
@@ -18103,7 +18103,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     var chips = document.getElementById('ppChips');
     if(chips){
       chips.innerHTML = '<span class="pp-chip p">' + esc(lvlName(sp.level) || 'لسه مبدأش') + '</span>'
-        + '<span class="pp-chip g">' + arNum(sp.points) + ' نقطة</span>'
+        + '<span class="pp-chip g">' + arNum(Math.round(sp.points)) + ' نقطة</span>'
         + (graded ? ('<span class="pp-chip">متوسط ' + arNum(Math.round(sum / graded)) + '٪</span>') : '<span class="pp-chip">مفيش امتحانات</span>');
     }
     if(king){
@@ -18389,7 +18389,7 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
       if(opens > 40) opens = 40;         /* سقف الحضور: 40 يوم */
       var raw = opens * c.open + (Number(st.total_words_heard) || 0) * c.word
         + (x.lessons_done || 0) * c.lesson + (x.quizzes_passed || 0) * c.quiz + (x.levels_passed || 0) * c.levelExam;
-      return Math.round(raw * 10) / 10;
+      return Math.round(raw);   /* أرقام صحيحة: مفيش أنصاص */
     }catch(e){ return null; }
   }
 
@@ -18501,9 +18501,9 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
       + kpi('good', 'check', 'فتحوا النهاردة', big(c.present), 'من ' + arNum(c.active) + ' طالب شغّال')
       + kpi('', 'clock', 'ما فتحوش', big(c.absent), 'لسه ما دخلوش النهاردة')
       + kpi('teal', 'target', 'متصلين دلوقتي', big(c.online), 'آخر نشاط أقل من دقيقتين')
-      + kpi('good', 'trophy', 'امتحانات النهاردة', big(c.exToday), c.avg == null ? 'مفيش نتائج لسه' : ('متوسط الكل ' + arNum(c.avg) + '٪'))
-      + kpi('teal', 'chart', 'متوسط الدرجات', c.avg == null ? '—' : (arNum(c.avg) + '<small>٪</small>'),
-            c.best == null ? 'مفيش امتحانات' : ('أعلى درجة ' + arNum(c.best) + '٪'))
+      + kpi('good', 'trophy', 'امتحانات النهاردة', big(c.exToday), c.avg == null ? 'مفيش نتائج لسه' : ('متوسط الكل ' + arNum(Math.round(c.avg)) + '٪'))
+      + kpi('teal', 'chart', 'متوسط الدرجات', c.avg == null ? '—' : (arNum(Math.round(c.avg)) + '<small>٪</small>'),
+            c.best == null ? 'مفيش امتحانات' : ('أعلى درجة ' + arNum(Math.round(c.best)) + '٪'))
       + '</div>';
 
     h += '<div class="ad-mini">'
@@ -18513,7 +18513,7 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
       + '</div>';
 
     h += '<div class="ad-card"><div class="ad-ct"><span>' + ic('check', 14) + 'الحضور النهاردة</span>'
-      + '<span class="ad-cn">' + arNum(pct) + '٪</span></div>'
+      + '<span class="ad-cn">' + arNum(Math.round(pct)) + '٪</span></div>'
       + '<div class="ad-bar"><i style="width:' + (pct ? Math.max(3, pct) : 0) + '%"></i></div>'
       + '<div class="ad-legend"><span><i class="in"></i>حضروا <b>' + arNum(c.present) + '</b></span>'
       + '<span><i class="out"></i>غايبين <b>' + arNum(c.absent) + '</b></span></div>'
@@ -18536,7 +18536,7 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
           return '<div class="ad-row"><div class="ad-av t">' + (e.level ? arNum(e.level) : '؟') + '</div>'
             + '<div class="ad-rmain"><div class="ad-rn">' + esc(e.student_name || ('طالب ' + (e.student_code || ''))) + '</div>'
             + '<div class="ad-rs">' + esc(lvlName(e.level) || 'امتحان') + ' · ' + esc(ago(e.created_at)) + '</div></div>'
-            + '<span class="ad-chip' + (p < 60 ? ' bad' : '') + '">' + arNum(p) + '٪</span></div>';
+            + '<span class="ad-chip' + (p < 60 ? ' bad' : '') + '">' + arNum(Math.round(p)) + '٪</span></div>';
         }).join('') : '<div class="ad-empty">مفيش نتائج امتحانات لسه.</div>')
       + '</div>';
 
