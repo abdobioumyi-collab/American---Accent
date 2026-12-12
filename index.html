@@ -1398,7 +1398,7 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
   <button type="button" class="honor-toggle" id="honorToggle" onclick="toggleHonorMore()" style="display:none"><span id="honorToggleTxt">عرض أفضل ١٠</span> <i class="fa-solid fa-chevron-down"></i></button>
   <div class="honor-more" id="honorMore"><div><div class="honor-more-in">
     <div id="honorMoreList"></div>
-    <div class="honor-key" id="honorKey">النقاط = 5 لكل دخول + 1 لكل كلمة + 2 لكل جملة + 1 لكل دقيقة مذاكرة</div>
+    <div class="honor-key" id="honorKey">النقاط = نقطة لكل يوم دخول + نقاط الدروس واختباراتها وامتحان كل مستوى</div>
   </div></div></div>
 </div></section>
 
@@ -1777,12 +1777,10 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
       <div class="instructions" style="margin-top:14px;font-weight:900;">🏅 نقاط لوحة الشرف والاختبارات (كلها تقدر تعدّلها):</div>
       <label class="control-label">نقاط كل دخول للموقع:</label>
       <input type="number" id="setPtsOpen" min="0" max="1000" step="any" placeholder="1">
-      <label class="control-label">نقاط كل كلمة بتتسمع (بسيطة، مثلًا 0.2):</label>
-      <input type="number" id="setPtsWord" min="0" max="1000" step="any" placeholder="0.2">
-      <label class="control-label">نقاط كل جملة بتتسمع (بسيطة، مثلًا 0.5):</label>
-      <input type="number" id="setPtsSentence" min="0" max="1000" step="any" placeholder="0.5">
-      <label class="control-label">نقاط كل دقيقة مذاكرة:</label>
-      <input type="number" id="setPtsMinute" min="0" max="1000" step="any" placeholder="0">
+      <div class="instructions" style="margin-top:6px;">🚫 نقاط الكلمات والجمل ودقايق المذاكرة اتشالت خلاص: مفيش نقاط غير لفتح البرنامج في يوم جديد، والدروس، واختباراتها، وامتحان كل مستوى. محدش بيطلع في لوحة الشرف بدوس على الكلمات.</div>
+      <input type="number" id="setPtsWord" min="0" max="0" step="any" value="0" style="display:none">
+      <input type="number" id="setPtsSentence" min="0" max="0" step="any" value="0" style="display:none">
+      <input type="number" id="setPtsMinute" min="0" max="0" step="any" value="0" style="display:none">
       <label class="control-label">نقاط إنهاء كل درس (مرة واحدة لكل درس):</label>
       <input type="number" id="setPtsLesson" min="0" max="1000" step="any" placeholder="5">
       <label class="control-label">نقاط النجاح في اختبار الدرس (مرة واحدة لكل درس):</label>
@@ -3707,14 +3705,27 @@ async function loadHonorBoard(){
       const q = await _supabase.rpc('get_quiz_counts', { p_pass: (appSettings && appSettings.exam_pass_percent) || 60 });
       if(!q.error && Array.isArray(q.data)) { extra = {}; q.data.forEach(x => { extra[String(x.full_name || '').trim()] = x; }); }
     }catch(e){ extra = null; }
+    /* النقاط من الامتحانات بس + يوم دخول واحد: مفيش نقاط لكلمة أو جملة أو دقيقة */
+    const createdByName = {};
+    try{
+      const cr = await _supabase.from('students').select('full_name,created_at').limit(2000);
+      ((cr && cr.data) || []).forEach(function(x){ createdByName[String(x.full_name || '').trim()] = x.created_at; });
+    }catch(e){}
+    const dayOpens = r => {
+      const opens = Number(r.opens) || 0;
+      const created = createdByName[String(r.full_name || '').trim()];
+      if(!created) return opens;
+      const days = Math.max(1, Math.ceil((Date.now() - new Date(created).getTime()) / 86400000));
+      return Math.min(opens, days);
+    };
     const calc = r => {
       if(!extra) return Number(r.points) || 0; // لو الإعداد الجديد لسه متركّبش: النقاط القديمة زي ما هي
       const x = extra[String(r.full_name || '').trim()] || {};
-      return Math.round((r.opens || 0) * cfg.open + (r.words || 0) * cfg.word + (r.sentences || 0) * cfg.sentence + (r.minutes || 0) * cfg.minute
+      return Math.round(dayOpens(r) * cfg.open
         + (x.lessons_done || 0) * cfg.lesson + (x.quizzes_passed || 0) * cfg.quiz + (x.levels_passed || 0) * cfg.levelExam);
     };
     const keyEl = document.getElementById('honorKey');
-    if(keyEl && extra) keyEl.textContent = `النقاط = ${cfg.open} لكل دخول` + (cfg.word ? ` + ${cfg.word} لكل كلمة` : '') + (cfg.sentence ? ` + ${cfg.sentence} لكل جملة` : '') + (cfg.minute ? ` + ${cfg.minute} لكل دقيقة مذاكرة` : '') + ` + ${cfg.lesson} لكل درس + ${cfg.quiz} للنجاح في اختبار الدرس + ${cfg.levelExam} للنجاح في الاختبار الشامل للمستوى`;
+    if(keyEl && extra) keyEl.textContent = `النقاط = ${cfg.open} لكل يوم دخول` + ` + ${cfg.lesson} لكل درس + ${cfg.quiz} للنجاح في اختبار الدرس + ${cfg.levelExam} للنجاح في الاختبار الشامل للمستوى (مفيش نقاط لكلمات أو جمل أو دقايق)`;
     const rows = (data || []).filter(r => !isHonorExcluded(r.full_name)).map(r => Object.assign({}, r, { points: calc(r) }))
       .sort((a, b) => b.points - a.points).slice(0, 10).map((r, i) => Object.assign({}, r, { pos: i + 1 }));
     if(!rows.length){
@@ -6989,9 +7000,10 @@ async function saveSettings(){
   if(appSettings && ('pts_quiz' in appSettings)){
     const num = (id, d, mn, mx) => { const v = parseFloat(String(document.getElementById(id).value).replace(',', '.')); return isNaN(v) ? d : Math.min(mx, Math.max(mn, Math.round(v * 100) / 100)); };
     updated.pts_open = num('setPtsOpen', 1, 0, 1000);
-    updated.pts_word = num('setPtsWord', 0.2, 0, 1000);
-    updated.pts_sentence = num('setPtsSentence', 0.5, 0, 1000);
-    updated.pts_minute = num('setPtsMinute', 0, 0, 1000);
+    /* مفيش نقاط لكلمة أو جملة أو دقيقة: بتتسجل صفر دايمًا */
+    updated.pts_word = 0;
+    updated.pts_sentence = 0;
+    updated.pts_minute = 0;
     updated.pts_lesson = num('setPtsLesson', 5, 0, 1000);
     updated.pts_quiz = num('setPtsQuiz', 10, 0, 1000);
     updated.pts_level_exam = num('setPtsLevelExam', 100, 0, 10000);
@@ -17585,9 +17597,12 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       if(typeof ptsCfg !== 'function' || !st) return null;
       var c = ptsCfg();
       var x = (quizzes && quizzes[String(st.full_name || '').trim()]) || {};
-      var mins = Math.round((Number(st.total_seconds_active) || 0) / 60);
-      return Math.round((Number(st.total_opens) || 0) * c.open + (Number(st.total_words_heard) || 0) * c.word
-        + (Number(st.total_sentences_heard) || 0) * c.sentence + mins * c.minute
+      var opens = Number(st.total_opens) || 0;
+      if(st.created_at){
+        var days = Math.max(1, Math.ceil((Date.now() - new Date(st.created_at).getTime()) / 86400000));
+        if(opens > days) opens = days;   /* يوم دخول واحد بس، مفيش نقاط لتكرار الفتح */
+      }
+      return Math.round(opens * c.open
         + (x.lessons_done || 0) * c.lesson + (x.quizzes_passed || 0) * c.quiz + (x.levels_passed || 0) * c.levelExam);
     }catch(e){ return null; }
   }
@@ -18296,9 +18311,12 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
       if(typeof ptsCfg !== 'function' || !st) return null;
       var c = ptsCfg();
       var x = (qz && qz[String(st.full_name || '').trim()]) || {};
-      var mins = Math.round((Number(st.total_seconds_active) || 0) / 60);
-      return Math.round((Number(st.total_opens) || 0) * c.open + (Number(st.total_words_heard) || 0) * c.word
-        + (Number(st.total_sentences_heard) || 0) * c.sentence + mins * c.minute
+      var opens = Number(st.total_opens) || 0;
+      if(st.created_at){
+        var days = Math.max(1, Math.ceil((Date.now() - new Date(st.created_at).getTime()) / 86400000));
+        if(opens > days) opens = days;   /* يوم دخول واحد بس، مفيش نقاط لتكرار الفتح */
+      }
+      return Math.round(opens * c.open
         + (x.lessons_done || 0) * c.lesson + (x.quizzes_passed || 0) * c.quiz + (x.levels_passed || 0) * c.levelExam);
     }catch(e){ return null; }
   }
