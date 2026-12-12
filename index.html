@@ -1296,6 +1296,43 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
 .gx-say{flex:none;margin-top:0;padding:4px 8px;font-size:.75rem;}
 .gx-ex.en .gx-ex-ar{text-align:right;margin-top:2px;}
 
+
+/* ===== body: named parts with boxed formulas ===== */
+.gx-parts{display:flex;flex-direction:column;gap:11px;margin-top:14px;}
+.gx-part{background:var(--card-bg);border:1px solid color-mix(in srgb,var(--text-light) 12%,transparent);
+  border-radius:20px;padding:14px 13px;box-shadow:0 10px 26px rgba(51,43,36,.055);}
+.gx-part-h{display:flex;align-items:center;gap:8px;font-size:.72rem;font-weight:900;letter-spacing:1.2px;
+  text-transform:uppercase;color:var(--primary);margin-bottom:10px;}
+.gx-part-h span.gx-dot{width:7px;height:7px;border-radius:50%;background:var(--primary);display:inline-block;}
+.gx-form{direction:ltr;unicode-bidi:isolate;text-align:center;font-family:'Poppins',sans-serif;
+  font-size:.9rem;font-weight:700;color:var(--text-dark);line-height:1.6;
+  border:2px solid color-mix(in srgb,var(--secondary) 42%,transparent);
+  background:color-mix(in srgb,var(--secondary) 8%,var(--card-bg));
+  border-radius:14px;padding:12px 10px;}
+.gx-pnote{font-size:.79rem;font-weight:600;color:var(--text-light);line-height:1.85;margin-top:9px;direction:ltr;text-align:left;}
+.gx-pex{display:flex;align-items:center;gap:9px;padding-top:9px;margin-top:9px;
+  border-top:1px dashed color-mix(in srgb,var(--text-light) 16%,transparent);}
+.gx-pex-n{width:20px;height:20px;flex:none;border-radius:50%;background:color-mix(in srgb,var(--accent) 20%,transparent);
+  color:var(--text-dark);font-size:.66rem;font-weight:900;display:flex;align-items:center;justify-content:center;}
+.gx-pex-t{flex:1;min-width:0;direction:ltr;unicode-bidi:isolate;text-align:left;font-family:'Poppins',sans-serif;
+  font-size:.85rem;font-weight:700;color:var(--text-dark);line-height:1.7;}
+.gx-pex .gx-say{margin-top:0;padding:4px 8px;font-size:.75rem;flex:none;}
+
+
+/* English-shaped lesson body */
+.gx-en{direction:ltr;}
+.gx-en .gx-rule-ar{direction:rtl;text-align:center;}
+.gx-en .gx-hook{direction:ltr;text-align:left;}
+.gx-en .gx-sec-h{direction:ltr;}
+.gx-en .gx-sec{text-align:left;}
+.gx-en .gx-note{direction:ltr;text-align:left;}
+.gx-en .gx-note-en{text-align:left;}
+.gx-en .gx-sum ul{direction:ltr;text-align:left;}
+.gx-en .gx-sum li{text-align:left;}
+.gx-en .gx-tbl th{text-align:left;}
+.gx-en .gx-tbl td{text-align:left;}
+.gx-en .gx-tbl td.gx-c-lat,.gx-en .gx-tbl th:not(:first-child){text-align:left;}
+
 @media (max-width:420px){
   .gx-sec{padding:14px 12px;}
   .gx-tbl{font-size:.75rem;}
@@ -19453,6 +19490,39 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
   var GX = { rows: [], sel: null, loading: false, cbs: [], cacheKey: '' };
 
   /* ---------- محتوى الدروس ---------- */
+  /* الدرس الافتتاحي: جدول المستر بتاع العائلات التلاتة، مرسوم بنفس ستايل الدروس */
+  var GX_OVERVIEW = {
+    rule: 'The Three Families: Be, Do, Have',
+    ar: 'أهم ست قواعد في الانجلش',
+    hook: 'Every English sentence is built on one of three helping verbs. Learn what follows each family and the tenses stop being separate rules.',
+    parts: [
+      { label: 'To Be  ·  am · is · are  ·  was · were', formula: 'am / is / are / was / were + V-ing',
+        note: 'This is the only family that takes V-ing. Present: am, is, are. Past: was, were.',
+        ex: ['She is studying now.', 'They were waiting outside.'] },
+      { label: 'To Do  ·  do · does  ·  did', formula: 'do / does / did + base verb',
+        note: 'This family takes the base verb, never V-ing and never V3. It builds questions and negatives.',
+        ex: ['Do you work here?', 'He did not go.'] },
+      { label: 'To Have  ·  have · has  ·  had', formula: 'have / has / had + V3',
+        note: 'This family takes V3, the past participle. Present: have, has. Past: had.',
+        ex: ['I have finished the lesson.', 'She had left before I arrived.'] }
+    ],
+    table: {
+      title: 'One grid for all six forms',
+      head: ['', 'TO BE', 'TO DO', 'TO HAVE'],
+      rows: [
+        ['Present', 'am · is · are', 'do · does', 'have · has'],
+        ['Past', 'was · were', 'did', 'had']
+      ],
+      note: 'What follows each family: TO BE + V-ing · TO DO + base verb · TO HAVE + V3'
+    },
+    sum: [
+      'TO BE (am, is, are, was, were) is the only family that takes V-ing.',
+      'TO DO (do, does, did) takes the base verb and builds questions and negatives.',
+      'TO HAVE (have, has, had) takes V3, the past participle.',
+      'Six forms to hold: am, is, are, was, were for BE; do, does, did for DO; have, has, had for HAVE.'
+    ]
+  };
+
   var GX_LESSONS = {
     1: {
       rule: 'a / an',
@@ -19958,39 +20028,40 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
     },
     15: {
       rule: 'Simple Past Tense',
-      ar: 'زمن الماضي البسيط والأفعال',
-      formula: 'regular: verb + ed   |   irregular: go → went   |   didn\'t + base',
-      hook: 'الماضي البسيط لحاجة خلصت في وقت معروف، والفعل ليه شكل تاني في الماضي.',
-      explain: [
-        'الأفعال المنتظمة بنزود <b>ed</b> في آخرها: work ← worked، و play ← played.',
-        'الأفعال الشاذة ليها شكل تاني بيتحفظ: go ← went، و see ← saw، و eat ← ate، و buy ← bought.',
-        'النفي بـ <b>didn\'t</b> والفعل يرجع مصدر: I didn\'t go. والسؤال بـ Did: Did you see him?'
+      hook: 'Use the simple past for an action that finished at a known time in the past.',
+      parts: [
+        { label: 'Form', formula: 'Subject + past form',
+          note: 'Regular verbs add -ed. Irregular verbs have their own past form.',
+          ex: ['I worked late yesterday.', 'She went home early.'] },
+        { label: 'Negative', formula: 'Subject + did not (didn\'t) + base verb',
+          note: 'After didn\'t, the verb goes back to its base form.',
+          ex: ['I didn\'t work yesterday.', 'She didn\'t go home early.'] },
+        { label: 'Question', formula: 'Did + subject + base verb?',
+          note: 'Short answers: Yes, I did. / No, I didn\'t.',
+          ex: ['Did you work yesterday?', 'Did she go home early?'] },
+        { label: 'WH', formula: 'WH + did + subject + base verb?',
+          note: 'Where, when, why, what and how come first.',
+          ex: ['Where did you go last night?', 'Why did she leave early?'] }
       ],
       table: {
-        title: 'الماضي البسيط',
-        head: ['النوع', 'الشكل', 'أمثلة'],
+        title: 'Regular and irregular verbs',
+        head: ['Verb', 'Past', 'Example'],
         rows: [
-          ['منتظم', '+ ed', 'work → worked · play → played'],
-          ['شاذ', 'بيتحفظ', 'go → went · see → saw · eat → ate'],
-          ['نفي', 'didn\'t + مصدر', 'I didn\'t work.'],
-          ['سؤال', 'Did + فاعل + مصدر', 'Did you work?']
+          ['work', 'worked', 'I worked all day.'],
+          ['play', 'played', 'We played football.'],
+          ['go', 'went', 'She went home.'],
+          ['see', 'saw', 'I saw him yesterday.'],
+          ['eat', 'ate', 'They ate at eight.'],
+          ['buy', 'bought', 'He bought a car.']
         ],
-        note: 'وبييجي مع كلمات بتدل على وقت انتهى',
-        noteEn: 'yesterday · ago · last week · in 2020'
+        note: 'Time words: yesterday · last week · two days ago · in 2020'
       },
-      ar: [
-        { t: '«امبارح شفت صاحبي.»', en: 'I saw my friend yesterday.', note: 'see شاذة، وماضيها saw' },
-        { t: '«هو مجاش امبارح.»', en: 'He didn\'t come yesterday.', note: 'بعد didn\'t الفعل بيرجع مصدر: come مش came' }
-      ],
-      en: [
-        { t: 'We played football last Friday.', ar: 'لعبنا كورة الجمعة اللي فاتت.' },
-        { t: 'Did she call you?', ar: 'هي كلمتك؟' }
-      ],
       sum: [
-        'المنتظم + ed، والشاذ بيتحفظ.',
-        'النفي: didn\'t + الفعل في المصدر.',
-        'السؤال: Did + فاعل + مصدر.',
-        'yesterday · ago · last ...'
+        'The simple past describes a finished action at a known past time.',
+        'Regular verbs add -ed; irregular verbs take their own past form.',
+        'Negative: didn\'t + base verb.',
+        'Question: Did + subject + base verb?',
+        'WH questions: Where did you go?'
       ]
     },
     16: {
@@ -20227,21 +20298,15 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
       }, function(){ GX.loading = false; });
   }
 
-  function gxItems(){
-    var src = null;
-    if(GX.rows && GX.rows.length) src = GX.rows;
-    else if(typeof DC !== 'undefined' && DC.ready){
-      src = [];
-      try{ (lessons || []).forEach(function(l){ (DC.wordsFor(l.id) || []).forEach(function(r){ src.push(r); }); }); }catch(e){}
-    } else if(currentWordsList && currentWordsList.length && lessons && lessons.length === 1) {
-      src = currentWordsList.slice();
-    }
+  function gxBuildItems(src){
     if(!src || !src.length) return [];
     var rank = {};
     try{ (lessons || []).forEach(function(l, i){ rank[String(l.id)] = i; }); }catch(e){}
+    var hasRank = Object.keys(rank).length > 0;
     var out = [];
     src.forEach(function(r){
       if(!r || !r.word_en) return;
+      if(hasRank && rank[String(r.lesson_id)] === undefined) return;
       out.push({
         n: gxNumOf(r),
         rule: r.example_en || r.word_en,
@@ -20252,7 +20317,18 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
     });
     out.sort(function(a, b){ return (a.rank - b.rank) || (a.ord - b.ord); });
     var seen = {};
-    out = out.filter(function(it){ if(seen[it.n]) return false; seen[it.n] = 1; return true; });
+    return out.filter(function(it){ if(seen[it.n]) return false; seen[it.n] = 1; return true; });
+  }
+
+  function gxItems(){
+    var out = gxBuildItems(GX.rows);
+    if(!out.length && typeof DC !== 'undefined' && DC.ready){
+      var src = [];
+      try{ (lessons || []).forEach(function(l){ (DC.wordsFor(l.id) || []).forEach(function(r){ src.push(r); }); }); }catch(e){}
+      out = gxBuildItems(src);
+    }
+    if(!out.length) out = gxBuildItems(currentWordsList);
+    if(out.length) out.unshift({ n: 0, rule: GX_OVERVIEW.rule, ar: GX_OVERVIEW.ar, rank: -1, ord: -1 });
     return out;
   }
 
@@ -20279,8 +20355,10 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
     nav.style.display = '';
     nav.innerHTML = items.map(function(it){
       return '<div class="unit-tab lesson-tab gx-tab' + (it.n === GX.sel ? ' active' : '') + '" data-gxn="' + it.n + '">'
-        + '<span class="gx-tab-n">' + it.n + '</span>' + gxEsc(it.rule) + '</div>';
+        + (it.n === 0 ? '<i class="fa-solid fa-layer-group" style="margin-left:2px"></i> Overview'
+                      : '<span class="gx-tab-n">' + it.n + '</span>' + gxEsc(it.rule)) + '</div>';
     }).join('');
+    try{ var act = nav.querySelector('.gx-tab.active'); if(act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest', inline: 'center' }); }catch(e){}
     Array.prototype.forEach.call(nav.querySelectorAll('.gx-tab'), function(el){
       el.onclick = function(){
         GX.sel = parseInt(el.getAttribute('data-gxn'), 10);
@@ -20325,20 +20403,39 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
       + '</div>';
   }
 
+  function gxPartsHTML(c){
+    if(!c.parts || !c.parts.length) return '';
+    return '<div class="gx-parts">' + c.parts.map(function(pt){
+      var ex = (pt.ex || []).map(function(x, i){
+        return '<div class="gx-pex"><span class="gx-pex-n">' + (i + 1) + '</span>'
+          + '<span class="gx-pex-t">' + gxEsc(x) + '</span>'
+          + '<button type="button" class="gx-say" data-say="' + gxEsc(x) + '" title="Listen">🔊</button></div>';
+      }).join('');
+      return '<div class="gx-part">'
+        + '<div class="gx-part-h"><span class="gx-dot"></span>' + gxEsc(pt.label) + '</div>'
+        + '<div class="gx-form">' + gxEsc(pt.formula) + '</div>'
+        + (pt.note ? '<div class="gx-pnote">' + gxEsc(pt.note) + '</div>' : '')
+        + ex
+        + '</div>';
+    }).join('') + '</div>';
+  }
+
   function gxLessonHTML(it){
-    var c = GX_LESSONS[it.n] || null;
+    var c = (it.n === 0) ? GX_OVERVIEW : (GX_LESSONS[it.n] || null);
     var items = gxItems();
-    var total = items.length;
+    var total = items.filter(function(x){ return x.n > 0; }).length;
     var idx = 0;
     for(var i = 0; i < items.length; i++){ if(items[i].n === it.n){ idx = i; break; } }
 
-    var html = '<div class="gx-wrap">';
+    var en = !!(c && c.parts && c.parts.length);
+    var html = '<div class="gx-wrap' + (en ? ' gx-en' : '') + '">';
     html += '<div class="gx-hero">'
-      + '<div class="gx-chip"><i class="fa-solid fa-book-open"></i> قواعد · الدرس ' + it.n + ' من ' + total + '</div>'
+      + '<div class="gx-chip"><i class="fa-solid fa-' + (it.n === 0 ? 'layer-group' : 'book-open') + '"></i> '
+      + (it.n === 0 ? 'قواعد · نظرة عامة' : 'قواعد · الدرس ' + it.n + ' من ' + total) + '</div>'
       + '<div class="gx-rule" dir="ltr">' + gxEsc(it.rule) + '</div>'
       + (it.ar ? '<div class="gx-rule-ar">' + gxEsc(it.ar) + '</div>' : '')
       + (c && c.hook ? '<div class="gx-hook">' + c.hook + '</div>' : '')
-      + (c && c.formula ? '<div class="gx-formula" dir="ltr">' + gxEsc(c.formula) + '</div>' : '')
+      + (c && c.formula && !(c.parts && c.parts.length) ? '<div class="gx-formula" dir="ltr">' + gxEsc(c.formula) + '</div>' : '')
       + '</div>';
 
     if(!c){
@@ -20346,6 +20443,10 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
         + '<div class="gx-soon-s">قاعدة الدرس زي ما المستر كاتبها: <span class="gx-e">' + gxEsc(it.rule) + '</span>'
         + (it.ar ? ' — ' + gxEsc(it.ar) : '') + '</div></div></div>';
       return html;
+    }
+
+    if(c.parts && c.parts.length){
+      html += gxPartsHTML(c);
     }
 
     if(c.explain && c.explain.length){
@@ -20356,7 +20457,7 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
 
     html += gxTableHTML(c.table);
 
-    if(c.ar && c.ar.length){
+    if(c.ar && c.ar.map && c.ar.length){
       html += '<div class="gx-sec"><div class="gx-sec-h"><i class="gx-ic-p fa-solid fa-comment-dots"></i> أمثلة عربي</div>'
         + c.ar.map(function(ex, i){
             return '<div class="gx-ex"><div class="gx-ex-n">' + (i + 1) + '</div><div class="gx-ex-b">'
@@ -20368,7 +20469,7 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
         + '</div>';
     }
 
-    if(c.en && c.en.length){
+    if(c.en && c.en.map && c.en.length){
       html += '<div class="gx-sec"><div class="gx-sec-h"><i class="gx-ic-t fa-solid fa-comment"></i> أمثلة إنجليزي</div>'
         + c.en.map(function(ex, i){
             return '<div class="gx-ex en"><div class="gx-ex-n">' + (i + 1) + '</div><div class="gx-ex-b">'
@@ -20381,7 +20482,7 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
     }
 
     if(c.sum && c.sum.length){
-      html += '<div class="gx-sec gx-sum"><div class="gx-sec-h"><i class="gx-ic-t fa-solid fa-circle-check"></i> الخلاصة</div>'
+      html += '<div class="gx-sec gx-sum"><div class="gx-sec-h"><i class="gx-ic-t fa-solid fa-circle-check"></i> ' + (en ? 'Summary' : 'الخلاصة') + '</div>'
         + '<ul>' + c.sum.map(function(s){ return '<li><span>' + s + '</span></li>'; }).join('') + '</ul></div>';
     }
 
@@ -20400,6 +20501,7 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
     var items = gxItems();
     if(!items.length){
       wc.innerHTML = '<div class="gx-wrap"><div class="spinner"></div><div class="status-message">جاري تحميل دروس القواعد... ⏳</div></div>';
+      gxLoadRows(function(){ try{ renderLessonsNav(); gxRender(); }catch(e){} });
       return;
     }
     var it = gxSelItem();
