@@ -1204,6 +1204,105 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
 .cefr-sub{margin-top:6px;font-size:.72rem;font-weight:800;color:var(--text-light);text-align:center}
 </style>
 
+<style id="gx-lessons-css">
+/* ===== دروس القواعد: تبويبات فوق + درس متكامل ===== */
+.gx-wrap{grid-column:1/-1;width:100%;max-width:760px;margin:0 auto;padding:0 2px 30px;}
+.gx-hero{background:var(--card-bg);border:1px solid color-mix(in srgb,var(--text-light) 14%,transparent);
+  border-top:4px solid var(--accent);border-radius:22px;padding:18px 16px 20px;text-align:center;
+  box-shadow:0 14px 34px rgba(51,43,36,.07);}
+.gx-chip{display:inline-flex;align-items:center;gap:6px;font-size:.68rem;font-weight:800;letter-spacing:.3px;
+  color:var(--primary);background:color-mix(in srgb,var(--primary) 11%,transparent);padding:5px 13px;border-radius:20px;}
+.gx-rule{font-family:'Poppins',sans-serif;font-size:clamp(1.45rem,6.6vw,1.95rem);font-weight:800;color:var(--text-dark);
+  margin:13px 0 5px;line-height:1.25;}
+.gx-rule-ar{font-size:.9rem;font-weight:800;color:var(--text-light);line-height:1.7;}
+.gx-hook{margin-top:13px;font-size:.83rem;font-weight:700;color:var(--text-dark);line-height:1.95;
+  background:color-mix(in srgb,var(--secondary) 9%,transparent);border-radius:14px;padding:10px 12px;}
+.gx-sec{margin-top:14px;background:var(--card-bg);border:1px solid color-mix(in srgb,var(--text-light) 12%,transparent);
+  border-radius:20px;padding:15px 14px;box-shadow:0 10px 26px rgba(51,43,36,.055);}
+.gx-sec-h{display:flex;align-items:center;gap:9px;font-size:.88rem;font-weight:900;color:var(--text-dark);margin-bottom:11px;}
+.gx-sec-h i{width:27px;height:27px;flex:none;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-size:.75rem;color:#fff;background:var(--primary);}
+.gx-sec-h .gx-ic-t{background:var(--secondary);}
+.gx-sec-h .gx-ic-a{background:var(--accent);}
+.gx-sec-h .gx-ic-p{background:var(--purple);}
+.gx-p{font-size:.845rem;line-height:2.05;color:#4A4038;font-weight:600;margin-bottom:9px;}
+.gx-p:last-child{margin-bottom:0;}
+.gx-p b{color:var(--primary);font-weight:900;}
+.gx-e{font-family:'Poppins',sans-serif;direction:ltr;unicode-bidi:isolate;font-weight:700;color:var(--secondary);}
+.gx-tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.gx-tbl{width:100%;border-collapse:collapse;font-size:.79rem;min-width:100%;}
+.gx-tbl th{background:color-mix(in srgb,var(--accent) 17%,transparent);color:var(--text-dark);font-weight:900;
+  padding:9px 8px;text-align:right;font-size:.76rem;white-space:nowrap;}
+.gx-tbl th:first-child{border-radius:0 10px 0 0;}
+.gx-tbl th:last-child{border-radius:10px 0 0 0;}
+.gx-tbl td{padding:10px 8px;border-top:1px solid color-mix(in srgb,var(--text-light) 12%,transparent);
+  line-height:1.8;font-weight:700;color:var(--text-dark);vertical-align:middle;}
+.gx-tbl td:first-child{font-weight:900;}
+.gx-tbl .gx-c-en{font-family:'Poppins',sans-serif;direction:ltr;unicode-bidi:isolate;text-align:left;
+  font-weight:700;color:var(--secondary);font-size:.78rem;}
+.gx-tbl .gx-c-fx{text-align:center;}
+.gx-tbl .gx-c-lat{text-align:center;font-family:'Poppins',sans-serif;font-weight:700;color:var(--text-dark);}
+.gx-tbl .gx-c-ar{font-size:.74rem;color:var(--text-light);}
+.gx-note-en{direction:ltr;unicode-bidi:isolate;text-align:left;font-family:'Poppins',sans-serif;
+  font-size:.74rem;font-weight:700;color:var(--secondary);margin-top:5px;line-height:1.8;}
+.gx-note{margin-top:11px;font-size:.77rem;line-height:1.95;color:var(--text-light);font-weight:700;
+  background:color-mix(in srgb,var(--accent) 11%,transparent);border-right:3px solid var(--accent);
+  border-radius:10px;padding:9px 11px;}
+.gx-ex{display:flex;gap:10px;padding:11px 0;border-bottom:1px dashed color-mix(in srgb,var(--text-light) 16%,transparent);}
+.gx-ex:last-child{border-bottom:none;padding-bottom:2px;}
+.gx-ex:first-child{padding-top:2px;}
+.gx-ex-n{width:23px;height:23px;flex:none;border-radius:50%;background:color-mix(in srgb,var(--primary) 12%,transparent);
+  color:var(--primary);font-size:.7rem;font-weight:900;display:flex;align-items:center;justify-content:center;margin-top:2px;}
+.gx-ex-b{flex:1;min-width:0;}
+.gx-ex-t{font-size:.875rem;font-weight:800;line-height:1.95;color:var(--text-dark);}
+.gx-ex-note{font-size:.755rem;color:var(--text-light);font-weight:700;margin-top:3px;line-height:1.9;}
+.gx-ex.en .gx-ex-t{font-family:'Poppins',sans-serif;direction:ltr;unicode-bidi:isolate;text-align:left;font-weight:700;font-size:.86rem;}
+.gx-ex-ar{font-size:.775rem;color:var(--text-light);font-weight:700;margin-top:4px;line-height:1.85;}
+.gx-say{margin-top:7px;display:inline-flex;align-items:center;gap:6px;border:1.5px solid color-mix(in srgb,var(--secondary) 40%,transparent);
+  background:transparent;color:var(--secondary);font-family:inherit;font-size:.72rem;font-weight:900;
+  padding:5px 11px;border-radius:20px;cursor:pointer;}
+.gx-say:active{transform:scale(.97);}
+.gx-sum{background:linear-gradient(165deg,color-mix(in srgb,var(--secondary) 13%,var(--card-bg)),var(--card-bg));
+  border:1px solid color-mix(in srgb,var(--secondary) 30%,transparent);}
+.gx-sum ul{list-style:none;margin:0;padding:0;}
+.gx-sum li{display:flex;gap:8px;font-size:.83rem;line-height:1.95;font-weight:700;color:var(--text-dark);padding:5px 0;}
+.gx-sum li::before{content:'✓';color:var(--secondary);font-weight:900;flex:none;}
+.gx-nav2{display:flex;gap:9px;margin-top:15px;}
+.gx-nav2 button{flex:1;padding:13px 8px;border:none;border-radius:14px;font-family:inherit;font-weight:900;
+  font-size:.8rem;cursor:pointer;transition:var(--transition);}
+.gx-nav2 button:active{transform:scale(.98);}
+.gx-prev{background:color-mix(in srgb,var(--text-light) 13%,transparent);color:var(--text-dark);}
+.gx-next{background:var(--secondary);color:#fff;box-shadow:0 7px 18px color-mix(in srgb,var(--secondary) 32%,transparent);}
+.gx-nav2 button[disabled]{opacity:.4;pointer-events:none;}
+.gx-tab{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;}
+.gx-tab-n{font-size:.66rem;font-weight:900;background:color-mix(in srgb,var(--accent) 24%,transparent);
+  color:var(--text-dark);border-radius:7px;padding:1px 6px;line-height:1.6;}
+.gx-tab.active .gx-tab-n{background:rgba(255,255,255,.26);color:#fff;}
+.gx-soon{margin-top:14px;background:var(--card-bg);border:1px dashed color-mix(in srgb,var(--accent) 45%,transparent);
+  border-radius:20px;padding:22px 16px;text-align:center;}
+.gx-soon-t{font-size:.9rem;font-weight:900;color:var(--text-dark);line-height:1.9;}
+.gx-soon-s{font-size:.78rem;font-weight:700;color:var(--text-light);margin-top:7px;line-height:1.9;}
+
+.gx-formula{margin-top:10px;font-family:'Poppins',sans-serif;direction:ltr;unicode-bidi:isolate;
+  font-size:.74rem;font-weight:700;color:var(--secondary);letter-spacing:.2px;line-height:1.8;
+  background:color-mix(in srgb,var(--secondary) 8%,transparent);border-radius:10px;padding:7px 10px;}
+.gx-ex-en{direction:ltr;unicode-bidi:isolate;text-align:left;font-family:'Poppins',sans-serif;
+  font-size:.82rem;font-weight:700;color:var(--secondary);margin-top:6px;line-height:1.8;
+  border-left:3px solid color-mix(in srgb,var(--secondary) 40%,transparent);padding-left:9px;}
+.gx-ex.en{flex-direction:row-reverse;}
+.gx-ex.en .gx-ex-b{text-align:left;}
+.gx-ex-line{display:flex;align-items:center;gap:8px;justify-content:space-between;}
+.gx-ex-line .gx-ex-t{flex:1;min-width:0;}
+.gx-say{flex:none;margin-top:0;padding:4px 8px;font-size:.75rem;}
+.gx-ex.en .gx-ex-ar{text-align:right;margin-top:2px;}
+
+@media (max-width:420px){
+  .gx-sec{padding:14px 12px;}
+  .gx-tbl{font-size:.75rem;}
+  .gx-tbl td,.gx-tbl th{padding:8px 6px;}
+}
+
+</style>
 </head>
 <body>
 
@@ -4117,6 +4216,7 @@ function qgItems(words){
 function qgPassed(l){ const p = QG.progress[l.id]; return !!(p && p.passed); }
 // الدرس "اتخطّى" لو: مفتوح من المستر لكل الطلاب، أو الطالب نجح فيه، أو مفيهوش أسئلة كفاية (نصوص طويلة / كلمات قليلة)
 function qgCleared(l){
+  if(typeof window.gxIsGrammarLesson === 'function' && window.gxIsGrammarLesson(l)) return true;
   if(l.quiz_skip === true || qgPassed(l)) return true;
   const w = QG.words[l.id];
   if(w === null) return true;
@@ -4278,12 +4378,13 @@ function qgMcq(item, kind, own, others){
   return { type:'mcq', kind: field === 'word_en' && kind === 'fill' ? 'fill' : 'tr', prompt, hint, choices: qgShuffle([answer].concat(take)), answer, item, field };
 }
 function qgBuildQuestions(){
-  const own = qgItems(currentWordsList);
+  const gxGram = (typeof window.gxIsGrammarLesson === 'function') && window.gxIsGrammarLesson(lessons.find(l => l.id === currentLessonId));
+  const own = gxGram ? [] : qgItems(currentWordsList);
   const others = [];
   QG.itemLesson = new Map();
   const curL = lessons.find(l => l.id === currentLessonId);
   own.forEach(w => QG.itemLesson.set(w, curL ? curL.name : 'الدرس ده'));
-  lessons.forEach(l => { if(l.id !== currentLessonId) qgItems(QG.words[l.id]).forEach(w => { others.push(w); if(!QG.itemLesson.has(w)) QG.itemLesson.set(w, l.name); }); });
+  lessons.forEach(l => { if(l.id !== currentLessonId && !(typeof window.gxIsGrammarLesson === 'function' && window.gxIsGrammarLesson(l))) qgItems(QG.words[l.id]).forEach(w => { others.push(w); if(!QG.itemLesson.has(w)) QG.itemLesson.set(w, l.name); }); });
   QG.runCtx = { own, others };
   const speechOK = qgSpeechSupported();
   const canSpeak = it => !!((it.example_en && it.example_ar) || it.word_ar);
@@ -4979,6 +5080,7 @@ async function loadLessonsForCategory(categoryId){
 }
 
 function renderLessonsNav(){
+  if(typeof window.gxNav === 'function' && window.gxNav()) return;
   const nav = document.getElementById('lessonsNav');
   nav.innerHTML = '';
   lessons.forEach(lesson => {
@@ -5123,6 +5225,7 @@ function exColoredHTML(t){
   return esc(t).replace(/\[\[(.+?)\]\]/g, '<span class="ex-sound">$1</span>');
 }
 function renderWordsGrid(){
+  if(typeof window.gxLesson === 'function' && window.gxLesson()) return;
   warmWordImages();
   const container = document.getElementById('wordsContainer');
   container.innerHTML = '';
@@ -19339,6 +19442,1009 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
 
 
 
+<script id="gx-lessons-js">
+/* ================= دروس القواعد (Grammar) =================
+   القواعد في داتا المستر عبارة عن 20 عنوان درس في كورس «القواعد».
+   الشرح والأمثلة والجداول والخلاصة هنا في الملف، وكل درس متكتوب
+   على القاعدة اللي المستر سماها بنفسه وفي نفس ترتيبه. */
+(function(){
+  'use strict';
+
+  var GX = { rows: [], sel: null, loading: false, cbs: [], cacheKey: '' };
+
+  /* ---------- محتوى الدروس ---------- */
+  var GX_LESSONS = {
+    1: {
+      rule: 'a / an',
+      ar: 'أدوات النكرة للمفرد',
+      formula: 'a + consonant sound   |   an + vowel sound',
+      hook: 'الاتنين معناهم «واحد» من النوع ده، مش محدد. والفرق بينهم في الصوت اللي الكلمة بتبدأ بيه.',
+      explain: [
+        'بنحط <b>a / an</b> قبل اسم مفرد معدود، وأول مرة بنتكلم عن الحاجة. العربي بيسيب الاسم النكرة من غير أداة، لكن الإنجليزي لازم يبان فيها إنها نكرة.',
+        'الاختيار بينهم على حسب <b>الصوت</b> اللي الكلمة بتبدأ بيه، مش الحرف المكتوب: قبل الصوت الساكن بنحط a، وقبل الصوت المتحرك بنحط an.',
+        'الجمع والأسماء اللي مش بتتعد (الميّة والأرز مثلًا) مفيش قبلها أداة نكرة خالص.'
+      ],
+      table: {
+        title: 'a ولا an؟ القرار على الصوت',
+        head: ['الكلمة بتبدأ بـ', 'الأداة', 'أمثلة'],
+        rows: [
+          ['صوت ساكن', 'a', 'a book · a car · a university'],
+          ['صوت متحرك', 'an', 'an apple · an egg · an hour']
+        ],
+        note: 'خد بالك: الحكم على الصوت مش على الحرف. university صوتها «يو» ساكن، و hour أول حرف فيها مش بيتنطق، فالأداة بتتغير مع إن الحرف المكتوب عكس كده.'
+      },
+      ar: [
+        { t: '«معايا كتاب جديد.»', en: 'I have a new book.', note: 'العربي ساب الاسم من غير أداة. الإنجليزي حط a عشان «كتاب» اسم مفرد معدود وأول مرة نتكلم عنه.' },
+        { t: '«أخويا مهندس.»', en: 'My brother is an engineer.', note: 'برضه من غير أداة في العربي، لكن engineer بتبدأ بصوت متحرك، فخدنا an' }
+      ],
+      en: [
+        { t: 'I ate an apple after lunch.', ar: 'أكلت تفاحة بعد الغدا.' },
+        { t: 'She works in a bank.', ar: 'هي بتشتغل في بنك.' }
+      ],
+      sum: [
+        'قبل اسم مفرد معدود، وأول مرة نتكلم عنه: a أو an.',
+        'قبل الصوت الساكن a، وقبل الصوت المتحرك an. الحكم على الصوت مش على الحرف.',
+        'الحرف بيخدع: a university و an hour. الصوت هو الحكم.',
+        'مفيش a / an قبل الجمع ولا قبل الأسماء اللي مش بتتعد.'
+      ]
+    }
+    ,
+    2: {
+      rule: 'This / That',
+      ar: 'إشارة للمفرد القريب والبعيد',
+      formula: 'this + singular near   |   that + singular far',
+      hook: 'الاتنين للمفرد. this للحاجة القريبة منك، و that للحاجة البعيدة عنك.',
+      explain: [
+        'this و that بيشاوروا على <b>حاجة واحدة</b> بس. الفرق بينهم في مكان الحاجة: قريبة ولا بعيدة.',
+        'this للقريب: اللي في إيدك أو جنبك. و that للبعيد: اللي في الناحية التانية من الأوضة مثلًا.',
+        'وبنستخدمهم في التعريف والسؤال كمان: This is my friend. / What is that?'
+      ],
+      table: {
+        title: 'this ولا that؟',
+        head: ['القريب', 'البعيد', 'مثال'],
+        rows: [['this', 'that', 'this book · that car']],
+        note: 'الاتنين للمفرد بس. لو الحاجة جمع، بنستخدم these و those (الدرس اللي جاي).'
+      },
+      ar: [
+        { t: '«الكتاب ده بتاعي.»', en: 'This book is mine.', note: 'الحاجة في إيدك أو جنبك، فبناخد this' },
+        { t: '«العربية اللي هناك دي جديدة.»', en: 'That car is new.', note: 'الحاجة بعيدة عنك، فبناخد that' }
+      ],
+      en: [
+        { t: 'This is my new phone.', ar: 'ده تليفوني الجديد.' },
+        { t: 'That is my school.', ar: 'دي مدرستي (اللي هناك).' }
+      ],
+      sum: [
+        'this و that للمفرد.',
+        'this للقريب، و that للبعيد.',
+        'بنسأل بيهم: What is this? / What is that?',
+        'الجمع ليه كلماته: these و those.'
+      ]
+    },
+    3: {
+      rule: 'These / Those',
+      ar: 'إشارة للجمع القريب والبعيد',
+      formula: 'these + plural near   |   those + plural far',
+      hook: 'نفس فكرة this و that، بس للجمع: these للقريب، و those للبعيد.',
+      explain: [
+        'these و those بيشاوروا على <b>أكتر من حاجة</b>. القريب these، والبعيد those.',
+        'الاسم اللي بعدهم لازم يكون جمع: these books، those cars.',
+        'وفي التعريف والسؤال: These are my friends. / Those are my shoes. / What are those?'
+      ],
+      table: {
+        title: 'these ولا those؟',
+        head: ['القريب', 'البعيد', 'مثال'],
+        rows: [['these', 'those', 'these books · those cars']],
+        note: 'الفعل معاهم بيبقى are، مش is: These are my keys'
+      },
+      ar: [
+        { t: '«الكتب دي بتاعتك.»', en: 'These books are yours.', note: 'جمع وقريب: these' },
+        { t: '«الناس اللي هناك دول صحابي.»', en: 'Those people are my friends.', note: 'جمع وبعيد: those' }
+      ],
+      en: [
+        { t: 'These are my keys.', ar: 'دول مفاتيحي.' },
+        { t: 'Those flowers are beautiful.', ar: 'الورد اللي هناك جميل.' }
+      ],
+      sum: [
+        'these و those للجمع.',
+        'these للقريب، و those للبعيد.',
+        'الاسم بعدهم جمع دايمًا، والفعل are.',
+        'this/that للمفرد، و these/those للجمع.'
+      ]
+    },
+    4: {
+      rule: 'Verb To Be',
+      ar: 'فعل يكون وإثباته ونفيه',
+      formula: 'am / is / are   |   am not, isn\'t, aren\'t   |   Am I...? Is he...? Are they...?',
+      hook: 'am و is و are هو فعل «يكون». بيثبت، بينفي، وبيسأل، ومش محتاج مساعد في التلاتة.',
+      explain: [
+        'فعل يكون بيتصرّف على حسب الضمير: I am، و he/she/it is، و you/we/they are. وهو اللي بيربط الاسم بصفة أو بتعريف: She is a doctor.',
+        'النفي بنحط <b>not</b> بعد الفعل: I am not، و he is not (isn\'t)، و they are not (aren\'t).',
+        'السؤال بنقدّم الفعل على الضمير: Are you ready? / Is she a teacher? والجواب: Yes, I am. / No, I\'m not.'
+      ],
+      table: {
+        title: 'الإثبات والنفي والسؤال',
+        head: ['الضمير', 'الإثبات', 'النفي', 'السؤال'],
+        rows: [
+          ['I', 'I am', 'I am not', 'Am I ...?'],
+          ['he / she / it', 'He is', 'He isn\'t', 'Is he ...?'],
+          ['you / we / they', 'They are', 'They aren\'t', 'Are they ...?']
+        ],
+        note: 'فيه اختصار في الإثبات كمان، وبنتكلم بيه في الكلام العادي',
+        noteEn: "I'm · he's · they're"
+      },
+      ar: [
+        { t: '«أنا طالب.»', en: 'I am a student.', note: 'مفيش فعل تاني في الجملة؛ الإنجليزي محتاج am عشان الجملة تبقى كاملة.' },
+        { t: '«هو مش في البيت.»', en: 'He isn\'t at home.', note: 'النفي بـ isn\'t، من غير do خالص.' }
+      ],
+      en: [
+        { t: 'She is a doctor.', ar: 'هي دكتورة.' },
+        { t: 'Are you ready?', ar: 'انت جاهز؟' }
+      ],
+      sum: [
+        'am مع I، و is مع he/she/it، و are مع you/we/they.',
+        'النفي: am not / isn\'t / aren\'t.',
+        'السؤال بتقديم الفعل: Is she...? / Are they...?',
+        'الإثبات بيتاخد اختصار: I\'m · he\'s · they\'re.'
+      ]
+    },
+    5: {
+      rule: 'WH-questions',
+      ar: 'أدوات الاستفهام وتكوين السؤال',
+      formula: 'WH + am/is/are + subject   |   WH + do/does + base verb',
+      hook: 'أدوات الاستفهام بتبدأ السؤال وتسأل عن معلومة محددة، مش عن «نعم أو لا».',
+      explain: [
+        'أشهر الأدوات: what (إيه)، who (مين)، where (فين)، when (امتى)، why (ليه)، how (إزاي)، which (أنهي).',
+        'ترتيب السؤال: الأداة الأول، وبعدها الفعل المساعد، وبعدها الفاعل: Where are you from?',
+        'لو الجملة فيها فعل be، بنحط be بعد الأداة على طول. ولو فيها فعل عادي، بنحتاج <b>do</b> أو <b>does</b>: What do you want?'
+      ],
+      table: {
+        title: 'الأداة وبتسأل عن إيه',
+        head: ['الأداة', 'بتسأل عن', 'مثال'],
+        rows: [
+          ['what', 'حاجة', 'What is this?'],
+          ['who', 'شخص', 'Who is he?'],
+          ['where', 'مكان', 'Where do you live?'],
+          ['when', 'وقت', 'When is the lesson?'],
+          ['why', 'سبب', 'Why are you late?'],
+          ['how', 'طريقة أو حال', 'How are you?']
+        ],
+        note: 'which بنختار بيها لما نختار من مجموعة معروفة.'
+      },
+      ar: [
+        { t: '«انت ساكن فين؟»', en: 'Where do you live?', note: 'السؤال عن المكان بـ where، والفعل العادي محتاج do' },
+        { t: '«ده إيه؟»', en: 'What is this?', note: 'الفعل be موجود، فمفيش داعي لـ do' }
+      ],
+      en: [
+        { t: 'Where is the station?', ar: 'فين المحطة؟' },
+        { t: 'Why do you study English?', ar: 'ليه بتدرس إنجليزي؟' }
+      ],
+      sum: [
+        'الأداة الأول، وبعدها الفعل المساعد، وبعدها الفاعل.',
+        'مع be: What is this? · مع فعل عادي: What do you want?',
+        'what · who · where · when · why · how · which.',
+        'بعد do/does الفعل بيرجع مصدر من غير s.'
+      ]
+    },
+    6: {
+      rule: 'Adjectives',
+      ar: 'الصفات وطريقة ترتيبها بالجملة',
+      formula: 'adjective + noun   |   be + adjective   |   opinion before fact',
+      hook: 'الصفة بتوصف الاسم، ومكانها ثابت في الجملة: قبل الاسم، أو بعد فعل يكون.',
+      explain: [
+        'الصفة كلمة بتوصف الاسم: big، smart، hot، Egyptian. وفي الإنجليزي مكانها <b>قبل</b> الاسم: a big house.',
+        'ولو الجملة فيها فعل يكون، الصفة بتيجي <b>بعد</b> الفعل: The house is big.',
+        'ولما يبقى فيه أكتر من صفة، الترتيب بيبدأ بالرأي وبعده الحقيقة: a beautiful small old Egyptian house.'
+      ],
+      table: {
+        title: 'مكان الصفة في الجملة',
+        head: ['المكان', 'الشكل', 'مثال'],
+        rows: [
+          ['قبل الاسم', 'صفة + اسم', 'a small car'],
+          ['بعد فعل يكون', 'be + صفة', 'The car is small.'],
+          ['أكتر من صفة', 'رأي ← حجم ← عمر ← أصل', 'a nice big old Egyptian car']
+        ],
+        note: 'الصفة مبتاخدش s مع الجمع',
+        noteEn: 'two big cars (not bigs)'
+      },
+      ar: [
+        { t: '«عندي عربية صغيرة.»', en: 'I have a small car.', note: 'الصفة قبل الاسم على طول.' },
+        { t: '«الأوضة دي باردة.»', en: 'This room is cold.', note: 'بعد فعل يكون الصفة بتيجي في الآخر.' }
+      ],
+      en: [
+        { t: 'She has long black hair.', ar: 'عندها شعر طويل أسود.' },
+        { t: 'The food is very tasty.', ar: 'الأكل لذيذ جدًا.' }
+      ],
+      sum: [
+        'الصفة قبل الاسم: a big house.',
+        'أو بعد فعل يكون: The house is big.',
+        'الصفة مبتاخدش s في الجمع.',
+        'أكتر من صفة: الرأي الأول، وبعده الحجم والعمر والأصل.'
+      ]
+    }
+    ,
+    7: {
+      rule: 'Countable and Uncountable Nouns',
+      ar: 'الأسماء المعدودة وغير المعدودة',
+      formula: 'countable: a book / two books   |   uncountable: water, rice (no a, no plural)',
+      hook: 'الأسماء نوعين: اللي بنقدر نعدّه، واللي بيتكال بالكمية من غير عدد.',
+      explain: [
+        'الاسم المعدود بنقدر نقول واحد واتنين وتلاتة، وليه جمع: a pen، و three pens.',
+        'الاسم اللي مش بيتعد مفيش منه جمع، ومفيش قبله a/an: water، rice، bread، milk، money.',
+        'وعشان نحدد كميته بنستخدم كلمة قياس: a glass of water، a piece of bread، a kilo of rice.'
+      ],
+      table: {
+        title: 'معدود ولا مش معدود',
+        head: ['النوع', 'علامته', 'أمثلة'],
+        rows: [
+          ['معدود', 'a/an للمفرد، و s للجمع', 'a pen · three pens'],
+          ['مش معدود', 'مفيش a/an ومفيش جمع', 'water · rice · bread · money']
+        ],
+        note: 'فيه أسماء في العربي جمع وفي الإنجليزي مش معدودة',
+        noteEn: 'money · information · news'
+      },
+      ar: [
+        { t: '«عايز ميّة.»', en: 'I want water.', note: 'الميّة مش بتتعد، فمفيش a قبلها.' },
+        { t: '«عندي تلات أقلام.»', en: 'I have three pens.', note: 'القلم بيتعد، فبناخد جمع بعد الرقم.' }
+      ],
+      en: [
+        { t: 'There is some milk in the fridge.', ar: 'فيه لبن في التلاجة.' },
+        { t: 'I bought two books and a pen.', ar: 'اشتريت كتابين وقلم.' }
+      ],
+      sum: [
+        'المعدود: a/an للمفرد، و s للجمع.',
+        'غير المعدود: مفيش a/an ومفيش جمع.',
+        'بنقيس غير المعدود بكلمات: a glass of water.',
+        'money · news · information مش معدودة في الإنجليزي.'
+      ]
+    },
+    8: {
+      rule: 'Plural Rules',
+      ar: 'قواعد جمع الأسماء بانتظام',
+      formula: '+s   |   +es (s, sh, ch, x, o)   |   y → ies   |   f/fe → ves',
+      hook: 'جمع الاسم مش حرف s وبس. فيه قواعد إملاء لازم تتظبط.',
+      explain: [
+        'الأصل إننا بنزود <b>s</b> في آخر الاسم: book ← books.',
+        'لو الاسم خالص بحرف s أو sh أو ch أو x أو o، بنزود <b>es</b>: bus ← buses، و watch ← watches، و box ← boxes، و tomato ← tomatoes.',
+        'لو خالص بحرف ساكن + y، بنحوّل الـ y لـ <b>ies</b>: city ← cities. ولو خالص بـ f أو fe، بنحوّلها <b>ves</b>: knife ← knives.',
+        'وفيه جمع شاذ بيتحفظ: man ← men، و child ← children، و foot ← feet، و woman ← women، و person ← people.'
+      ],
+      table: {
+        title: 'قواعد الجمع',
+        head: ['القاعدة', 'التغيير', 'أمثلة'],
+        rows: [
+          ['الأصل', '+ s', 'book → books'],
+          ['s / sh / ch / x / o', '+ es', 'bus → buses · watch → watches'],
+          ['ساكن + y', '→ ies', 'city → cities'],
+          ['f / fe', '→ ves', 'knife → knives'],
+          ['شاذ', 'بيتحفظ', 'man → men · child → children']
+        ],
+        note: 'لو الاسم خالص بحرف متحرك + y، بنزود s عادي زي days'
+      },
+      ar: [
+        { t: '«عندي كتابين.»', en: 'I have two books.', note: 'جمع عادي بـ s' },
+        { t: '«فيه أطفال كتير في الحديقة.»', en: 'There are many children in the garden.', note: 'جمع child هو children، مش childs' }
+      ],
+      en: [
+        { t: 'The cities are very big.', ar: 'المدن كبيرة جدًا.' },
+        { t: 'I need three boxes.', ar: 'محتاج تلات صناديق.' }
+      ],
+      sum: [
+        'الأصل + s، وبعد s/sh/ch/x/o + es.',
+        'ساكن + y ← ies، و f/fe ← ves.',
+        'الشاذ بيتحفظ: men · children · feet · people.',
+        'متحرك + y بتاخد s عادي: days.'
+      ]
+    },
+    9: {
+      rule: 'Quantifiers',
+      ar: 'محددات الكمية والعدد بالتفصيل',
+      formula: 'some / any   |   much / many   |   a few / a little   |   a lot of',
+      hook: 'محددات الكمية بتقول «قد إيه» قبل الاسم، والاختيار بينها على حسب نوع الاسم ونوع الجملة.',
+      explain: [
+        '<b>some</b> في الإثبات، و <b>any</b> في النفي والسؤال: I have some money. / I don\'t have any money. / Do you have any money?',
+        '<b>many</b> مع المعدود، و <b>much</b> مع اللي مش بيتعد، والاتنين أكتر في النفي والسؤال.',
+        '<b>a few</b> مع المعدود، و <b>a little</b> مع اللي مش بيتعد، و <b>a lot of</b> تصلح للاتنين في الإثبات.'
+      ],
+      table: {
+        title: 'المحدد ومع إيه',
+        head: ['المحدد', 'مع إيه', 'مثال'],
+        rows: [
+          ['some', 'الاتنين في الإثبات', 'some books · some water'],
+          ['any', 'الاتنين في النفي والسؤال', 'any books? · any water?'],
+          ['many', 'معدود', 'many friends'],
+          ['much', 'مش معدود', 'much time'],
+          ['a few', 'معدود', 'a few friends'],
+          ['a little', 'مش معدود', 'a little time'],
+          ['a lot of', 'الاتنين', 'a lot of books · a lot of water']
+        ],
+        note: 'للسؤال عن العدد بنستخدم how many، وللسؤال عن الكمية بنستخدم how much'
+      },
+      ar: [
+        { t: '«عندي شوية فلوس.»', en: 'I have some money.', note: 'money مش معدود، و some بتيجي في الإثبات.' },
+        { t: '«مفيش عندي وقت كتير.»', en: 'I don\'t have much time.', note: 'في النفي بنستخدم much مع اللي مش بيتعد.' }
+      ],
+      en: [
+        { t: 'How many students are there?', ar: 'فيه كام طالب؟' },
+        { t: 'There is a little milk in the cup.', ar: 'فيه شوية لبن في الكوباية.' }
+      ],
+      sum: [
+        'some في الإثبات، و any في النفي والسؤال.',
+        'many للمعدود، و much لغير المعدود.',
+        'a few للمعدود، و a little لغير المعدود.',
+        'a lot of للاتنين، و How many / How much للسؤال.'
+      ]
+    },
+    10: {
+      rule: 'Pronouns & Possessives',
+      ar: 'ضمائر الملكية والمفعول به',
+      formula: 'I · me · my · mine',
+      hook: 'الضمير بيقف مكان الاسم. وكل ضمير ليه شكل للفاعل، وشكل للمفعول، وشكل للملكية.',
+      explain: [
+        'ضمير الفاعل هو اللي بيعمل الفعل: I، you، he، she، it، we، they.',
+        'ضمير المفعول بييجي بعد الفعل أو بعد حرف الجر: me، you، him، her، it، us، them. زي: Call me. / This is for them.',
+        'وضمير الملكية ليه شكلين: صفة قبل الاسم (my book)، وضمير لوحده من غير اسم (This book is mine).'
+      ],
+      table: {
+        title: 'جدول الضمائر',
+        head: ['فاعل', 'مفعول', 'ملكية + اسم', 'ملكية لوحده'],
+        rows: [
+          ['I', 'me', 'my', 'mine'],
+          ['you', 'you', 'your', 'yours'],
+          ['he', 'him', 'his', 'his'],
+          ['she', 'her', 'her', 'hers'],
+          ['it', 'it', 'its', '—'],
+          ['we', 'us', 'our', 'ours'],
+          ['they', 'them', 'their', 'theirs']
+        ],
+        note: 'خد بالك: its من غير فاصلة، و it\'s معناها it is. دول حاجتين مختلفين.'
+      },
+      ar: [
+        { t: '«ده كتابي.»', en: 'This is my book.', note: 'my صفة ملكية، وبتيجي قبل الاسم.' },
+        { t: '«الكتاب ده بتاعي.»', en: 'This book is mine.', note: 'mine ضمير ملكية لوحده من غير اسم بعده.' }
+      ],
+      en: [
+        { t: 'She called me yesterday.', ar: 'هي كلمتني امبارح.' },
+        { t: 'These are their bags.', ar: 'دي شنطهم.' }
+      ],
+      sum: [
+        'فاعل: I / he / they · مفعول: me / him / them.',
+        'صفة ملكية قبل الاسم: my book.',
+        'ضمير ملكية لوحده: mine / yours / hers.',
+        'its مش it\'s.'
+      ]
+    },
+    11: {
+      rule: 'Whose',
+      ar: 'السؤال عن ملكية الأشياء',
+      formula: 'Whose + noun + is/are ...?   |   Whose is this?',
+      hook: 'whose بتسأل عن صاحب الحاجة: بتاعة مين؟',
+      explain: [
+        'whose معناها «بتاع مين»، وبتيجي <b>قبل</b> الاسم اللي بنسأل عنه: Whose bag is this?',
+        'وممكن تيجي لوحدها لو الحاجة معروفة من الكلام: Whose is this?',
+        'والجواب بيكون بضمير ملكية أو بـ \'s: It\'s mine. / It\'s Ahmed\'s.'
+      ],
+      table: {
+        title: 'السؤال والجواب',
+        head: ['السؤال', 'المعنى', 'الجواب'],
+        rows: [
+          ['Whose book is this?', 'الكتاب ده بتاع مين؟', 'It\'s mine.'],
+          ['Whose keys are these?', 'المفاتيح دي بتاعة مين؟', 'They\'re Ali\'s.'],
+          ['Whose is this?', 'ده بتاع مين؟', 'It\'s hers.']
+        ],
+        note: 'مع الجمع بنستخدم are في السؤال، مش is'
+      },
+      ar: [
+        { t: '«الشنطة دي بتاعة مين؟»', en: 'Whose bag is this?', note: 'whose بتيجي قبل الاسم اللي بنسأل عنه.' },
+        { t: '«دي بتاعة أخويا.»', en: 'It\'s my brother\'s.', note: 'الملكية بتتاخد بـ \'s على الاسم.' }
+      ],
+      en: [
+        { t: 'Whose car is that?', ar: 'العربية دي بتاعة مين؟' },
+        { t: 'Whose phone is on the table?', ar: 'تليفون مين اللي على الترابيزة؟' }
+      ],
+      sum: [
+        'whose = بتاع مين، وقبل الاسم: Whose bag is this?',
+        'ممكن تيجي لوحدها: Whose is this?',
+        'الجواب بـ mine / hers / theirs، أو بـ \'s.',
+        'مع الجمع: Whose keys are these?'
+      ]
+    }
+    ,
+    12: {
+      rule: 'Simple Present Tense',
+      ar: 'زمن المضارع البسيط واستخداماته',
+      formula: 'I / you / we / they + verb   |   he / she / it + verb-s',
+      hook: 'المضارع البسيط للعادات والحقايق، مش للحاجة اللي بتحصل دلوقتي.',
+      explain: [
+        'بنستخدمه للعادات والحقايق الثابتة: I drink coffee every morning. / The sun rises in the east.',
+        'الفعل بياخد <b>s</b> مع he / she / it بس: He works. / She likes tea. ومع باقي الضمائر بيفضل زي ما هو.',
+        'النفي: don\'t مع I/you/we/they، و doesn\'t مع he/she/it، والفعل بعدهم يفضل في المصدر: He doesn\'t work.',
+        'والسؤال: Do you...? / Does she...? والجواب: Yes, I do. / No, she doesn\'t.'
+      ],
+      table: {
+        title: 'المضارع البسيط كله في جدول',
+        head: ['الضمير', 'الإثبات', 'النفي', 'السؤال'],
+        rows: [
+          ['I / you / we / they', 'work', 'don\'t work', 'Do you work?'],
+          ['he / she / it', 'works', 'doesn\'t work', 'Does he work?']
+        ],
+        note: 'من الكلمات اللي بتدل عليه',
+        noteEn: 'every day · usually · always · sometimes · never'
+      },
+      ar: [
+        { t: '«بشرب قهوة كل صباح.»', en: 'I drink coffee every morning.', note: 'عادة متكررة، فبنستخدم المضارع البسيط.' },
+        { t: '«هو مش بيشتغل يوم الجمعة.»', en: 'He doesn\'t work on Friday.', note: 'بعد doesn\'t الفعل بيرجع مصدر من غير s' }
+      ],
+      en: [
+        { t: 'She studies English every day.', ar: 'هي بتدرس إنجليزي كل يوم.' },
+        { t: 'Do they live in Cairo?', ar: 'هم ساكنين في القاهرة؟' }
+      ],
+      sum: [
+        'للعادات والحقايق.',
+        's مع he/she/it في الإثبات.',
+        'don\'t / doesn\'t في النفي، والفعل بعدها مصدر.',
+        'Do / Does في السؤال.'
+      ]
+    },
+    13: {
+      rule: 'Present Continuous Tense',
+      ar: 'زمن المضارع المستمر الآن',
+      formula: 'am / is / are + verb-ing',
+      hook: 'المضارع المستمر للحاجة اللي بتحصل دلوقتي، أو في الفترة دي من حياتك.',
+      explain: [
+        'الشكل: am / is / are + الفعل + <b>ing</b>: I am studying. / They are playing.',
+        'بنستخدمه للحاجة اللي بتحصل في لحظة الكلام: Look! It is raining.',
+        'النفي بنحط not بعد be: She isn\'t working. والسؤال بتقديم be: Are you listening?',
+        'وبييجي مع كلمات بتدل على دلوقتي زي now و at the moment'
+      ],
+      table: {
+        title: 'المضارع المستمر',
+        head: ['الضمير', 'الإثبات', 'النفي', 'السؤال'],
+        rows: [
+          ['I', 'I am working', 'I\'m not working', 'Am I working?'],
+          ['he / she / it', 'He is working', 'He isn\'t working', 'Is he working?'],
+          ['you / we / they', 'They are working', 'They aren\'t working', 'Are they working?']
+        ],
+        note: 'في الإملاء بنضاعف الحرف في الأفعال القصيرة، وبنشيل الـ e من الأفعال اللي بتخلص بـ e',
+        noteEn: 'run → running · write → writing'
+      },
+      ar: [
+        { t: '«أنا بذاكر دلوقتي.»', en: 'I am studying now.', note: 'الحاجة بتحصل في لحظة الكلام، فمستمر.' },
+        { t: '«هي مش بتشتغل النهارده.»', en: 'She isn\'t working today.', note: 'النفي بـ isn\'t + الفعل + ing' }
+      ],
+      en: [
+        { t: 'Look! The bus is coming.', ar: 'بص! الأتوبيس جاي.' },
+        { t: 'They are watching a film now.', ar: 'هم بيتفرجوا على فيلم دلوقتي.' }
+      ],
+      sum: [
+        'am / is / are + ing.',
+        'للحاجة اللي بتحصل دلوقتي أو في الفترة دي.',
+        'النفي بـ not بعد be، والسؤال بتقديم be.',
+        'now · at the moment · Look! · Listen!'
+      ]
+    },
+    14: {
+      rule: 'Be vs Do',
+      ar: 'الفرق بين الأفعال المساعدة',
+      formula: 'be = identity / state   |   do / does = helper for questions and negatives',
+      hook: 'be بيقول «إيه» أو «إزاي»، و do بيساعد الأفعال العادية في السؤال والنفي.',
+      explain: [
+        '<b>be</b> (am/is/are) فعل كامل لوحده، بيربط الاسم بصفة أو تعريف: She is a teacher. / I am tired. ومش محتاج مساعد في السؤال ولا النفي: Is she a teacher? / She isn\'t tired.',
+        '<b>do</b> (do/does) هنا مش فعل أساسي، هو <b>فعل مساعد</b> بيدخل مع الأفعال العادية في النفي والسؤال: Do you like tea? / He doesn\'t work here.',
+        'فالقاعدة: لو الجملة فيها be، اسأل وانفي بـ be نفسه. ولو فيها فعل عادي، اسأل وانفي بـ do أو does.'
+      ],
+      table: {
+        title: 'مين المساعد في كل جملة',
+        head: ['الجملة', 'السؤال', 'النفي'],
+        rows: [
+          ['She is a doctor.', 'Is she a doctor?', 'She isn\'t a doctor.'],
+          ['She works here.', 'Does she work here?', 'She doesn\'t work here.']
+        ],
+        note: 'do بييجي فعل أساسي كمان بمعنى «بيعمل»، لكن كمساعد مبياخدش s في السؤال والنفي؛ الـ s بتروح لـ does'
+      },
+      ar: [
+        { t: '«انت بتحب الشاي؟»', en: 'Do you like tea?', note: 'فعل عادي، فالسؤال بـ do والفعل يفضل مصدر.' },
+        { t: '«هو مش جاهز.»', en: 'He isn\'t ready.', note: 'الجملة فيها be، فالنفي بـ isn\'t من غير do' }
+      ],
+      en: [
+        { t: 'Is he your brother?', ar: 'هو أخوك؟' },
+        { t: 'Does she speak French?', ar: 'هي بتتكلم فرنساوي؟' }
+      ],
+      sum: [
+        'be = am / is / are، وبيقف لوحده.',
+        'do / does مساعد للأفعال العادية في النفي والسؤال.',
+        'مع be مفيش do: Is she...? مش Does she be...?',
+        'بعد does الفعل بيرجع مصدر من غير s.'
+      ]
+    },
+    15: {
+      rule: 'Simple Past Tense',
+      ar: 'زمن الماضي البسيط والأفعال',
+      formula: 'regular: verb + ed   |   irregular: go → went   |   didn\'t + base',
+      hook: 'الماضي البسيط لحاجة خلصت في وقت معروف، والفعل ليه شكل تاني في الماضي.',
+      explain: [
+        'الأفعال المنتظمة بنزود <b>ed</b> في آخرها: work ← worked، و play ← played.',
+        'الأفعال الشاذة ليها شكل تاني بيتحفظ: go ← went، و see ← saw، و eat ← ate، و buy ← bought.',
+        'النفي بـ <b>didn\'t</b> والفعل يرجع مصدر: I didn\'t go. والسؤال بـ Did: Did you see him?'
+      ],
+      table: {
+        title: 'الماضي البسيط',
+        head: ['النوع', 'الشكل', 'أمثلة'],
+        rows: [
+          ['منتظم', '+ ed', 'work → worked · play → played'],
+          ['شاذ', 'بيتحفظ', 'go → went · see → saw · eat → ate'],
+          ['نفي', 'didn\'t + مصدر', 'I didn\'t work.'],
+          ['سؤال', 'Did + فاعل + مصدر', 'Did you work?']
+        ],
+        note: 'وبييجي مع كلمات بتدل على وقت انتهى',
+        noteEn: 'yesterday · ago · last week · in 2020'
+      },
+      ar: [
+        { t: '«امبارح شفت صاحبي.»', en: 'I saw my friend yesterday.', note: 'see شاذة، وماضيها saw' },
+        { t: '«هو مجاش امبارح.»', en: 'He didn\'t come yesterday.', note: 'بعد didn\'t الفعل بيرجع مصدر: come مش came' }
+      ],
+      en: [
+        { t: 'We played football last Friday.', ar: 'لعبنا كورة الجمعة اللي فاتت.' },
+        { t: 'Did she call you?', ar: 'هي كلمتك؟' }
+      ],
+      sum: [
+        'المنتظم + ed، والشاذ بيتحفظ.',
+        'النفي: didn\'t + الفعل في المصدر.',
+        'السؤال: Did + فاعل + مصدر.',
+        'yesterday · ago · last ...'
+      ]
+    },
+    16: {
+      rule: 'Continuous Past Tense',
+      ar: 'زمن الماضي المستمر وحدوثه',
+      formula: 'was / were + verb-ing',
+      hook: 'الماضي المستمر بيوصف حاجة كانت شغالة في وقت معين في الماضي، وغالبًا حدث تاني قطّعها.',
+      explain: [
+        'الشكل: was / were + الفعل + <b>ing</b>: I was studying. / They were playing.',
+        '<b>was</b> مع I / he / she / it، و <b>were</b> مع you / we / they.',
+        'بنستخدمه لحاجة كانت مستمرة، والحدث التاني قطّعها: I was walking when it started to rain.',
+        'النفي: wasn\'t / weren\'t + ing. والسؤال: Were you sleeping?'
+      ],
+      table: {
+        title: 'الماضي المستمر',
+        head: ['الضمير', 'الإثبات', 'النفي'],
+        rows: [
+          ['I / he / she / it', 'was working', 'wasn\'t working'],
+          ['you / we / they', 'were working', 'weren\'t working']
+        ],
+        note: 'الفرق: الماضي البسيط حدث خلص، والماضي المستمر حاجة كانت شغالة في الوقت ده.'
+      },
+      ar: [
+        { t: '«كنت بذاكر لما التليفون رن.»', en: 'I was studying when the phone rang.', note: 'حاجة كانت شغالة، وحدث قطّعها.' },
+        { t: '«هم ماكانوش بيلعبوا الساعة ٨.»', en: 'They weren\'t playing at 8.', note: 'were + not للنفي مع الجمع.' }
+      ],
+      en: [
+        { t: 'She was cooking when I arrived.', ar: 'هي كانت بتطبخ لما وصلت.' },
+        { t: 'Were you sleeping at midnight?', ar: 'كنت نايم الساعة ١٢؟' }
+      ],
+      sum: [
+        'was / were + ing.',
+        'was مع I/he/she/it، و were مع you/we/they.',
+        'حاجة كانت شغالة، وحدث تاني قطّعها.',
+        'النفي wasn\'t / weren\'t، والسؤال بتقديم was/were.'
+      ]
+    }
+    ,
+    17: {
+      rule: 'Conjunctions: When / While',
+      ar: 'أدوات الربط بين الأزمنة',
+      formula: 'While + past continuous   |   When + past simple',
+      hook: 'while بتحط الحاجة اللي كانت شغالة، و when بتحط الحدث اللي حصل.',
+      explain: [
+        '<b>while</b> معناها «بينما»، وبتيجي مع الماضي المستمر: While I was studying, the light went out.',
+        '<b>when</b> معناها «لما»، وبتيجي مع الماضي البسيط: I was studying when the light went out.',
+        'وممكن when تيجي مع الماضي المستمر كمان لما نتكلم عن فترة كاملة: When I was young, I lived in Cairo.'
+      ],
+      table: {
+        title: 'مين مع مين',
+        head: ['الأداة', 'بتيجي مع', 'مثال'],
+        rows: [
+          ['while', 'الماضي المستمر', 'While I was walking, I saw him.'],
+          ['when', 'الماضي البسيط', 'I was walking when I saw him.']
+        ],
+        note: 'الاتنين بيوصلوا نفس الفكرة: حاجة شغالة، وحدث حصل في نصها. الفرق في ترتيب الجملة والتشديد.'
+      },
+      ar: [
+        { t: '«بينما كنت بتكلم، التليفون قفل.»', en: 'While I was talking, the phone cut off.', note: 'while + الماضي المستمر.' },
+        { t: '«كنت لابس الجاكيت لما شفتك.»', en: 'I was wearing the jacket when I saw you.', note: 'when + الماضي البسيط.' }
+      ],
+      en: [
+        { t: 'While she was cooking, he was reading.', ar: 'بينما هي كانت بتطبخ، هو كان بيقرا.' },
+        { t: 'When he arrived, we were having dinner.', ar: 'لما وصل، كنا بنتعشى.' }
+      ],
+      sum: [
+        'while + الماضي المستمر.',
+        'when + الماضي البسيط.',
+        'الحاجة اللي كانت شغالة تاخد المستمر، والحدث اللي حصل ياخد البسيط.',
+        'when ممكن تيجي مع المستمر في وصف فترة: When I was young...'
+      ]
+    },
+    18: {
+      rule: 'Simple Future Tense',
+      ar: 'زمن المستقبل البسيط والتنبؤ',
+      formula: 'will + base verb   |   won\'t + base verb   |   Will ...?',
+      hook: 'المستقبل البسيط بـ will، وبنستخدمه للتنبؤ وللقرار اللي بناخده في اللحظة.',
+      explain: [
+        'الشكل: <b>will + الفعل في المصدر</b> مع كل الضمائر من غير أي تغيير: I will go. / She will come.',
+        'بنستخدمه للتنبؤ باللي هيحصل: It will rain tomorrow. وللقرار السريع: I\'ll help you.',
+        'النفي: <b>won\'t</b> + الفعل: He won\'t come. والسؤال: Will you...? والجواب: Yes, I will. / No, I won\'t.'
+      ],
+      table: {
+        title: 'المستقبل البسيط',
+        head: ['الجملة', 'الشكل', 'مثال'],
+        rows: [
+          ['إثبات', 'will + مصدر', 'They will travel.'],
+          ['نفي', 'won\'t + مصدر', 'They won\'t travel.'],
+          ['سؤال', 'Will + فاعل + مصدر', 'Will they travel?']
+        ],
+        note: 'وبييجي مع كلمات بتدل على المستقبل',
+        noteEn: 'tomorrow · next week · soon · in the future'
+      },
+      ar: [
+        { t: '«هساعدك.»', en: 'I will help you.', note: 'قرار بناخده دلوقتي، و will + الفعل في المصدر.' },
+        { t: '«هو مش هيجي بكرة.»', en: 'He won\'t come tomorrow.', note: 'النفي بـ won\'t + المصدر.' }
+      ],
+      en: [
+        { t: 'It will rain tomorrow.', ar: 'هتمطر بكرة.' },
+        { t: 'Will you be at home tonight?', ar: 'هتكون في البيت النهارده بالليل؟' }
+      ],
+      sum: [
+        'will + الفعل في المصدر مع كل الضمائر.',
+        'للتنبؤ وللقرار اللحظي.',
+        'النفي won\'t + مصدر.',
+        'السؤال: Will + فاعل + مصدر؟'
+      ]
+    },
+    19: {
+      rule: 'Comparative Adjectives',
+      ar: 'مقارنة الصفات بين اثنين',
+      formula: 'short: adjective + er + than   |   long: more + adjective + than',
+      hook: 'المقارنة بين اتنين: واحد فيهم فيه الصفة أكتر من التاني.',
+      explain: [
+        'الصفة القصيرة بتاخد <b>er</b> وبعدها <b>than</b>: Ali is taller than Omar.',
+        'الصفة الطويلة بتاخد <b>more</b> قبلها: This book is more interesting than that one.',
+        'وفيه شواذ بتتحفظ: good ← better، و bad ← worse، و far ← further.',
+        'وفي الإملاء: big ← bigger (بنضاعف الحرف)، و easy ← easier (الـ y تتحول i).'
+      ],
+      table: {
+        title: 'المقارنة بين اتنين',
+        head: ['الصفة', 'المقارنة', 'مثال'],
+        rows: [
+          ['tall (قصيرة)', 'taller than', 'He is taller than me.'],
+          ['interesting (طويلة)', 'more interesting than', 'It is more interesting than the first one.'],
+          ['good', 'better than', 'This one is better than that.'],
+          ['bad', 'worse than', 'The weather is worse than yesterday.']
+        ],
+        note: 'المقارنة بين اتنين بس. لو أكتر من اتنين، دي صيغة التفضيل (الدرس اللي جاي).'
+      },
+      ar: [
+        { t: '«أحمد أطول من عمر.»', en: 'Ahmed is taller than Omar.', note: 'صفة قصيرة: er + than' },
+        { t: '«الكتاب ده أمتع من اللي قبله.»', en: 'This book is more interesting than the previous one.', note: 'صفة طويلة: more قبلها.' }
+      ],
+      en: [
+        { t: 'This phone is cheaper than mine.', ar: 'التليفون ده أرخص من تليفوني.' },
+        { t: 'English is easier than Chinese.', ar: 'الإنجليزي أسهل من الصيني.' }
+      ],
+      sum: [
+        'المقارنة بين اتنين بس.',
+        'قصيرة: er + than · طويلة: more + than.',
+        'شواذ: better · worse · further.',
+        'إملاء: bigger · easier.'
+      ]
+    },
+    20: {
+      rule: 'Superlative Adjectives',
+      ar: 'صيغ التفضيل العليا للمجموعة',
+      formula: 'short: the + adjective + est   |   long: the most + adjective',
+      hook: 'التفضيل العالي: واحد فيهم فيه الصفة أكتر من كل الباقيين.',
+      explain: [
+        'الصفة القصيرة بتاخد <b>the + est</b>: He is the tallest in the class.',
+        'الصفة الطويلة بتاخد <b>the most</b> قبلها: This is the most interesting book.',
+        'وشواذ: good ← the best، و bad ← the worst، و far ← the furthest.',
+        'وبنستخدم in مع المكان أو المجموعة: the best student in the school.'
+      ],
+      table: {
+        title: 'التفضيل بين مجموعة',
+        head: ['الصفة', 'التفضيل', 'مثال'],
+        rows: [
+          ['tall', 'the tallest', 'He is the tallest in the class.'],
+          ['interesting', 'the most interesting', 'It is the most interesting book.'],
+          ['good', 'the best', 'She is the best student.'],
+          ['bad', 'the worst', 'It is the worst day.']
+        ],
+        note: 'الفرق: المقارنة بين اتنين (taller than)، والتفضيل بين مجموعة (the tallest).'
+      },
+      ar: [
+        { t: '«هو أطول واحد في الفصل.»', en: 'He is the tallest in the class.', note: 'the + est مع مجموعة كاملة.' },
+        { t: '«ده أحسن يوم في حياتي.»', en: 'It is the best day of my life.', note: 'good ← the best' }
+      ],
+      en: [
+        { t: 'This is the most expensive phone in the shop.', ar: 'ده أغلى تليفون في المحل.' },
+        { t: 'She is the best player in the team.', ar: 'هي أحسن لاعبة في الفريق.' }
+      ],
+      sum: [
+        'التفضيل بين مجموعة، مش بين اتنين.',
+        'قصيرة: the + est · طويلة: the most + صفة.',
+        'شواذ: the best · the worst · the furthest.',
+        'بنستخدم in مع المكان أو المجموعة.'
+      ]
+    }
+  };
+
+  /* ---------- أدوات ---------- */
+  function gxEsc(v){
+    return String(v == null ? '' : v).replace(/[&<>"]/g, function(c){
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function gxCatIsGrammar(cat){
+    if(!cat) return false;
+    return /القواعد|grammar/i.test(String(cat.name || ''));
+  }
+  function gxCurCat(){
+    try{
+      var arr = (typeof categories !== 'undefined' && categories) ? categories : [];
+      for(var i = 0; i < arr.length; i++){ if(String(arr[i].id) === String(currentCategoryId)) return arr[i]; }
+    }catch(e){}
+    return null;
+  }
+  function gxIsGrammar(){ return gxCatIsGrammar(gxCurCat()); }
+  /* درس القواعد مش درس كلمات: بنستثنيه من مولّد اختبار الكلمات */
+  function gxLessonIsGrammar(l){
+    if(!l) return false;
+    try{
+      var cats = (typeof categories !== 'undefined' && categories) ? categories : [];
+      for(var i = 0; i < cats.length; i++){ if(String(cats[i].id) === String(l.category_id)) return gxCatIsGrammar(cats[i]); }
+    }catch(e){}
+    return false;
+  }
+  function gxNumOf(r){
+    var m = /lesson\s*(\d+)/i.exec(String(r && r.word_en || ''));
+    if(m) return parseInt(m[1], 10);
+    return (parseInt(r && r.order_index, 10) || 0) + 1;
+  }
+
+  /* ---------- قراءة صفوف القواعد من داتا المستر ---------- */
+  function gxLoadRows(cb){
+    if(cb) GX.cbs.push(cb);
+    if(GX.loading) return;
+    var ids = [];
+    try{ ids = (lessons || []).map(function(l){ return l.id; }); }catch(e){}
+    if(!ids.length) return;
+    var key = ids.join(',');
+    if(GX.cacheKey === key && GX.rows.length){ var q = GX.cbs; GX.cbs = []; q.forEach(function(f){ try{ f(); }catch(e){} }); return; }
+    GX.loading = true;
+    _supabase.from('course').select('*').in('lesson_id', ids).order('order_index', { ascending: true })
+      .then(function(res){
+        if(!res.error && res.data){ GX.rows = res.data; GX.cacheKey = key; }
+        GX.loading = false;
+        var list = GX.cbs; GX.cbs = [];
+        list.forEach(function(f){ try{ f(); }catch(e){} });
+      }, function(){ GX.loading = false; });
+  }
+
+  function gxItems(){
+    var src = null;
+    if(GX.rows && GX.rows.length) src = GX.rows;
+    else if(typeof DC !== 'undefined' && DC.ready){
+      src = [];
+      try{ (lessons || []).forEach(function(l){ (DC.wordsFor(l.id) || []).forEach(function(r){ src.push(r); }); }); }catch(e){}
+    } else if(currentWordsList && currentWordsList.length && lessons && lessons.length === 1) {
+      src = currentWordsList.slice();
+    }
+    if(!src || !src.length) return [];
+    var rank = {};
+    try{ (lessons || []).forEach(function(l, i){ rank[String(l.id)] = i; }); }catch(e){}
+    var out = [];
+    src.forEach(function(r){
+      if(!r || !r.word_en) return;
+      out.push({
+        n: gxNumOf(r),
+        rule: r.example_en || r.word_en,
+        ar: r.example_ar || '',
+        rank: rank[String(r.lesson_id)] != null ? rank[String(r.lesson_id)] : 0,
+        ord: parseInt(r.order_index, 10) || 0
+      });
+    });
+    out.sort(function(a, b){ return (a.rank - b.rank) || (a.ord - b.ord); });
+    var seen = {};
+    out = out.filter(function(it){ if(seen[it.n]) return false; seen[it.n] = 1; return true; });
+    return out;
+  }
+
+  function gxSelItem(){
+    var items = gxItems();
+    if(!items.length) return null;
+    for(var i = 0; i < items.length; i++){ if(items[i].n === GX.sel) return items[i]; }
+    GX.sel = items[0].n;
+    return items[0];
+  }
+
+  /* ---------- التبويبات فوق ---------- */
+  function gxNav(){
+    if(!gxIsGrammar()) return false;
+    var nav = document.getElementById('lessonsNav');
+    if(!nav) return false;
+    var items = gxItems();
+    if(!items.length){
+      nav.innerHTML = '';
+      gxLoadRows(function(){ try{ renderLessonsNav(); renderWordsGrid(); }catch(e){} });
+      return true;
+    }
+    if(GX.sel == null){ GX.sel = items[0].n; }
+    nav.style.display = '';
+    nav.innerHTML = items.map(function(it){
+      return '<div class="unit-tab lesson-tab gx-tab' + (it.n === GX.sel ? ' active' : '') + '" data-gxn="' + it.n + '">'
+        + '<span class="gx-tab-n">' + it.n + '</span>' + gxEsc(it.rule) + '</div>';
+    }).join('');
+    Array.prototype.forEach.call(nav.querySelectorAll('.gx-tab'), function(el){
+      el.onclick = function(){
+        GX.sel = parseInt(el.getAttribute('data-gxn'), 10);
+        Array.prototype.forEach.call(nav.querySelectorAll('.gx-tab'), function(x){ x.classList.remove('active'); });
+        el.classList.add('active');
+        try{ pauseSpeaking(); }catch(e){}
+        gxRender();
+        try{
+          var wc = document.getElementById('wordsContainer');
+          if(wc) wc.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        }catch(e){}
+      };
+    });
+    return true;
+  }
+
+  /* ---------- عرض الدرس ---------- */
+  function gxTableHTML(tb){
+    if(!tb) return '';
+    var head = '<tr>' + tb.head.map(function(h){ return '<th>' + h + '</th>'; }).join('') + '</tr>';
+    var body = tb.rows.map(function(row){
+      return '<tr>' + row.map(function(cell, i){
+        var txt = String(cell).replace(/&[a-z]+;/g, '');
+        var hasAr = /[\u0600-\u06FF]/.test(txt);
+        var hasLat = /[A-Za-z]/.test(txt);
+        var formula = hasLat && /[+\u2192\u2190()]/.test(txt);
+        var cls = '', dir = '';
+        if(!hasAr){
+          dir = ' dir="ltr"';
+          cls = (txt.indexOf('·') >= 0) ? ' class="gx-c-en"' : ' class="gx-c-lat"';
+        } else if(formula){
+          dir = ' dir="ltr"';
+          cls = ' class="gx-c-fx"';
+        }
+        return '<td' + cls + dir + '>' + cell + '</td>';
+      }).join('') + '</tr>';
+    }).join('');
+    return '<div class="gx-sec">'
+      + '<div class="gx-sec-h"><i class="gx-ic-a fa-solid fa-table-list"></i>' + gxEsc(tb.title || 'القاعدة في جدول') + '</div>'
+      + '<div class="gx-tbl-wrap"><table class="gx-tbl"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>'
+      + (tb.note ? '<div class="gx-note">' + tb.note + (tb.noteEn ? '<div class="gx-note-en" dir="ltr">' + gxEsc(tb.noteEn) + '</div>' : '') + '</div>' : '')
+      + '</div>';
+  }
+
+  function gxLessonHTML(it){
+    var c = GX_LESSONS[it.n] || null;
+    var items = gxItems();
+    var total = items.length;
+    var idx = 0;
+    for(var i = 0; i < items.length; i++){ if(items[i].n === it.n){ idx = i; break; } }
+
+    var html = '<div class="gx-wrap">';
+    html += '<div class="gx-hero">'
+      + '<div class="gx-chip"><i class="fa-solid fa-book-open"></i> قواعد · الدرس ' + it.n + ' من ' + total + '</div>'
+      + '<div class="gx-rule" dir="ltr">' + gxEsc(it.rule) + '</div>'
+      + (it.ar ? '<div class="gx-rule-ar">' + gxEsc(it.ar) + '</div>' : '')
+      + (c && c.hook ? '<div class="gx-hook">' + c.hook + '</div>' : '')
+      + (c && c.formula ? '<div class="gx-formula" dir="ltr">' + gxEsc(c.formula) + '</div>' : '')
+      + '</div>';
+
+    if(!c){
+      html += '<div class="gx-soon"><div class="gx-soon-t">الدرس ده لسه بيتكتب 📝</div>'
+        + '<div class="gx-soon-s">قاعدة الدرس زي ما المستر كاتبها: <span class="gx-e">' + gxEsc(it.rule) + '</span>'
+        + (it.ar ? ' — ' + gxEsc(it.ar) : '') + '</div></div></div>';
+      return html;
+    }
+
+    if(c.explain && c.explain.length){
+      html += '<div class="gx-sec"><div class="gx-sec-h"><i class="fa-solid fa-lightbulb"></i> الفكرة ببساطة</div>'
+        + c.explain.map(function(p){ return '<div class="gx-p">' + p + '</div>'; }).join('')
+        + '</div>';
+    }
+
+    html += gxTableHTML(c.table);
+
+    if(c.ar && c.ar.length){
+      html += '<div class="gx-sec"><div class="gx-sec-h"><i class="gx-ic-p fa-solid fa-comment-dots"></i> أمثلة عربي</div>'
+        + c.ar.map(function(ex, i){
+            return '<div class="gx-ex"><div class="gx-ex-n">' + (i + 1) + '</div><div class="gx-ex-b">'
+              + '<div class="gx-ex-t">' + ex.t + '</div>'
+              + (ex.en ? '<div class="gx-ex-en" dir="ltr">' + gxEsc(ex.en) + '</div>' : '')
+              + (ex.note ? '<div class="gx-ex-note">' + ex.note + '</div>' : '')
+              + '</div></div>';
+          }).join('')
+        + '</div>';
+    }
+
+    if(c.en && c.en.length){
+      html += '<div class="gx-sec"><div class="gx-sec-h"><i class="gx-ic-t fa-solid fa-comment"></i> أمثلة إنجليزي</div>'
+        + c.en.map(function(ex, i){
+            return '<div class="gx-ex en"><div class="gx-ex-n">' + (i + 1) + '</div><div class="gx-ex-b">'
+              + '<div class="gx-ex-line"><div class="gx-ex-t">' + gxEsc(ex.t) + '</div>'
+              + '<button type="button" class="gx-say" data-say="' + gxEsc(ex.t) + '" title="اسمعها">🔊</button></div>'
+              + (ex.ar ? '<div class="gx-ex-ar">' + gxEsc(ex.ar) + '</div>' : '')
+              + '</div></div>';
+          }).join('')
+        + '</div>';
+    }
+
+    if(c.sum && c.sum.length){
+      html += '<div class="gx-sec gx-sum"><div class="gx-sec-h"><i class="gx-ic-t fa-solid fa-circle-check"></i> الخلاصة</div>'
+        + '<ul>' + c.sum.map(function(s){ return '<li><span>' + s + '</span></li>'; }).join('') + '</ul></div>';
+    }
+
+    html += '<div class="gx-nav2">'
+      + '<button type="button" class="gx-prev" data-gxgo="' + (idx - 1) + '"' + (idx <= 0 ? ' disabled' : '') + '>→ الدرس اللي قبله</button>'
+      + '<button type="button" class="gx-next" data-gxgo="' + (idx + 1) + '"' + (idx >= total - 1 ? ' disabled' : '') + '>الدرس اللي بعده ←</button>'
+      + '</div>';
+
+    html += '</div>';
+    return html;
+  }
+
+  function gxRender(){
+    var wc = document.getElementById('wordsContainer');
+    if(!wc) return;
+    var items = gxItems();
+    if(!items.length){
+      wc.innerHTML = '<div class="gx-wrap"><div class="spinner"></div><div class="status-message">جاري تحميل دروس القواعد... ⏳</div></div>';
+      return;
+    }
+    var it = gxSelItem();
+    if(!it) return;
+    wc.innerHTML = gxLessonHTML(it);
+
+    Array.prototype.forEach.call(wc.querySelectorAll('[data-gxgo]'), function(b){
+      b.onclick = function(){
+        var target = parseInt(b.getAttribute('data-gxgo'), 10);
+        if(!(target >= 0) || target >= items.length) return;
+        GX.sel = items[target].n;
+        try{ renderLessonsNav(); }catch(e){}
+        gxRender();
+        try{ wc.scrollIntoView({ block: 'start', behavior: 'smooth' }); }catch(e){}
+      };
+    });
+    Array.prototype.forEach.call(wc.querySelectorAll('[data-say]'), function(b){
+      b.onclick = function(){
+        var txt = b.getAttribute('data-say');
+        try{ speakWord(null, txt, null, 'sentence'); }catch(e){}
+      };
+    });
+  }
+
+  function gxLessonView(){
+    if(!gxIsGrammar()) return false;
+    var items = gxItems();
+    if(!items.length){
+      gxLoadRows(function(){ try{ renderLessonsNav(); gxRender(); }catch(e){} });
+      gxRender();
+      return true;
+    }
+    gxRender();
+    return true;
+  }
+
+  window.gxIsGrammarLesson = gxLessonIsGrammar;
+  window.gxNav = gxNav;
+  window.gxLesson = gxLessonView;
+  window.gxRender = gxRender;
+  window.GX_LESSONS = GX_LESSONS;
+  window.gxState = GX;
+})();
+
+</script>
 </body>
 </html>
 
