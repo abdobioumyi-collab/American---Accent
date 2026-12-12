@@ -1379,13 +1379,13 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
   <div class="cefr-card">
     <div class="cefr-top">
       <div class="cefr-title"><i class="fa-solid fa-chart-simple"></i> مستواك في الكورس</div>
-      <div class="cefr-badge" id="cefrBadge">A1</div>
+      <div class="cefr-badge" id="cefrBadge">A0</div>
     </div>
     <div class="cefr-track">
       <div class="cefr-fill" id="cefrFill"></div>
-      <div class="cefr-knob" id="cefrKnob">A1</div>
+      <div class="cefr-knob" id="cefrKnob">A0</div>
     </div>
-    <div class="cefr-stops"><span>A1</span><span>A2</span><span>B1</span><span>B2</span><span>C1</span></div>
+    <div class="cefr-stops"><span>A0</span><span>A1</span><span>A2</span><span>B1</span><span>B2</span><span>C1</span></div>
     <div class="cefr-sub" id="cefrSub">بتتحرك مع كل درس بتخلّصه وكل امتحان بتعمله</div>
   </div>
 </section>
@@ -19017,39 +19017,42 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
     }catch(e){}
   }, 2500);
 })();
-
+</script>
 <script id="cefr-progress-js">
-/* ===== شريط تقدّم من A1 لـ C1 في حساب الطالب =====
-   مستقل تمامًا عن اختيار المستوى (1/2/3). بيتحرك بعدد الدروس اللي الطالب خلّصها
-   + امتحانات المستويات اللي عملها، ومكانه فوق لوحة الشرف. */
+/* ===== شريط تقدّم من A0 لـ C1 في حساب الطالب =====
+   مستقل تمامًا عن اختيار المستوى (1/2/3).
+   كورس تأسيس كلمات وترجمة = A0 كله، وبعده باقي الكورسات والامتحانات.
+   مكانه فوق لوحة الشرف. */
 (function(){
-  var BANDS = ['A1', 'A2', 'B1', 'B2', 'C1'];
+  var BANDS = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1'];
+  var A0_SHARE = 1 / 6;          /* كورس التأسيس = أول درجة في السلم */
   var CACHE = { at: 0, state: null, forCode: null };
 
   function ar(n){ try{ return (typeof arNum === 'function') ? arNum(n) : String(n); }catch(e){ return String(n); } }
   function passNeed(){ try{ return (window.appSettings && appSettings.exam_pass_percent) || 60; }catch(e){ return 60; } }
+  function isPrep(cat){ return !!cat && /تأسيس/.test(cat.name || ''); }
 
   async function compute(){
     if(!studentCode) return null;
     var need = passNeed();
-    var lessons = [], prog = [], res = [];
-    try{
-      var rl = await _supabase.from('lessons').select('id,is_active').limit(3000);
-      lessons = (rl && rl.data) || [];
-    }catch(e){ console.error('cefr: lessons', e); }
-    try{
-      var rp = await _supabase.from('lesson_progress').select('lesson_id,passed,quiz_passed,skipped').eq('student_code', studentCode);
-      prog = (rp && rp.data) || [];
-    }catch(e){ console.error('cefr: progress', e); }
-    try{
-      var rr = await _supabase.from('exam_results').select('level,percentage,disqualified').eq('student_code', studentCode);
-      res = (rr && rr.data) || [];
-    }catch(e){ console.error('cefr: results', e); }
+    var lessons = [], cats = [], prog = [], res = [];
+    try{ var a = await _supabase.from('lessons').select('id,category_id,is_active').limit(3000); lessons = (a && a.data) || []; }catch(e){ console.error('cefr: lessons', e); }
+    try{ var b = await _supabase.from('course_categories').select('id,name,level').limit(300); cats = (b && b.data) || []; }catch(e){ console.error('cefr: cats', e); }
+    try{ var c = await _supabase.from('lesson_progress').select('lesson_id,passed,quiz_passed').eq('student_code', studentCode); prog = (c && c.data) || []; }catch(e){ console.error('cefr: progress', e); }
+    try{ var d = await _supabase.from('exam_results').select('level,percentage,disqualified').eq('student_code', studentCode); res = (d && d.data) || []; }catch(e){ console.error('cefr: results', e); }
 
     var active = lessons.filter(function(l){ return l.is_active !== false; });
+    var prepIds = {};
+    cats.forEach(function(x){ if(isPrep(x)) prepIds[x.id] = true; });
     var cleared = {};
     prog.forEach(function(p){ if(p && (p.passed || p.quiz_passed)) cleared[p.lesson_id] = true; });
-    var clearedCount = active.filter(function(l){ return cleared[l.id]; }).length;
+
+    var prepTotal = 0, prepCleared = 0, restTotal = 0, restCleared = 0;
+    active.forEach(function(l){
+      var isPrepLesson = !!prepIds[l.category_id];
+      if(isPrepLesson){ prepTotal++; if(cleared[l.id]) prepCleared++; }
+      else { restTotal++; if(cleared[l.id]) restCleared++; }
+    });
 
     var attempted = {}, passed = {};
     res.forEach(function(x){
@@ -19064,9 +19067,12 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
     });
     examScore = examScore / 3;
 
-    var lessonScore = active.length ? Math.min(1, clearedCount / active.length) : 0;
-    var overall = Math.max(0, Math.min(1, 0.7 * lessonScore + 0.3 * examScore));
-    return { cleared: clearedCount, total: active.length, passedCount: passedCount, attemptedOnly: attemptedOnly, overall: overall };
+    var prepFrac = prepTotal ? Math.min(1, prepCleared / prepTotal) : 0;
+    var restFrac = restTotal ? Math.min(1, restCleared / restTotal) : 0;
+    var rest = 0.7 * restFrac + 0.3 * examScore;
+    var overall = Math.max(0, Math.min(1, A0_SHARE * prepFrac + (1 - A0_SHARE) * rest));
+    return { cleared: prepCleared + restCleared, total: active.length, prepCleared: prepCleared, prepTotal: prepTotal,
+             passedCount: passedCount, attemptedOnly: attemptedOnly, overall: overall };
   }
 
   function paint(st){
@@ -19074,7 +19080,7 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
     if(!st){ card.style.display = 'none'; return; }
     card.style.display = '';
     var pct = Math.max(3, Math.round(st.overall * 100));
-    var band = Math.min(4, Math.floor(st.overall * 5));
+    var band = Math.min(BANDS.length - 1, Math.floor(st.overall * BANDS.length));
     var name = BANDS[band];
     var fill = document.getElementById('cefrFill');
     var knob = document.getElementById('cefrKnob');
@@ -19105,13 +19111,11 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
   function boot(){
     var card = document.getElementById('cefrCard');
     if(!card){ setTimeout(boot, 500); return; }
-    /* مكانه فوق لوحة الشرف مباشرة */
     var honor = document.querySelector('section.honor-wrap');
     if(honor && honor.parentNode && card.nextElementSibling !== honor){
       try{ honor.parentNode.insertBefore(card, honor); }catch(e){}
     }
     refresh(true);
-    /* الطالب بيتعرف بعد التحميل بشوية، فبنستنى الكود يبان ونرسم */
     var tries = 0;
     var iv = setInterval(function(){
       tries++;
@@ -19120,6 +19124,7 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
     }, 1000);
   }
   boot();
+
   if(typeof window.qgAfterLogin === 'function'){
     var origAfter = window.qgAfterLogin;
     window.qgAfterLogin = function(){
@@ -19128,8 +19133,6 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
       return out;
     };
   }
-
-  /* بعد أي اختبار درس أو امتحان مستوى، الشريط يتحدّث فورًا */
   ['qgFinish', 'finishExam'].forEach(function(fn){
     var orig = window[fn];
     if(typeof orig !== 'function') return;
@@ -19151,7 +19154,7 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') refresh(true); });
 })();
 </script>
-</script>
+
 
 </body>
 </html>
