@@ -1718,6 +1718,7 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
         <button class="admin-tab-btn" id="tabBtnPending" style="display:none" onclick="switchAdminSubTab('pending')">⏳ قائمة الانتظار <span class="pending-tab-badge" id="pendingTabBadge"></span></button>
         <button class="admin-tab-btn" id="tabBtnStats" onclick="switchAdminSubTab('stats')">📊 الإحصائيات</button>
         <button class="admin-tab-btn" id="tabBtnSettings" onclick="switchAdminSubTab('settings')">⚙️ الإعدادات</button>
+        <button type="button" class="admin-tab-btn" id="tabBtnPrints" onclick="switchAdminSubTab('prints')">🖨️ طباعات الكتب</button>
       </div></div>
     </div>
 
@@ -1950,13 +1951,16 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
       <div class="cat-list" id="statsList" style="max-height:440px;"></div>
     </div>
 
-    <!-- Settings tab -->
-    <div class="admin-panel-section" id="adminSecSettings">
+    <!-- Printable books tab -->
+    <div class="admin-panel-section" id="adminSecPrints">
       <!-- printable books -->
       <label class="control-label">📚 الكتب المطبوعة</label>
       <div class="instructions">كتاب التمهيدي للطباعة — 14 صفحة، ثلاثة كروت في الصفحة. يفتح أو ينزّل نفس ملف الـ PDF المحفوظ على الموقع.</div>
       <a class="btn-save" id="dlAltamhidiDesktop" href="/books/altamhidi-desktop-02e67f79.pdf" download="American-Accent-Altamhidi-desktop-02e67f79.pdf" target="_blank" rel="noopener" style="display:inline-block;text-align:center;text-decoration:none;">⬇️ تحميل كتاب التمهيدي للطباعة (PDF)</a>
+    </div>
 
+    <!-- Settings tab -->
+    <div class="admin-panel-section" id="adminSecSettings">
       <label class="control-label">🖼️ صورة البروفايل / الشعار (تظهر فوق اسمك في الصفحة الرئيسية):</label>
       <div class="logo-upload-row">
         <img id="logoPreview" src="" style="display:none;">
@@ -5680,6 +5684,9 @@ function switchAdminSubTab(target){
     document.getElementById('tabBtnStats').classList.add('active');
     loadStudentsList();
     subscribeAdminStudentsRealtime();
+  } else if(target === 'prints'){
+    document.getElementById('adminSecPrints').classList.add('active');
+    document.getElementById('tabBtnPrints').classList.add('active');
   } else {
     document.getElementById('adminSecSettings').classList.add('active');
     document.getElementById('tabBtnSettings').classList.add('active');
