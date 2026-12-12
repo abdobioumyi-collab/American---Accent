@@ -18931,6 +18931,63 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
     return origStartExam.apply(this, arguments);
   };
 })();
+
+/* ===== تصحيح بوابة المستويات على الجهاز =====
+   المنصة بتحمّل بوابة المستويات قبل ما تعرف الطالب مين (الكود لسه فاضي)،
+   فبتتحفظ «مفيش نجاح» وتفضل كده طول الجلسة، والمستوى اللي بعده يبان مقفول
+   حتى لو الطالب عدّى اللي قبله. هنا بنجهّز الحالة الصح قبل أول رسم. */
+(function(){
+  var KEY = 'bayomyiLevelGate';
+  function savedCode(){ try{ return localStorage.getItem('bayomyiVerifiedCode') || null; }catch(e){ return null; } }
+  function passNeed(){ try{ return (window.appSettings && appSettings.exam_pass_percent) || 60; }catch(e){ return 60; } }
+
+  async function primeGate(){
+    var code = savedCode();
+    if(!code) return false;
+    try{
+      var need = passNeed();
+      var passed = {}, allowed = {1:0, 2:0, 3:0};
+      var r = await _supabase.from('exam_results').select('level,percentage,disqualified').eq('student_code', code);
+      if(r && r.error) throw r.error;
+      (r.data || []).forEach(function(x){
+        var lv = Number(x.level) || 0;
+        if(!lv) return;
+        if(!x.disqualified && (Number(x.percentage) || 0) >= need) passed[lv] = true;
+      });
+      var s = await _supabase.from('students').select('exam_allowed_1,exam_allowed_2,exam_allowed_3').eq('student_code', code).maybeSingle();
+      if(s && s.data){
+        allowed[1] = s.data.exam_allowed_1 || 0;
+        allowed[2] = s.data.exam_allowed_2 || 0;
+        allowed[3] = s.data.exam_allowed_3 || 0;
+      }
+      localStorage.setItem(KEY, JSON.stringify({ code: code, ts: Date.now(), passed: passed, allowed: allowed }));
+      window.__gatePrimed = { code: code, passed: passed, allowed: allowed };
+      return true;
+    }catch(e){ console.error('gate prime failed', e); return false; }
+  }
+
+  var prevOnload = window.onload;
+  window.onload = async function(ev){
+    try{ await primeGate(); }catch(e){}
+    if(typeof prevOnload === 'function') return prevOnload.call(window, ev);
+  };
+
+  /* لو الكارت لسه بيقول مقفول وهو المفروض مفتوح (حالة نادرة: البوابة اتقرت قبل ما نجهزها)،
+     نعيد تحميل الصفحة مرة واحدة بس عشان تبدأ بالحالة الصح. */
+  setTimeout(function(){
+    try{
+      var p = window.__gatePrimed;
+      if(!p) return;
+      if(sessionStorage.getItem('accGateReloadV1')) return;
+      var lvl2Open = !!p.passed[1] || (Number(p.allowed[2]) || 0) > 0;
+      if(!lvl2Open) return;
+      if(typeof window.levelGateLocked !== 'function') return;
+      if(!window.levelGateLocked(2)) return;
+      sessionStorage.setItem('accGateReloadV1', '1');
+      location.reload();
+    }catch(e){}
+  }, 2500);
+})();
 </script>
 
 </body>
