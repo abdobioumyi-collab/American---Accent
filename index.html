@@ -18806,6 +18806,133 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
 })();
 </script>
 
+<script id="exam-pass-gate-js">
+/* ===== النجاح في مستوى يفتح اللي بعده، واللي عدّى مستوى مبيتطلبش منه يعيده =====
+   بيقرا من نفس مكان الحقيقة اللي المنصة بتقرا منه: exam_results (ونسبة النجاح من app_settings)
+   + عدد المحاولات اللي المستر فتحها (students.exam_allowed_1/2/3).
+   لو الطالب نجح في مستوى واللي بعده لسه مفتوحش من المستر، بيتفتح تلقائيًا وبيتسجل في صف الطالب. */
+(function(){
+  function passNeed(){ try{ return (window.appSettings && appSettings.exam_pass_percent) || 60; }catch(e){ return 60; } }
+  var NAMES = {1:'الأول', 2:'الثاني', 3:'الثالث'};
+
+  async function readState(){
+    var st = { passed:{}, allowed:{1:0,2:0,3:0}, used:{1:0,2:0,3:0}, ok:true };
+    if(!studentCode) return st;
+    var need = passNeed();
+    try{
+      var r = await _supabase.from('exam_results').select('level,percentage,disqualified').eq('student_code', studentCode);
+      if(r && r.error) throw r.error;
+      (r.data || []).forEach(function(x){
+        var lv = Number(x.level) || 0;
+        if(!lv) return;
+        st.used[lv] = (st.used[lv] || 0) + 1;
+        if(!x.disqualified && (Number(x.percentage) || 0) >= need) st.passed[lv] = true;
+      });
+    }catch(e){ console.error('exam pass gate: results', e); st.ok = false; }
+    try{
+      var s = await _supabase.from('students').select('exam_allowed_1,exam_allowed_2,exam_allowed_3').eq('student_code', studentCode).maybeSingle();
+      if(s && s.error) throw s.error;
+      if(s && s.data){
+        st.allowed[1] = s.data.exam_allowed_1 || 0;
+        st.allowed[2] = s.data.exam_allowed_2 || 0;
+        st.allowed[3] = s.data.exam_allowed_3 || 0;
+      }
+    }catch(e){ console.error('exam pass gate: allowed', e); st.ok = false; }
+    return st;
+  }
+
+  /* نفس عدد المحاولات اللي المستر فتحه للمستوى اللي الطالب عدّاه (10 مثلًا)، وبحد أدنى محاولة واحدة */
+  function autoGrant(lvl, st){ return Math.max(1, Number(st.allowed[lvl - 1]) || 0); }
+  function autoOpen(lvl, st){ return lvl > 1 && !!st.passed[lvl - 1] && (Number(st.allowed[lvl]) || 0) === 0; }
+
+  function statusFor(lvl, st){
+    var left = Math.max(0, (Number(st.allowed[lvl]) || 0) - (Number(st.used[lvl]) || 0));
+    if(st.passed[lvl]) return { kind:'passed', left:left };
+    if(left > 0) return { kind:'open', left:left };
+    if(autoOpen(lvl, st)) return { kind:'open', left:Math.max(0, autoGrant(lvl, st) - (Number(st.used[lvl]) || 0)), auto:true };
+    return { kind:'closed', left:0 };
+  }
+
+  /* لو المستوى اللي بعده مستحق بالنجاح ولسه مش مسموح، بنفتحه في صف الطالب نفسه (مرة واحدة) */
+  async function syncGrant(st){
+    if(!st || !st.ok || !studentCode) return st;
+    for(var lvl = 2; lvl <= 3; lvl++){
+      if(!autoOpen(lvl, st)) continue;
+      var val = autoGrant(lvl, st);
+      try{
+        var r = await _supabase.from('students').update({ ['exam_allowed_' + lvl]: val }).eq('student_code', studentCode);
+        if(r && r.error) throw r.error;
+        st.allowed[lvl] = val;
+        st.granted = st.granted || [];
+        st.granted.push(lvl);
+      }catch(e){ console.error('exam pass gate: auto grant', e); }
+    }
+    return st;
+  }
+
+  window.examPassState = readState;
+  window.examPassStatus = statusFor;
+
+  window.refreshExamAvailability = async function(){
+    var i, el;
+    for(i = 1; i <= 3; i++){ el = document.getElementById('examAvail' + i); if(el) el.innerText = '⏳ جاري التحقق من الإذن...'; }
+    if(!studentCode){
+      for(i = 1; i <= 3; i++){ el = document.getElementById('examAvail' + i); if(el) el.innerText = '🔑 محتاج تدخل برقمك الأول'; }
+      return;
+    }
+    var st = await syncGrant(await readState());
+    if(!st.ok){
+      for(i = 1; i <= 3; i++){
+        el = document.getElementById('examAvail' + i);
+        if(!el) continue;
+        var leftOld = Math.max(0, (Number(st.allowed[i]) || 0) - (Number(st.used[i]) || 0));
+        el.innerText = leftOld > 0 ? ('✅ متاح: ' + leftOld + ' محاولة متبقية') : '🔒 لسه المستر ما فتحلكش الفرصة';
+      }
+      return;
+    }
+    window.__examPassState = st;
+    for(i = 1; i <= 3; i++){
+      el = document.getElementById('examAvail' + i);
+      if(!el) continue;
+      var s = statusFor(i, st);
+      if(s.kind === 'passed'){
+        el.innerText = (i < 3)
+          ? ('✅ نجحت في المستوى ' + NAMES[i] + ' — المستوى ' + NAMES[i + 1] + ' مفتوح')
+          : ('✅ نجحت في المستوى ' + NAMES[i] + ' — مبروك 🎉');
+      } else if(s.kind === 'open'){
+        el.innerText = s.auto ? ('🔓 مفتوح — نجحت في المستوى ' + NAMES[i - 1]) : ('✅ متاح: ' + s.left + ' محاولة متبقية');
+      } else {
+        el.innerText = '🔒 لسه المستر ما فتحلكش الفرصة';
+      }
+    }
+  };
+
+  var origStartExam = window.startExam;
+  window.startExam = async function(level){
+    level = Number(level) || 1;
+    if(!studentCode || typeof origStartExam !== 'function') return origStartExam.apply(this, arguments);
+    var st = window.__examPassState;
+    if(!st){ try{ st = await syncGrant(await readState()); window.__examPassState = st; }catch(e){ st = null; } }
+    if(!st || !st.ok) return origStartExam.apply(this, arguments);
+    var s = statusFor(level, st);
+    if(s.kind === 'passed'){
+      showExamNotice('✅', 'انت عدّيت المستوى ' + NAMES[level] + ' خلاص',
+        (level < 3)
+          ? ('نتيجتك في المستوى ' + NAMES[level] + ' محفوظة، ومش مطلوب منك تعيده تاني. المستوى ' + NAMES[level + 1] + ' هو اللي مستنيك دلوقتي 💪')
+          : 'مبروك! خلّصت المستويات التلاتة 🎉');
+      refreshExamAvailability();
+      return;
+    }
+    if(s.kind === 'closed'){
+      showExamNotice('🔒', 'لسه الاختبار مقفول عندك', 'مستر عبد الرحمن هو بس اللي بيفتحلك فرصة دخول الاختبار، لما يشوفك مستعد وجاهز. 🌟<br>كلّمه واطلب منه يفتحلك المحاولة، وهتلاقي الاختبار متاح فورًا. 🎯');
+      refreshExamAvailability();
+      return;
+    }
+    return origStartExam.apply(this, arguments);
+  };
+})();
+</script>
+
 </body>
 </html>
 
