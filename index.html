@@ -3757,6 +3757,8 @@ async function loadHonorBoard(){
       return Math.min(opens, days, DAY_CAP);
     };
     const calc = r => {
+      /* الطلبة المزروعين (عرض بس) ليهم نقطة محسوبة من تصميمهم، متتحسبش تاني بالمعادلة */
+      if(r && r.__seed) return Number(r.points) || 0;
       if(!extra) return Number(r.points) || 0; // لو الإعداد الجديد لسه متركّبش: النقاط القديمة زي ما هي
       const x = extra[String(r.full_name || '').trim()] || {};
       const raw = dayOpens(r) * cfg.open + (Number(r.words) || 0) * cfg.word
