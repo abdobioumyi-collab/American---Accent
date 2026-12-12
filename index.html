@@ -1243,6 +1243,26 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
 .gx-tbl .gx-c-fx{text-align:center;}
 .gx-tbl .gx-c-lat{text-align:center;font-family:'Poppins',sans-serif;font-weight:700;color:var(--text-dark);}
 .gx-tbl .gx-c-ar{font-size:.74rem;color:var(--text-light);}
+.gx-tbl .gx-c-line{display:block;line-height:1.5;}
+.gx-tbl .gx-c-line + .gx-c-line{margin-top:3px;}
+.gx-tbl tr.gx-tbl-foot td{background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:900;}
+.gx-tbl tr.gx-tbl-foot td:first-child{color:var(--secondary);}
+.gx-tbl-big{font-size:.92rem;table-layout:fixed;border-collapse:separate;border-spacing:0;
+  border:1px solid #E8E1D6;border-radius:14px;}
+.gx-tbl-big th,.gx-tbl-big td{border-top:1px solid #EFE9DF;border-left:1px solid #EFE9DF;text-align:center;}
+.gx-tbl-big thead th{border-top:none;background:color-mix(in srgb,var(--accent) 22%,transparent);
+  font-size:.8rem;letter-spacing:.06em;padding:11px 4px;white-space:normal;}
+.gx-tbl-big th:first-child,.gx-tbl-big td:first-child{border-left:none;text-align:left;}
+.gx-tbl-big th:first-child{border-radius:13px 0 0 0;}
+.gx-tbl-big th:last-child{border-radius:0 13px 0 0;}
+.gx-tbl-big td{padding:14px 6px;vertical-align:middle;}
+.gx-tbl-big td:first-child{font-size:.78rem;font-weight:900;letter-spacing:.04em;color:var(--secondary);
+  text-transform:uppercase;padding-left:10px;}
+.gx-tbl-big .gx-c-line{font-weight:900;font-size:.98rem;line-height:1.45;}
+.gx-tbl-big .gx-c-line + .gx-c-line{margin-top:6px;}
+.gx-tbl-big tr.gx-tbl-foot td{background:color-mix(in srgb,var(--accent) 13%,transparent);}
+.gx-tbl-big tr.gx-tbl-foot td:first-child{color:var(--primary);}
+.gx-tbl-big tr.gx-tbl-foot td .gx-c-line{font-size:.85rem;}
 .gx-note-en{direction:ltr;unicode-bidi:isolate;text-align:left;font-family:'Poppins',sans-serif;
   font-size:.74rem;font-weight:700;color:var(--secondary);margin-top:5px;line-height:1.8;}
 .gx-note{margin-top:11px;font-size:.77rem;line-height:1.95;color:var(--text-light);font-weight:700;
@@ -1332,6 +1352,12 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
 .gx-en .gx-tbl th{text-align:left;}
 .gx-en .gx-tbl td{text-align:left;}
 .gx-en .gx-tbl td.gx-c-lat,.gx-en .gx-tbl th:not(:first-child){text-align:left;}
+.gx-en .gx-tbl.gx-tbl-big th:not(:first-child),.gx-en .gx-tbl.gx-tbl-big td.gx-c-lat{text-align:center;}
+.gx-en .gx-tbl.gx-tbl-big th:first-child,.gx-en .gx-tbl.gx-tbl-big td:first-child{text-align:left;}
+.gx-tbl-big td{vertical-align:top;}
+.gx-tbl-big td:first-child{vertical-align:middle;}
+.gx-tbl-big tr.gx-tbl-foot td{vertical-align:middle;}
+.gx-tbl-big tr.gx-tbl-foot td .gx-c-line{font-size:.76rem;letter-spacing:0;}
 
 @media (max-width:420px){
   .gx-sec{padding:14px 12px;}
@@ -19494,32 +19520,25 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
   var GX_OVERVIEW = {
     rule: 'The Three Families: Be, Do, Have',
     ar: 'أهم ست قواعد في الانجلش',
-    hook: 'Every English sentence is built on one of three helping verbs. Learn what follows each family and the tenses stop being separate rules.',
-    parts: [
-      { label: 'To Be  ·  am · is · are  ·  was · were', formula: 'am / is / are / was / were + V-ing',
-        note: 'This is the only family that takes V-ing. Present: am, is, are. Past: was, were.',
-        ex: ['She is studying now.', 'They were waiting outside.'] },
-      { label: 'To Do  ·  do · does  ·  did', formula: 'do / does / did + base verb',
-        note: 'This family takes the base verb, never V-ing and never V3. It builds questions and negatives.',
-        ex: ['Do you work here?', 'He did not go.'] },
-      { label: 'To Have  ·  have · has  ·  had', formula: 'have / has / had + V3',
-        note: 'This family takes V3, the past participle. Present: have, has. Past: had.',
-        ex: ['I have finished the lesson.', 'She had left before I arrived.'] }
-    ],
+    enLesson: true,
+    hook: 'Six forms, three families. Every English sentence is built on one of them.',
     table: {
-      title: 'One grid for all six forms',
-      head: ['', 'TO BE', 'TO DO', 'TO HAVE'],
+      big: true,
+      colw: ['23%', '25%', '28%', '24%'],
+      title: 'The six forms in one table',
+      head: ['Tense', 'Be', 'Do', 'Have'],
       rows: [
-        ['Present', 'am · is · are', 'do · does', 'have · has'],
-        ['Past', 'was · were', 'did', 'had']
+        ['Present', 'am\nis\nare', 'do\ndoes', 'have\nhas'],
+        ['Past', 'was\nwere', 'did', 'had']
       ],
-      note: 'What follows each family: TO BE + V-ing · TO DO + base verb · TO HAVE + V3'
+      foot: ['Takes', '+ V-ing', '+ base verb', '+ V3'],
+      note: 'Be takes V-ing: she is going. Do takes the base verb: does she go? Have takes V3: she has gone.'
     },
     sum: [
-      'TO BE (am, is, are, was, were) is the only family that takes V-ing.',
-      'TO DO (do, does, did) takes the base verb and builds questions and negatives.',
-      'TO HAVE (have, has, had) takes V3, the past participle.',
-      'Six forms to hold: am, is, are, was, were for BE; do, does, did for DO; have, has, had for HAVE.'
+      'Be is the only family that takes V-ing: am, is, are, was, were + V-ing.',
+      'Do takes the base verb and builds questions and negatives: do, does, did + go.',
+      'Have takes V3, the past participle: have, has, had + gone.',
+      'Six forms to hold: am, is, are, was, were for Be; do, does, did for Do; have, has, had for Have.'
     ]
   };
 
@@ -21146,27 +21165,36 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
   /* ---------- عرض الدرس ---------- */
   function gxTableHTML(tb){
     if(!tb) return '';
+    function cellHTML(cell, isHead){
+      var lines = Array.isArray(cell) ? cell : String(cell).split('\n');
+      var txt = lines.join(' ');
+      var hasAr = /[\u0600-\u06FF]/.test(txt);
+      var hasLat = /[A-Za-z]/.test(txt);
+      var formula = hasLat && /[+\u2192\u2190()]/.test(txt);
+      var cls = '', dir = '';
+      if(!hasAr){
+        dir = ' dir="ltr"';
+        cls = (txt.indexOf('·') >= 0) ? ' class="gx-c-en"' : ' class="gx-c-lat"';
+      } else if(formula){
+        dir = ' dir="ltr"';
+        cls = ' class="gx-c-fx"';
+      }
+      var inner = lines.length > 1
+        ? lines.map(function(l){ return '<span class="gx-c-line">' + l + '</span>'; }).join('')
+        : cell;
+      return '<td' + cls + dir + '>' + inner + '</td>';
+    }
     var head = '<tr>' + tb.head.map(function(h){ return '<th>' + h + '</th>'; }).join('') + '</tr>';
     var body = tb.rows.map(function(row){
-      return '<tr>' + row.map(function(cell, i){
-        var txt = String(cell).replace(/&[a-z]+;/g, '');
-        var hasAr = /[\u0600-\u06FF]/.test(txt);
-        var hasLat = /[A-Za-z]/.test(txt);
-        var formula = hasLat && /[+\u2192\u2190()]/.test(txt);
-        var cls = '', dir = '';
-        if(!hasAr){
-          dir = ' dir="ltr"';
-          cls = (txt.indexOf('·') >= 0) ? ' class="gx-c-en"' : ' class="gx-c-lat"';
-        } else if(formula){
-          dir = ' dir="ltr"';
-          cls = ' class="gx-c-fx"';
-        }
-        return '<td' + cls + dir + '>' + cell + '</td>';
-      }).join('') + '</tr>';
+      return '<tr>' + row.map(function(cell){ return cellHTML(cell); }).join('') + '</tr>';
     }).join('');
+    if(tb.foot && tb.foot.length){
+      body += '<tr class="gx-tbl-foot">' + tb.foot.map(function(cell){ return cellHTML(cell); }).join('') + '</tr>';
+    }
+    var cols = tb.colw ? '<colgroup>' + tb.colw.map(function(w){ return '<col style="width:' + w + '">'; }).join('') + '</colgroup>' : '';
     return '<div class="gx-sec">'
       + '<div class="gx-sec-h"><i class="gx-ic-a fa-solid fa-table-list"></i>' + gxEsc(tb.title || 'القاعدة في جدول') + '</div>'
-      + '<div class="gx-tbl-wrap"><table class="gx-tbl"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>'
+      + '<div class="gx-tbl-wrap"><table class="gx-tbl' + (tb.big ? ' gx-tbl-big' : '') + '">' + cols + '<thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>'
       + (tb.note ? '<div class="gx-note">' + tb.note + (tb.noteEn ? '<div class="gx-note-en" dir="ltr">' + gxEsc(tb.noteEn) + '</div>' : '') + '</div>' : '')
       + '</div>';
   }
@@ -21195,7 +21223,7 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
     var idx = 0;
     for(var i = 0; i < items.length; i++){ if(items[i].n === it.n){ idx = i; break; } }
 
-    var en = !!(c && c.parts && c.parts.length);
+    var en = !!(c && (c.enLesson || (c.parts && c.parts.length)));
     var html = '<div class="gx-wrap' + (en ? ' gx-en' : '') + '">';
     html += '<div class="gx-hero">'
       + '<div class="gx-chip"><i class="fa-solid fa-' + (it.n === 0 ? 'layer-group' : 'book-open') + '"></i> '
