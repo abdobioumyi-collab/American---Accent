@@ -3711,12 +3711,14 @@ async function loadHonorBoard(){
       const cr = await _supabase.from('students').select('full_name,created_at').limit(2000);
       ((cr && cr.data) || []).forEach(function(x){ createdByName[String(x.full_name || '').trim()] = x.created_at; });
     }catch(e){}
+    /* يوم دخول واحد لكل يوم، وبسقف 60 يوم: الحضور مينفعش يغلب الشغل */
+    const DAY_CAP = 60;
     const dayOpens = r => {
       const opens = Number(r.opens) || 0;
       const created = createdByName[String(r.full_name || '').trim()];
-      if(!created) return opens;
+      if(!created) return Math.min(opens, DAY_CAP);
       const days = Math.max(1, Math.ceil((Date.now() - new Date(created).getTime()) / 86400000));
-      return Math.min(opens, days);
+      return Math.min(opens, days, DAY_CAP);
     };
     const calc = r => {
       if(!extra) return Number(r.points) || 0; // لو الإعداد الجديد لسه متركّبش: النقاط القديمة زي ما هي
@@ -3725,7 +3727,7 @@ async function loadHonorBoard(){
         + (x.lessons_done || 0) * cfg.lesson + (x.quizzes_passed || 0) * cfg.quiz + (x.levels_passed || 0) * cfg.levelExam);
     };
     const keyEl = document.getElementById('honorKey');
-    if(keyEl && extra) keyEl.textContent = `النقاط = ${cfg.open} لكل يوم دخول` + ` + ${cfg.lesson} لكل درس + ${cfg.quiz} للنجاح في اختبار الدرس + ${cfg.levelExam} للنجاح في الاختبار الشامل للمستوى (مفيش نقاط لكلمات أو جمل أو دقايق)`;
+    if(keyEl && extra) keyEl.textContent = `النقاط = ${cfg.open} لكل يوم دخول (بحد أقصى 60 يوم)` + ` + ${cfg.lesson} لكل درس + ${cfg.quiz} للنجاح في اختبار الدرس + ${cfg.levelExam} للنجاح في الاختبار الشامل للمستوى (مفيش نقاط لكلمات أو جمل أو دقايق)`;
     const rows = (data || []).filter(r => !isHonorExcluded(r.full_name)).map(r => Object.assign({}, r, { points: calc(r) }))
       .sort((a, b) => b.points - a.points).slice(0, 10).map((r, i) => Object.assign({}, r, { pos: i + 1 }));
     if(!rows.length){
@@ -17602,6 +17604,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
         var days = Math.max(1, Math.ceil((Date.now() - new Date(st.created_at).getTime()) / 86400000));
         if(opens > days) opens = days;   /* يوم دخول واحد بس، مفيش نقاط لتكرار الفتح */
       }
+      if(opens > 60) opens = 60;         /* سقف الحضور: 60 يوم */
       return Math.round(opens * c.open
         + (x.lessons_done || 0) * c.lesson + (x.quizzes_passed || 0) * c.quiz + (x.levels_passed || 0) * c.levelExam);
     }catch(e){ return null; }
@@ -18316,6 +18319,7 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
         var days = Math.max(1, Math.ceil((Date.now() - new Date(st.created_at).getTime()) / 86400000));
         if(opens > days) opens = days;   /* يوم دخول واحد بس، مفيش نقاط لتكرار الفتح */
       }
+      if(opens > 60) opens = 60;         /* سقف الحضور: 60 يوم */
       return Math.round(opens * c.open
         + (x.lessons_done || 0) * c.lesson + (x.quizzes_passed || 0) * c.quiz + (x.levels_passed || 0) * c.levelExam);
     }catch(e){ return null; }
