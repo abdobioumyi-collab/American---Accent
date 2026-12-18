@@ -8386,6 +8386,40 @@ async function vaDeleteVideo(id){
   }
 }
 
+/* أول رسم: بنعرض الكورس والدروس والكروت من البيانات اللي في الصفحة نفسها،
+   قبل أي طلب شبكة وقبل ما نستنى بيانات الاختبارات. بعدها الرسمة الرسمية
+   بتيجي وتظبّط الأقفال والعلامات. */
+function accEarlyPaint(){
+  try{
+    if(typeof DC === 'undefined' || !DC || !DC.ready) return false;
+    if(!DC.cats || !DC.cats.length) return false;
+    categories = DC.cats.slice();
+    const vis = (typeof getVisibleCategories === 'function') ? getVisibleCategories() : categories;
+    const cat = (vis.find(c => c.is_active !== false) || vis[0]);
+    if(!cat) return false;
+    currentCategoryId = cat.id;
+    const lvl = (typeof selectedLevel === 'number' && selectedLevel) ? selectedLevel : 1;
+    const all = DC.lessonsFor(cat.id);
+    if(!all.length) return false;
+    const hasLvl = new Set(DC.levelRows(all.map(l => l.id)).filter(r => (r.level || 1) === lvl).map(r => r.lesson_id));
+    lessons = all.filter(l => hasLvl.has(l.id));
+    if(!lessons.length) return false;
+    let pick = lessons.find(l => l.is_active !== false) || lessons[0];
+    try{
+      const sv = parseInt(localStorage.getItem('acc_last_lesson'), 10);
+      const f = sv && lessons.find(l => l.id === sv && l.is_active !== false);
+      if(f) pick = f;
+    }catch(e){}
+    currentLessonId = pick.id;
+    if(typeof renderCategoryNav === 'function') renderCategoryNav();
+    renderLessonsNav();
+    const words = DC.wordsFor(pick.id);
+    if(words.length){ currentWordsList = words; renderWordsGrid(); }
+    return true;
+  }catch(e){ return false; }
+}
+window.accEarlyPaint = accEarlyPaint;
+
 window.onload = async () => {
   try{ await Promise.race([window.__accSbReady, new Promise(function(r){ setTimeout(r, 4000); })]); }catch(e){}
   await loadAppSettings();
@@ -8570,7 +8604,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-19i';
+  window.__accBuild = '2026-12-19j';
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -9066,7 +9100,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   try{
     if(bootSnap){
       document.addEventListener('DOMContentLoaded', function(){
-        try{ if(typeof loadCategories === 'function' && DC.ready) loadCategories().catch(function(){}); }catch(e){}
+        try{ if(typeof accEarlyPaint === 'function') accEarlyPaint(); }catch(e){}
       });
     }
   }catch(e){}
