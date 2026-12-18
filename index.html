@@ -21805,6 +21805,9 @@ html.acc-rotating body{overflow:hidden!important}
 #accRotWrap{position:fixed;top:0;left:0;transform-origin:0 0;overflow-y:auto;overflow-x:hidden;
   -webkit-overflow-scrolling:touch;overscroll-behavior:contain;z-index:2}
 #accRotInner{width:100%;min-height:100%;display:block}
+/* طبقة ثابتة فوق السكرول: الأزرار والقائمة بتفضل في مكانها وهي مقلوبة مع التطبيق */
+#accRotUi{position:fixed;top:0;left:0;transform-origin:0 0;z-index:9;pointer-events:none}
+#accRotUi > *{pointer-events:auto}
 </style>
 <script id="acc-rotate-js">
 /* ===== تدوير الشاشة =====
@@ -21831,11 +21834,16 @@ html.acc-rotating body{overflow:hidden!important}
     b.classList.toggle('on', cur !== 'auto');
     b.classList.toggle('land', cur === 'land');
   }
+  var FIXED_IDS = ['sqBtn','sqPanel','sqModal','sqWelcome','sqTop','accSide','accScrim','vidModal','pwaModal'];
   function clearCss(){
     var de = document.documentElement, wrap = document.getElementById('accRotWrap');
     de.classList.remove('acc-rotating');
     if(wrap){
-      var inner = document.getElementById('accRotInner');
+      var inner = document.getElementById('accRotInner'), ui = document.getElementById('accRotUi');
+      if(ui){
+        while(ui.firstChild) document.body.appendChild(ui.firstChild);
+        ui.remove();
+      }
       if(inner){
         while(inner.firstChild) document.body.insertBefore(inner.firstChild, wrap);
       }
@@ -21865,6 +21873,16 @@ html.acc-rotating body{overflow:hidden!important}
     }catch(e){}
     return wrap;
   }
+  function ensureUi(W, H, deg){
+    var ui = document.getElementById('accRotUi');
+    if(!ui){
+      ui = document.createElement('div'); ui.id = 'accRotUi';
+      document.body.appendChild(ui);
+    }
+    ui.style.width = H + 'px'; ui.style.height = W + 'px';
+    ui.style.transform = (deg === 90) ? ('translateX(' + W + 'px) rotate(90deg)') : ('translateY(' + H + 'px) rotate(-90deg)');
+    return ui;
+  }
   function applyCss(deg){
     var de = document.documentElement;
     var W = window.innerWidth || 360, H = window.innerHeight || 640;
@@ -21872,6 +21890,12 @@ html.acc-rotating body{overflow:hidden!important}
     var wrap = ensureWrap();
     wrap.style.width = H + 'px'; wrap.style.height = W + 'px';
     wrap.style.transform = (deg === 90) ? ('translateX(' + W + 'px) rotate(90deg)') : ('translateY(' + H + 'px) rotate(-90deg)');
+    var ui = ensureUi(W, H, deg);
+    // الأزرار والقوائم الثابتة بتتنقل للطبقة الثابتة عشان ما تتحركش مع السكرول
+    FIXED_IDS.forEach(function(id){
+      var el = document.getElementById(id);
+      if(el && el.parentElement !== ui) ui.appendChild(el);
+    });
     usingCss = true;
   }
   async function nativeLock(mode){
