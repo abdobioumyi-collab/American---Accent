@@ -3781,11 +3781,18 @@ async function accRefreshStudentProgress(){
   try{ if(typeof renderLevelSwitcher === 'function') renderLevelSwitcher(); }catch(e){}
   try{ if(typeof renderCertBanner === 'function') renderCertBanner(); }catch(e){}
 }
+// سبب آخر قفل للجلسة: بيفضل ظاهر على شاشة الدخول حتى لو الشاشة اتفتحت تاني
+let accGateMsg = null, accGateMsgAt = 0;
+function accSetGateMsg(m){ accGateMsg = m || null; accGateMsgAt = Date.now(); }
+function accTakeGateMsg(){
+  if(accGateMsg && (Date.now() - accGateMsgAt) < 120000) return accGateMsg;
+  return null;
+}
 // بيملا شاشة الدخول بالاسم والرقم اللي دخل بيهم قبل كده (لو التخزين اتمسح)
-function accGatePrefill(){
+function accGatePrefill(sess){
   try{
-    const n = localStorage.getItem('bayomyiLastName') || '';
-    const c = localStorage.getItem('bayomyiLastCode') || '';
+    const n = localStorage.getItem('bayomyiLastName') || (sess && sess.name) || '';
+    const c = localStorage.getItem('bayomyiLastCode') || (sess && sess.code) || '';
     const nEl = document.getElementById('gateNameInput'), cEl = document.getElementById('gateCodeInput');
     if(nEl && !nEl.value && n) nEl.value = n;
     if(cEl && !cEl.value && c) cEl.value = c;
@@ -3856,6 +3863,7 @@ function buildGateWhatsappUrl(){
 }
 
 function openGateModal(lockedMessage){
+  if(!lockedMessage) lockedMessage = accTakeGateMsg();
   updateGateBranding();
   document.getElementById('gateOverlay').classList.add('show');
   const errEl = document.getElementById('gateErrorMsg');
@@ -4014,6 +4022,7 @@ function startGateRevalidationLoop(){
 }
 
 function forceKickOut(message){
+  accSetGateMsg(message);
   document.body.classList.remove('is-king');
   gateVerified = false;
   studentName = null;
@@ -4048,7 +4057,8 @@ async function initGateOnLoad(){
       if(msg){
         await accSessClear();
         localStorage.removeItem('bayomyiVerifiedCode'); localStorage.removeItem('bayomyiVerifiedDevice');
-        accGatePrefill(); openGateModal(msg); return;
+        accSetGateMsg(msg);
+        accGatePrefill(sess); openGateModal(msg); return;
       }
       if(!data.device_id) await _supabase.from('students').update({ device_id: savedDevice }).eq('student_code', savedCode);
       studentName = data.full_name || sess.name || '';
