@@ -4349,14 +4349,14 @@ async function loadHonorBoard(){
       const nm = String(r.full_name || '').trim();
       return `<div class="hp p${r.pos}${mine(r)}" data-name="${escapeHtml(nm)}">
         <div class="hp-crown">${r.pos === 1 ? '👑' : ''}</div>
-        <div class="hp-av hp-emblem" title="${HONOR_ANIMALS[r.pos - 1] || ''}">${honorAnimal(r.pos)}</div>
+        <div class="hp-av">${escapeHtml(nm.charAt(0) || '★')}</div>
         <div class="hp-rank">${rankTxt[r.pos] || r.pos}</div>
         <div class="hp-name">${escapeHtml(nm)}</div>
         <div class="hp-pts">${fmtPts(r.points)}<small>نقطة</small></div></div>`;
     }).join('') + '</div>';
     const rest = rows.slice(3);
     if(more) more.innerHTML = rest.map(r => `<div class="honor-row${mine(r)}" data-name="${escapeHtml(r.full_name)}">
-      <div class="honor-medal hp-emblem">${honorAnimal(r.pos)}<b class="ha-num">${r.pos}</b></div>
+      <div class="honor-medal">${r.pos}</div>
       <div class="honor-name">${escapeHtml(r.full_name)}<div class="honor-meta">🔁 ${r.opens} دخول · 🔤 ${r.words} كلمة · 💬 ${r.sentences} جملة · ⏱️ ${formatDuration(r.minutes * 60)}</div></div>
       <div class="honor-pts">${fmtPts(r.points)}<small>نقطة</small></div></div>`).join('');
     if(toggle) toggle.style.display = rest.length ? 'flex' : 'none';
@@ -21896,6 +21896,14 @@ html.acc-rotating body{overflow:hidden!important}
       var el = document.getElementById(id);
       if(el && el.parentElement !== ui) ui.appendChild(el);
     });
+    // القائمة السريعة بتتقاس على إطار الشاشة المقلوب مش على Viewport
+    var pn = document.getElementById('sqPanel');
+    if(pn){
+      pn.style.right = '12px'; pn.style.left = 'auto'; pn.style.top = '60px';
+      pn.style.width = Math.min(380, H - 24) + 'px';
+      pn.style.maxHeight = (W - 88) + 'px';
+      pn.style.overflowY = 'auto';
+    }
     usingCss = true;
   }
   async function nativeLock(mode){
