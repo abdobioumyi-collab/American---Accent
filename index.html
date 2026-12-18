@@ -1498,6 +1498,74 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
   table, tr, td, th{ break-inside:avoid !important; page-break-inside:avoid !important; }
 }
 </style>
+<style id="gxb-css">
+/* ===== محتوى كتاب القواعد المطبوع: شرح قصير + رسم القاعدة + نقطة ومثال ===== */
+.gxb{direction:ltr;text-align:left;margin-top:14px}
+.gxb-draw{display:flex;flex-direction:column;gap:9px}
+.gxb-node{background:var(--card-bg);border:1px solid color-mix(in srgb,var(--text-light) 16%,transparent);
+  border-radius:16px;padding:11px 12px;box-shadow:0 8px 20px rgba(51,43,36,.05);flex:1;min-width:0}
+.gxb-l{display:flex;align-items:center;gap:7px;font-size:.92rem;font-weight:900;color:var(--text-dark);line-height:1.3;word-break:break-word}
+.gxb-l i{width:8px;height:8px;border-radius:50%;background:var(--primary);flex:none}
+.gxb-node.ac2 .gxb-l i{background:var(--secondary)}
+.gxb-node.ac3 .gxb-l i{background:var(--accent)}
+.gxb-node.ac4 .gxb-l i{background:var(--purple)}
+.gxb-g{font-size:.72rem;font-weight:800;color:var(--text-light);margin-top:4px;line-height:1.5}
+.gxb-e{font-size:.8rem;font-weight:700;font-style:italic;color:#4A4038;margin-top:8px;padding-top:8px;
+  border-top:1px dashed color-mix(in srgb,var(--text-light) 32%,transparent);display:flex;align-items:center;gap:6px}
+.gxb-e span{flex:1;min-width:0}
+.gxb-e .gx-say{flex:none;margin:0;padding:3px 7px;font-size:.7rem;border-radius:9px}
+.sh-pair,.sh-nearfar{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.sh-nearfar{gap:0;border:1px solid color-mix(in srgb,var(--text-light) 16%,transparent);border-radius:16px;
+  overflow:hidden;background:var(--card-bg);box-shadow:0 8px 20px rgba(51,43,36,.05)}
+.sh-nearfar .gxb-node{border:0;border-radius:0;box-shadow:none;background:transparent}
+.sh-nearfar .gxb-node+.gxb-node{border-left:1px dashed color-mix(in srgb,var(--text-light) 32%,transparent)}
+.sh-row3{display:grid;grid-template-columns:1fr;gap:9px}
+.sh-stack{gap:0;border:1px solid color-mix(in srgb,var(--text-light) 16%,transparent);border-radius:16px;
+  overflow:hidden;background:var(--card-bg);box-shadow:0 8px 20px rgba(51,43,36,.05)}
+.sh-stack .gxb-node{border:0;border-radius:0;box-shadow:none;background:transparent}
+.sh-stack .gxb-node+.gxb-node{border-top:1px dashed color-mix(in srgb,var(--text-light) 32%,transparent)}
+.gxb-arrow{text-align:center;font-size:1.05rem;font-weight:900;color:var(--primary);line-height:1}
+.gxb-mid{align-self:center;background:var(--primary);color:#fff;border-radius:99px;padding:4px 12px;
+  font-size:.62rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase}
+.sh-timeline .gxb-col{position:relative;padding-left:20px}
+.sh-timeline .gxb-col::before{content:'';position:absolute;left:6px;top:0;bottom:-9px;width:2px;
+  background:color-mix(in srgb,var(--primary) 30%,transparent)}
+.sh-timeline .gxb-col:last-child::before{display:none}
+.sh-timeline .gxb-dot{position:absolute;left:1px;top:18px;width:12px;height:12px;border-radius:50%;
+  background:var(--primary);border:2px solid var(--card-bg)}
+.sh-overlap .gxb-node:nth-child(2){margin-left:14%}
+.sh-ladder .gxb-node:nth-child(1){margin-right:18%}
+.sh-ladder .gxb-node:nth-child(2){margin-right:9%}
+.sh-hub .gxb-core{align-self:center;width:78px;height:78px;border-radius:50%;
+  background:color-mix(in srgb,var(--primary) 9%,var(--card-bg));border:2px solid var(--primary);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:4px}
+.sh-hub .gxb-core .q{font-size:1.5rem;font-weight:900;color:var(--primary);line-height:1}
+.sh-hub .gxb-core .c{font-size:.5rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--text-light);margin-top:2px;text-align:center;padding:0 4px}
+.sh-hub .gxb-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.gxb-pts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.gxb-pt{display:flex;gap:9px;align-items:flex-start;background:var(--card-bg);
+  border:1px solid color-mix(in srgb,var(--text-light) 16%,transparent);border-radius:14px;padding:10px 12px}
+.gxb-pt .n{font-size:.6rem;font-weight:900;color:var(--primary);flex:none;margin-top:3px}
+.gxb-pt .t{font-size:.8rem;font-weight:800;color:var(--text-dark);line-height:1.65;flex:1;min-width:0}
+.gxb-pt .e{display:block;margin-top:5px;font-size:.78rem;font-style:italic;font-weight:700;color:#4A4038}
+.gxb-warn{display:flex;gap:9px;align-items:flex-start;margin-top:10px;padding:10px 12px;border-radius:14px;
+  background:color-mix(in srgb,var(--primary) 8%,transparent);
+  border:1px solid color-mix(in srgb,var(--primary) 18%,transparent)}
+.gxb-warn .tag{font-size:.56rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--primary);flex:none;margin-top:2px}
+.gxb-warn .t{font-size:.79rem;font-weight:800;color:var(--text-dark);line-height:1.6;flex:1;min-width:0}
+.gxb-warn .e{display:block;margin-top:4px;font-size:.78rem;font-style:italic;font-weight:700;color:#4A4038}
+.gxb-more{margin-top:14px;border:1px solid color-mix(in srgb,var(--text-light) 14%,transparent);
+  border-radius:18px;background:var(--card-bg)}
+.gxb-more>summary{cursor:pointer;list-style:none;padding:12px 15px;font-size:.78rem;font-weight:900;
+  color:var(--text-light);letter-spacing:.3px}
+.gxb-more>summary::-webkit-details-marker{display:none}
+.gxb-more>summary::before{content:'\25B8  ';color:var(--primary)}
+.gxb-more[open]>summary::before{content:'\25BE  '}
+.gxb-more-b{padding:0 14px 14px}
+@media(max-width:379px){.gx-tbl-big{font-size:.78rem}.gx-tbl-big .gx-c-line{font-size:.8rem;line-height:1.4}.gx-tbl-big th,.gx-tbl-big td{padding:9px 4px;overflow-wrap:break-word}.gx-tbl-big td:first-child{font-size:.68rem;letter-spacing:0}.gx-tbl-big th{font-size:.66rem;letter-spacing:.04em}}@media(max-width:379px){.sh-pair{grid-template-columns:1fr}.sh-hub .gxb-grid{grid-template-columns:1fr}.sh-overlap .gxb-node:nth-child(2){margin-left:8%}.sh-ladder .gxb-node:nth-child(1){margin-right:10%}.sh-ladder .gxb-node:nth-child(2){margin-right:5%}.sh-timeline .gxb-col{padding-left:17px}}@media(min-width:600px){.sh-row3{grid-template-columns:1fr 1fr 1fr}.sh-hub .gxb-grid{grid-template-columns:1fr 1fr 1fr}}
+</style>
 </head>
 <body>
 
@@ -19995,24 +20063,27 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
     rule: 'The Three Families: Be, Do, Have',
     ar: 'أهم ست قواعد في الانجلش',
     enLesson: true,
-    hook: 'Six forms, three families. Every English sentence is built on one of them.',
+    hook: 'Every English tense stands on one helper verb. Six helpers, six tenses, one short example each.',
     table: {
       big: true,
-      colw: ['23%', '25%', '28%', '24%'],
-      title: 'The six forms in one table',
-      head: ['Tense', 'Be', 'Do', 'Have'],
+      colw: ['26%', '36%', '38%'],
+      title: 'The six helpers and the tense each one builds',
+      head: ['Helper', 'Tense', 'Example'],
       rows: [
-        ['Present', 'am\nis\nare', 'do\ndoes', 'have\nhas'],
-        ['Past', 'was\nwere', 'did', 'had']
+        ['am \u00b7 is \u00b7 are + ing', 'Present continuous', 'She is reading now.'],
+        ['was \u00b7 were + ing', 'Past continuous', 'I was reading when he called.'],
+        ['do \u00b7 does', 'Present simple', 'He works every day.'],
+        ['did', 'Past simple', 'She cooked dinner last night.'],
+        ['have \u00b7 has + pp', 'Present perfect', 'I have finished my work.'],
+        ['had + pp', 'Past perfect', 'He had gone home before I came.']
       ],
-      foot: ['Takes', '+ V-ing', '+ base verb', '+ V3'],
-      note: 'Be takes V-ing: she is going. Do takes the base verb: does she go? Have takes V3: she has gone.'
+      note: 'pp is the past participle, the third form of the verb: go, went, gone. The helper names the time; the verb names the action.'
     },
     sum: [
-      'Be is the only family that takes V-ing: am, is, are, was, were + V-ing.',
-      'Do takes the base verb and builds questions and negatives: do, does, did + go.',
-      'Have takes V3, the past participle: have, has, had + gone.',
-      'Six forms to hold: am, is, are, was, were for Be; do, does, did for Do; have, has, had for Have.'
+      'Be takes + ing: am, is, are for now; was, were for the past.',
+      'Do takes the base verb: do, does for now; did for the past.',
+      'Have takes pp: have, has for now; had for a past that came before another past.',
+      'Read the helper first: it tells you the tense before you read the verb.'
     ]
   };
 
@@ -21507,6 +21578,30 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
     },
   };
 
+  /* محتوى كتاب القواعد المطبوع: شرح قصير + رسم + مثال لكل عنصر ولكل نقطة. */
+  var GX_BOOK = {
+    1: {"line": "A before a consonant sound, an before a vowel sound.", "shape": "pair", "elements": [["a", "consonant sound", "I have a small bird."], ["an", "vowel sound", "She has an apple."]], "points": [["Use it for one thing, not a special one.", "I see a cat."]], "watch": ["The sound decides, not the letter.", "an hour · a university"]},
+    2: {"line": "This for one thing near you, that for one thing further away.", "shape": "nearfar", "elements": [["this", "one, near", "This is my book."], ["that", "one, far", "That is your car."]], "points": [["Both are for one thing.", "This book is new."]], "watch": ["Never \"this books\".", "this book · these books"]},
+    3: {"line": "These for many things near you, those for many things further away.", "shape": "nearfar", "elements": [["these", "many, near", "These are my books."], ["those", "many, far", "Those are my pens."]], "points": [["Both take are.", "These are my books."]], "watch": ["Never \"these is\".", "these are · those are"]},
+    4: {"line": "am, is, are: saying what something is.", "shape": "stack", "elements": [["I", "am", "I am a teacher."], ["he · she · it", "is", "She is my sister."], ["we · you · they", "are", "They are at home."]], "points": [["Negative: is not, are not.", "The tea is not hot."]], "watch": ["Never \"I is\".", "I am ready."]},
+    5: {"line": "Six words that start a question.", "shape": "hub", "elements": [["where", "a place", "Where is the bathroom?"], ["what", "a thing", "What is your name?"], ["who", "a person", "Who is your teacher?"], ["when", "a time", "When is the lesson?"], ["why", "a reason", "Why are you late?"], ["how", "the way", "How do you go to school?"]], "points": [["The question word comes first.", "Where is my bag?"]], "watch": ["Yes or no questions have no question word.", "Are you ready?"], "center": ["?", "question word"]},
+    6: {"line": "The word that describes a noun.", "shape": "pair", "elements": [["before the noun", "adjective + noun", "a small boy"], ["after is", "noun + is + adjective", "The boy is small."]], "points": [["It tells size, colour and kind.", "a red car · a kind man"]], "watch": ["The adjective never takes s.", "two small boys"]},
+    7: {"line": "Things you can count, and things you cannot.", "shape": "pair", "elements": [["countable", "many + noun", "many books"], ["uncountable", "much + noun", "much water"]], "points": [["You can count a countable noun.", "one book, two books"], ["You cannot count an uncountable one.", "water · tea · money"]], "watch": ["No a or an with uncountable nouns.", "some water, not a water"]},
+    8: {"line": "How a noun becomes more than one.", "shape": "row3", "elements": [["+ s", "most nouns", "two books"], ["+ es", "after s, sh, ch, x", "two boxes"], ["change", "you learn these", "one child, two children"]], "points": [["Two or more of the same thing.", "We have forty students."]], "watch": ["One child, but two children.", "three children"]},
+    9: {"line": "How much, and how many.", "shape": "row3", "elements": [["a few · many", "countable", "a few books"], ["a little · much", "uncountable", "a little water"], ["some · a lot of", "both", "some tea · a lot of books"]], "points": [["Some in a positive sentence.", "I have some money."]], "watch": ["Any in a question.", "Do you have any tea?"]},
+    10: {"line": "A word instead of a noun, and a word for who owns it.", "shape": "stack", "elements": [["I → my", "my book", "This is my book."], ["you → your", "your bag", "Your bag is here."], ["he → his", "his car", "His car is new."], ["she → her", "her pen", "Her pen is red."], ["we → our", "our house", "Our house is small."], ["they → their", "their room", "Their room is clean."]], "points": [["The pronoun stands instead of the noun.", "She is my mother."]], "watch": ["Never \"he car\".", "his car"]},
+    11: {"line": "Asking who owns something.", "shape": "flow", "elements": [["Whose bag is this?", "the question", "It is Ali’s bag."], ["It is Ali’s.", "the answer", "The bag is his."]], "points": [["Add ’s to the owner.", "It is the boy’s ball."]], "watch": ["Never \"It is Ali\".", "It is Ali’s."]},
+    12: {"line": "Things that are true, and things you do again and again.", "shape": "stack", "elements": [["I · you · we · they", "verb", "They play in the garden."], ["he · she · it", "verb + s", "He works every day."]], "points": [["A habit, again and again.", "I drink tea every morning."]], "watch": ["Never \"he work\".", "he works"]},
+    13: {"line": "Something happening right now.", "shape": "flow", "elements": [["am · is · are", "helper verb", "He is in the room."], ["verb + ing", "the action", "He is sitting."]], "points": [["Right now, at this minute.", "I am reading now."]], "watch": ["Never \"he is sit\".", "he is sitting"]},
+    14: {"line": "Two helper verbs, two different jobs.", "shape": "pair", "elements": [["be", "what or where it is", "She is at school."], ["do", "questions and negatives", "Do you like tea?"]], "points": [["Negative with do: does not.", "The poor man does not have money."]], "watch": ["Never \"does not has\".", "does not have"]},
+    15: {"line": "Something that finished.", "shape": "timeline", "elements": [["yesterday", "finished", "She cooked dinner last night."], ["last week", "finished", "We visited the school."], ["many change", "go → went", "He went home."]], "points": [["Negative: did not + verb.", "I did not go."]], "watch": ["Never \"did not went\".", "did not go"]},
+    16: {"line": "Something that was happening.", "shape": "overlap", "elements": [["long action", "was · were + ing", "I was reading."], ["short action", "when + past", "He called."]], "points": [["was with I, he, she, it.", "She was cooking."], ["were with we, you, they.", "They were playing."]], "watch": ["Never \"I were\".", "I was"]},
+    17: {"line": "Two actions joined together.", "shape": "join", "elements": [["while", "two actions at once", "A child swims while an adult swims."], ["when", "one action, then the other", "I was reading when he called."]], "points": [["While often takes verb + ing.", "While I was reading, he called."]], "watch": ["While takes the long action.", "While I was reading …"]},
+    18: {"line": "Something that will happen later.", "shape": "timeline", "elements": [["will + verb", "later", "I will call you tomorrow."], ["will not", "negative", "He will not come."], ["next week", "a time word", "We will meet next week."]], "points": [["Time words: tomorrow, next week.", "I will see you tomorrow."]], "watch": ["Never \"will to\".", "I will go"]},
+    19: {"line": "Comparing two things.", "shape": "ladder", "elements": [["tall", "the first", "My brother is tall."], ["taller", "short word: + er", "My brother is taller than me."], ["more beautiful", "long word: more", "This car is more beautiful."]], "points": [["Comparing two things.", "This book is better than that one."]], "watch": ["Never \"more better\".", "better"]},
+    20: {"line": "The one at the top of the whole group.", "shape": "ladder", "elements": [["tall", "the group", "The boys are tall."], ["the tallest", "short word: the + est", "He is the tallest boy."], ["the most beautiful", "long word: the most", "This is the most beautiful room."]], "points": [["One against the whole group.", "This is the biggest room in the house."]], "watch": ["Never \"the most biggest\".", "the biggest"]},
+  };
+
   /* ---------- أدوات ---------- */
   function gxEsc(v){
     return String(v == null ? '' : v).replace(/[&<>"]/g, function(c){
@@ -21690,6 +21785,61 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
     }).join('') + '</div>';
   }
 
+  /* ---------- رسم القاعدة زي صفحة الكتاب المطبوع ---------- */
+  function gxbHTML(b){
+    var ac = ['', 'ac2', 'ac3', 'ac4'];
+    function node(el, i){
+      return '<div class="gxb-node ' + ac[i % 4] + '">'
+        + '<div class="gxb-l"><i></i>' + gxEsc(el[0]) + '</div>'
+        + '<div class="gxb-g">' + gxEsc(el[1]) + '</div>'
+        + '<div class="gxb-e"><span>' + gxEsc(el[2]) + '</span>'
+        + '<button type="button" class="gx-say" data-say="' + gxEsc(el[2]) + '" title="Listen">🔊</button></div>'
+        + '</div>';
+    }
+    var els = b.elements || [], sh = b.shape || 'pair', body = '';
+    if(sh === 'stack'){
+      body = '<div class="gxb-draw sh-stack">' + els.map(node).join('') + '</div>';
+    } else if(sh === 'nearfar'){
+      body = '<div class="gxb-draw sh-nearfar">' + els.map(node).join('') + '</div>';
+    } else if(sh === 'row3'){
+      body = '<div class="gxb-draw sh-row3">' + els.map(node).join('') + '</div>';
+    } else if(sh === 'flow'){
+      var f = []; els.forEach(function(el, i){ if(i) f.push('<div class="gxb-arrow">↓</div>'); f.push(node(el, i)); });
+      body = '<div class="gxb-draw sh-flow">' + f.join('') + '</div>';
+    } else if(sh === 'join'){
+      var j = []; els.forEach(function(el, i){ if(i) j.push('<div class="gxb-mid">and</div>'); j.push(node(el, i)); });
+      body = '<div class="gxb-draw sh-join">' + j.join('') + '</div>';
+    } else if(sh === 'timeline'){
+      body = '<div class="gxb-draw sh-timeline">' + els.map(function(el, i){
+        return '<div class="gxb-col"><span class="gxb-dot"></span>' + node(el, i) + '</div>';
+      }).join('') + '</div>';
+    } else if(sh === 'overlap'){
+      body = '<div class="gxb-draw sh-overlap">' + els.map(node).join('') + '</div>';
+    } else if(sh === 'ladder'){
+      body = '<div class="gxb-draw sh-ladder">' + els.map(node).join('') + '</div>';
+    } else if(sh === 'hub'){
+      var core = b.center || ['?', ''];
+      body = '<div class="gxb-draw sh-hub">'
+        + '<div class="gxb-core"><div class="q">' + gxEsc(core[0]) + '</div><div class="c">' + gxEsc(core[1]) + '</div></div>'
+        + '<div class="gxb-grid">' + els.map(node).join('') + '</div></div>';
+    } else {
+      body = '<div class="gxb-draw sh-pair">' + els.map(node).join('') + '</div>';
+    }
+    var pts = '';
+    if(b.points && b.points.length){
+      pts = '<div class="gxb-pts">' + b.points.map(function(pt, i){
+        return '<div class="gxb-pt"><span class="n">' + (i + 1) + '</span><span class="t">' + gxEsc(pt[0])
+          + '<span class="e">' + gxEsc(pt[1]) + '</span></span></div>';
+      }).join('') + '</div>';
+    }
+    var warn = '';
+    if(b.watch && b.watch.length){
+      warn = '<div class="gxb-warn"><span class="tag">Watch out</span><span class="t">' + gxEsc(b.watch[0])
+        + '<span class="e">' + gxEsc(b.watch[1]) + '</span></span></div>';
+    }
+    return '<div class="gxb">' + body + pts + warn + '</div>';
+  }
+
   function gxLessonHTML(it){
     var c = (it.n === 0) ? GX_OVERVIEW : (GX_LESSONS[it.n] || null);
     var items = gxItems();
@@ -21698,13 +21848,16 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
     for(var i = 0; i < items.length; i++){ if(items[i].n === it.n){ idx = i; break; } }
 
     var en = !!(c && (c.enLesson || (c.parts && c.parts.length)));
+    var bk = GX_BOOK[it.n] || null;
+    var det = false;
     var html = '<div class="gx-wrap' + (en ? ' gx-en' : '') + '">';
     html += '<div class="gx-hero">'
       + '<div class="gx-chip"><i class="fa-solid fa-' + (it.n === 0 ? 'layer-group' : 'book-open') + '"></i> '
       + (it.n === 0 ? 'قواعد · نظرة عامة' : 'قواعد · الدرس ' + it.n + ' من ' + total) + '</div>'
       + '<div class="gx-rule" dir="ltr">' + gxEsc(it.rule) + '</div>'
       + (it.ar ? '<div class="gx-rule-ar">' + gxEsc(it.ar) + '</div>' : '')
-      + (c && c.hook ? '<div class="gx-hook">' + c.hook + '</div>' : '')
+      + (bk ? '<div class="gx-hook">' + gxEsc(bk.line) + '</div>'
+             : (c && c.hook ? '<div class="gx-hook">' + c.hook + '</div>' : ''))
       + (c && c.formula && !(c.parts && c.parts.length) ? '<div class="gx-formula" dir="ltr">' + gxEsc(c.formula) + '</div>' : '')
       + '</div>';
 
@@ -21713,6 +21866,16 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
         + '<div class="gx-soon-s">قاعدة الدرس زي ما المستر كاتبها: <span class="gx-e">' + gxEsc(it.rule) + '</span>'
         + (it.ar ? ' — ' + gxEsc(it.ar) : '') + '</div></div></div>';
       return html;
+    }
+
+    if(bk){
+      html += gxbHTML(bk);
+      det = !!((c.parts && c.parts.length) || c.table || (c.sum && c.sum.length)
+            || (c.explain && c.explain.length) || (c.ar && c.ar.length) || (c.en && c.en.length));
+      if(det){
+        html += '<details class="gxb-more"><summary>شرح أوسع وأمثلة أكتر</summary><div class="gxb-more-b">';
+        if(c.hook) html += '<div class="gx-p">' + c.hook + '</div>';
+      }
     }
 
     if(c.parts && c.parts.length){
@@ -21755,6 +21918,8 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
       html += '<div class="gx-sec gx-sum"><div class="gx-sec-h"><i class="gx-ic-t fa-solid fa-circle-check"></i> ' + (en ? 'Summary' : 'الخلاصة') + '</div>'
         + '<ul>' + c.sum.map(function(s){ return '<li><span>' + s + '</span></li>'; }).join('') + '</ul></div>';
     }
+
+    if(det) html += '</div></details>';
 
     html += '<div class="gx-nav2">'
       + '<button type="button" class="gx-prev" data-gxgo="' + (idx - 1) + '"' + (idx <= 0 ? ' disabled' : '') + '>→ الدرس اللي قبله</button>'
