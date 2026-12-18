@@ -3639,6 +3639,119 @@ function getDeviceId(){
   return id;
 }
 
+// ---------------------------------------------------------
+// جلسة الطالب على الجهاز: بنحفظها في ٣ أماكن مع بعض
+// (localStorage + كوكي سنة + IndexedDB) عشان لو واحد منهم اتمسح
+// الطالب يفضل داخل على طول من غير ما يكتب اسمه ورقمه تاني.
+// ---------------------------------------------------------
+const ACC_SESS_KEY = 'acc_sess_v1';
+const ACC_SESS_COOKIE = 'acc_sess';
+const ACC_SESS_DB = 'acc_store', ACC_SESS_STORE = 'sess';
+
+function accCookieSet(name, val, days){
+  try{
+    const d = new Date(Date.now() + (days || 365) * 864e5).toUTCString();
+    document.cookie = name + '=' + encodeURIComponent(val) + '; expires=' + d + '; path=/; SameSite=Lax';
+  }catch(e){}
+}
+function accCookieGet(name){
+  try{
+    const parts = String(document.cookie || '').split(';');
+    for(let i = 0; i < parts.length; i++){
+      const kv = parts[i].replace(/^\s+/, '').split('=');
+      if(kv[0] === name) return decodeURIComponent(kv.slice(1).join('='));
+    }
+  }catch(e){}
+  return null;
+}
+function accIdb(){
+  return new Promise(function(res){
+    try{
+      if(!window.indexedDB) return res(null);
+      let done = false;
+      const rq = indexedDB.open(ACC_SESS_DB, 1);
+      rq.onupgradeneeded = function(){ try{ rq.result.createObjectStore(ACC_SESS_STORE); }catch(e){} };
+      rq.onsuccess = function(){ if(!done){ done = true; res(rq.result); } };
+      rq.onerror = function(){ if(!done){ done = true; res(null); } };
+      setTimeout(function(){ if(!done){ done = true; res(rq.result || null); } }, 1200);
+    }catch(e){ res(null); }
+  });
+}
+async function accSessSave(code, name, device){
+  if(!code || !device) return;
+  const raw = JSON.stringify({ code: code, name: name || '', device: device, ts: Date.now() });
+  try{ localStorage.setItem(ACC_SESS_KEY, raw); }catch(e){}
+  accCookieSet(ACC_SESS_COOKIE, raw, 365);
+  try{
+    const db = await accIdb(); if(!db) return;
+    db.transaction(ACC_SESS_STORE, 'readwrite').objectStore(ACC_SESS_STORE).put(raw, 's');
+  }catch(e){}
+}
+function accSessSync(){
+  try{
+    const raw = localStorage.getItem(ACC_SESS_KEY) || accCookieGet(ACC_SESS_COOKIE);
+    if(!raw) return null;
+    const o = JSON.parse(raw);
+    if(o && o.code && o.device) return o;
+  }catch(e){}
+  return null;
+}
+async function accSessAny(){
+  const s0 = accSessSync();
+  if(s0) return s0;
+  try{
+    const db = await accIdb(); if(!db) return null;
+    const raw = await new Promise(function(res){
+      try{
+        const rq = db.transaction(ACC_SESS_STORE, 'readonly').objectStore(ACC_SESS_STORE).get('s');
+        rq.onsuccess = function(){ res(rq.result || null); };
+        rq.onerror = function(){ res(null); };
+      }catch(e){ res(null); }
+    });
+    if(!raw) return null;
+    const o = JSON.parse(raw);
+    if(o && o.code && o.device) return o;
+  }catch(e){}
+  return null;
+}
+async function accSessClear(){
+  try{ localStorage.removeItem(ACC_SESS_KEY); }catch(e){}
+  accCookieSet(ACC_SESS_COOKIE, '', -1);
+  try{
+    const db = await accIdb(); if(!db) return;
+    db.transaction(ACC_SESS_STORE, 'readwrite').objectStore(ACC_SESS_STORE).delete('s');
+  }catch(e){}
+}
+// رقم الموبايل بأي شكل (010… / 10… / 2010… / +2010…) بيرجع نفس المفتاح
+function accPhoneKey(v){
+  let d = normalizeDigits(v);
+  if(d.indexOf('00') === 0) d = d.slice(2);
+  if(d.indexOf('20') === 0 && d.length > 11) d = d.slice(2);
+  if(d.length === 11 && d.charAt(0) === '0') d = d.slice(1);
+  return d.slice(-10);
+}
+// لو الطالب مسجل قبل كده برقمه بأي شكل، نرجّع الكود الأصلي بتاعه
+// عشان مايتعملوش حساب جديد وتضيع اختباراته
+async function accCanonicalCode(code){
+  const key = accPhoneKey(code);
+  if(!key) return code;
+  try{
+    const { data } = await _supabase.from('students').select('student_code').limit(5000);
+    const hit = (data || []).find(function(r){ return accPhoneKey(r.student_code) === key; });
+    return hit ? hit.student_code : code;
+  }catch(e){ return code; }
+}
+// بيملا شاشة الدخول بالاسم والرقم اللي دخل بيهم قبل كده (لو التخزين اتمسح)
+function accGatePrefill(){
+  try{
+    const n = localStorage.getItem('bayomyiLastName') || '';
+    const c = localStorage.getItem('bayomyiLastCode') || '';
+    const nEl = document.getElementById('gateNameInput'), cEl = document.getElementById('gateCodeInput');
+    if(nEl && !nEl.value && n) nEl.value = n;
+    if(cEl && !cEl.value && c) cEl.value = c;
+  }catch(e){}
+}
+
 function gateThreshold(){
   const t = appSettings && appSettings.gate_word_threshold;
   return (typeof t === 'number' && t > 0) ? t : 5;
@@ -3759,13 +3872,15 @@ function normalizeDigits(v){
 
 async function submitGateCode(){
   const name = document.getElementById('gateNameInput').value.trim().replace(/\s+/g,' ');
-  const code = normalizeDigits(document.getElementById('gateCodeInput').value);
+  const typedCode = normalizeDigits(document.getElementById('gateCodeInput').value);
   hideGateError();
   if(!name){ showGateError('من فضلك اكتب اسمك أولاً ✍️'); return; }
   if(!isFullNameValid(name)){ showGateError('من فضلك اكتب اسمك ثلاثي كامل (3 كلمات على الأقل) ✍️'); return; }
-  if(code.length < 10 || code.length > 13){ showGateError('اكتب رقم موبايلك صح (10 إلى 13 رقم) 📱'); return; }
+  if(typedCode.length < 10 || typedCode.length > 13){ showGateError('اكتب رقم موبايلك صح (10 إلى 13 رقم) 📱'); return; }
   setGateLoading(true);
   try{
+    // نفس الرقم مكتوب بأي شكل (بصفر، من غير صفر، +20) = نفس الطالب مش حساب جديد
+    const code = await accCanonicalCode(typedCode);
     const { data, error } = await _supabase.rpc('student_login', { p_name: name, p_code: code, p_device: getDeviceId() });
     if(error) throw error;
     if(!data || !data.ok){
@@ -3809,6 +3924,7 @@ function completeGateLogin(raw, result){
   localStorage.setItem('bayomyiVerifiedDevice', deviceId);
   localStorage.setItem('bayomyiLastName', studentName);
   localStorage.setItem('bayomyiLastCode', raw);
+  accSessSave(raw, studentName, deviceId);
   closeGateModal();
   if(applyKingMode(raw)) showToast('👑 أهلاً بالكينج مستر عبد الرحمن! المنصة منصتك');
   else showToast('✅ أهلاً ' + studentName.split(' ')[0] + '، استمتع بالكورس!');
@@ -3863,6 +3979,7 @@ function forceKickOut(message){
   pauseSpeaking();
   localStorage.removeItem('bayomyiVerifiedCode');
   localStorage.removeItem('bayomyiVerifiedDevice');
+  accSessClear();
   if(studentRealtimeChannel){ _supabase.removeChannel(studentRealtimeChannel); studentRealtimeChannel = null; }
   if(gateRevalidateTimer){ clearInterval(gateRevalidateTimer); gateRevalidateTimer = null; }
   if(statsFlushTimer){ flushStudentStats(); clearInterval(statsFlushTimer); statsFlushTimer = null; }
@@ -3872,23 +3989,39 @@ function forceKickOut(message){
 
 // عند فتح اللينك: لو الجلسة المحفوظة سليمة يدخل على طول، غير كده تظهر شاشة الاسم والرقم إجباري
 async function initGateOnLoad(){
-  const savedCode = localStorage.getItem('bayomyiVerifiedCode');
-  const savedDevice = localStorage.getItem('bayomyiVerifiedDevice');
-  if(!savedCode || !savedDevice){ openGateModal(); return; }
+  let sess = await accSessAny();
+  if(!sess){
+    const c0 = localStorage.getItem('bayomyiVerifiedCode');
+    const d0 = localStorage.getItem('bayomyiVerifiedDevice');
+    if(c0 && d0) sess = { code: c0, name: localStorage.getItem('bayomyiLastName') || '', device: d0, ts: Date.now() };
+  }
+  if(!sess || !sess.code || !sess.device){ accGatePrefill(); openGateModal(); return; }
+  const savedCode = sess.code, savedDevice = sess.device;
+  // لو التخزين المحلي اتمسح لكن الجلسة موجودة في الكوكي: نرجّع معرّف الجهاز زي ما كان
+  try{ if(localStorage.getItem('bayomyiDeviceId') !== savedDevice) localStorage.setItem('bayomyiDeviceId', savedDevice); }catch(e){}
   deviceId = savedDevice;
   try{
     const { data, error } = await _supabase.from('students').select('*').eq('student_code', savedCode).maybeSingle();
     if(!error){
       const msg = gateKickMessage(data);
       if(msg){
+        await accSessClear();
         localStorage.removeItem('bayomyiVerifiedCode'); localStorage.removeItem('bayomyiVerifiedDevice');
-        openGateModal(msg); return;
+        accGatePrefill(); openGateModal(msg); return;
       }
       if(!data.device_id) await _supabase.from('students').update({ device_id: savedDevice }).eq('student_code', savedCode);
-      studentName = data.full_name || '';
+      studentName = data.full_name || sess.name || '';
+    } else {
+      // مفيش نت: منقفلش الطالب بره، بندخل بالجلسة المحفوظة
+      studentName = sess.name || '';
     }
     studentCode = savedCode;
     gateVerified = true;
+    localStorage.setItem('bayomyiVerifiedCode', savedCode);
+    localStorage.setItem('bayomyiVerifiedDevice', savedDevice);
+    localStorage.setItem('bayomyiLastName', studentName);
+    localStorage.setItem('bayomyiLastCode', savedCode);
+    accSessSave(savedCode, studentName, savedDevice);
     if(applyKingMode(savedCode)) showToast('👑 أهلاً بالكينج مستر عبد الرحمن! المنصة منصتك');
     subscribeStudentRealtime(savedCode);
     startGateRevalidationLoop();
@@ -3897,6 +4030,7 @@ async function initGateOnLoad(){
     qgAfterLogin();
   }catch(e){
     console.error(e);
+    accGatePrefill();
     openGateModal();
   }
 }
@@ -7990,6 +8124,7 @@ body.s-focus .honor-wrap,body.s-focus .king-ribbon,body.s-focus #sqWelcome{displ
 body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{display:flex!important}
 </style>
 <button id="sqBtn" onclick="sqToggle()" title="القائمة السريعة"><i></i><i></i><i></i></button>
+<button id="accRotBtn" type="button" onclick="accRotateTap()" title="تدوير الشاشة" aria-label="تدوير الشاشة"><i class="fa-solid fa-mobile-screen-button"></i></button>
 <div id="sqPanel"></div>
 <div id="sqModal" onclick="if(event.target===this)sqCloseModal()"><div class="sq-box" id="sqBox"></div></div>
 <div id="sqWelcome"><em>👋</em><div id="sqWelcomeTx"></div><button onclick="this.parentNode.classList.remove('show')"><i class="fa-solid fa-xmark"></i></button></div>
@@ -16089,6 +16224,34 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     return null;
   }
 
+  /* ---------- قرار الإشعار: طالب جديد، أو دخول من جهاز تاني. مش كل فتحة ---------- */
+  async function shouldNotifyTeacher(code){
+    var s = sb(); if(!s) return true;
+    var key = ''; try{ key = accPhoneKey(code); }catch(e){ key = String(code || ''); }
+    var rows = [];
+    try{
+      var r = await s.from('students').select('student_code,created_at,device_id').limit(5000);
+      if(r && r.error) throw r.error;
+      rows = (r && r.data) || [];
+    }catch(e){ return true; }
+    var row = null;
+    for(var i = 0; i < rows.length; i++){
+      var k2 = ''; try{ k2 = accPhoneKey(rows[i].student_code); }catch(e){ k2 = String(rows[i].student_code || ''); }
+      if(k2 && k2 === key){ row = rows[i]; break; }
+    }
+    if(!row) return true;                                       // طالب جديد خالص
+    if(Date.now() - new Date(row.created_at).getTime() < 10 * 60000) return true;   // لسه بيسجل دلوقتي
+    var dev = getDev();
+    var changed = !!row.device_id && String(row.device_id).indexOf('kicked-') !== 0 && row.device_id !== dev;
+    if(!changed) return false;                                  // نفس الطالب على نفس الجهاز: مفيش إشعار
+    try{                                                        // جهاز تاني: إشعار واحد كل ٢٤ ساعة بالكتير
+      var pr = await s.from(T).select('created_at').eq('student_code', row.student_code).limit(1);
+      var p0 = (pr && pr.data && pr.data[0]) || null;
+      if(p0 && (Date.now() - new Date(p0.created_at).getTime()) < 24 * 3600000) return false;
+    }catch(e){}
+    return true;
+  }
+
   /* ---------- تسجيل المحاولة (صف واحد لكل رقم) ---------- */
   async function logEntry(name, code, flagged){
     var s = sb(); if(!s) return null;
@@ -16479,11 +16642,14 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       var ban = null;
       try{ ban = await findBan(nm, cd); }catch(e){ ban = null; }
 
-      // المحاولة بتتسجل في كل الحالات (المحظور كمان) وتوصل للمستر
+      // المحظور بيتبعت على طول. الطالب العادي: إشعار مرة واحدة بس،
+      // ومش بيوصل للمستر تاني لو نفس الطالب داخل على نفس الجهاز.
+      var notifyIt = true;
+      if(!ban){ try{ notifyIt = await shouldNotifyTeacher(cd); }catch(e){ notifyIt = true; } }
       try{
-        var id = await logEntry(nm, cd, !!ban);
+        var id = notifyIt ? await logEntry(nm, cd, !!ban) : null;
         broadcastAttempt({ name: nm, code: cd, at: Date.now(), reqId: id || '', flagged: !!ban });
-        callNotifyFn({ name: nm, code: cd, flagged: !!ban, at: new Date().toISOString() });
+        if(notifyIt) callNotifyFn({ name: nm, code: cd, flagged: !!ban, at: new Date().toISOString() });
         fireHook({ name: nm, code: cd, at: Date.now(), flagged: !!ban });
       }catch(e){}
 
@@ -21423,6 +21589,91 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
   window.gxState = GX;
 })();
 
+</script>
+
+<!-- ===== تدوير الشاشة من جوه البرنامج ===== -->
+<style id="accRotCss">
+#accRotBtn{position:fixed;top:14px;right:66px;z-index:150;width:44px;height:44px;border-radius:14px;border:1px solid color-mix(in srgb,var(--text-light) 30%,transparent);background:color-mix(in srgb,var(--card-bg) 82%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.14);color:var(--text-dark);font-size:1.05rem;padding:0;transition:.2s}
+#accRotBtn.on{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 28%,transparent)}
+#accRotBtn.land i{transform:rotate(-90deg)}
+html.acc-rotating, html.acc-rotating body{overflow:hidden!important}
+html.acc-rotating body{-webkit-overflow-scrolling:touch}
+</style>
+<script id="acc-rotate-js">
+/* ===== تدوير الشاشة =====
+   - لو البرنامج متثبت على الموبايل (أندرويد) بنقفل اتجاه الشاشة بقفل النظام.
+   - في المتصفح العادي مفيش API بيسمح بتدوير الشاشة نفسها، فبنلف واجهة
+     البرنامج ٩٠ درجة جوه الشاشة (نفس اللي بتعمله برامج التدوير).
+   - الزرار بيلف بين: تلقائي ← بالعرض ← بالطول. والاختيار بيتحفظ. */
+(function(){
+  'use strict';
+  var KEY = 'acc_orient', MODES = ['auto', 'land', 'port'];
+  var LBL = { auto: 'تلقائي (مع الموبايل)', land: 'الشاشة بالعرض', port: 'الشاشة بالطول' };
+  var usingCss = false, cur = 'auto';
+
+  function get(){ try{ var v = localStorage.getItem(KEY); return MODES.indexOf(v) >= 0 ? v : 'auto'; }catch(e){ return 'auto'; } }
+  function put(v){ try{ localStorage.setItem(KEY, v); }catch(e){} }
+  function standalone(){
+    try{
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    }catch(e){ return false; }
+  }
+  function toast(m){ try{ showToast(m); }catch(e){} }
+  function paintBtn(){
+    var b = document.getElementById('accRotBtn'); if(!b) return;
+    b.classList.toggle('on', cur !== 'auto');
+    b.classList.toggle('land', cur === 'land');
+  }
+  function clearCss(){
+    var de = document.documentElement, b = document.body;
+    de.classList.remove('acc-rotating');
+    b.style.position = ''; b.style.top = ''; b.style.left = '';
+    b.style.width = ''; b.style.height = '';
+    b.style.transform = ''; b.style.transformOrigin = ''; b.style.overflow = '';
+    usingCss = false;
+  }
+  function applyCss(deg){
+    var de = document.documentElement, b = document.body;
+    var W = window.innerWidth || 360, H = window.innerHeight || 640;
+    de.classList.add('acc-rotating');
+    b.style.position = 'fixed'; b.style.top = '0px'; b.style.left = '0px';
+    b.style.width = H + 'px'; b.style.height = W + 'px';
+    b.style.transformOrigin = '0 0';
+    b.style.overflow = 'auto';
+    b.style.transform = (deg === 90) ? ('translateX(' + W + 'px) rotate(90deg)') : ('translateY(' + H + 'px) rotate(-90deg)');
+    usingCss = true;
+  }
+  async function nativeLock(mode){
+    try{
+      if(!standalone()) return false;
+      if(!screen.orientation || !screen.orientation.lock) return false;
+      await screen.orientation.lock(mode === 'land' ? 'landscape' : 'portrait');
+      return true;
+    }catch(e){ return false; }
+  }
+  async function apply(mode){
+    cur = mode;
+    clearCss();
+    try{ if(standalone() && screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
+    if(mode !== 'auto'){
+      var ok = await nativeLock(mode);
+      if(!ok) applyCss(mode === 'land' ? 90 : -90);
+    }
+    paintBtn();
+  }
+  window.accRotateTap = function(){
+    var i = MODES.indexOf(cur);
+    var next = MODES[(i + 1) % MODES.length];
+    put(next);
+    apply(next);
+    toast('🔄 ' + LBL[next]);
+  };
+  window.accRotateApply = function(){ apply(get()); };
+  window.addEventListener('resize', function(){ if(usingCss) applyCss(cur === 'land' ? 90 : -90); });
+  window.addEventListener('orientationchange', function(){ setTimeout(function(){ if(usingCss) applyCss(cur === 'land' ? 90 : -90); }, 250); });
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ apply(get()); });
+  else apply(get());
+})();
 </script>
 </body>
 </html>

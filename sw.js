@@ -1,4 +1,4 @@
-const SHELL = 'acc-shell-v3';
+const SHELL = 'acc-shell-v4';
 const AUDIO = 'accent-audio-v1';
 const SHELL_FILES = ['./', './index.html'];
 
