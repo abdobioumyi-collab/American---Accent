@@ -1,0 +1,14 @@
+
+/* ===== طلبات جديدة: قبول أو حظر بضغطة واحدة ===== */
+.adm2-acts{display:flex;gap:7px;flex:none}
+.adm2-btn{display:inline-flex;align-items:center;gap:5px;border:none;cursor:pointer;font-family:inherit;
+  font-size:.78rem;font-weight:900;padding:9px 13px;border-radius:12px;color:#fff;line-height:1;transition:.15s}
+.adm2-btn svg{width:14px;height:14px;flex:none}
+.adm2-ok{background:linear-gradient(135deg,#1E8F5B,#17734A);box-shadow:0 6px 14px rgba(30,143,91,.28)}
+.adm2-ban{background:linear-gradient(135deg,#C7433A,#A5302A);box-shadow:0 6px 14px rgba(199,67,58,.26)}
+.adm2-btn:active{transform:scale(.97)}
+.adm2-btn[disabled]{opacity:.55;box-shadow:none;cursor:default}
+.student-row .actions .adm2-btn{width:auto;height:auto;min-width:72px;padding:9px 13px;border-radius:12px;
+  font-size:.78rem;gap:5px;justify-content:center;white-space:nowrap;overflow:visible}
+.student-row .actions .adm2-btn:hover{transform:none}
+.adm2-done{font-size:.72rem;font-weight:900;color:var(--text-light)}

@@ -1,0 +1,44 @@
+
+@media print{
+  @page{ size: auto; margin: 12mm 10mm; }
+  html,body{ background:#fff !important; color:#111 !important; }
+  body{ padding:0 !important; }
+  body::before, body::after{ display:none !important; }
+  .controls-wrapper, #unitsNav, #lessonsNav, #viewNav, .honor-wrap,
+  .star-btn, .speak-icon, button, .btn, .fab, .to-top, .hamburger,
+  #sqFab, .sq-fab, .acc-fab, .watermark, #accWatermark{ display:none !important; }
+  .hero-card{ break-inside:avoid; page-break-inside:avoid; box-shadow:none !important; border:1px solid #e3e3e3 !important; }
+  .cefr-wrap{ break-inside:avoid; page-break-inside:avoid; break-after:avoid; page-break-after:avoid; }
+  .word-card{ break-inside:avoid !important; page-break-inside:avoid !important; box-shadow:none !important;
+    border:1px solid #dcdcdc !important; background:#fff !important; margin:0 0 6px !important; padding:8px 10px !important; }
+  .word-block,.example-block{ break-inside:avoid !important; page-break-inside:avoid !important; }
+  .blk-head{ break-after:avoid; page-break-after:avoid; }
+  .word-en,.word-ar,.example-en,.example-ar{ color:#111 !important; }
+  #gateOverlay, .gate-overlay, .overlay, .modal, [class*=overlay], [id*=Overlay]{ display:none !important; }
+  header{ break-inside:avoid !important; page-break-inside:avoid !important; margin:0 !important; padding:0 !important; }
+  .hero-photo-wrap{ height:80px !important; }
+  .hero-card{ margin:6px auto 0 !important; padding:0 8px 8px !important; }
+  .hero-divider{ margin:6px auto 8px !important; }
+  .hero-title{ font-size:1.4rem !important; }
+  .motivation-text{ font-size:.8rem !important; }
+  .cefr-wrap{ margin:4px auto 8px !important; }
+  .social-links{ display:none !important; }
+  .acc-arw{ display:none !important; }
+  .word-card{ padding:4px 8px !important; margin:0 0 3px !important; }
+  .word-block{ padding:0 0 4px !important; }
+  .example-block{ padding:3px 0 0 !important; }
+  .blk-head{ margin-bottom:3px !important; font-size:.68rem !important; }
+  .word-en{ font-size:1.25rem !important; line-height:1.05 !important; }
+  .word-ar{ font-size:.8rem !important; margin:2px 0 0 !important; }
+  .example-en{ font-size:.8rem !important; }
+  .example-ar{ font-size:.7rem !important; }
+  main#wordsContainer, .words-container{ display:block !important; padding:0 !important; grid-template-columns:none !important; gap:0 !important; }
+  .word-card{ display:block !important; }
+
+  /* grammar lesson blocks: keep sections and tables whole */
+  .gx-sec, .gx-tbl-wrap, .gx-ex, .gx-note, .gx-hook, .gx-part-h{
+    break-inside:avoid !important; page-break-inside:avoid !important; }
+  .gx-sec-h, .gx-part-h, .gx-tab-n{
+    break-after:avoid !important; page-break-after:avoid !important; }
+  table, tr, td, th{ break-inside:avoid !important; page-break-inside:avoid !important; }
+}
