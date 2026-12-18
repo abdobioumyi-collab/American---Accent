@@ -207,7 +207,7 @@ input:checked + .slider-toggle:before{transform:translateX(24px);}
 /* ===== 👁️ عين الترجمة: الترجمة بتظهر طول ما الطالب ضاغط بس ===== */
 .blk-head{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:9px;}
 .blk-head .speak-icon{margin-bottom:0;}
-.eye-hold{position:absolute;bottom:-17px;right:20px;z-index:3;width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+.eye-hold{position:absolute;bottom:-17px;right:20px;z-index:9;pointer-events:auto;width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
   font-size:1rem;color:var(--card-accent,var(--secondary));background:var(--card-bg);
   border:2px solid color-mix(in srgb,var(--card-accent,var(--secondary)) 55%,transparent);
   box-shadow:0 6px 16px color-mix(in srgb,var(--card-accent,var(--secondary)) 22%,transparent);
@@ -215,7 +215,7 @@ input:checked + .slider-toggle:before{transform:translateX(24px);}
 .eye-hold.held{color:#fff;background:linear-gradient(135deg,var(--card-accent,var(--secondary)),color-mix(in srgb,var(--card-accent,var(--secondary)) 70%,black));
   border-color:transparent;transform:scale(1.22);
   box-shadow:0 0 0 7px color-mix(in srgb,var(--card-accent,var(--secondary)) 22%,transparent),0 10px 22px color-mix(in srgb,var(--card-accent,var(--secondary)) 40%,transparent);}
-.word-card.has-eye{margin-bottom:12px;-webkit-touch-callout:none;}
+.word-card.has-eye{position:relative;z-index:3;margin-bottom:12px;-webkit-touch-callout:none;}
 .word-card.has-eye::after{display:none;}
 .word-card.revealing{box-shadow:0 0 0 2px color-mix(in srgb,var(--card-accent) 55%,transparent),0 16px 36px color-mix(in srgb,var(--card-accent) 22%,transparent);}
 .tr-slot{display:block;opacity:0;visibility:hidden;transform:translateY(-6px) scale(.96);filter:blur(4px);user-select:none;-webkit-user-select:none;
