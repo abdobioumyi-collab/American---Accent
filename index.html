@@ -1178,10 +1178,10 @@ body.is-king .honor-card .hp:active,body.is-king .honor-card .honor-row:active{t
 
 /* شعار الرتبة: دايرة زجاج غامقة بإطار فاتح، والحيوان دهبي جواها */
 .hp-emblem{position:relative;display:flex;align-items:center;justify-content:center;border-radius:50%;
-  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04));
-  border:1px solid rgba(255,255,255,.38);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 6px 14px rgba(0,0,0,.38);
-  color:#F2CB84;overflow:visible}
+  background:radial-gradient(circle at 34% 26%,#3E2F1E,#1D1610 72%);
+  border:1px solid rgba(242,203,132,.60);
+  box-shadow:inset 0 1px 0 rgba(255,236,199,.26),0 6px 14px rgba(0,0,0,.42),0 0 0 3px rgba(255,255,255,.06);
+  color:#F3CE8A;overflow:visible}
 .hp-emblem .ha-svg{width:78%;height:78%;display:block;overflow:visible}
 .ha-b{fill:currentColor}
 .ha-d{fill:rgba(16,11,6,.9)}
@@ -1193,8 +1193,8 @@ body.is-king .honor-card .hp:active,body.is-king .honor-card .honor-row:active{t
   box-shadow:0 0 0 3px rgba(255,214,138,.30),0 0 0 7px rgba(255,214,138,.12),0 0 22px rgba(255,196,84,.42),0 12px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,246,214,.55)}
 .hp.p1 .hp-emblem .ha-svg{width:82%;height:82%}
 .hp.p1 .hp-emblem::after{content:"";position:absolute;inset:-11px;border-radius:50%;border:1px dashed rgba(255,214,138,.42);pointer-events:none}
-.hp.p2 .hp-emblem{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.06));border-color:#EDE6D6;color:#FBF4E4;
-  box-shadow:0 0 0 4px rgba(255,255,255,.16),0 8px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.40)}
+.hp.p2 .hp-emblem{background:radial-gradient(circle at 34% 26%,#4A463F,#232019 72%);border-color:#EFE8D8;color:#FBF4E4;
+  box-shadow:0 0 0 4px rgba(255,255,255,.14),0 8px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.40)}
 .honor-medal.hp-emblem{width:40px;height:40px;border-radius:50%;flex:none;color:#F2CB84}
 .honor-medal .ha-svg{width:80%;height:80%}
 .ha-num{position:absolute;inset-inline-end:-5px;bottom:-5px;min-width:17px;height:17px;border-radius:9px;
@@ -4206,11 +4206,13 @@ function honorAnimal(pos){
   const E = '<circle class="ha-d" cx="20" cy="23" r="2.5"/><circle class="ha-d" cx="28" cy="23" r="2.5"/>';
   let body = '';
   if(kind === 'lion'){
-    body = '<circle cx="24" cy="25" r="15.5" fill="none" stroke="currentColor" stroke-width="5.4"/>'
-      + '<path class="ha-b" d="M12.6 14.4 16.4 8.2 20.6 14Z"/><path class="ha-b" d="M35.4 14.4 31.6 8.2 27.4 14Z"/>'
-      + '<circle class="ha-b" cx="24" cy="25" r="10.4"/>'
-      + E
-      + '<path class="ha-d" d="M21.4 29.4h5.2L24 32.6Z"/>';
+    body = '<circle cx="24" cy="25" r="15.4" fill="none" stroke="currentColor" stroke-width="5.2"/>'
+      + '<circle cx="24" cy="25" r="12.4" fill="none" stroke="rgba(16,11,6,.55)" stroke-width="1.6"/>'
+      + '<path class="ha-b" d="M15.4 13.6 18 7.6 21.6 13Z"/><path class="ha-b" d="M32.6 13.6 30 7.6 26.4 13Z"/>'
+      + '<circle class="ha-b" cx="24" cy="24.4" r="9.4"/>'
+      + '<circle class="ha-d" cx="20.6" cy="22.6" r="1.9"/><circle class="ha-d" cx="27.4" cy="22.6" r="1.9"/>'
+      + '<path class="ha-d" d="M22.2 27.4h3.6L24 29.8Z"/>'
+      + '<path class="ha-dl" d="M24 29.8v1.6"/><path class="ha-dl" d="M20.8 31.4c1.2 1.2 2.4 1.6 3.2 1.6s2-.4 3.2-1.6"/>';
   } else if(kind === 'tiger'){
     body = '<path class="ha-b" d="M11.6 15 15.4 6.4 20.6 13.4Z"/><path class="ha-b" d="M36.4 15 32.6 6.4 27.4 13.4Z"/>'
       + '<circle class="ha-b" cx="24" cy="25.4" r="12.6"/>'
