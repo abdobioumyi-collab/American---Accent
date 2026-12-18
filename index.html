@@ -21799,8 +21799,12 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
 
 <!-- ===== تدوير الشاشة من جوه البرنامج ===== -->
 <style id="accRotCss">
-html.acc-rotating, html.acc-rotating body{overflow:hidden!important}
-html.acc-rotating body{-webkit-overflow-scrolling:touch}
+html.acc-rotating{height:100%;overflow:hidden!important}
+html.acc-rotating body{overflow:hidden!important}
+/* الحاوية اللي بتتدور هي نفسها اللي بتعمل سكرول، فالتمرير بيمشي على المحور الجديد */
+#accRotWrap{position:fixed;top:0;left:0;transform-origin:0 0;overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;z-index:2}
+#accRotInner{width:100%;min-height:100%;display:block}
 </style>
 <script id="acc-rotate-js">
 /* ===== تدوير الشاشة =====
@@ -21828,22 +21832,46 @@ html.acc-rotating body{-webkit-overflow-scrolling:touch}
     b.classList.toggle('land', cur === 'land');
   }
   function clearCss(){
-    var de = document.documentElement, b = document.body;
+    var de = document.documentElement, wrap = document.getElementById('accRotWrap');
     de.classList.remove('acc-rotating');
-    b.style.position = ''; b.style.top = ''; b.style.left = '';
-    b.style.width = ''; b.style.height = '';
-    b.style.transform = ''; b.style.transformOrigin = ''; b.style.overflow = '';
+    if(wrap){
+      var inner = document.getElementById('accRotInner');
+      if(inner){
+        while(inner.firstChild) document.body.insertBefore(inner.firstChild, wrap);
+      }
+      wrap.remove();
+    }
+    if(obs){ try{ obs.disconnect(); }catch(e){} obs = null; }
     usingCss = false;
   }
+  var obs = null;
+  function ensureWrap(){
+    var wrap = document.getElementById('accRotWrap');
+    if(wrap) return wrap;
+    wrap = document.createElement('div'); wrap.id = 'accRotWrap';
+    var inner = document.createElement('div'); inner.id = 'accRotInner';
+    wrap.appendChild(inner);
+    while(document.body.firstChild){ inner.appendChild(document.body.firstChild); }
+    document.body.appendChild(wrap);
+    try{
+      obs = new MutationObserver(function(muts){
+        muts.forEach(function(m){
+          Array.prototype.forEach.call(m.addedNodes || [], function(n){
+            if(n !== wrap && n.nodeType === 1 && n.parentNode === document.body) inner.appendChild(n);
+          });
+        });
+      });
+      obs.observe(document.body, { childList: true });
+    }catch(e){}
+    return wrap;
+  }
   function applyCss(deg){
-    var de = document.documentElement, b = document.body;
+    var de = document.documentElement;
     var W = window.innerWidth || 360, H = window.innerHeight || 640;
     de.classList.add('acc-rotating');
-    b.style.position = 'fixed'; b.style.top = '0px'; b.style.left = '0px';
-    b.style.width = H + 'px'; b.style.height = W + 'px';
-    b.style.transformOrigin = '0 0';
-    b.style.overflow = 'auto';
-    b.style.transform = (deg === 90) ? ('translateX(' + W + 'px) rotate(90deg)') : ('translateY(' + H + 'px) rotate(-90deg)');
+    var wrap = ensureWrap();
+    wrap.style.width = H + 'px'; wrap.style.height = W + 'px';
+    wrap.style.transform = (deg === 90) ? ('translateX(' + W + 'px) rotate(90deg)') : ('translateY(' + H + 'px) rotate(-90deg)');
     usingCss = true;
   }
   async function nativeLock(mode){
