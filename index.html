@@ -1082,7 +1082,7 @@ body.is-king .king-ribbon{display:block}
 .howto-nums .sep{color:color-mix(in srgb,var(--text-light) 45%,transparent);margin:0 2px}
 /* ===== لوحة الشرف (نسخة فاتحة ونضيفة: بوديوم أفضل 3 + عرض أفضل 10) ===== */
 .honor-wrap{max-width:850px;margin:6px auto 22px;padding:0 15px}
-.honor-card{position:relative;overflow:hidden;border-radius:26px;padding:20px 14px 14px;color:var(--text-dark);
+.honor-card{position:relative;overflow:hidden;border-radius:26px;padding:20px 14px 14px;max-width:100%;box-sizing:border-box;color:var(--text-dark);
   background:linear-gradient(180deg,#FFFDF8 0%,#FFFAF0 100%);
   border:1px solid color-mix(in srgb,var(--accent) 26%,transparent);
   box-shadow:0 12px 30px rgba(51,43,36,.08),inset 0 1px 0 #fff}
@@ -1092,7 +1092,7 @@ body.is-king .king-ribbon{display:block}
   background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 14%,transparent),transparent);pointer-events:none}
 .honor-h{position:relative;z-index:1;text-align:center;font-weight:900;font-size:1.18rem;letter-spacing:.2px;color:var(--text-dark)}
 .honor-sub{position:relative;z-index:1;text-align:center;font-size:.74rem;font-weight:700;color:var(--text-light);margin:3px 0 0}
-.honor-podium{position:relative;z-index:1;display:flex;justify-content:center;align-items:flex-end;gap:8px;margin-top:16px}
+.honor-podium{position:relative;z-index:1;display:flex;justify-content:center;align-items:flex-end;gap:8px;margin-top:16px;width:100%;min-width:0}
 .hp{flex:1;min-width:0;max-width:210px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px;
   padding:14px 6px 12px;border-radius:20px;background:#fff;border:1px solid color-mix(in srgb,var(--text-light) 16%,transparent);
   box-shadow:0 4px 12px rgba(51,43,36,.05)}
@@ -1130,7 +1130,7 @@ body.is-king .honor-card .hp:active,body.is-king .honor-card .honor-row:active{t
 .honor-more.open{grid-template-rows:1fr}
 .honor-more>div{overflow:hidden;min-height:0}
 .honor-more-in{padding-top:12px}
-.honor-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:#fff;
+.honor-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;max-width:100%;box-sizing:border-box;background:#fff;
   border:1px solid color-mix(in srgb,var(--text-light) 15%,transparent);margin-bottom:8px;box-shadow:0 2px 8px rgba(51,43,36,.04)}
 .hp-emblem{position:relative;flex:none;width:46px;height:46px;display:flex;align-items:center;justify-content:center}
 .hp-emblem .an-wrap{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;border:2px solid rgba(242,203,132,.72);box-shadow:0 4px 12px rgba(0,0,0,.38)}
@@ -1143,12 +1143,14 @@ body.is-king .honor-card .hp:active,body.is-king .honor-card .honor-row:active{t
 @media (max-width:420px){.hp-emblem{width:48px;height:48px}.hp.p1 .hp-emblem{width:62px;height:62px}.hp.p2 .hp-emblem{width:54px;height:54px}.honor-medal.hp-emblem{width:44px;height:44px}.hp-emblem .ha-num{min-width:15px;height:15px;font-size:.52rem}}
 .honor-medal{width:34px;height:34px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.95rem;
   color:color-mix(in srgb,var(--accent) 92%,#5d4300);background:color-mix(in srgb,var(--accent) 12%,#fff);border:1px solid color-mix(in srgb,var(--accent) 34%,transparent)}
-.honor-name{flex:1;min-width:0;font-weight:800;line-height:1.5;font-size:.9rem;color:var(--text-dark)}
-.honor-meta{display:none;font-size:.66rem;color:var(--text-light);font-weight:700}
-.honor-pts{font-weight:900;color:var(--primary);font-size:1rem;white-space:nowrap;text-align:center}
+.honor-name{flex:1 1 auto;min-width:0;font-weight:800;line-height:1.5;font-size:.9rem;color:var(--text-dark);overflow-wrap:anywhere;word-break:break-word}
+.honor-meta{display:none;font-size:.66rem;color:var(--text-light);font-weight:700;overflow-wrap:anywhere}
+.honor-pts{flex:0 0 auto;font-weight:900;color:var(--primary);font-size:1rem;white-space:nowrap;text-align:center}
 .honor-pts small{display:block;font-size:.58rem;color:var(--text-light)}
 .honor-empty{position:relative;z-index:1;text-align:center;color:var(--text-light);font-size:.78rem;font-weight:700;padding:10px 0 4px}
-@media (max-width:420px){.hp-av{width:44px;height:44px;font-size:1.1rem}.hp.p1 .hp-av{width:54px;height:54px}.hp-name{font-size:.7rem}.hp.p1 .hp-name{font-size:.76rem}}
+@media (max-width:420px){.hp-av{width:44px;height:44px;font-size:1.1rem}.hp.p1 .hp-av{width:54px;height:54px}.hp-name{font-size:.7rem;overflow-wrap:anywhere}.hp.p1 .hp-name{font-size:.76rem}}
+.hp-name,.hp-rank,.honor-name,.honor-meta{overflow-wrap:anywhere;word-break:break-word}
+@media (max-width:380px){.honor-card{padding:16px 10px 12px;border-radius:20px}.honor-podium{gap:5px}.hp{padding-left:5px;padding-right:5px}.honor-row{gap:8px;padding:8px 9px}.honor-name{font-size:.82rem}.honor-pts{font-size:.92rem}}
 /* ===== لوحة الشرف: نسخة الزجاج الغامق (معتمدة) + شعارات الرتب ===== */
 .honor-card{background:linear-gradient(150deg,rgba(255,255,255,.15) 0%,rgba(255,255,255,.02) 30%,rgba(255,255,255,0) 58%),linear-gradient(180deg,rgba(22,27,34,.95) 0%,rgba(10,14,19,.98) 100%);
   border:1px solid rgba(255,255,255,.24);box-shadow:0 26px 60px rgba(8,12,18,.42),0 0 0 1px rgba(225,101,75,.12),inset 0 1px 0 rgba(255,255,255,.36),inset 0 -1px 0 rgba(255,255,255,.07);
