@@ -3722,6 +3722,37 @@ async function accSessClear(){
     db.transaction(ACC_SESS_STORE, 'readwrite').objectStore(ACC_SESS_STORE).delete('s');
   }catch(e){}
 }
+// خروج مقصود من الحساب: بيمسح الجلسة من التلات أماكن، وبيرجّع شاشة الدخول.
+// تقدم الطالب ونتايج اختباراته على السيرفر ما بيتلمسوش.
+async function accLogout(){
+  try{ pauseSpeaking(); }catch(e){}
+  if(typeof studentRealtimeChannel !== 'undefined' && studentRealtimeChannel){
+    try{ _supabase.removeChannel(studentRealtimeChannel); }catch(e){}
+    studentRealtimeChannel = null;
+  }
+  if(typeof gateRevalidateTimer !== 'undefined' && gateRevalidateTimer){ clearInterval(gateRevalidateTimer); gateRevalidateTimer = null; }
+  if(typeof statsFlushTimer !== 'undefined' && statsFlushTimer){ try{ flushStudentStats(); }catch(e){} clearInterval(statsFlushTimer); statsFlushTimer = null; }
+  try{ hideWatermark(); }catch(e){}
+  await accSessClear();
+  try{
+    ['bayomyiVerifiedCode','bayomyiVerifiedDevice','bayomyiLastName','bayomyiLastCode',
+     'bayomyiLevelGate','bayomyiSelectedLevel','bayomyiFavWords','bayomyiFavOwner',
+     'accLastStudentCode','acc_last_lesson'].forEach(function(k){ localStorage.removeItem(k); });
+  }catch(e){}
+  studentCode = null; studentName = null; gateVerified = false;
+  try{ EXAM_PASSED = {}; }catch(e){}
+  try{ if(typeof window.loadLevelGate === 'function') await window.loadLevelGate(true); }catch(e){}
+  try{ if(typeof window.paintLevelLocks === 'function') window.paintLevelLocks(); }catch(e){}
+  try{ if(typeof renderLevelSwitcher === 'function') renderLevelSwitcher(); }catch(e){}
+  try{ document.body.classList.remove('is-king'); }catch(e){}
+  openGateModal('👋 خرجت من حسابك. اكتب اسمك ورقمك تدخل تاني — تقدمك واختباراتك محفوظة.');
+}
+window.accLogout = accLogout;
+window.accLogoutConfirm = function(){
+  var ok = true;
+  try{ ok = confirm('تخرج من حسابك؟\n\nهتحتاج تكتب اسمك ورقمك تاني لما ترجع. تقدمك ونتايج اختباراتك محفوظة ومش هتضيع.'); }catch(e){}
+  if(ok) accLogout();
+};
 // رقم الموبايل بأي شكل (010… / 10… / 2010… / +2010…) بيرجع نفس المفتاح
 function accPhoneKey(v){
   let d = normalizeDigits(v);
@@ -8222,7 +8253,8 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
     +((typeof qgStudentView==='function'&&qgStudentView())?'<button class="sq-row" id="sqStudentReset" style="display:none" onclick="sqClose();qgResetStudentView()"><span class="sq-ic g"><i class="fa-solid fa-rotate-left"></i></span><span class="sq-lb">ابدأ من الأول كطالب<small>بيمسح تقدم حسابك إنت بس</small></span></button>':'')
     +'<div class="sq-row"><span class="sq-ic t"><i class="fa-solid fa-bullseye"></i></span><span class="sq-lb">وضع التركيز<small>يوقف التنبيهات ولوحة الشرف</small></span>'+sw('f',LS('sq_focus')==='1','sqFocus')+'</div>'
     +'<div class="sq-row"><span class="sq-ic g"><i class="fa-solid fa-clock-rotate-left"></i></span><span class="sq-lb">تذكير المذاكرة<small>يفكّرك لو غبت يوم أو أكتر</small></span>'+sw('r',LS('sq_remind')==='1','sqRemind')+'</div>'
-    +'<div class="sq-div"></div><div class="sq-h"><i class="fa-solid fa-palette"></i> الألوان (سيمز)</div><div class="sq-pal">'+dots+'</div>'
+    +'<div class="sq-div"></div><button class="sq-row" onclick="sqClose();accLogoutConfirm()"><span class="sq-ic k"><i class="fa-solid fa-right-from-bracket"></i></span><span class="sq-lb">خروج من الحساب<small>تقدمك محفوظ، وترجع تكتب اسمك ورقمك</small></span></button>'
+    +'<div class="sq-h"><i class="fa-solid fa-palette"></i> الألوان (سيمز)</div><div class="sq-pal">'+dots+'</div>'
     +'<div class="sq-h"><i class="fa-solid fa-text-height"></i> حجم الخط</div><div class="sq-size"><button onclick="sqSize(-6)">A−</button><b>'+(LS('sq_size')||'100')+'%</b><button onclick="sqSize(6)">A+</button></div>'
     +'<div style="text-align:center;font-size:.7rem;opacity:.55;margin-top:10px">إصدار الاختبارات: QZ-5</div>';
   }
