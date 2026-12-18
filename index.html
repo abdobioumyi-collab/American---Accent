@@ -8382,9 +8382,6 @@ async function vaDeleteVideo(id){
 }
 
 window.onload = async () => {
-  /* أول رسم للكورس والدروس من البيانات المدمجة في الصفحة، من غير ما نستنى
-     الإعدادات ولا الشبكة — الرسمة الرسمية بتيجي بعدها وتظبّط الأقفال والمستويات */
-  try{ if(typeof DC !== 'undefined' && DC && DC.ready){ loadCategories().catch(function(){}); } }catch(e){}
   await loadAppSettings();
   try{ await loadExamPassed(); }catch(e){}
   await initGateOnLoad();
@@ -8662,7 +8659,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-19d';
+  window.__accBuild = '2026-12-19e';
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -9151,6 +9148,16 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
      التطبيق بيفضل يعرض النسخة القديمة لحد ما المؤقت اللي كل 90 ثانية يشتغل */
   try{
     if(bootSnap && typeof window.dcPreload === 'function'){ window.dcPreload(); }
+  }catch(e){}
+  /* أول رسم للكورس والدروس من البيانات المدمجة، أول ما الصفحة تخلص بناء —
+     من غير ما نستنى الإعدادات ولا أي طلب شبكة. الرسمة الرسمية بتيجي بعدها
+     وتظبّط الأقفال والمستويات. */
+  try{
+    if(bootSnap){
+      document.addEventListener('DOMContentLoaded', function(){
+        try{ if(typeof loadCategories === 'function' && DC.ready) loadCategories().catch(function(){}); }catch(e){}
+      });
+    }
   }catch(e){}
   window.__accReady = withTimeout(restoreContent(), 3500, false);
   /* ---- فرض التحديث: لو النسخة اللي شغالة أقدم من اللي على السيرفر، نعمل ريلود واحد بس ---- */
