@@ -1,0 +1,3642 @@
+{
+  "stories": [
+    {
+      "id": "20",
+      "level": 1,
+      "unit": "كورس الاستماع والقصص",
+      "title_en": "Dembo and his friends",
+      "title_ar": "ديمبو وأصدقاؤه",
+      "chapter_paragraphs": [
+        "Dembo, the elephant, woke up one morning and took a tour in the forest looking for friends. He ran into a monkey and asked him, “Can we be friends, monkey?” “You’re too big, and you can’t swing on trees like me, so I can’t be your friend,” said the monkey, then he left.",
+        "Dembo carried on until he came upon a rabbit and asked him if he could be his friend. “You’re too big to enter my burrow. You can’t be my friend,” said the rabbit. So, Dembo carried on looking for a friend.",
+        "Then he met a frog and asked him if he could be his friend. “You’re too big and heavy, and you can’t jump like me. I’m sorry, you can’t be my friend,” said the frog. Then Dembo met a snake and asked him to be his friend, and he received the same answer, that he’s too big and cannot be a snake’s friend.",
+        "The next day, all the animals in the forest were running in fear. Dembo stopped a bear and asked him what was happening. The bear said that a tiger was attacking every animal in sight.",
+        "Dembo wanted to save the weak animals, so he went to the tiger and said, “Please, sir, leave my friends alone. Don’t eat them!” The tiger didn’t listen to Dembo and told him to mind his own business. So, the elephant kicked the tiger and frightened him. The tiger ran away.",
+        "Dembo then returned to the other animals and told them what had happened. When they heard how the elephant had saved their lives, they all said in harmony, “Your size is just right to become our friend!” The animals realized that a friend is not measured by his shape, size, or color, but by loyalty and love."
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "mcq",
+          "prompt_en": "Why did the monkey refuse to be Dembo's friend?",
+          "prompt_ar": "لماذا رفض القرد أن يكون صديقًا لديمبو؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Because Dembo could not swim"
+            },
+            {
+              "id": "b",
+              "text": "Because Dembo lived far away"
+            },
+            {
+              "id": "c",
+              "text": "Because Dembo was too small"
+            },
+            {
+              "id": "d",
+              "text": "Because Dembo was too big and could not swing on trees"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q2",
+          "type": "mcq",
+          "prompt_en": "What did the rabbit say Dembo was too big to do?",
+          "prompt_ar": "ماذا قال الأرنب إن ديمبو أكبر من أن يفعله؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Find the forest"
+            },
+            {
+              "id": "b",
+              "text": "Climb a tree"
+            },
+            {
+              "id": "c",
+              "text": "Cross the river"
+            },
+            {
+              "id": "d",
+              "text": "Enter his burrow"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q3",
+          "type": "mcq",
+          "prompt_en": "Which animal did Dembo meet right after the frog?",
+          "prompt_ar": "أي حيوان قابل ديمبو بعد الضفدع مباشرة؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "A bear"
+            },
+            {
+              "id": "b",
+              "text": "A tiger"
+            },
+            {
+              "id": "c",
+              "text": "A snake"
+            },
+            {
+              "id": "d",
+              "text": "A monkey"
+            }
+          ],
+          "correct": "c",
+          "sentence_en": null
+        },
+        {
+          "id": "q4",
+          "type": "mcq",
+          "prompt_en": "Why were all the animals running in fear the next day?",
+          "prompt_ar": "لماذا كانت كل الحيوانات تركض خوفًا في اليوم التالي؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "A fire started in the forest"
+            },
+            {
+              "id": "b",
+              "text": "The river was rising"
+            },
+            {
+              "id": "c",
+              "text": "A hunter came to the forest"
+            },
+            {
+              "id": "d",
+              "text": "A tiger was attacking every animal in sight"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q5",
+          "type": "mcq",
+          "prompt_en": "Why did Dembo go to the tiger?",
+          "prompt_ar": "لماذا ذهب ديمبو إلى النمر؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "He wanted to make friends with the tiger"
+            },
+            {
+              "id": "b",
+              "text": "He wanted to show the tiger his size"
+            },
+            {
+              "id": "c",
+              "text": "He wanted to save the weak animals"
+            },
+            {
+              "id": "d",
+              "text": "He wanted to ask the tiger for food"
+            }
+          ],
+          "correct": "c",
+          "sentence_en": null
+        },
+        {
+          "id": "q6",
+          "type": "mcq",
+          "prompt_en": "How did Dembo stop the tiger?",
+          "prompt_ar": "كيف أوقف ديمبو النمر؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "He bit the tiger"
+            },
+            {
+              "id": "b",
+              "text": "He called the other animals for help"
+            },
+            {
+              "id": "c",
+              "text": "He kicked the tiger and frightened him"
+            },
+            {
+              "id": "d",
+              "text": "He pushed the tiger into a river"
+            }
+          ],
+          "correct": "c",
+          "sentence_en": null
+        },
+        {
+          "id": "q7",
+          "type": "mcq",
+          "prompt_en": "What did the animals say to Dembo at the end?",
+          "prompt_ar": "ماذا قالت الحيوانات لديمبو في النهاية؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "He was still too big for them"
+            },
+            {
+              "id": "b",
+              "text": "His size was just right to become their friend"
+            },
+            {
+              "id": "c",
+              "text": "He should find friends somewhere else"
+            },
+            {
+              "id": "d",
+              "text": "He should leave the forest"
+            }
+          ],
+          "correct": "b",
+          "sentence_en": null
+        },
+        {
+          "id": "q8",
+          "type": "mcq",
+          "prompt_en": "What does the story teach us about friendship?",
+          "prompt_ar": "ماذا يعلمنا القصة عن الصداقة؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "A friend is measured by loyalty and love, not by shape, size or color"
+            },
+            {
+              "id": "b",
+              "text": "A friend must live in the forest"
+            },
+            {
+              "id": "c",
+              "text": "A friend must be strong"
+            },
+            {
+              "id": "d",
+              "text": "A friend must be the same size as you"
+            }
+          ],
+          "correct": "a",
+          "sentence_en": null
+        },
+        {
+          "id": "q9",
+          "type": "speak",
+          "prompt_en": "Read this sentence aloud.",
+          "prompt_ar": "اقرأ هذه الجملة بصوت عالٍ.",
+          "options": [],
+          "correct": null,
+          "sentence_en": "Dembo, the elephant, woke up one morning and took a tour in the forest looking for friends."
+        },
+        {
+          "id": "q10",
+          "type": "speak",
+          "prompt_en": "Read this sentence aloud.",
+          "prompt_ar": "اقرأ هذه الجملة بصوت عالٍ.",
+          "options": [],
+          "correct": null,
+          "sentence_en": "The animals realized that a friend is not measured by his shape, size, or color, but by loyalty and love."
+        }
+      ]
+    },
+    {
+      "id": "21",
+      "level": 1,
+      "unit": "كورس الاستماع والقصص",
+      "title_en": "The Cat and the Bell",
+      "title_ar": "القط والجرس",
+      "chapter_paragraphs": [
+        "At a grocery store in the city lived a large family of mice. It was a perfect place for them to live, for there was plenty of food for all the family members. They had big appetites for all kinds of delicious food. They ate everything, spoiled bags of grain, bread, biscuits, and fruits in the grocery store where they lived.",
+        "When the grocer saw how the mice had destroyed the goods and bags of food, he was worried about his store and goods, for the mice wasted much of it. So, he thought, “I should buy a cat and let it stay in the store to scare the mice. They will escape to somewhere else and that way I will be rid of them.”",
+        "And so, the grocer bought a big cat and left him in the store at night, which was when the mice came out to eat. The cat had fun chasing and catching the mice. They weren’t able to move freely now because they were afraid of the cat that guarded the grocery store at night.",
+        "The mice held an emergency meeting. “We must get rid of the cat. Can someone give a suggestion?” one said. All the mice sat and brooded, until a smart-looking mouse stood up and said, “The cat moves softly to sneak up and chase us. That is the problem. If we can tie a bell around his neck, we will be able to know his movements and where he is.”",
+        "“Yes, that is the answer.” said the other mice. An old mouse stood up slowly and asked, “Who would tie the bell around the cat’s neck?” All the mice remained silent in fear, and no one answered. So, the old mouse suggested they leave the store and search for another place to live in peace, far from the cat. They all agreed. And that’s how the grocer’s idea worked, and peace returned to the store."
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "mcq",
+          "prompt_en": "Where did the large family of mice live?",
+          "prompt_ar": "أين عاشت عائلة الفئران الكبيرة؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "In an old house in the village"
+            },
+            {
+              "id": "b",
+              "text": "In a grocery store in the city"
+            },
+            {
+              "id": "c",
+              "text": "In a school kitchen"
+            },
+            {
+              "id": "d",
+              "text": "Under a bridge"
+            }
+          ],
+          "correct": "b",
+          "sentence_en": null
+        },
+        {
+          "id": "q2",
+          "type": "mcq",
+          "prompt_en": "Why was the grocery store a perfect place for the mice?",
+          "prompt_ar": "لماذا كان متجر البقالة مكانًا مثاليًا للفئران؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "It was dark and cold"
+            },
+            {
+              "id": "b",
+              "text": "There was plenty of food for all of them"
+            },
+            {
+              "id": "c",
+              "text": "It had many small rooms"
+            },
+            {
+              "id": "d",
+              "text": "Nobody ever came inside"
+            }
+          ],
+          "correct": "b",
+          "sentence_en": null
+        },
+        {
+          "id": "q3",
+          "type": "mcq",
+          "prompt_en": "Why did the grocer decide to buy a cat?",
+          "prompt_ar": "لماذا قرر البقال أن يشتري قطًا؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "To protect the bread from dogs"
+            },
+            {
+              "id": "b",
+              "text": "To catch the thieves"
+            },
+            {
+              "id": "c",
+              "text": "To keep him company at night"
+            },
+            {
+              "id": "d",
+              "text": "To scare the mice away from his store"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q4",
+          "type": "mcq",
+          "prompt_en": "When did the mice come out to eat?",
+          "prompt_ar": "متى كانت الفئران تخرج لتأكل؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "At noon"
+            },
+            {
+              "id": "b",
+              "text": "At night"
+            },
+            {
+              "id": "c",
+              "text": "In the afternoon"
+            },
+            {
+              "id": "d",
+              "text": "At sunrise"
+            }
+          ],
+          "correct": "b",
+          "sentence_en": null
+        },
+        {
+          "id": "q5",
+          "type": "mcq",
+          "prompt_en": "What did the smart-looking mouse suggest?",
+          "prompt_ar": "ماذا اقترح الفأر الذكي؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Tying a bell around the cat's neck"
+            },
+            {
+              "id": "b",
+              "text": "Asking the grocer for a new home"
+            },
+            {
+              "id": "c",
+              "text": "Eating all the food before the cat arrives"
+            },
+            {
+              "id": "d",
+              "text": "Building a new hole in the wall"
+            }
+          ],
+          "correct": "a",
+          "sentence_en": null
+        },
+        {
+          "id": "q6",
+          "type": "mcq",
+          "prompt_en": "Why did the clever plan fail?",
+          "prompt_ar": "لماذا فشلت الخطة الذكية؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "The bell was too heavy to carry"
+            },
+            {
+              "id": "b",
+              "text": "No mouse was brave enough to tie the bell on the cat"
+            },
+            {
+              "id": "c",
+              "text": "The cat broke the bell"
+            },
+            {
+              "id": "d",
+              "text": "The grocer took the bell away"
+            }
+          ],
+          "correct": "b",
+          "sentence_en": null
+        },
+        {
+          "id": "q7",
+          "type": "mcq",
+          "prompt_en": "What did the old mouse suggest at the end?",
+          "prompt_ar": "ماذا اقترح الفأر العجوز في النهاية؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Fighting the cat all together"
+            },
+            {
+              "id": "b",
+              "text": "Telling the grocer to leave the store"
+            },
+            {
+              "id": "c",
+              "text": "Tying the bell at night"
+            },
+            {
+              "id": "d",
+              "text": "Leaving the store and finding another place to live in peace"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q8",
+          "type": "mcq",
+          "prompt_en": "How did the story end for the grocer?",
+          "prompt_ar": "كيف انتهت القصة بالنسبة للبقال؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "He bought more mice by mistake"
+            },
+            {
+              "id": "b",
+              "text": "The cat ran away from the store"
+            },
+            {
+              "id": "c",
+              "text": "The mice left and peace returned to his store"
+            },
+            {
+              "id": "d",
+              "text": "He sold the store to another man"
+            }
+          ],
+          "correct": "c",
+          "sentence_en": null
+        },
+        {
+          "id": "q9",
+          "type": "speak",
+          "prompt_en": "Read this sentence aloud.",
+          "prompt_ar": "اقرأ هذه الجملة بصوت عالٍ.",
+          "options": [],
+          "correct": null,
+          "sentence_en": "If we can tie a bell around his neck, we will be able to know his movements and where he is."
+        },
+        {
+          "id": "q10",
+          "type": "speak",
+          "prompt_en": "Read this sentence aloud.",
+          "prompt_ar": "اقرأ هذه الجملة بصوت عالٍ.",
+          "options": [],
+          "correct": null,
+          "sentence_en": "Who would tie the bell around the cat’s neck?"
+        }
+      ]
+    },
+    {
+      "id": "22",
+      "level": 1,
+      "unit": "كورس الاستماع والقصص",
+      "title_en": "The miser and the gold",
+      "title_ar": "البخيل والذهب",
+      "chapter_paragraphs": [
+        "Uncle Melvin lived alone in a big house with a large garden. He was a miser who owned a lot of gold coins and never spent any of them. He kept them in a hole in the garden covered with some stones.",
+        "Every day, before he went to sleep, he would go to the hole where he hid his gold coins, and counted the stones covering them to make sure the gold was secure in the hole. He repeated this every day and never spent any of the hidden gold.",
+        "One day, a thief found out about the miser, so he watched him until he learned the gold’s location. The thief waited for the miser to return home. And at nightfall, he went to the secret hole and took the gold and ran away.",
+        "The next day, Melvin, the miser, found the stones on the hole scattered, and the gold missing. He screamed out loud.",
+        "His neighbor heard his screaming and asked what happened. When the neighbor found out what had happened, he asked, “Why didn’t you save the money inside your house? It would have been easier to reach the money when you needed to buy something.” “Buy something?!” said Melvin. “I’ve never used the gold to buy anything. I would never spend it.”",
+        "When the neighbor heard Melvin, he threw a stone in the hole and said, “If that is the case, keep this stone instead of the gold. It’s as useless as the gold you lost.” Uncle Melvin learned that by being stingy, you’re only saving money for others to spend."
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "mcq",
+          "prompt_en": "Where did Uncle Melvin keep his gold coins?",
+          "prompt_ar": "أين كان العم ملفين يحفظ عملاته الذهبية؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Inside the kitchen wall"
+            },
+            {
+              "id": "b",
+              "text": "In a hole in the garden covered with stones"
+            },
+            {
+              "id": "c",
+              "text": "In the bank of the village"
+            },
+            {
+              "id": "d",
+              "text": "In a box under his bed"
+            }
+          ],
+          "correct": "b",
+          "sentence_en": null
+        },
+        {
+          "id": "q2",
+          "type": "mcq",
+          "prompt_en": "What did Melvin do every day before he went to sleep?",
+          "prompt_ar": "ماذا كان ملفين يفعل كل يوم قبل أن ينام؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "He cleaned his gold coins one by one"
+            },
+            {
+              "id": "b",
+              "text": "He gave some gold to his neighbor"
+            },
+            {
+              "id": "c",
+              "text": "He bought something with the gold"
+            },
+            {
+              "id": "d",
+              "text": "He counted the stones covering his gold to make sure it was safe"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q3",
+          "type": "mcq",
+          "prompt_en": "Who found out about the miser's gold?",
+          "prompt_ar": "من اكتشف أمر ذهب البخيل؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "A thief"
+            },
+            {
+              "id": "b",
+              "text": "The neighbor"
+            },
+            {
+              "id": "c",
+              "text": "A traveler"
+            },
+            {
+              "id": "d",
+              "text": "The grocer"
+            }
+          ],
+          "correct": "a",
+          "sentence_en": null
+        },
+        {
+          "id": "q4",
+          "type": "mcq",
+          "prompt_en": "When did the thief take the gold?",
+          "prompt_ar": "متى أخذ اللص الذهب؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "In the afternoon"
+            },
+            {
+              "id": "b",
+              "text": "At sunrise"
+            },
+            {
+              "id": "c",
+              "text": "During a storm"
+            },
+            {
+              "id": "d",
+              "text": "At nightfall"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q5",
+          "type": "mcq",
+          "prompt_en": "What did Melvin do when he found the gold missing?",
+          "prompt_ar": "ماذا فعل ملفين عندما وجد الذهب قد اختفى؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "He started digging a new hole"
+            },
+            {
+              "id": "b",
+              "text": "He called the police"
+            },
+            {
+              "id": "c",
+              "text": "He ran after the thief"
+            },
+            {
+              "id": "d",
+              "text": "He screamed out loud"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q6",
+          "type": "mcq",
+          "prompt_en": "What did the neighbor ask Melvin?",
+          "prompt_ar": "ماذا سأل الجار ملفين؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Why he did not keep the money inside his house"
+            },
+            {
+              "id": "b",
+              "text": "Why he had so many stones in the garden"
+            },
+            {
+              "id": "c",
+              "text": "Why he lived alone in a big house"
+            },
+            {
+              "id": "d",
+              "text": "Why he never worked"
+            }
+          ],
+          "correct": "a",
+          "sentence_en": null
+        },
+        {
+          "id": "q7",
+          "type": "mcq",
+          "prompt_en": "What did Melvin say about buying things?",
+          "prompt_ar": "ماذا قال ملفين عن شراء الأشياء؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "He spent the gold only on his garden"
+            },
+            {
+              "id": "b",
+              "text": "He had never used the gold to buy anything and would never spend it"
+            },
+            {
+              "id": "c",
+              "text": "He bought food with the gold every week"
+            },
+            {
+              "id": "d",
+              "text": "He wanted to buy a bigger house"
+            }
+          ],
+          "correct": "b",
+          "sentence_en": null
+        },
+        {
+          "id": "q8",
+          "type": "mcq",
+          "prompt_en": "What did the neighbor throw into the hole?",
+          "prompt_ar": "ماذا رمى الجار في الحفرة؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "A coin"
+            },
+            {
+              "id": "b",
+              "text": "A piece of bread"
+            },
+            {
+              "id": "c",
+              "text": "A bag of sand"
+            },
+            {
+              "id": "d",
+              "text": "A stone"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q9",
+          "type": "speak",
+          "prompt_en": "Read this sentence aloud.",
+          "prompt_ar": "اقرأ هذه الجملة بصوت عالٍ.",
+          "options": [],
+          "correct": null,
+          "sentence_en": "He kept them in a hole in the garden covered with some stones."
+        },
+        {
+          "id": "q10",
+          "type": "speak",
+          "prompt_en": "Read this sentence aloud.",
+          "prompt_ar": "اقرأ هذه الجملة بصوت عالٍ.",
+          "options": [],
+          "correct": null,
+          "sentence_en": "Uncle Melvin learned that by being stingy, you’re only saving money for others to spend."
+        }
+      ]
+    },
+    {
+      "id": "23",
+      "level": 1,
+      "unit": "كورس الاستماع والقصص",
+      "title_en": "The baby camel and his mother",
+      "title_ar": "الجمل الصغير وأمه",
+      "chapter_paragraphs": [
+        "One morning, Aseel woke up and reflected on the other animals, and found that he looked totally different. So, he went and asked his mother, “Mommy, why do we have a hump?” “Our humps are for storing water, so we can live in the desert,” replied his mother.",
+        "“Ok, and why do we have rounded feet, Mommy?” said Aseel. The mother replied, “Because they help us walk comfortably in the desert. These legs also help us move around in the sand.”",
+        "“Ok, but why are our eyelashes long?” asked Aseel. “To protect our eyes from the desert dust and sand,” replied his mother.",
+        "The baby camel thought for a while and said, “So we have a hump to store water for desert journeys, rounded hooves to keep us comfortable when we walk in the desert sand, and long eyelashes to protect us from sand and dust during a desert storm, then what are we doing in this zoo?” The mother was stunned and was unable to answer her child’s question.",
+        "Your strengths, skills, and knowledge are useless if you aren’t in the right place."
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "mcq",
+          "prompt_en": "What did Aseel ask his mother about first?",
+          "prompt_ar": "عن أي شيء سأل أصيل أمه أولًا؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "About the desert"
+            },
+            {
+              "id": "b",
+              "text": "About the long eyelashes"
+            },
+            {
+              "id": "c",
+              "text": "About the hump"
+            },
+            {
+              "id": "d",
+              "text": "About the rounded feet"
+            }
+          ],
+          "correct": "c",
+          "sentence_en": null
+        },
+        {
+          "id": "q2",
+          "type": "mcq",
+          "prompt_en": "What are the camels' humps for?",
+          "prompt_ar": "فيما تفيد سنام الجمل؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Keeping the camel warm at night"
+            },
+            {
+              "id": "b",
+              "text": "Making the camel look bigger"
+            },
+            {
+              "id": "c",
+              "text": "Carrying their food for the winter"
+            },
+            {
+              "id": "d",
+              "text": "Storing water so they can live in the desert"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q3",
+          "type": "mcq",
+          "prompt_en": "Why do camels have rounded feet?",
+          "prompt_ar": "لماذا تمتلك الجمال أقدامًا مدورة؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "To climb the rocks of the zoo"
+            },
+            {
+              "id": "b",
+              "text": "To run faster than other animals"
+            },
+            {
+              "id": "c",
+              "text": "To swim in the river"
+            },
+            {
+              "id": "d",
+              "text": "To walk comfortably in the desert and move in the sand"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q4",
+          "type": "mcq",
+          "prompt_en": "Why are the camels' eyelashes long?",
+          "prompt_ar": "لماذا رموش الجمال طويلة؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "To protect their eyes from sand and dust"
+            },
+            {
+              "id": "b",
+              "text": "To keep their eyes wet"
+            },
+            {
+              "id": "c",
+              "text": "To see better at night"
+            },
+            {
+              "id": "d",
+              "text": "To look beautiful"
+            }
+          ],
+          "correct": "a",
+          "sentence_en": null
+        },
+        {
+          "id": "q5",
+          "type": "mcq",
+          "prompt_en": "What was Aseel's last question?",
+          "prompt_ar": "ماذا كان سؤال أصيل الأخير؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "What are we doing in this zoo?"
+            },
+            {
+              "id": "b",
+              "text": "Why do we eat grass?"
+            },
+            {
+              "id": "c",
+              "text": "Where is our father?"
+            },
+            {
+              "id": "d",
+              "text": "Why do we live in the desert?"
+            }
+          ],
+          "correct": "a",
+          "sentence_en": null
+        },
+        {
+          "id": "q6",
+          "type": "mcq",
+          "prompt_en": "How did the mother answer Aseel's last question?",
+          "prompt_ar": "كيف أجابت الأم على سؤال أصيل الأخير؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "She said they were on a holiday"
+            },
+            {
+              "id": "b",
+              "text": "She said the zoo was their home"
+            },
+            {
+              "id": "c",
+              "text": "She was stunned and could not answer"
+            },
+            {
+              "id": "d",
+              "text": "She told him to ask his father"
+            }
+          ],
+          "correct": "c",
+          "sentence_en": null
+        },
+        {
+          "id": "q7",
+          "type": "mcq",
+          "prompt_en": "What did Aseel do after his mother explained everything?",
+          "prompt_ar": "ماذا فعل أصيل بعد أن شرحت له أمه كل شيء؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "He thought for a while and asked what they were doing in the zoo"
+            },
+            {
+              "id": "b",
+              "text": "He ran away to the desert"
+            },
+            {
+              "id": "c",
+              "text": "He asked about his food"
+            },
+            {
+              "id": "d",
+              "text": "He went to sleep"
+            }
+          ],
+          "correct": "a",
+          "sentence_en": null
+        },
+        {
+          "id": "q8",
+          "type": "mcq",
+          "prompt_en": "What is the lesson of the story?",
+          "prompt_ar": "ما هو الدرس المستفاد من القصة؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Camels are the strongest animals in the desert"
+            },
+            {
+              "id": "b",
+              "text": "Children should not ask many questions"
+            },
+            {
+              "id": "c",
+              "text": "Your strengths are useless if you are not in the right place"
+            },
+            {
+              "id": "d",
+              "text": "Zoos are good places for animals"
+            }
+          ],
+          "correct": "c",
+          "sentence_en": null
+        },
+        {
+          "id": "q9",
+          "type": "speak",
+          "prompt_en": "Read this sentence aloud.",
+          "prompt_ar": "اقرأ هذه الجملة بصوت عالٍ.",
+          "options": [],
+          "correct": null,
+          "sentence_en": "Because they help us walk comfortably in the desert."
+        },
+        {
+          "id": "q10",
+          "type": "speak",
+          "prompt_en": "Read this sentence aloud.",
+          "prompt_ar": "اقرأ هذه الجملة بصوت عالٍ.",
+          "options": [],
+          "correct": null,
+          "sentence_en": "Your strengths, skills, and knowledge are useless if you aren’t in the right place."
+        }
+      ]
+    },
+    {
+      "id": "24",
+      "level": 1,
+      "unit": "كورس الاستماع والقصص",
+      "title_en": "The lion and the smart rabbit",
+      "title_ar": "الأسد والأرنب الذكي",
+      "chapter_paragraphs": [
+        "Once upon a time, a lion was bored of hunting and chasing animals to catch his prey when hungry. So, he called all the animals and issued an order, “Every day, one of you must come to be my prey.” All the animals were afraid, so they held a meeting and decided the rabbit should go first because he was the smallest and weakest among them.",
+        "The rabbit was terrified. On his way to the lion’s den, he came across an old well. He looked into the well which was deep and dangerous. The rabbit made a sound and it echoed back, so he had an idea to save himself from the lion.",
+        "The lion was angry because none of the animals had come yet. The rabbit approached, slowly and scared. The lion roared and said: “Why are you late?” “On my way here, Your Majesty, another lion chased me. I barely ran away from him, so I can sacrifice my life to you, my king,” replied the terrified rabbit.",
+        "The lion was pleased with the rabbit. But the thought of another lion in the forest made him angry. The lion roared, “Do you know where that lion lives?” “Yes, Your Majesty. Please come with me,” replied the rabbit.",
+        "The rabbit took the lion to the old well and said, “Your majesty, that lion lives in this well.” The lion looked inside the well and roared loudly. He heard another roar which was his own echo, but he didn’t realize it and thought it was the other lion’s roar.",
+        "He jumped into the well, and that was the end of the lion. The rabbit was able to save his own life, and all the animals were happy also to be safe. The animals learned that anyone who is unfair can be awfully strong, but one must use the strength of one’s mind, as it is undefeatable."
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "mcq",
+          "prompt_en": "Why did the lion call all the animals?",
+          "prompt_ar": "لماذا نادى الأسد كل الحيوانات؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "He wanted to give them a gift"
+            },
+            {
+              "id": "b",
+              "text": "He wanted to teach them how to hunt"
+            },
+            {
+              "id": "c",
+              "text": "He wanted them to build him a new den"
+            },
+            {
+              "id": "d",
+              "text": "He was bored of hunting and ordered one animal a day to come to him as prey"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q2",
+          "type": "mcq",
+          "prompt_en": "Which animal did the animals decide to send first?",
+          "prompt_ar": "أي حيوان قررت الحيوانات أن ترسله أولًا؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "The deer"
+            },
+            {
+              "id": "b",
+              "text": "The goat"
+            },
+            {
+              "id": "c",
+              "text": "The fox"
+            },
+            {
+              "id": "d",
+              "text": "The rabbit"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q3",
+          "type": "mcq",
+          "prompt_en": "What did the rabbit come across on his way to the lion's den?",
+          "prompt_ar": "بماذا مرّ الأرنب في طريقه إلى عرين الأسد؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "A tall tree"
+            },
+            {
+              "id": "b",
+              "text": "A river"
+            },
+            {
+              "id": "c",
+              "text": "A deep cave"
+            },
+            {
+              "id": "d",
+              "text": "An old well"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q4",
+          "type": "mcq",
+          "prompt_en": "What did the rabbit tell the lion?",
+          "prompt_ar": "ماذا قال الأرنب للأسد؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "That all the animals had run away"
+            },
+            {
+              "id": "b",
+              "text": "That another lion chased him on the way"
+            },
+            {
+              "id": "c",
+              "text": "That he had brought him a big meal"
+            },
+            {
+              "id": "d",
+              "text": "That he could not walk any more"
+            }
+          ],
+          "correct": "b",
+          "sentence_en": null
+        },
+        {
+          "id": "q5",
+          "type": "mcq",
+          "prompt_en": "What did the lion hear when he roared into the well?",
+          "prompt_ar": "ماذا سمع الأسد عندما زأر في البئر؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "His own echo"
+            },
+            {
+              "id": "b",
+              "text": "The other animals running"
+            },
+            {
+              "id": "c",
+              "text": "Water falling"
+            },
+            {
+              "id": "d",
+              "text": "The rabbit's voice"
+            }
+          ],
+          "correct": "a",
+          "sentence_en": null
+        },
+        {
+          "id": "q6",
+          "type": "mcq",
+          "prompt_en": "What did the lion think the echo was?",
+          "prompt_ar": "ماذا ظن الأسد أن الصدى يكون؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "The roar of another lion"
+            },
+            {
+              "id": "b",
+              "text": "The wind in the well"
+            },
+            {
+              "id": "c",
+              "text": "The voice of the rabbit"
+            },
+            {
+              "id": "d",
+              "text": "The sound of a waterfall"
+            }
+          ],
+          "correct": "a",
+          "sentence_en": null
+        },
+        {
+          "id": "q7",
+          "type": "mcq",
+          "prompt_en": "How did the lion die?",
+          "prompt_ar": "كيف مات الأسد؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "He jumped into the well"
+            },
+            {
+              "id": "b",
+              "text": "The animals attacked him together"
+            },
+            {
+              "id": "c",
+              "text": "The rabbit pushed him off a rock"
+            },
+            {
+              "id": "d",
+              "text": "He fell from a tree"
+            }
+          ],
+          "correct": "a",
+          "sentence_en": null
+        },
+        {
+          "id": "q8",
+          "type": "mcq",
+          "prompt_en": "What did the animals learn from the rabbit?",
+          "prompt_ar": "ماذا تعلمت الحيوانات من الأرنب؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Running away is always the best plan"
+            },
+            {
+              "id": "b",
+              "text": "A small animal can never beat a strong one"
+            },
+            {
+              "id": "c",
+              "text": "One must use the strength of one's mind, as it is undefeatable"
+            },
+            {
+              "id": "d",
+              "text": "Lions are afraid of wells"
+            }
+          ],
+          "correct": "c",
+          "sentence_en": null
+        },
+        {
+          "id": "q9",
+          "type": "speak",
+          "prompt_en": "Read this sentence aloud.",
+          "prompt_ar": "اقرأ هذه الجملة بصوت عالٍ.",
+          "options": [],
+          "correct": null,
+          "sentence_en": "The rabbit was able to save his own life, and all the animals were happy also to be safe."
+        },
+        {
+          "id": "q10",
+          "type": "speak",
+          "prompt_en": "Read this sentence aloud.",
+          "prompt_ar": "اقرأ هذه الجملة بصوت عالٍ.",
+          "options": [],
+          "correct": null,
+          "sentence_en": "On my way here, Your Majesty, another lion chased me."
+        }
+      ]
+    },
+    {
+      "id": "25",
+      "level": 2,
+      "unit": "كورس الاستماع والقصص",
+      "title_en": "The hat seller and the monkeys",
+      "title_ar": "بائع القبعات والقرود",
+      "chapter_paragraphs": [
+        "There was a hat seller in the city who went to the market every day to sell hats, and he returned home with what was left, to sell them the next day.",
+        "One day, after he sold some hats, he passed by a forest on his way home. The weather was hot, and he was exhausted. He decided to sit under a big tree to rest in the shade for a while and quickly fell asleep.",
+        "There were a lot of monkeys on the top of the big tree. They saw the hat seller sleeping under the tree and wearing a hat. They took the opportunity and came down and took the hats from his bag and put them on, then climbed the tree again.",
+        "The hat seller woke up to the sounds of the monkeys around him. He was shocked when he saw his bag was empty. He looked for his hats and saw some of the monkeys wearing them.",
+        "The hat seller tried to think of a way to get his hats back. He sat in place, thinking, and banged his own forehead, waiting for an idea to show up in his head. Meanwhile, he noticed the monkeys were imitating all his moves. He banged his forehead again, and so did the monkeys. Just then, he took his hat off, so the monkeys took their hats off as well.",
+        "Finally, he had an idea. He threw his hat on the ground, and the monkeys followed along and threw their hats down. The hat seller gathered all the hats and returned them to his bag. Then he happily returned home."
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "mcq",
+          "prompt_en": "What did the hat seller do every day?",
+          "prompt_ar": "ماذا كان بائع القبعات يفعل كل يوم؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "He bought hats from the monkeys"
+            },
+            {
+              "id": "b",
+              "text": "He went to the market to sell hats"
+            },
+            {
+              "id": "c",
+              "text": "He worked in a shop in the city"
+            },
+            {
+              "id": "d",
+              "text": "He went to the forest to rest"
+            }
+          ],
+          "correct": "b",
+          "sentence_en": null
+        },
+        {
+          "id": "q2",
+          "type": "mcq",
+          "prompt_en": "Why did the hat seller stop in the forest?",
+          "prompt_ar": "لماذا توقف بائع القبعات في الغابة؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "He lost his way home"
+            },
+            {
+              "id": "b",
+              "text": "The weather was hot and he was exhausted"
+            },
+            {
+              "id": "c",
+              "text": "He was looking for a tree to cut"
+            },
+            {
+              "id": "d",
+              "text": "He wanted to sell hats to the monkeys"
+            }
+          ],
+          "correct": "b",
+          "sentence_en": null
+        },
+        {
+          "id": "q3",
+          "type": "mcq",
+          "prompt_en": "What did the monkeys take from his bag?",
+          "prompt_ar": "ماذا أخذت القرود من حقيبته؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "His hats"
+            },
+            {
+              "id": "b",
+              "text": "His food"
+            },
+            {
+              "id": "c",
+              "text": "His shoes"
+            },
+            {
+              "id": "d",
+              "text": "His money"
+            }
+          ],
+          "correct": "a",
+          "sentence_en": null
+        },
+        {
+          "id": "q4",
+          "type": "mcq",
+          "prompt_en": "What did the hat seller notice about the monkeys?",
+          "prompt_ar": "ماذا لاحظ بائع القبعات في القرود؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "They were afraid of him"
+            },
+            {
+              "id": "b",
+              "text": "They wanted to sell the hats"
+            },
+            {
+              "id": "c",
+              "text": "They were sleeping in the tree"
+            },
+            {
+              "id": "d",
+              "text": "They were imitating all his moves"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q5",
+          "type": "mcq",
+          "prompt_en": "What did the hat seller do with his own hat?",
+          "prompt_ar": "ماذا فعل بائع القبعات بقبعته؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "He hid it under the tree"
+            },
+            {
+              "id": "b",
+              "text": "He threw it on the ground"
+            },
+            {
+              "id": "c",
+              "text": "He put it back in his bag"
+            },
+            {
+              "id": "d",
+              "text": "He gave it to the monkeys"
+            }
+          ],
+          "correct": "b",
+          "sentence_en": null
+        },
+        {
+          "id": "q6",
+          "type": "mcq",
+          "prompt_en": "What did the monkeys do when they saw him throw his hat?",
+          "prompt_ar": "ماذا فعلت القرود عندما رأته يرمي قبعته؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "They ran away into the forest"
+            },
+            {
+              "id": "b",
+              "text": "They threw their hats down too"
+            },
+            {
+              "id": "c",
+              "text": "They climbed higher in the tree"
+            },
+            {
+              "id": "d",
+              "text": "They put the hats back in his bag"
+            }
+          ],
+          "correct": "b",
+          "sentence_en": null
+        },
+        {
+          "id": "q7",
+          "type": "mcq",
+          "prompt_en": "Where did the monkeys find the hats?",
+          "prompt_ar": "من أين حصلت القرود على القبعات؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "From the hat seller's head only"
+            },
+            {
+              "id": "b",
+              "text": "From the top of the tree"
+            },
+            {
+              "id": "c",
+              "text": "From a shop in the forest"
+            },
+            {
+              "id": "d",
+              "text": "From the hat seller's bag"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q8",
+          "type": "mcq",
+          "prompt_en": "How did the story end?",
+          "prompt_ar": "كيف انتهت القصة؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "The hat seller sold the hats in the forest"
+            },
+            {
+              "id": "b",
+              "text": "The monkeys followed him home"
+            },
+            {
+              "id": "c",
+              "text": "The hat seller gathered all the hats and went home happily"
+            },
+            {
+              "id": "d",
+              "text": "The hat seller left the hats to the monkeys"
+            }
+          ],
+          "correct": "c",
+          "sentence_en": null
+        },
+        {
+          "id": "q9",
+          "type": "speak",
+          "prompt_en": "Read this sentence aloud.",
+          "prompt_ar": "اقرأ هذه الجملة بصوت عالٍ.",
+          "options": [],
+          "correct": null,
+          "sentence_en": "He threw his hat on the ground, and the monkeys followed along and threw their hats down."
+        },
+        {
+          "id": "q10",
+          "type": "speak",
+          "prompt_en": "Read this sentence aloud.",
+          "prompt_ar": "اقرأ هذه الجملة بصوت عالٍ.",
+          "options": [],
+          "correct": null,
+          "sentence_en": "There were a lot of monkeys on the top of the big tree."
+        }
+      ]
+    },
+    {
+      "id": "32",
+      "level": 2,
+      "unit": "كورس الاستماع والقصص",
+      "title_en": "The dog and the Shadow",
+      "title_ar": "الكلب وظله",
+      "chapter_paragraphs": [
+        "Once upon a time, there was a hungry dog, searching for food. After a long exhausting search, the dog smelled a delicious aroma, so he went closer and found a piece of meat. He was delighted, picked it up, and decided he would return home to eat and rest.",
+        "But to reach his house, he had to cross a wooden bridge over a lake. While he was passing, he looked at the lake and saw his shadow reflected on the water’s surface. He thought there was another dog carrying another piece of meat.",
+        "The dog thought for a moment and decided to take the other piece of meat as well. So, he attacked his reflection in the water and the piece of meat he was carrying fell into the water, sank deeply and disappeared.",
+        "The dog came out of the water, wet and unhappy, after he lost his piece of meat and returned home with no food at all because of his greed. The dog learned that being content and satisfied leads to happiness. Greed leads to misery."
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "mcq",
+          "prompt_en": "What was the dog searching for?",
+          "prompt_ar": "عن ماذا كان الكلب يبحث؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Food"
+            },
+            {
+              "id": "b",
+              "text": "His owner"
+            },
+            {
+              "id": "c",
+              "text": "A wooden bridge"
+            },
+            {
+              "id": "d",
+              "text": "A lake"
+            }
+          ],
+          "correct": "a",
+          "sentence_en": null
+        },
+        {
+          "id": "q2",
+          "type": "mcq",
+          "prompt_en": "What did the dog find after smelling a delicious aroma?",
+          "prompt_ar": "ماذا وجد الكلب بعد أن شمّ رائحة لذيذة؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "A bowl of milk"
+            },
+            {
+              "id": "b",
+              "text": "A bone"
+            },
+            {
+              "id": "c",
+              "text": "A piece of meat"
+            },
+            {
+              "id": "d",
+              "text": "A loaf of bread"
+            }
+          ],
+          "correct": "c",
+          "sentence_en": null
+        },
+        {
+          "id": "q3",
+          "type": "mcq",
+          "prompt_en": "What did the dog have to cross to reach his house?",
+          "prompt_ar": "ماذا كان على الكلب أن يعبر ليصل إلى بيته؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "A small forest"
+            },
+            {
+              "id": "b",
+              "text": "A wooden bridge over a lake"
+            },
+            {
+              "id": "c",
+              "text": "A busy street"
+            },
+            {
+              "id": "d",
+              "text": "A long field"
+            }
+          ],
+          "correct": "b",
+          "sentence_en": null
+        },
+        {
+          "id": "q4",
+          "type": "mcq",
+          "prompt_en": "What did the dog see in the water?",
+          "prompt_ar": "ماذا رأى الكلب في الماء؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "A fish jumping"
+            },
+            {
+              "id": "b",
+              "text": "Another dog with a bone"
+            },
+            {
+              "id": "c",
+              "text": "A boat passing by"
+            },
+            {
+              "id": "d",
+              "text": "His own shadow reflected on the surface"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q5",
+          "type": "mcq",
+          "prompt_en": "What did the dog think he was seeing?",
+          "prompt_ar": "ماذا ظن الكلب أنه يراه؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Another dog carrying another piece of meat"
+            },
+            {
+              "id": "b",
+              "text": "A piece of meat floating on the water"
+            },
+            {
+              "id": "c",
+              "text": "His own reflection in a mirror"
+            },
+            {
+              "id": "d",
+              "text": "A dog swimming in the lake"
+            }
+          ],
+          "correct": "a",
+          "sentence_en": null
+        },
+        {
+          "id": "q6",
+          "type": "mcq",
+          "prompt_en": "What happened when the dog attacked his reflection?",
+          "prompt_ar": "ماذا حدث عندما هجم الكلب على انعكاس صورته؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "He fell off the bridge"
+            },
+            {
+              "id": "b",
+              "text": "He caught two pieces of meat"
+            },
+            {
+              "id": "c",
+              "text": "The piece of meat he was carrying fell into the water"
+            },
+            {
+              "id": "d",
+              "text": "The other dog ran away"
+            }
+          ],
+          "correct": "c",
+          "sentence_en": null
+        },
+        {
+          "id": "q7",
+          "type": "mcq",
+          "prompt_en": "How did the dog return home?",
+          "prompt_ar": "كيف عاد الكلب إلى بيته؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Wet and unhappy, with no food at all"
+            },
+            {
+              "id": "b",
+              "text": "With a new friend"
+            },
+            {
+              "id": "c",
+              "text": "With a bigger piece of meat"
+            },
+            {
+              "id": "d",
+              "text": "Dry and happy with two pieces of meat"
+            }
+          ],
+          "correct": "a",
+          "sentence_en": null
+        },
+        {
+          "id": "q8",
+          "type": "mcq",
+          "prompt_en": "What is the lesson of the story?",
+          "prompt_ar": "ما هو الدرس المستفاد من القصة؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Meat is hard to find in the city"
+            },
+            {
+              "id": "b",
+              "text": "You should always fight for more"
+            },
+            {
+              "id": "c",
+              "text": "Dogs should not cross bridges"
+            },
+            {
+              "id": "d",
+              "text": "Being content leads to happiness, and greed leads to misery"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q9",
+          "type": "speak",
+          "prompt_en": "Read this sentence aloud.",
+          "prompt_ar": "اقرأ هذه الجملة بصوت عالٍ.",
+          "options": [],
+          "correct": null,
+          "sentence_en": "The dog learned that being content and satisfied leads to happiness."
+        },
+        {
+          "id": "q10",
+          "type": "speak",
+          "prompt_en": "Read this sentence aloud.",
+          "prompt_ar": "اقرأ هذه الجملة بصوت عالٍ.",
+          "options": [],
+          "correct": null,
+          "sentence_en": "He thought there was another dog carrying another piece of meat."
+        }
+      ]
+    },
+    {
+      "id": "33",
+      "level": 2,
+      "unit": "كورس الاستماع والقصص",
+      "title_en": "The foolish donkey",
+      "title_ar": "الحمار الأحمق",
+      "chapter_paragraphs": [
+        "William, the salesman, used to go to the market every day to sell the salt he carried on his donkey’s back. On their way, they had to cross a small bridge to reach the market. The donkey was lazy, stubborn, always tired, and never wanted to carry anything.",
+        "One day, the donkey suddenly fell off the bridge into the river, and the salt dissolved in the water, making the bag very light to carry. The donkey came out of the river happy for not having to carry anything, while the salesman returned home sad.",
+        "The next day, while they were crossing the bridge, the donkey jumped into the river again. He decided to repeat this trick every day. The salt salesman realized the donkey’s trick each time they crossed the bridge and decided to teach him a lesson.",
+        "The next day, the salesman put a bag of cotton on the donkey’s back, then headed to the market, then waited for him to play his trick when they crossed the bridge.",
+        "When the donkey did his trick and jumped into the water on purpose, the cotton absorbed the water and the weight on his back increased. The donkey struggled to get out of the river and get to the market with the wet cotton. The donkey learned his lesson and never played the trick again, and the salesman was very happy that his idea had worked."
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "mcq",
+          "prompt_en": "What did William carry on his donkey's back?",
+          "prompt_ar": "ماذا كان وليام يحمل على ظهر حماره؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Bread"
+            },
+            {
+              "id": "b",
+              "text": "Water"
+            },
+            {
+              "id": "c",
+              "text": "Salt"
+            },
+            {
+              "id": "d",
+              "text": "Cotton"
+            }
+          ],
+          "correct": "c",
+          "sentence_en": null
+        },
+        {
+          "id": "q2",
+          "type": "mcq",
+          "prompt_en": "Why did William go to the market every day?",
+          "prompt_ar": "لماذا كان وليام يذهب إلى السوق كل يوم؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "To buy food for his donkey"
+            },
+            {
+              "id": "b",
+              "text": "To look for a new bridge"
+            },
+            {
+              "id": "c",
+              "text": "To meet his friends"
+            },
+            {
+              "id": "d",
+              "text": "To sell the salt he carried on his donkey"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q3",
+          "type": "mcq",
+          "prompt_en": "What happened when the donkey fell into the river the first time?",
+          "prompt_ar": "ماذا حدث عندما سقط الحمار في النهر أول مرة؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "The donkey was hurt"
+            },
+            {
+              "id": "b",
+              "text": "The salt dissolved and the bag became very light"
+            },
+            {
+              "id": "c",
+              "text": "William lost the donkey"
+            },
+            {
+              "id": "d",
+              "text": "The bag became too heavy to carry"
+            }
+          ],
+          "correct": "b",
+          "sentence_en": null
+        },
+        {
+          "id": "q4",
+          "type": "mcq",
+          "prompt_en": "Why did the donkey jump into the river again the next day?",
+          "prompt_ar": "لماذا قفز الحمار في النهر مرة أخرى في اليوم التالي؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "He wanted to drink water"
+            },
+            {
+              "id": "b",
+              "text": "He wanted to swim to the market"
+            },
+            {
+              "id": "c",
+              "text": "He was afraid of the bridge"
+            },
+            {
+              "id": "d",
+              "text": "He wanted to make his load lighter again"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q5",
+          "type": "mcq",
+          "prompt_en": "What did the salesman put on the donkey's back the next day?",
+          "prompt_ar": "ماذا وضع البائع على ظهر الحمار في اليوم التالي؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "A bag of grass"
+            },
+            {
+              "id": "b",
+              "text": "A bag of cotton"
+            },
+            {
+              "id": "c",
+              "text": "A bag of stones"
+            },
+            {
+              "id": "d",
+              "text": "A bag of salt"
+            }
+          ],
+          "correct": "b",
+          "sentence_en": null
+        },
+        {
+          "id": "q6",
+          "type": "mcq",
+          "prompt_en": "What happened to the cotton in the water?",
+          "prompt_ar": "ماذا حدث للقطن في الماء؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "It became lighter than salt"
+            },
+            {
+              "id": "b",
+              "text": "It absorbed the water and became very heavy"
+            },
+            {
+              "id": "c",
+              "text": "It dissolved and disappeared"
+            },
+            {
+              "id": "d",
+              "text": "It floated away on the river"
+            }
+          ],
+          "correct": "b",
+          "sentence_en": null
+        },
+        {
+          "id": "q7",
+          "type": "mcq",
+          "prompt_en": "How did the donkey feel after his trick with the cotton?",
+          "prompt_ar": "كيف شعر الحمار بعد حيلته مع القطن؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "He struggled to get out of the river and learned his lesson"
+            },
+            {
+              "id": "b",
+              "text": "He laughed at the salesman"
+            },
+            {
+              "id": "c",
+              "text": "He was happy because the bag was light"
+            },
+            {
+              "id": "d",
+              "text": "He decided to jump every day"
+            }
+          ],
+          "correct": "a",
+          "sentence_en": null
+        },
+        {
+          "id": "q8",
+          "type": "mcq",
+          "prompt_en": "Why was the salesman very happy at the end?",
+          "prompt_ar": "لماذا كان البائع سعيدًا جدًا في النهاية؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "He found a new bridge"
+            },
+            {
+              "id": "b",
+              "text": "The donkey became strong"
+            },
+            {
+              "id": "c",
+              "text": "He sold all the cotton in the market"
+            },
+            {
+              "id": "d",
+              "text": "His idea worked and the donkey stopped playing the trick"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q9",
+          "type": "speak",
+          "prompt_en": "Read this sentence aloud.",
+          "prompt_ar": "اقرأ هذه الجملة بصوت عالٍ.",
+          "options": [],
+          "correct": null,
+          "sentence_en": "One day, the donkey suddenly fell off the bridge into the river, and the salt dissolved in the water, making the bag very light to carry."
+        },
+        {
+          "id": "q10",
+          "type": "speak",
+          "prompt_en": "Read this sentence aloud.",
+          "prompt_ar": "اقرأ هذه الجملة بصوت عالٍ.",
+          "options": [],
+          "correct": null,
+          "sentence_en": "The donkey learned his lesson and never played the trick again, and the salesman was very happy that his idea had worked."
+        }
+      ]
+    },
+    {
+      "id": "34",
+      "level": 2,
+      "unit": "كورس الاستماع والقصص",
+      "title_en": "The wolf and the lamb",
+      "title_ar": "الذئب والحمل",
+      "chapter_paragraphs": [
+        "In a green valley, the sun was shining, the grass was plentiful, and the flock was feeding and enjoying both nature and the delicious grass. There was one small sheep who loved to eat a lot. Over time, he wandered here and there looking for fresh delicious grass, and was unaware that he had strayed far from his flock. The hungry wolf was closely following him, waiting for the shepherd to lose sight of him.",
+        "When the little sheep realized he was lost and far away from the flock, he decided to go back and join them again. Meanwhile, the wolf suddenly came out of hiding. The sheep was terrified, certain that he wouldn’t get away from the wolf, so he thought of a trick that might work. He asked the wolf, “Are you going to eat me?” “Yes, I am,” said the wolf.",
+        "“Can you wait for a while? I’ve eaten a lot of grass, and my tummy is full of grass. If you eat me now, you’ll feel as if you’re eating grass, so you better wait until it’s digested,” said the lamb.",
+        "The wolf thought for a moment, then said, “Fine, I’ll wait, I’ve been watching you for a while, and I can wait some more.” Yes! The lamb’s trick worked, but now what?",
+        "Time passed quickly, and the wolf was getting ready again to kill the lamb. But the lamb stopped him again, saying, “Dear wolf, please wait some more. The grass hasn’t been digested yet. If you eat me now, you will find a lot of grass in my tummy. Let me dance, that will make it digest easier.” The wolf was annoyed, but agreed to wait a bit longer so he could eat delicious meat, free of the taste of grass.",
+        "The little lamb madly danced for a while, then he suddenly stopped. “Why have you stopped?” asked the wolf. “I can’t dance without any music. Do you see this bell around my neck? Can you untie it and shake it hard so I can dance quickly, to digest the grass in my tummy?” asked the lamb.",
+        "The wolf was ready to do anything to eat the lamb, so he untied the bell on the lamb’s neck and shook it as hard as he could.",
+        "Meanwhile, the shepherd was looking for the little lamb and heard the bell ringing. He saw the wolf and the lamb, so he ran toward the wolf with his stick. When the wolf saw the shepherd, he ran away. The little lamb was saved by his own cleverness! The little lamb learned from this situation that even someone weak can win over the mighty using tricks and common sense."
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "mcq",
+          "prompt_en": "Why did the little sheep stray far from his flock?",
+          "prompt_ar": "لماذا ابتعد الخروف الصغير عن قطيعه؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "He loved to eat a lot and wandered looking for fresh grass"
+            },
+            {
+              "id": "b",
+              "text": "He was following another sheep"
+            },
+            {
+              "id": "c",
+              "text": "He was running away from the shepherd"
+            },
+            {
+              "id": "d",
+              "text": "He wanted to find water"
+            }
+          ],
+          "correct": "a",
+          "sentence_en": null
+        },
+        {
+          "id": "q2",
+          "type": "mcq",
+          "prompt_en": "Who was closely following the little sheep?",
+          "prompt_ar": "من كان يتبع الخروف الصغير عن قرب؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "A hungry wolf"
+            },
+            {
+              "id": "b",
+              "text": "Another sheep"
+            },
+            {
+              "id": "c",
+              "text": "A shepherd"
+            },
+            {
+              "id": "d",
+              "text": "A dog"
+            }
+          ],
+          "correct": "a",
+          "sentence_en": null
+        },
+        {
+          "id": "q3",
+          "type": "mcq",
+          "prompt_en": "What was the lamb's first reason for asking the wolf to wait?",
+          "prompt_ar": "ما كان أول سبب طلبه الحمل من الذئب أن ينتظر؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "He wanted to say goodbye to his friends"
+            },
+            {
+              "id": "b",
+              "text": "He needed to find his bell"
+            },
+            {
+              "id": "c",
+              "text": "He was too small to eat"
+            },
+            {
+              "id": "d",
+              "text": "His tummy was full of grass"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q4",
+          "type": "mcq",
+          "prompt_en": "What did the lamb say would help the grass digest?",
+          "prompt_ar": "ماذا قال الحمل إنه سيساعد على هضم العشب؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Drinking water"
+            },
+            {
+              "id": "b",
+              "text": "Sleeping"
+            },
+            {
+              "id": "c",
+              "text": "Dancing"
+            },
+            {
+              "id": "d",
+              "text": "Running"
+            }
+          ],
+          "correct": "c",
+          "sentence_en": null
+        },
+        {
+          "id": "q5",
+          "type": "mcq",
+          "prompt_en": "Why did the lamb ask the wolf to untie his bell?",
+          "prompt_ar": "لماذا طلب الحمل من الذئب أن يفك جلجله؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "He said the bell was hurting his neck"
+            },
+            {
+              "id": "b",
+              "text": "He wanted to run away with it"
+            },
+            {
+              "id": "c",
+              "text": "He said he could not dance without music"
+            },
+            {
+              "id": "d",
+              "text": "He wanted to give the bell to the wolf"
+            }
+          ],
+          "correct": "c",
+          "sentence_en": null
+        },
+        {
+          "id": "q6",
+          "type": "mcq",
+          "prompt_en": "What did the wolf do with the bell?",
+          "prompt_ar": "ماذا فعل الذئب بالجلجل؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "He put it around his own neck"
+            },
+            {
+              "id": "b",
+              "text": "He hid it under a stone"
+            },
+            {
+              "id": "c",
+              "text": "He untied it and shook it as hard as he could"
+            },
+            {
+              "id": "d",
+              "text": "He threw it into the river"
+            }
+          ],
+          "correct": "c",
+          "sentence_en": null
+        },
+        {
+          "id": "q7",
+          "type": "mcq",
+          "prompt_en": "Who heard the bell ringing?",
+          "prompt_ar": "من سمع رنين الجلجل؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Another wolf"
+            },
+            {
+              "id": "b",
+              "text": "The farmer's dog"
+            },
+            {
+              "id": "c",
+              "text": "The other sheep in the flock"
+            },
+            {
+              "id": "d",
+              "text": "The shepherd who was looking for the lamb"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q8",
+          "type": "mcq",
+          "prompt_en": "What happened when the wolf saw the shepherd?",
+          "prompt_ar": "ماذا حدث عندما رأى الذئب الراعي؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "He ran away"
+            },
+            {
+              "id": "b",
+              "text": "He hid behind a tree"
+            },
+            {
+              "id": "c",
+              "text": "He jumped into the river"
+            },
+            {
+              "id": "d",
+              "text": "He attacked the shepherd"
+            }
+          ],
+          "correct": "a",
+          "sentence_en": null
+        },
+        {
+          "id": "q9",
+          "type": "speak",
+          "prompt_en": "Read this sentence aloud.",
+          "prompt_ar": "اقرأ هذه الجملة بصوت عالٍ.",
+          "options": [],
+          "correct": null,
+          "sentence_en": "The little lamb was saved by his own cleverness!"
+        },
+        {
+          "id": "q10",
+          "type": "speak",
+          "prompt_en": "Read this sentence aloud.",
+          "prompt_ar": "اقرأ هذه الجملة بصوت عالٍ.",
+          "options": [],
+          "correct": null,
+          "sentence_en": "Can you untie it and shake it hard so I can dance quickly, to digest the grass in my tummy?"
+        }
+      ]
+    },
+    {
+      "id": "35",
+      "level": 2,
+      "unit": "كورس الاستماع والقصص",
+      "title_en": "The wise man",
+      "title_ar": "الرجل الحكيم",
+      "chapter_paragraphs": [
+        "Once upon a time, there was a wise man living in a small village with poor villagers who knew him for his wisdom. The villagers had been coming to him to complain about their situation and poverty, while others looked for answers to their problems. And the wise man listened to them all and generously helped them.",
+        "But the villagers were always complaining about the same problems that they had faced in their lives every single time. One day, the wise man gathered them and told them a joke, and everybody laughed. He then told them the same joke again, and only a few of them smiled. When he told the joke for the third time, nobody laughed.",
+        "The wise man smiled and said, “You can’t laugh at the same joke over and over, so why are you always crying over the same problem? Worrying won’t solve your problems. Instead, it wastes your time and energy. You must let go of complaining and face your problems so you can come up with a suitable solution.”"
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "mcq",
+          "prompt_en": "Where did the wise man live?",
+          "prompt_ar": "أين عاش الرجل الحكيم؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "In a palace"
+            },
+            {
+              "id": "b",
+              "text": "On a mountain"
+            },
+            {
+              "id": "c",
+              "text": "In a small village with poor villagers"
+            },
+            {
+              "id": "d",
+              "text": "In a big city"
+            }
+          ],
+          "correct": "c",
+          "sentence_en": null
+        },
+        {
+          "id": "q2",
+          "type": "mcq",
+          "prompt_en": "Why did the villagers come to the wise man?",
+          "prompt_ar": "لماذا كان القرويون يأتون إلى الرجل الحكيم؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "To complain about their situation and poverty and look for answers"
+            },
+            {
+              "id": "b",
+              "text": "To teach him new skills"
+            },
+            {
+              "id": "c",
+              "text": "To give him money"
+            },
+            {
+              "id": "d",
+              "text": "To ask him to build a school"
+            }
+          ],
+          "correct": "a",
+          "sentence_en": null
+        },
+        {
+          "id": "q3",
+          "type": "mcq",
+          "prompt_en": "What did the wise man do one day to gather the villagers?",
+          "prompt_ar": "ماذا فعل الرجل الحكيم يومًا ليجمع القرويين؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "He sang a song"
+            },
+            {
+              "id": "b",
+              "text": "He told them a joke"
+            },
+            {
+              "id": "c",
+              "text": "He gave them food"
+            },
+            {
+              "id": "d",
+              "text": "He read them a letter"
+            }
+          ],
+          "correct": "b",
+          "sentence_en": null
+        },
+        {
+          "id": "q4",
+          "type": "mcq",
+          "prompt_en": "How many times did the wise man tell the same joke?",
+          "prompt_ar": "كم مرة روى الرجل الحكيم النكتة نفسها؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Two times"
+            },
+            {
+              "id": "b",
+              "text": "Four times"
+            },
+            {
+              "id": "c",
+              "text": "Only once"
+            },
+            {
+              "id": "d",
+              "text": "Three times"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q5",
+          "type": "mcq",
+          "prompt_en": "What happened when he told the joke for the third time?",
+          "prompt_ar": "ماذا حدث عندما روى النكتة للمرة الثالثة؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Nobody laughed"
+            },
+            {
+              "id": "b",
+              "text": "Only a few smiled"
+            },
+            {
+              "id": "c",
+              "text": "Everybody laughed loudly"
+            },
+            {
+              "id": "d",
+              "text": "The villagers got angry"
+            }
+          ],
+          "correct": "a",
+          "sentence_en": null
+        },
+        {
+          "id": "q6",
+          "type": "mcq",
+          "prompt_en": "What did the wise man compare the joke to?",
+          "prompt_ar": "بماذا شبّه الرجل الحكيم النكتة؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "The poverty of the village"
+            },
+            {
+              "id": "b",
+              "text": "The long road to the city"
+            },
+            {
+              "id": "c",
+              "text": "The same problem the villagers kept crying about"
+            },
+            {
+              "id": "d",
+              "text": "The work of the farmers"
+            }
+          ],
+          "correct": "c",
+          "sentence_en": null
+        },
+        {
+          "id": "q7",
+          "type": "mcq",
+          "prompt_en": "What did he say worrying does?",
+          "prompt_ar": "ماذا قال إن القلق يفعله؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "It solves problems slowly"
+            },
+            {
+              "id": "b",
+              "text": "It brings help from others"
+            },
+            {
+              "id": "c",
+              "text": "It wastes your time and energy"
+            },
+            {
+              "id": "d",
+              "text": "It makes people wiser"
+            }
+          ],
+          "correct": "c",
+          "sentence_en": null
+        },
+        {
+          "id": "q8",
+          "type": "mcq",
+          "prompt_en": "What did the wise man tell the villagers to do?",
+          "prompt_ar": "ماذا طلب الرجل الحكيم من القرويين أن يفعلوا؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Let go of complaining and face their problems to find a solution"
+            },
+            {
+              "id": "b",
+              "text": "Leave the village and move to the city"
+            },
+            {
+              "id": "c",
+              "text": "Wait for the government to help them"
+            },
+            {
+              "id": "d",
+              "text": "Stop asking him for help"
+            }
+          ],
+          "correct": "a",
+          "sentence_en": null
+        },
+        {
+          "id": "q9",
+          "type": "speak",
+          "prompt_en": "Read this sentence aloud.",
+          "prompt_ar": "اقرأ هذه الجملة بصوت عالٍ.",
+          "options": [],
+          "correct": null,
+          "sentence_en": "Worrying won’t solve your problems."
+        },
+        {
+          "id": "q10",
+          "type": "speak",
+          "prompt_en": "Read this sentence aloud.",
+          "prompt_ar": "اقرأ هذه الجملة بصوت عالٍ.",
+          "options": [],
+          "correct": null,
+          "sentence_en": "You must let go of complaining and face your problems so you can come up with a suitable solution."
+        }
+      ]
+    },
+    {
+      "id": "36",
+      "level": 2,
+      "unit": "كورس الاستماع والقصص",
+      "title_en": "The Wise Rooster and The Cunning Fox",
+      "title_ar": "الديك الحكيم والثعلب المكار",
+      "chapter_paragraphs": [
+        "Once upon a time, when the sun was going down, a wise old rooster flew to a tree near the farm to rest. He flapped his wings and crowed loudly, but suddenly he saw a fox standing below him.",
+        "The fox was hungry and wanted to gobble up the rooster, so he cunningly and slyly thought and told him in a loud voice, “Have you heard the great news?”",
+        "The wise rooster was terrified and calmly asked, “And what is the great news?”",
+        "“All the animals have held a peace treaty and agreed to forget their disagreements, and to live in peace and friendship from now on. Just think about it! I can’t wait to hug you! Come on, my dear friend, let’s celebrate this happy occasion,” said the fox.",
+        "“That’s great news! I’m definitely happy about this news.” said the rooster. Then the rooster stood on his tiptoes as if looking at something afar. The fox anxiously asked, “What do you see, my friend?” “It looks like there are two dogs coming this way. They must have heard the good news and are coming to celebrate with us,” replied the rooster.",
+        "The fox didn’t wait to hear the rest and began running. “Wait! Why are you running? The dogs are our friends now!” yelled the rooster. “Yes, but maybe they haven’t heard the news, and I have an errand I almost forgot,” replied the fox.",
+        "The rooster smiled while tucking his head into his feathers to sleep, for he had overcome a cunning enemy. Only a stupid person treats people as if they’re stupid."
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "mcq",
+          "prompt_en": "Where did the rooster fly to rest?",
+          "prompt_ar": "إلى أين طار الديك ليستريح؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "The roof of the farm house"
+            },
+            {
+              "id": "b",
+              "text": "The top of a wall"
+            },
+            {
+              "id": "c",
+              "text": "A rock in the field"
+            },
+            {
+              "id": "d",
+              "text": "A tree near the farm"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q2",
+          "type": "mcq",
+          "prompt_en": "Who was standing below the rooster?",
+          "prompt_ar": "من كان واقفًا أسفل الديك؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "A hunter"
+            },
+            {
+              "id": "b",
+              "text": "A fox"
+            },
+            {
+              "id": "c",
+              "text": "Another rooster"
+            },
+            {
+              "id": "d",
+              "text": "A dog"
+            }
+          ],
+          "correct": "b",
+          "sentence_en": null
+        },
+        {
+          "id": "q3",
+          "type": "mcq",
+          "prompt_en": "What did the fox tell the rooster?",
+          "prompt_ar": "ماذا أخبر الثعلب الديك؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "That the dogs had left the farm"
+            },
+            {
+              "id": "b",
+              "text": "That all the animals had made a peace treaty"
+            },
+            {
+              "id": "c",
+              "text": "That a storm was coming"
+            },
+            {
+              "id": "d",
+              "text": "That the farmer was looking for him"
+            }
+          ],
+          "correct": "b",
+          "sentence_en": null
+        },
+        {
+          "id": "q4",
+          "type": "mcq",
+          "prompt_en": "Why did the fox say this to the rooster?",
+          "prompt_ar": "لماذا قال الثعلب ذلك للديك؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "He wanted to warn him about the dogs"
+            },
+            {
+              "id": "b",
+              "text": "He wanted to make friends with him"
+            },
+            {
+              "id": "c",
+              "text": "He was hungry and wanted to gobble up the rooster"
+            },
+            {
+              "id": "d",
+              "text": "He wanted to borrow his feathers"
+            }
+          ],
+          "correct": "c",
+          "sentence_en": null
+        },
+        {
+          "id": "q5",
+          "type": "mcq",
+          "prompt_en": "What did the rooster pretend to see in the distance?",
+          "prompt_ar": "ماذا تظاهر الديك بأنه يرى من بعيد؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Two dogs coming their way"
+            },
+            {
+              "id": "b",
+              "text": "The farmer's children"
+            },
+            {
+              "id": "c",
+              "text": "A big fire"
+            },
+            {
+              "id": "d",
+              "text": "A hunter with a gun"
+            }
+          ],
+          "correct": "a",
+          "sentence_en": null
+        },
+        {
+          "id": "q6",
+          "type": "mcq",
+          "prompt_en": "Why did the rooster say the dogs were coming?",
+          "prompt_ar": "لماذا قال الديك إن الكلاب قادمة؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "To ask them to guard the farm"
+            },
+            {
+              "id": "b",
+              "text": "To call them for help"
+            },
+            {
+              "id": "c",
+              "text": "To celebrate the peace treaty"
+            },
+            {
+              "id": "d",
+              "text": "To make the fox run away"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q7",
+          "type": "mcq",
+          "prompt_en": "What did the fox do after hearing about the dogs?",
+          "prompt_ar": "ماذا فعل الثعلب بعد أن سمع عن الكلاب؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "He waited for the dogs to arrive"
+            },
+            {
+              "id": "b",
+              "text": "He hid behind the rooster"
+            },
+            {
+              "id": "c",
+              "text": "He began running away immediately"
+            },
+            {
+              "id": "d",
+              "text": "He climbed the tree"
+            }
+          ],
+          "correct": "c",
+          "sentence_en": null
+        },
+        {
+          "id": "q8",
+          "type": "mcq",
+          "prompt_en": "What is the lesson of the story?",
+          "prompt_ar": "ما هو الدرس المستفاد من القصة؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Dogs and foxes can be friends"
+            },
+            {
+              "id": "b",
+              "text": "Foxes are stronger than roosters"
+            },
+            {
+              "id": "c",
+              "text": "Only a stupid person treats people as if they are stupid"
+            },
+            {
+              "id": "d",
+              "text": "Peace treaties never last"
+            }
+          ],
+          "correct": "c",
+          "sentence_en": null
+        },
+        {
+          "id": "q9",
+          "type": "speak",
+          "prompt_en": "Read this sentence aloud.",
+          "prompt_ar": "اقرأ هذه الجملة بصوت عالٍ.",
+          "options": [],
+          "correct": null,
+          "sentence_en": "The rooster smiled while tucking his head into his feathers to sleep, for he had overcome a cunning enemy."
+        },
+        {
+          "id": "q10",
+          "type": "speak",
+          "prompt_en": "Read this sentence aloud.",
+          "prompt_ar": "اقرأ هذه الجملة بصوت عالٍ.",
+          "options": [],
+          "correct": null,
+          "sentence_en": "All the animals have held a peace treaty and agreed to forget their disagreements, and to live in peace and friendship from now on."
+        }
+      ]
+    },
+    {
+      "id": "38",
+      "level": 2,
+      "unit": "كورس الاستماع والقصص",
+      "title_en": "Three Sons and A Bundle of Sticks",
+      "title_ar": "الأبناء الثلاثة وحزمة العصي",
+      "chapter_paragraphs": [
+        "In a small village lived an old man with his three sons. The three sons worked hard and did most of the work to help their father. Yet, they always fought. The old man tried to work it out between them and unite them, but in vain. And even though the villagers appreciated their hard work, they made fun of their constant fighting.",
+        "Months passed by, and the old man became sick and felt his end had come. He gathered his sons around him to give them some advice, asking them to stay united, but they didn’t listen to him. So he decided to teach them a practical lesson to make them forget their disagreements and stay united as brothers should be.",
+        "The old man asked one of his sons to fetch a bundle of sticks and asked each one of them to take one stick and break it. The sons agreed, and each one took a stick and easily broke it.",
+        "Once again, they started fighting about who was first. “My dear sons, the task isn’t over yet. Now, all of you should break the bundle all together,” said the old man.",
+        "The sons agreed and tried to break the bundle of sticks. Even though they tried as hard as they could, they weren’t able to break the whole bundle and failed in the task.",
+        "The old man said, “My dear sons, look! You can easily break one stick into pieces, but you can’t break the whole bundle together. So, if you stay united, no one will be able to hurt you. But if you fight among yourselves and separate, anyone can easily defeat you. Therefore, I’m asking you to always stay united and cooperative.” The three sons now understood the strength of unity and the weakness of separation. And they promised their father to stay united, no matter what."
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "mcq",
+          "prompt_en": "How many sons did the old man have?",
+          "prompt_ar": "كم ابنًا كان لدى الرجل العجوز؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Three"
+            },
+            {
+              "id": "b",
+              "text": "Four"
+            },
+            {
+              "id": "c",
+              "text": "Five"
+            },
+            {
+              "id": "d",
+              "text": "Two"
+            }
+          ],
+          "correct": "a",
+          "sentence_en": null
+        },
+        {
+          "id": "q2",
+          "type": "mcq",
+          "prompt_en": "What did the three sons always do?",
+          "prompt_ar": "ماذا كان الأبناء الثلاثة يفعلون دائمًا؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "They studied with a teacher"
+            },
+            {
+              "id": "b",
+              "text": "They worked in the market"
+            },
+            {
+              "id": "c",
+              "text": "They travelled to other villages"
+            },
+            {
+              "id": "d",
+              "text": "They fought with each other"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q3",
+          "type": "mcq",
+          "prompt_en": "What did the villagers do about the sons' fighting?",
+          "prompt_ar": "ماذا فعل القرويون بشأن خلافات الأبناء؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "They asked the old man to leave the village"
+            },
+            {
+              "id": "b",
+              "text": "They helped the sons make peace"
+            },
+            {
+              "id": "c",
+              "text": "They made fun of their constant fighting"
+            },
+            {
+              "id": "d",
+              "text": "They stopped giving them work"
+            }
+          ],
+          "correct": "c",
+          "sentence_en": null
+        },
+        {
+          "id": "q4",
+          "type": "mcq",
+          "prompt_en": "Why did the old man gather his sons around him?",
+          "prompt_ar": "لماذا جمع الرجل العجوز أبناءه حوله؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "He wanted to divide his money"
+            },
+            {
+              "id": "b",
+              "text": "He became sick and felt his end had come"
+            },
+            {
+              "id": "c",
+              "text": "He wanted to celebrate a feast"
+            },
+            {
+              "id": "d",
+              "text": "He wanted them to build a new house"
+            }
+          ],
+          "correct": "b",
+          "sentence_en": null
+        },
+        {
+          "id": "q5",
+          "type": "mcq",
+          "prompt_en": "What did the old man ask one of his sons to fetch?",
+          "prompt_ar": "ماذا طلب الرجل العجوز من أحد أبنائه أن يحضر؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "A bag of gold"
+            },
+            {
+              "id": "b",
+              "text": "A bundle of sticks"
+            },
+            {
+              "id": "c",
+              "text": "A jar of water"
+            },
+            {
+              "id": "d",
+              "text": "A long rope"
+            }
+          ],
+          "correct": "b",
+          "sentence_en": null
+        },
+        {
+          "id": "q6",
+          "type": "mcq",
+          "prompt_en": "What happened when each son tried to break one stick?",
+          "prompt_ar": "ماذا حدث عندما حاول كل ابن كسر عصا واحدة؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "He refused to try"
+            },
+            {
+              "id": "b",
+              "text": "He broke it easily"
+            },
+            {
+              "id": "c",
+              "text": "He could not break it"
+            },
+            {
+              "id": "d",
+              "text": "He broke two sticks"
+            }
+          ],
+          "correct": "b",
+          "sentence_en": null
+        },
+        {
+          "id": "q7",
+          "type": "mcq",
+          "prompt_en": "What happened when the sons tried to break the whole bundle?",
+          "prompt_ar": "ماذا حدث عندما حاول الأبناء كسر الحزمة كلها؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "They broke it into pieces"
+            },
+            {
+              "id": "b",
+              "text": "They gave the bundle to their father"
+            },
+            {
+              "id": "c",
+              "text": "They tried hard but could not break it"
+            },
+            {
+              "id": "d",
+              "text": "They broke it in two halves"
+            }
+          ],
+          "correct": "c",
+          "sentence_en": null
+        },
+        {
+          "id": "q8",
+          "type": "mcq",
+          "prompt_en": "What did the old man teach his sons with the sticks?",
+          "prompt_ar": "ماذا علّم الرجل العجوز أبناءه بالعصي؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Sticks are stronger than iron"
+            },
+            {
+              "id": "b",
+              "text": "Work is more important than unity"
+            },
+            {
+              "id": "c",
+              "text": "Fighting is a normal part of life"
+            },
+            {
+              "id": "d",
+              "text": "If you stay united no one can hurt you, but if you separate anyone can defeat you"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q9",
+          "type": "speak",
+          "prompt_en": "Read this sentence aloud.",
+          "prompt_ar": "اقرأ هذه الجملة بصوت عالٍ.",
+          "options": [],
+          "correct": null,
+          "sentence_en": "So, if you stay united, no one will be able to hurt you."
+        },
+        {
+          "id": "q10",
+          "type": "speak",
+          "prompt_en": "Read this sentence aloud.",
+          "prompt_ar": "اقرأ هذه الجملة بصوت عالٍ.",
+          "options": [],
+          "correct": null,
+          "sentence_en": "The three sons now understood the strength of unity and the weakness of separation."
+        }
+      ]
+    },
+    {
+      "id": "39",
+      "level": 2,
+      "unit": "كورس الاستماع والقصص",
+      "title_en": "The Blind Man and The Lamp",
+      "title_ar": "الرجل الأعمى والمصباح",
+      "chapter_paragraphs": [
+        "In a distant country, a blind man lived all by himself in a small home. He did all his tasks independently without any assistance. Whenever he stepped out after dark to handle his affairs, he always carried a lamp to illuminate his path.",
+        "One evening, as he was heading home after dining outside, he met a group of young travelers. Learning that he was visually impaired but still holding a lantern, they began to make fun of him. One of them called out, “Hey! You cannot see at all, so why are you carrying a lantern?”",
+        "The blind man calmly answered, “Indeed, I am blind and cannot see. However, I carry this lamp for sighted people like you, so that you notice me coming and do not crash into me in the dark.” Upon hearing this, the young travelers felt deeply ashamed and offered their apologies. They realized the importance of thinking before making assumptions and remaining respectful. Words can inflict harm on others, even when unintentional."
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "mcq",
+          "prompt_en": "Where did the blind man live?",
+          "prompt_ar": "أين عاش الرجل الأعمى؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "In a small home in a distant country, all by himself"
+            },
+            {
+              "id": "b",
+              "text": "In a village school"
+            },
+            {
+              "id": "c",
+              "text": "Next to a young travelers' house"
+            },
+            {
+              "id": "d",
+              "text": "In a big city with his family"
+            }
+          ],
+          "correct": "a",
+          "sentence_en": null
+        },
+        {
+          "id": "q2",
+          "type": "mcq",
+          "prompt_en": "What did the blind man always carry when he went out after dark?",
+          "prompt_ar": "ماذا كان الرجل الأعمى يحمل دائمًا عندما يخرج بعد الغروب؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "A lamp"
+            },
+            {
+              "id": "b",
+              "text": "A small bag"
+            },
+            {
+              "id": "c",
+              "text": "A stick"
+            },
+            {
+              "id": "d",
+              "text": "A bell"
+            }
+          ],
+          "correct": "a",
+          "sentence_en": null
+        },
+        {
+          "id": "q3",
+          "type": "mcq",
+          "prompt_en": "Who did the blind man meet one evening?",
+          "prompt_ar": "بمن التقى الرجل الأعمى في إحدى الأمسيات؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "A group of young travelers"
+            },
+            {
+              "id": "b",
+              "text": "His old neighbor"
+            },
+            {
+              "id": "c",
+              "text": "A group of children"
+            },
+            {
+              "id": "d",
+              "text": "A doctor"
+            }
+          ],
+          "correct": "a",
+          "sentence_en": null
+        },
+        {
+          "id": "q4",
+          "type": "mcq",
+          "prompt_en": "What did the young travelers do when they saw him?",
+          "prompt_ar": "ماذا فعل المسافرون الشباب عندما رأوه؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "They gave him food"
+            },
+            {
+              "id": "b",
+              "text": "They helped him cross the road"
+            },
+            {
+              "id": "c",
+              "text": "They made fun of him"
+            },
+            {
+              "id": "d",
+              "text": "They asked him for directions"
+            }
+          ],
+          "correct": "c",
+          "sentence_en": null
+        },
+        {
+          "id": "q5",
+          "type": "mcq",
+          "prompt_en": "What did one of the travelers ask him?",
+          "prompt_ar": "ماذا سأله أحد المسافرين؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Why he carried a lantern when he could not see at all"
+            },
+            {
+              "id": "b",
+              "text": "Where he was going at night"
+            },
+            {
+              "id": "c",
+              "text": "Why he lived alone"
+            },
+            {
+              "id": "d",
+              "text": "How he had lost his sight"
+            }
+          ],
+          "correct": "a",
+          "sentence_en": null
+        },
+        {
+          "id": "q6",
+          "type": "mcq",
+          "prompt_en": "Why did the blind man carry the lamp?",
+          "prompt_ar": "لماذا كان الرجل الأعمى يحمل المصباح؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "So he could read at night"
+            },
+            {
+              "id": "b",
+              "text": "So he could find his way home"
+            },
+            {
+              "id": "c",
+              "text": "So sighted people would notice him and not crash into him in the dark"
+            },
+            {
+              "id": "d",
+              "text": "So animals would stay away from him"
+            }
+          ],
+          "correct": "c",
+          "sentence_en": null
+        },
+        {
+          "id": "q7",
+          "type": "mcq",
+          "prompt_en": "How did the young travelers feel after his answer?",
+          "prompt_ar": "كيف شعر المسافرون الشباب بعد جوابه؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Angry and they left"
+            },
+            {
+              "id": "b",
+              "text": "Deeply ashamed, and they apologized"
+            },
+            {
+              "id": "c",
+              "text": "Confused and they laughed more"
+            },
+            {
+              "id": "d",
+              "text": "Afraid and they ran away"
+            }
+          ],
+          "correct": "b",
+          "sentence_en": null
+        },
+        {
+          "id": "q8",
+          "type": "mcq",
+          "prompt_en": "What does the story teach us?",
+          "prompt_ar": "ماذا تعلمنا القصة؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Lamps are useful for everyone"
+            },
+            {
+              "id": "b",
+              "text": "Travelers should not talk to strangers"
+            },
+            {
+              "id": "c",
+              "text": "Blind people should not go out at night"
+            },
+            {
+              "id": "d",
+              "text": "Think before making assumptions and stay respectful, because words can hurt"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q9",
+          "type": "speak",
+          "prompt_en": "Read this sentence aloud.",
+          "prompt_ar": "اقرأ هذه الجملة بصوت عالٍ.",
+          "options": [],
+          "correct": null,
+          "sentence_en": "I carry this lamp for sighted people like you, so that you notice me coming and do not crash into me in the dark."
+        },
+        {
+          "id": "q10",
+          "type": "speak",
+          "prompt_en": "Read this sentence aloud.",
+          "prompt_ar": "اقرأ هذه الجملة بصوت عالٍ.",
+          "options": [],
+          "correct": null,
+          "sentence_en": "Words can inflict harm on others, even when unintentional."
+        }
+      ]
+    },
+    {
+      "id": "40",
+      "level": 2,
+      "unit": "كورس الاستماع والقصص",
+      "title_en": "The Right Person",
+      "title_ar": "الشخص المناسب",
+      "chapter_paragraphs": [
+        "Once upon a time, a wise and just king ruled his nation, guiding his people to build a prosperous kingdom. The king had two sons and brought in top scholars to educate them in all branches of science and art. By law, one of the sons was destined to inherit the throne. Years later, when the king fell gravely ill, he wanted to select the most capable heir, so he decided to put their intellect and wisdom to the test.",
+        "He summoned both sons, assigned each a separate room, and instructed them, “You must completely fill your designated room, into every single corner, with something. However, you cannot leave any empty space, nor may you seek advice from anyone.”",
+        "The next day, the monarch went to inspect the eldest son’s room and found it packed with hay. The king sighed in disappointment at his eldest son's lack of insight and walked away feeling frustrated.",
+        "He then proceeded to the younger son’s room and found the door shut. He knocked on the door, and after his son invited him in, the king entered and closed the door behind him.",
+        "The room was pitch black, prompting the king to call out, “What is happening here?!” At that moment, the younger son lit a candle and explained, “I have filled the entire room, including every corner, with light.”",
+        "Overjoyed, the king said to his son, “Now I can rest assured about the realm after I am gone, as you will continue along the bright path I have walked all my life.” Sharp intelligence and sound wisdom are among the most essential qualities of a successful ruler."
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "mcq",
+          "prompt_en": "How many sons did the king have?",
+          "prompt_ar": "كم ابنًا كان لدى الملك؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Three"
+            },
+            {
+              "id": "b",
+              "text": "Two"
+            },
+            {
+              "id": "c",
+              "text": "Four"
+            },
+            {
+              "id": "d",
+              "text": "One"
+            }
+          ],
+          "correct": "b",
+          "sentence_en": null
+        },
+        {
+          "id": "q2",
+          "type": "mcq",
+          "prompt_en": "Why did the king bring in top scholars?",
+          "prompt_ar": "لماذا استعان الملك بأفضل العلماء؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "To build a new palace"
+            },
+            {
+              "id": "b",
+              "text": "To educate his sons in all branches of science and art"
+            },
+            {
+              "id": "c",
+              "text": "To rule the kingdom instead of him"
+            },
+            {
+              "id": "d",
+              "text": "To test the villagers' knowledge"
+            }
+          ],
+          "correct": "b",
+          "sentence_en": null
+        },
+        {
+          "id": "q3",
+          "type": "mcq",
+          "prompt_en": "What did the king decide to do when he fell gravely ill?",
+          "prompt_ar": "ماذا قرر الملك أن يفعل عندما اشتد مرضه؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Leave the kingdom to the people"
+            },
+            {
+              "id": "b",
+              "text": "Ask the scholars to choose the heir"
+            },
+            {
+              "id": "c",
+              "text": "Test his sons to select the most capable heir"
+            },
+            {
+              "id": "d",
+              "text": "Give the throne to the older son directly"
+            }
+          ],
+          "correct": "c",
+          "sentence_en": null
+        },
+        {
+          "id": "q4",
+          "type": "mcq",
+          "prompt_en": "What was the task the king gave his sons?",
+          "prompt_ar": "ما كانت المهمة التي أوكلها الملك لابنيه؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "To fill a room completely, with no empty space, without asking anyone for advice"
+            },
+            {
+              "id": "b",
+              "text": "To build a new room for the palace"
+            },
+            {
+              "id": "c",
+              "text": "To bring him the most expensive gift"
+            },
+            {
+              "id": "d",
+              "text": "To write a book about wisdom"
+            }
+          ],
+          "correct": "a",
+          "sentence_en": null
+        },
+        {
+          "id": "q5",
+          "type": "mcq",
+          "prompt_en": "What did the eldest son fill his room with?",
+          "prompt_ar": "بماذا ملأ الابن الأكبر غرفته؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Stones"
+            },
+            {
+              "id": "b",
+              "text": "Hay"
+            },
+            {
+              "id": "c",
+              "text": "Sand"
+            },
+            {
+              "id": "d",
+              "text": "Water"
+            }
+          ],
+          "correct": "b",
+          "sentence_en": null
+        },
+        {
+          "id": "q6",
+          "type": "mcq",
+          "prompt_en": "Why was the king disappointed with the eldest son?",
+          "prompt_ar": "لماذا خاب أمل الملك في ابنه الأكبر؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "The room was packed with hay, which showed a lack of insight"
+            },
+            {
+              "id": "b",
+              "text": "The son refused to do the task"
+            },
+            {
+              "id": "c",
+              "text": "The son had asked someone for advice"
+            },
+            {
+              "id": "d",
+              "text": "The room was still empty"
+            }
+          ],
+          "correct": "a",
+          "sentence_en": null
+        },
+        {
+          "id": "q7",
+          "type": "mcq",
+          "prompt_en": "How did the younger son fill his room?",
+          "prompt_ar": "كيف ملأ الابن الأصغر غرفته؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "He filled it with hay like his brother"
+            },
+            {
+              "id": "b",
+              "text": "He lit a candle and filled the room with light"
+            },
+            {
+              "id": "c",
+              "text": "He filled it with his scholars' books"
+            },
+            {
+              "id": "d",
+              "text": "He filled it with water"
+            }
+          ],
+          "correct": "b",
+          "sentence_en": null
+        },
+        {
+          "id": "q8",
+          "type": "mcq",
+          "prompt_en": "How did the king feel about the younger son's answer?",
+          "prompt_ar": "كيف شعر الملك تجاه حل الابن الأصغر؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Sad, because both sons had failed"
+            },
+            {
+              "id": "b",
+              "text": "Angry, because it was not what he asked for"
+            },
+            {
+              "id": "c",
+              "text": "Confused, because the room was still dark"
+            },
+            {
+              "id": "d",
+              "text": "Overjoyed, because the son would continue along the bright path he had walked"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q9",
+          "type": "speak",
+          "prompt_en": "Read this sentence aloud.",
+          "prompt_ar": "اقرأ هذه الجملة بصوت عالٍ.",
+          "options": [],
+          "correct": null,
+          "sentence_en": "I have filled the entire room, including every corner, with light."
+        },
+        {
+          "id": "q10",
+          "type": "speak",
+          "prompt_en": "Read this sentence aloud.",
+          "prompt_ar": "اقرأ هذه الجملة بصوت عالٍ.",
+          "options": [],
+          "correct": null,
+          "sentence_en": "Sharp intelligence and sound wisdom are among the most essential qualities of a successful ruler."
+        }
+      ]
+    },
+    {
+      "id": "41",
+      "level": 2,
+      "unit": "كورس الاستماع والقصص",
+      "title_en": "The Shepherd and The Wolf",
+      "title_ar": "الراعي والذئب",
+      "chapter_paragraphs": [
+        "In a small quiet village, Alex worked as a shepherd for the villagers. Every morning Alex, the shepherd, would take the sheep to the hill to eat grass, then he would return to the village in the evening. One day, Alex was bored watching the flock on the hill.",
+        "To entertain himself, he shouted, “Help! Help me. There’s a wolf! There’s a wolf chasing your sheep!” So, the villagers came running to help the boy and save the sheep, only to find that there was no wolf. Alex laughed while looking at their angry faces after he had lied to them.",
+        "So, they said with anger, “Don’t cry ‘wolf’ when there is no wolf.” Then they went back to the village, annoyed that the boy had frightened them and laughed about it.",
+        "After a while, Alex repeated the trick and shouted, “Wolf! The wolf is chasing the sheep! Help!!” When the villagers arrived, they found out he was lying again. So, the villagers warned him from repeating this again and were very angry with him. They returned to their homes annoyed, while Alex continued watching the flock.",
+        "After a while, while still tending the sheep, a wolf showed up and attacked the sheep. Alex saw the wolf and panicked, screaming out loud, “Wolf! The wolf is chasing the sheep! Help me, there’s a real wolf. Please, help!” But this time, no one showed up to help. They were tired of his lying.",
+        "In the evening, when Alex didn’t return with the sheep to the village, the villagers wondered what had happened to him. So, they went up the hill and found the boy sitting, weeping. “Why didn’t you come when I said the wolf was attacking the sheep? The sheep are now scattered, and the wolf ran away with his prey!” said the angry boy.",
+        "An old man approached him and said, “People don’t believe liars even when they tell the truth. We will look for the sheep tomorrow, but you won’t tend them any longer.” Alex was very sad, because he had lost his job, and also had lost the trust of the villagers. He learned that when a person is known to be a liar, he remains a liar in people’s eyes, even when he tells the truth."
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "mcq",
+          "prompt_en": "What was Alex's job?",
+          "prompt_ar": "ما كانت وظيفة أليكس؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "He was a teacher in the village"
+            },
+            {
+              "id": "b",
+              "text": "He was the villagers' guard"
+            },
+            {
+              "id": "c",
+              "text": "He worked as a shepherd for the villagers"
+            },
+            {
+              "id": "d",
+              "text": "He worked in the village market"
+            }
+          ],
+          "correct": "c",
+          "sentence_en": null
+        },
+        {
+          "id": "q2",
+          "type": "mcq",
+          "prompt_en": "Where did Alex take the sheep every morning?",
+          "prompt_ar": "إلى أين كان أليكس يأخذ الأغنام كل صباح؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "To the hill to eat grass"
+            },
+            {
+              "id": "b",
+              "text": "To the village square"
+            },
+            {
+              "id": "c",
+              "text": "To the market"
+            },
+            {
+              "id": "d",
+              "text": "To the river to drink"
+            }
+          ],
+          "correct": "a",
+          "sentence_en": null
+        },
+        {
+          "id": "q3",
+          "type": "mcq",
+          "prompt_en": "Why did Alex shout for help the first time?",
+          "prompt_ar": "لماذا صرخ أليكس طالبًا المساعدة في المرة الأولى؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "A wolf was really chasing the sheep"
+            },
+            {
+              "id": "b",
+              "text": "He had lost the sheep"
+            },
+            {
+              "id": "c",
+              "text": "He was bored and wanted to entertain himself"
+            },
+            {
+              "id": "d",
+              "text": "He was hurt on the hill"
+            }
+          ],
+          "correct": "c",
+          "sentence_en": null
+        },
+        {
+          "id": "q4",
+          "type": "mcq",
+          "prompt_en": "What did the villagers find when they came running the first time?",
+          "prompt_ar": "ماذا وجد القرويون عندما أسرعوا في المرة الأولى؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "The sheep had run away"
+            },
+            {
+              "id": "b",
+              "text": "Alex was sleeping"
+            },
+            {
+              "id": "c",
+              "text": "A wolf eating a sheep"
+            },
+            {
+              "id": "d",
+              "text": "There was no wolf at all"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q5",
+          "type": "mcq",
+          "prompt_en": "What did the villagers tell Alex after he lied again?",
+          "prompt_ar": "ماذا قال القرويون لأليكس بعد أن كذب مرة أخرى؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "They gave him more sheep to watch"
+            },
+            {
+              "id": "b",
+              "text": "They laughed with him"
+            },
+            {
+              "id": "c",
+              "text": "They stayed with him all day"
+            },
+            {
+              "id": "d",
+              "text": "They warned him not to repeat it and were very angry with him"
+            }
+          ],
+          "correct": "d",
+          "sentence_en": null
+        },
+        {
+          "id": "q6",
+          "type": "mcq",
+          "prompt_en": "What happened when a real wolf came?",
+          "prompt_ar": "ماذا حدث عندما جاء ذئب حقيقي؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "No one came to help Alex"
+            },
+            {
+              "id": "b",
+              "text": "The villagers came at once"
+            },
+            {
+              "id": "c",
+              "text": "Alex chased the wolf away"
+            },
+            {
+              "id": "d",
+              "text": "The sheep fought the wolf"
+            }
+          ],
+          "correct": "a",
+          "sentence_en": null
+        },
+        {
+          "id": "q7",
+          "type": "mcq",
+          "prompt_en": "What did the villagers find when they went up the hill in the evening?",
+          "prompt_ar": "ماذا وجد القرويون عندما صعدوا التل في المساء؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Alex sleeping near the sheep"
+            },
+            {
+              "id": "b",
+              "text": "Alex sitting and weeping, with the sheep scattered"
+            },
+            {
+              "id": "c",
+              "text": "The wolf still with the sheep"
+            },
+            {
+              "id": "d",
+              "text": "The sheep eating grass quietly"
+            }
+          ],
+          "correct": "b",
+          "sentence_en": null
+        },
+        {
+          "id": "q8",
+          "type": "mcq",
+          "prompt_en": "What did Alex lose at the end of the story?",
+          "prompt_ar": "ماذا خسر أليكس في نهاية القصة؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "His family and his house"
+            },
+            {
+              "id": "b",
+              "text": "His sheep and his bell"
+            },
+            {
+              "id": "c",
+              "text": "His job and the trust of the villagers"
+            },
+            {
+              "id": "d",
+              "text": "His money and his friends"
+            }
+          ],
+          "correct": "c",
+          "sentence_en": null
+        },
+        {
+          "id": "q9",
+          "type": "speak",
+          "prompt_en": "Read this sentence aloud.",
+          "prompt_ar": "اقرأ هذه الجملة بصوت عالٍ.",
+          "options": [],
+          "correct": null,
+          "sentence_en": "People don’t believe liars even when they tell the truth."
+        },
+        {
+          "id": "q10",
+          "type": "speak",
+          "prompt_en": "Read this sentence aloud.",
+          "prompt_ar": "اقرأ هذه الجملة بصوت عالٍ.",
+          "options": [],
+          "correct": null,
+          "sentence_en": "The sheep are now scattered, and the wolf ran away with his prey!"
+        }
+      ]
+    }
+  ]
+}
