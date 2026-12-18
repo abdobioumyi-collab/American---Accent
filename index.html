@@ -21865,7 +21865,7 @@ html.acc-rotating body{overflow:hidden!important}
       obs = new MutationObserver(function(muts){
         muts.forEach(function(m){
           Array.prototype.forEach.call(m.addedNodes || [], function(n){
-            if(n !== wrap && n.nodeType === 1 && n.parentNode === document.body) inner.appendChild(n);
+            if(n !== wrap && n.id !== 'accRotUi' && n.nodeType === 1 && n.parentNode === document.body) inner.appendChild(n);
           });
         });
       });
