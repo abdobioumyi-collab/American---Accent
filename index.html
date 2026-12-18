@@ -1187,8 +1187,12 @@ body.is-king .honor-card .hp:active,body.is-king .honor-card .honor-row:active{t
 .ha-d{fill:rgba(16,11,6,.9)}
 .ha-l{fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
 .ha-dl{fill:none;stroke:rgba(16,11,6,.9);stroke-width:2.2;stroke-linecap:round}
-.hp.p1 .hp-emblem{background:linear-gradient(180deg,rgba(255,233,180,.34),rgba(255,255,255,.08));border-color:#FFD98A;color:#FFE6AE;
-  box-shadow:0 0 0 4px rgba(255,214,138,.26),0 10px 24px rgba(225,101,75,.34),inset 0 1px 0 rgba(255,255,255,.45)}
+/* الرتبة الأولى (الأسد): أكبر، بحلقة دهبي مزدوجة وهالة، عشان تتقري أول واحدة على طول */
+.hp.p1 .hp-emblem{width:74px;height:74px;background:radial-gradient(circle at 34% 26%,#7A5A22,#3A2810 62%,#241905 100%);
+  border:2px solid #FFD98A;color:#FFE9B8;
+  box-shadow:0 0 0 3px rgba(255,214,138,.30),0 0 0 7px rgba(255,214,138,.12),0 0 22px rgba(255,196,84,.42),0 12px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,246,214,.55)}
+.hp.p1 .hp-emblem .ha-svg{width:82%;height:82%}
+.hp.p1 .hp-emblem::after{content:"";position:absolute;inset:-11px;border-radius:50%;border:1px dashed rgba(255,214,138,.42);pointer-events:none}
 .hp.p2 .hp-emblem{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.06));border-color:#EDE6D6;color:#FBF4E4;
   box-shadow:0 0 0 4px rgba(255,255,255,.16),0 8px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.40)}
 .honor-medal.hp-emblem{width:40px;height:40px;border-radius:50%;flex:none;color:#F2CB84}
@@ -1197,7 +1201,7 @@ body.is-king .honor-card .hp:active,body.is-king .honor-card .honor-row:active{t
   background:linear-gradient(180deg,#FFF0CC,#E8C37A);color:#241A0C;font-size:.6rem;font-weight:900;line-height:1;
   display:flex;align-items:center;justify-content:center;padding:0 3px;border:1px solid rgba(16,11,6,.55);
   box-shadow:0 2px 6px rgba(0,0,0,.4)}
-@media (max-width:420px){.honor-medal.hp-emblem{width:36px;height:36px}.ha-num{min-width:16px;height:16px;font-size:.56rem}}
+@media (max-width:420px){.honor-medal.hp-emblem{width:36px;height:36px}.ha-num{min-width:16px;height:16px;font-size:.56rem}.hp.p1 .hp-emblem{width:66px;height:66px}}
 
 /* ===== تقرير الطلاب ===== */
 .stu-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 12px}
@@ -4195,7 +4199,7 @@ function paintPointsHowto(cfg){
 }
 
 /* ===== شعارات رتب لوحة الشرف: ١٠ حيوانات بترتيب القوة، مرسومة دهبي على دايرة غامقة ===== */
-const HONOR_ANIMALS = ['lion','tiger','falcon','eagle','leopard','wolf','cobra','owl','shark','crocodile'];
+const HONOR_ANIMALS = ['lion','tiger','eagle','falcon','leopard','wolf','panther','owl','shark','crocodile'];
 function honorAnimal(pos){
   const n = Math.max(1, Math.min(10, Number(pos) || 1));
   const kind = HONOR_ANIMALS[n - 1];
@@ -4244,6 +4248,14 @@ function honorAnimal(pos){
       + '<path class="ha-b" d="M17.4 29.4h13.2L24 40.6Z"/>'
       + '<circle class="ha-d" cx="19.4" cy="20" r="2.4"/><circle class="ha-d" cx="28.6" cy="20" r="2.4"/>'
       + '<path class="ha-d" d="M24 32.4 21.2 29.4h5.6Z"/>';
+  } else if(kind === 'panther'){
+    body = '<path class="ha-b" d="M11 15.4 14.4 5.2 20.6 13.4Z"/><path class="ha-b" d="M37 15.4 33.6 5.2 27.4 13.4Z"/>'
+      + '<circle class="ha-b" cx="24" cy="23.4" r="11.6"/>'
+      + '<path class="ha-b" d="M15.4 28.4h17.2c-.6 7-4.2 11.6-8.6 11.6s-8-4.6-8.6-11.6Z"/>'
+      + '<circle cx="18.6" cy="21.4" r="3.2" fill="none" stroke="rgba(16,11,6,.9)" stroke-width="2.4"/>'
+      + '<circle cx="29.4" cy="21.4" r="3.2" fill="none" stroke="rgba(16,11,6,.9)" stroke-width="2.4"/>'
+      + '<circle class="ha-d" cx="18.6" cy="21.4" r="1.9"/><circle class="ha-d" cx="29.4" cy="21.4" r="1.9"/>'
+      + '<path class="ha-d" d="M21.6 29.6h4.8L24 33Z"/>';
   } else if(kind === 'cobra'){
     body = '<path class="ha-b" d="M24 3.6c9.4 2.6 14.2 9.6 13.4 18.6-.4 5.2-2.6 9-6 12.4l-3-4.4c2-2.4 3.2-5 3.4-8 .4-6.6-2.4-11.4-7.8-13.4Z"/>'
       + '<path class="ha-b" d="M24 3.6c-9.4 2.6-14.2 9.6-13.4 18.6.4 5.2 2.6 9 6 12.4l3-4.4c-2-2.4-3.2-5-3.4-8-.4-6.6 2.4-11.4 7.8-13.4Z"/>'
@@ -8312,7 +8324,6 @@ body.s-focus .honor-wrap,body.s-focus .king-ribbon,body.s-focus #sqWelcome{displ
 body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{display:flex!important}
 </style>
 <button id="sqBtn" onclick="sqToggle()" title="القائمة السريعة"><i></i><i></i><i></i></button>
-<button id="accRotBtn" type="button" onclick="accRotateTap()" title="تدوير الشاشة" aria-label="تدوير الشاشة"><i class="fa-solid fa-mobile-screen-button"></i></button>
 <div id="sqPanel"></div>
 <div id="sqModal" onclick="if(event.target===this)sqCloseModal()"><div class="sq-box" id="sqBox"></div></div>
 <div id="sqWelcome"><em>👋</em><div id="sqWelcomeTx"></div><button onclick="this.parentNode.classList.remove('show')"><i class="fa-solid fa-xmark"></i></button></div>
@@ -8399,7 +8410,8 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
     +((typeof qgStudentView==='function'&&qgStudentView())?'<button class="sq-row" id="sqStudentReset" style="display:none" onclick="sqClose();qgResetStudentView()"><span class="sq-ic g"><i class="fa-solid fa-rotate-left"></i></span><span class="sq-lb">ابدأ من الأول كطالب<small>بيمسح تقدم حسابك إنت بس</small></span></button>':'')
     +'<div class="sq-row"><span class="sq-ic t"><i class="fa-solid fa-bullseye"></i></span><span class="sq-lb">وضع التركيز<small>يوقف التنبيهات ولوحة الشرف</small></span>'+sw('f',LS('sq_focus')==='1','sqFocus')+'</div>'
     +'<div class="sq-row"><span class="sq-ic g"><i class="fa-solid fa-clock-rotate-left"></i></span><span class="sq-lb">تذكير المذاكرة<small>يفكّرك لو غبت يوم أو أكتر</small></span>'+sw('r',LS('sq_remind')==='1','sqRemind')+'</div>'
-    +'<div class="sq-div"></div><button class="sq-row" onclick="sqClose();accLogoutConfirm()"><span class="sq-ic k"><i class="fa-solid fa-right-from-bracket"></i></span><span class="sq-lb">خروج من الحساب<small>تقدمك محفوظ، وترجع تكتب اسمك ورقمك</small></span></button>'
+    +'<div class="sq-div"></div><button class="sq-row" onclick="accRotateTap()"><span class="sq-ic p"><i class="fa-solid fa-mobile-screen-button"></i></span><span class="sq-lb">تدوير الشاشة<small id="sqRotLbl">'+((window.accOrientLabel&&window.accOrientLabel())||'تلقائي (مع الموبايل)')+'</small></span></button>'
+    +'<button class="sq-row" onclick="sqClose();accLogoutConfirm()"><span class="sq-ic k"><i class="fa-solid fa-right-from-bracket"></i></span><span class="sq-lb">خروج من الحساب<small>تقدمك محفوظ، وترجع تكتب اسمك ورقمك</small></span></button>'
     +'<div class="sq-h"><i class="fa-solid fa-palette"></i> الألوان (سيمز)</div><div class="sq-pal">'+dots+'</div>'
     +'<div class="sq-h"><i class="fa-solid fa-text-height"></i> حجم الخط</div><div class="sq-size"><button onclick="sqSize(-6)">A−</button><b>'+(LS('sq_size')||'100')+'%</b><button onclick="sqSize(6)">A+</button></div>'
     +'<div style="text-align:center;font-size:.7rem;opacity:.55;margin-top:10px">إصدار الاختبارات: QZ-5</div>';
@@ -21783,9 +21795,6 @@ body.is-king #sqAdmin .sq-ic.k{background:linear-gradient(135deg,var(--primary),
 
 <!-- ===== تدوير الشاشة من جوه البرنامج ===== -->
 <style id="accRotCss">
-#accRotBtn{position:fixed;top:14px;right:66px;z-index:150;width:44px;height:44px;border-radius:14px;border:1px solid color-mix(in srgb,var(--text-light) 30%,transparent);background:color-mix(in srgb,var(--card-bg) 82%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.14);color:var(--text-dark);font-size:1.05rem;padding:0;transition:.2s}
-#accRotBtn.on{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 28%,transparent)}
-#accRotBtn.land i{transform:rotate(-90deg)}
 html.acc-rotating, html.acc-rotating body{overflow:hidden!important}
 html.acc-rotating body{-webkit-overflow-scrolling:touch}
 </style>
@@ -21851,12 +21860,15 @@ html.acc-rotating body{-webkit-overflow-scrolling:touch}
     }
     paintBtn();
   }
+  window.accOrientLabel = function(){ return LBL[cur] || LBL.auto; };
   window.accRotateTap = function(){
     var i = MODES.indexOf(cur);
     var next = MODES[(i + 1) % MODES.length];
     put(next);
     apply(next);
     toast('🔄 ' + LBL[next]);
+    var lbl = document.getElementById('sqRotLbl');
+    if(lbl) lbl.textContent = LBL[next];
   };
   window.accRotateApply = function(){ apply(get()); };
   window.addEventListener('resize', function(){ if(usingCss) applyCss(cur === 'land' ? 90 : -90); });
