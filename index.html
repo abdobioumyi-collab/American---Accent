@@ -1140,6 +1140,59 @@ body.is-king .honor-card .hp:active,body.is-king .honor-card .honor-row:active{t
 .honor-pts small{display:block;font-size:.58rem;color:var(--text-light)}
 .honor-empty{position:relative;z-index:1;text-align:center;color:var(--text-light);font-size:.78rem;font-weight:700;padding:10px 0 4px}
 @media (max-width:420px){.hp-av{width:44px;height:44px;font-size:1.1rem}.hp.p1 .hp-av{width:54px;height:54px}.hp-name{font-size:.7rem}.hp.p1 .hp-name{font-size:.76rem}}
+/* ===== لوحة الشرف: النسخة الغامقة (بني غامق + دهبي) + شعارات الرتب ===== */
+.honor-card{background:linear-gradient(165deg,#2B211A 0%,#1D1611 58%,#251B13 100%);border:1px solid rgba(232,195,122,.30);
+  box-shadow:0 18px 44px rgba(20,13,8,.40),inset 0 1px 0 rgba(255,236,199,.10);color:#F4E8D4}
+.honor-card::before{background:linear-gradient(90deg,transparent,#E8C37A,transparent);opacity:.95}
+.honor-card::after{background:radial-gradient(closest-side,rgba(232,195,122,.22),transparent)}
+.honor-h{color:#F8EEDC}
+.honor-sub{color:rgba(244,232,212,.66)}
+.honor-king-hint{color:#E8C37A}
+.hp{background:rgba(255,244,224,.045);border:1px solid rgba(232,195,122,.20);box-shadow:none}
+.hp.p1{background:linear-gradient(180deg,rgba(232,195,122,.20),rgba(232,195,122,.05));border-color:rgba(232,195,122,.66);
+  box-shadow:0 10px 26px rgba(232,195,122,.16)}
+.hp-av{background:linear-gradient(135deg,#6E6459,#4A443C);color:#F4E8D4;box-shadow:0 0 0 3px rgba(232,195,122,.18)}
+.hp.p1 .hp-av{background:linear-gradient(135deg,#FBE9A0,#D9A83F);color:#3A2A08;
+  box-shadow:0 0 0 4px rgba(232,195,122,.26),0 8px 18px rgba(232,195,122,.24)}
+.hp.p3 .hp-av{background:linear-gradient(135deg,#E3A971,#B9782F);color:#2A1A06}
+.hp-rank{color:rgba(244,232,212,.58)}
+.hp.p1 .hp-rank{color:#E8C37A}
+.hp-name{color:#F8EEDC}
+.hp-pts{color:#E8C37A}
+.hp-pts small{color:rgba(244,232,212,.55)}
+.honor-row{background:rgba(255,244,224,.05);border:1px solid rgba(232,195,122,.14);box-shadow:none}
+.honor-name{color:#F4E8D4}
+.honor-meta{color:rgba(244,232,212,.45)}
+.honor-pts{color:#E8C37A}
+.honor-pts small{color:rgba(244,232,212,.5)}
+.honor-medal{background:rgba(232,195,122,.14);border:1px solid rgba(232,195,122,.34);color:#E8C37A}
+.honor-toggle{background:rgba(232,195,122,.10);border-color:rgba(232,195,122,.38);color:#E8C37A}
+.howto-card{background:rgba(255,244,224,.05);border-color:rgba(232,195,122,.18)}
+.howto-h{color:#F4E8D4}
+.howto-nums{color:rgba(244,232,212,.62)}
+.howto-nums b{color:#E8C37A}
+.honor-empty{color:rgba(244,232,212,.6)}
+
+/* شعار الرتبة: دايرة غامقة بإطار دهبي، والحيوان دهبي جواها */
+.hp-emblem{position:relative;display:flex;align-items:center;justify-content:center;border-radius:50%;
+  background:radial-gradient(circle at 32% 26%,#3B2D1D,#221A12 70%);border:1px solid rgba(232,195,122,.55);
+  box-shadow:0 0 0 3px rgba(232,195,122,.12),inset 0 1px 0 rgba(255,236,199,.18);color:#E8C37A;overflow:visible}
+.hp-emblem .ha-svg{width:68%;height:68%;display:block;overflow:visible}
+.ha-b{fill:currentColor}
+.ha-d{fill:rgba(24,17,10,.88)}
+.ha-l{fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.ha-dl{fill:none;stroke:rgba(24,17,10,.88);stroke-width:2.2;stroke-linecap:round}
+.hp.p1 .hp-emblem{background:radial-gradient(circle at 32% 26%,#5B4526,#2A1E10 72%);border-color:#F2D48C;color:#FBE9A0;
+  box-shadow:0 0 0 4px rgba(232,195,122,.24),0 10px 22px rgba(232,195,122,.30),inset 0 1px 0 rgba(255,246,214,.35)}
+.hp.p2 .hp-emblem{background:radial-gradient(circle at 32% 26%,#3E3B36,#201F1C 72%);border-color:#D9D2C2;color:#F0E9DA;
+  box-shadow:0 0 0 4px rgba(232,228,214,.14),0 8px 18px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.22)}
+.honor-medal.hp-emblem{width:40px;height:40px;border-radius:50%;flex:none}
+.honor-medal .ha-svg{width:70%;height:70%}
+.ha-num{position:absolute;inset-inline-end:-5px;bottom:-5px;min-width:17px;height:17px;border-radius:9px;
+  background:linear-gradient(180deg,#F3D79B,#D9AE5C);color:#2A1E10;font-size:.6rem;font-weight:900;line-height:1;
+  display:flex;align-items:center;justify-content:center;padding:0 3px;border:1px solid rgba(24,17,10,.55);
+  box-shadow:0 2px 5px rgba(0,0,0,.35)}
+@media (max-width:420px){.honor-medal.hp-emblem{width:36px;height:36px}.ha-num{min-width:16px;height:16px;font-size:.56rem}}
 /* ===== تقرير الطلاب ===== */
 .stu-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 12px}
 .stu-sum div{background:color-mix(in srgb,var(--primary) 8%,transparent);border-radius:14px;padding:10px 2px;text-align:center;font-size:.68rem;font-weight:800;color:var(--text-light)}
@@ -4135,6 +4188,83 @@ function paintPointsHowto(cfg){
   el.innerHTML = parts.join(' <span class="sep">·</span> ');
 }
 
+/* ===== شعارات رتب لوحة الشرف: ١٠ حيوانات بترتيب القوة، مرسومة دهبي على دايرة غامقة ===== */
+const HONOR_ANIMALS = ['lion','tiger','elephant','gorilla','bear','rhino','hippo','crocodile','wolf','eagle'];
+function haMane(){
+  const pts = [];
+  for(let i = 0; i < 24; i++){
+    const a = i * Math.PI / 12, r = (i % 2 ? 12.6 : 17.4);
+    pts.push((24 + Math.cos(a) * r).toFixed(1) + ',' + (24 + Math.sin(a) * r).toFixed(1));
+  }
+  return pts.join(' ');
+}
+function honorAnimal(pos){
+  const n = Math.max(1, Math.min(10, Number(pos) || 1));
+  const kind = HONOR_ANIMALS[n - 1];
+  let body = '';
+  if(kind === 'lion'){
+    body = '<polygon class="ha-b" points="' + haMane() + '"/>'
+      + '<circle class="ha-d" cx="24" cy="24" r="10.4"/>'
+      + '<circle class="ha-b" cx="24" cy="24" r="9.2"/>'
+      + '<circle class="ha-d" cx="20.6" cy="22.4" r="1.5"/><circle class="ha-d" cx="27.4" cy="22.4" r="1.5"/>'
+      + '<path class="ha-d" d="M24 24.6v2.4"/>'
+      + '<path class="ha-dl" d="M20.2 28.6c1.2 1.5 2.5 2.2 3.8 2.2s2.6-.7 3.8-2.2"/>';
+  } else if(kind === 'tiger'){
+    body = '<path class="ha-b" d="M12.6 13.2 15.8 6.4 20.4 12.6Z"/><path class="ha-b" d="M35.4 13.2 32.2 6.4 27.6 12.6Z"/>'
+      + '<circle class="ha-b" cx="24" cy="25" r="12"/>'
+      + '<path class="ha-d" d="M24 13.6c-1.6 2.4-2.4 4.6-2.4 6.6h4.8c0-2-.8-4.2-2.4-6.6Z"/>'
+      + '<path class="ha-d" d="M11.6 20.6c3 .4 5.2 1.6 6.6 3.6-2.8 1-5.4.6-7.6-1.2ZM36.4 20.6c-3 .4-5.2 1.6-6.6 3.6 2.8 1 5.4.6 7.6-1.2Z"/>'
+      + '<path class="ha-d" d="M11.9 27.4c3-.2 5.4.6 7.2 2.4-2.6 1.4-5.3 1.4-7.9 0ZM36.1 27.4c-3-.2-5.4.6-7.2 2.4 2.6 1.4 5.3 1.4 7.9 0Z"/>'
+      + '<circle class="ha-d" cx="20" cy="24.4" r="1.6"/><circle class="ha-d" cx="28" cy="24.4" r="1.6"/>'
+      + '<path class="ha-d" d="M22.4 30.4h3.2l-1.6 2.2Z"/>';
+  } else if(kind === 'elephant'){
+    body = '<circle class="ha-b" cx="11.6" cy="23" r="9"/><circle class="ha-b" cx="36.4" cy="23" r="9"/>'
+      + '<circle class="ha-b" cx="24" cy="20.6" r="11"/>'
+      + '<path class="ha-l" d="M24 27.6c0 5.4-.6 8.4-1.8 11.4"/>'
+      + '<circle class="ha-d" cx="19.6" cy="19.4" r="1.6"/><circle class="ha-d" cx="28.4" cy="19.4" r="1.6"/>';
+  } else if(kind === 'gorilla'){
+    body = '<path class="ha-b" d="M6.4 44c0-7.4 7.9-12.2 17.6-12.2S41.6 36.6 41.6 44Z"/>'
+      + '<circle class="ha-b" cx="24" cy="20" r="11.4"/>'
+      + '<path class="ha-d" d="M13.4 15.4c6.4-3 14.8-3 21.2 0-2 2.6-4.4 3.9-7.2 3.9h-6.8c-2.8 0-5.2-1.3-7.2-3.9Z"/>'
+      + '<circle class="ha-d" cx="19.4" cy="22" r="1.7"/><circle class="ha-d" cx="28.6" cy="22" r="1.7"/>'
+      + '<ellipse class="ha-d" cx="24" cy="27.4" rx="4.6" ry="3"/>';
+  } else if(kind === 'bear'){
+    body = '<circle class="ha-b" cx="12.4" cy="13.6" r="5.6"/><circle class="ha-b" cx="35.6" cy="13.6" r="5.6"/>'
+      + '<circle class="ha-b" cx="24" cy="25" r="12.6"/>'
+      + '<ellipse class="ha-d" cx="24" cy="30.4" rx="6.4" ry="4.6"/>'
+      + '<circle class="ha-d" cx="19.6" cy="21.4" r="1.7"/><circle class="ha-d" cx="28.4" cy="21.4" r="1.7"/>'
+      + '<path class="ha-d" d="M22.4 28.4h3.2l-1.6 2Z"/>';
+  } else if(kind === 'rhino'){
+    body = '<path class="ha-b" d="M9 40c-2.4-4-3.4-8.6-3-13.8.4-5.6 4.6-9.8 10.6-10.6 5.4-.8 10.4.6 14 4.2l3.6 3.6-9.4 2.2 3 14.4Z"/>'
+      + '<path class="ha-b" d="M33.4 22.6 43.4 8.6c.8 6.6-.6 11.6-4.2 15Z"/>'
+      + '<path class="ha-b" d="M13.6 16.4 12 8.6l6.6 3.6Z"/>'
+      + '<circle class="ha-d" cx="18" cy="24" r="1.8"/>';
+  } else if(kind === 'hippo'){
+    body = '<circle class="ha-b" cx="12.6" cy="12.6" r="4.4"/><circle class="ha-b" cx="35.4" cy="12.6" r="4.4"/>'
+      + '<rect class="ha-b" x="5.6" y="14" width="36.8" height="27" rx="13"/>'
+      + '<ellipse class="ha-d" cx="17.6" cy="34.6" rx="2.6" ry="2"/><ellipse class="ha-d" cx="30.4" cy="34.6" rx="2.6" ry="2"/>'
+      + '<circle class="ha-d" cx="17.6" cy="22" r="1.8"/><circle class="ha-d" cx="30.4" cy="22" r="1.8"/>';
+  } else if(kind === 'crocodile'){
+    body = '<path class="ha-b" d="M4.6 25.4c0-2.6 2-4.6 4.6-4.6h14.6c2.6 0 4.4.8 6.2 2.4l9.4 8.4c1.6 1.4.6 4-1.6 4H9.2c-2.6 0-4.6-2-4.6-4.6Z"/>'
+      + '<circle class="ha-b" cx="15.4" cy="17.6" r="4.6"/>'
+      + '<circle class="ha-d" cx="15.4" cy="17.6" r="1.8"/>'
+      + '<path class="ha-d" d="M12 27.4 15 31l3-3.6 3 3.6 3-3.6 3 3.6 3-3.6 3 3.6 2.6-3.2v4.6H12Z"/>';
+  } else if(kind === 'wolf'){
+    body = '<path class="ha-b" d="M12 12.6 15.4 5.4 20.6 12Z"/><path class="ha-b" d="M36 12.6 32.6 5.4 27.4 12Z"/>'
+      + '<circle class="ha-b" cx="24" cy="23" r="11.8"/>'
+      + '<path class="ha-b" d="M17.4 30.6h13.2l-6.6 9.4Z"/>'
+      + '<circle class="ha-d" cx="19.4" cy="21.6" r="1.7"/><circle class="ha-d" cx="28.6" cy="21.6" r="1.7"/>'
+      + '<path class="ha-d" d="M24 34.6 21.4 31h5.2Z"/>';
+  } else {
+    body = '<path class="ha-b" d="M4 34.6C9 26 15.6 21.6 24 21.6S39 26 44 34.6c-6.6-3.4-13.2-5-20-5s-13.4 1.6-20 5Z"/>'
+      + '<circle class="ha-b" cx="24" cy="18.4" r="7.4"/>'
+      + '<path class="ha-b" d="M27.4 19.4c4.4-.4 6.6 1.6 6.6 4.4 0 2.2-1.6 3.6-4.2 3.6-2.6 0-4.2-1.6-4.2-4.2Z"/>'
+      + '<path class="ha-d" d="M29 23.2c1.8 0 2.8.6 2.8 1.6s-1 1.4-2.4 1.4Z"/>'
+      + '<circle class="ha-d" cx="21.4" cy="16.6" r="1.5"/>';
+  }
+  return '<svg class="ha-svg" viewBox="0 0 48 48" aria-hidden="true">' + body + '</svg>';
+}
+
 async function loadHonorBoard(){
   const box = document.getElementById('honorList');
   if(!box) return;
@@ -4197,14 +4327,14 @@ async function loadHonorBoard(){
       const nm = String(r.full_name || '').trim();
       return `<div class="hp p${r.pos}${mine(r)}" data-name="${escapeHtml(nm)}">
         <div class="hp-crown">${r.pos === 1 ? '👑' : ''}</div>
-        <div class="hp-av">${escapeHtml(nm.charAt(0) || '★')}</div>
+        <div class="hp-av hp-emblem" title="${HONOR_ANIMALS[r.pos - 1] || ''}">${honorAnimal(r.pos)}</div>
         <div class="hp-rank">${rankTxt[r.pos] || r.pos}</div>
         <div class="hp-name">${escapeHtml(nm)}</div>
         <div class="hp-pts">${fmtPts(r.points)}<small>نقطة</small></div></div>`;
     }).join('') + '</div>';
     const rest = rows.slice(3);
     if(more) more.innerHTML = rest.map(r => `<div class="honor-row${mine(r)}" data-name="${escapeHtml(r.full_name)}">
-      <div class="honor-medal">${r.pos}</div>
+      <div class="honor-medal hp-emblem">${honorAnimal(r.pos)}<b class="ha-num">${r.pos}</b></div>
       <div class="honor-name">${escapeHtml(r.full_name)}<div class="honor-meta">🔁 ${r.opens} دخول · 🔤 ${r.words} كلمة · 💬 ${r.sentences} جملة · ⏱️ ${formatDuration(r.minutes * 60)}</div></div>
       <div class="honor-pts">${fmtPts(r.points)}<small>نقطة</small></div></div>`).join('');
     if(toggle) toggle.style.display = rest.length ? 'flex' : 'none';
