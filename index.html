@@ -1151,6 +1151,12 @@ body.is-king .honor-card .hp:active,body.is-king .honor-card .honor-row:active{t
 @media (max-width:420px){.hp-av{width:44px;height:44px;font-size:1.1rem}.hp.p1 .hp-av{width:54px;height:54px}.hp-name{font-size:.7rem;overflow-wrap:anywhere}.hp.p1 .hp-name{font-size:.76rem}}
 .hp-name,.hp-rank,.honor-name,.honor-meta{overflow-wrap:anywhere;word-break:break-word}
 @media (max-width:380px){.honor-card{padding:16px 10px 12px;border-radius:20px}.honor-podium{gap:5px}.hp{padding-left:5px;padding-right:5px}.honor-row{gap:8px;padding:8px 9px}.honor-name{font-size:.82rem}.honor-pts{font-size:.92rem}}
+/* الشاشة بالعرض: الصورة والاسم ما ياخدوش الشاشة كلها */
+@media (orientation:landscape) and (max-height:560px){
+  .hero-photo{max-height:66vh!important;width:auto!important;max-width:100%;display:block;margin:0 auto}
+  .hero-title{font-size:clamp(1.5rem,5vw,2.6rem)!important;line-height:1.15}
+  .hero{padding-top:10px;padding-bottom:10px}
+}
 /* ===== لوحة الشرف: نسخة الزجاج الغامق (معتمدة) + شعارات الرتب ===== */
 .honor-card{background:linear-gradient(150deg,rgba(255,255,255,.15) 0%,rgba(255,255,255,.02) 30%,rgba(255,255,255,0) 58%),linear-gradient(180deg,rgba(22,27,34,.95) 0%,rgba(10,14,19,.98) 100%);
   border:1px solid rgba(255,255,255,.24);box-shadow:0 26px 60px rgba(8,12,18,.42),0 0 0 1px rgba(225,101,75,.12),inset 0 1px 0 rgba(255,255,255,.36),inset 0 -1px 0 rgba(255,255,255,.07);
