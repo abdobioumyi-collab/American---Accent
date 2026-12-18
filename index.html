@@ -8382,6 +8382,9 @@ async function vaDeleteVideo(id){
 }
 
 window.onload = async () => {
+  /* أول رسم للكورس والدروس من البيانات المدمجة في الصفحة، من غير ما نستنى
+     الإعدادات ولا الشبكة — الرسمة الرسمية بتيجي بعدها وتظبّط الأقفال والمستويات */
+  try{ if(typeof DC !== 'undefined' && DC && DC.ready){ loadCategories().catch(function(){}); } }catch(e){}
   await loadAppSettings();
   try{ await loadExamPassed(); }catch(e){}
   await initGateOnLoad();
@@ -8659,7 +8662,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-19c';
+  window.__accBuild = '2026-12-19d';
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
