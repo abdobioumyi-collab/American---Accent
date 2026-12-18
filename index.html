@@ -3741,6 +3741,15 @@ async function accCanonicalCode(code){
     return hit ? hit.student_code : code;
   }catch(e){ return code; }
 }
+// بعد ما الطالب يتعرف (دخول جديد أو رجوع بجلسة محفوظة): نحدّث حالة المستويات
+// والاختبارات من البيانات عشان مايفضلش مستوى مقفول على طالب عدّى اختباره.
+async function accRefreshStudentProgress(){
+  try{ if(typeof window.loadLevelGate === 'function') await window.loadLevelGate(true); }catch(e){}
+  try{ if(typeof loadExamPassed === 'function') await loadExamPassed(); }catch(e){}
+  try{ if(typeof window.paintLevelLocks === 'function') window.paintLevelLocks(); }catch(e){}
+  try{ if(typeof renderLevelSwitcher === 'function') renderLevelSwitcher(); }catch(e){}
+  try{ if(typeof renderCertBanner === 'function') renderCertBanner(); }catch(e){}
+}
 // بيملا شاشة الدخول بالاسم والرقم اللي دخل بيهم قبل كده (لو التخزين اتمسح)
 function accGatePrefill(){
   try{
@@ -3934,6 +3943,7 @@ function completeGateLogin(raw, result){
   showWatermark();
   loadHonorBoard();
   qgAfterLogin();
+  accRefreshStudentProgress();
 }
 
 function savePendingLocal(){} function clearPendingLocal(){} function stopPendingWatch(){} async function resumePendingIfAny(){}
@@ -4028,6 +4038,7 @@ async function initGateOnLoad(){
     startStatsTracking();
     showWatermark();
     qgAfterLogin();
+    accRefreshStudentProgress();
   }catch(e){
     console.error(e);
     accGatePrefill();
@@ -10733,6 +10744,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     }catch(e){}
   }
   window.paintLevelLocks = paintLevelLocks;
+  window.loadLevelGate = loadLevelGate;
 
   var skipRebuild = false;
   function paintActiveChip(){
