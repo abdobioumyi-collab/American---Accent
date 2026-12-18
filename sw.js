@@ -1,4 +1,4 @@
-const SHELL = 'acc-shell-v12';
+const SHELL = 'acc-shell-v13';
 const AUDIO = 'accent-audio-v1';
 const SHELL_FILES = ['./', './index.html'];
 
@@ -34,14 +34,21 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return;
 
   if (req.mode === 'navigate') {
+    /* النسخة المحفوظة تظهر فورًا والتحديث بيحصل في الخلفية، فالفتح التاني
+       مش مستني الشبكة خالص. التحديث الإجباري (?u=) بيقرأ من الشبكة. */
+    const forced = /[?&]u=/.test(url.search);
     e.respondWith(caches.open(SHELL).then((c) =>
-      c.match(req).then((hit) => {
+      c.match(req, { ignoreSearch: true }).then((hit) => {
         const net = fetch(req).then((r) => {
-          if (r && r.ok) { try { c.put(req, r.clone()); } catch (err) {} }
+          if (r && r.ok) {
+            try { c.put(req, r.clone()); } catch (err) {}
+            if (forced) { try { c.put(new Request(url.origin + url.pathname), r.clone()); } catch (err) {} }
+          }
           return r;
         }).catch(() => hit || null);
-        const slow = new Promise((res) => setTimeout(() => res(hit || null), 3000));
-        return Promise.race([net, slow]).then((r) => r || hit || net);
+        if (forced) return net;
+        if (hit) { net.catch(() => {}); return hit; }
+        return net;
       })
     ));
     return;
