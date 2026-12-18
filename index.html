@@ -8650,6 +8650,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
+  window.__accBuild = '2026-12-19a';
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -8709,13 +8710,14 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   }
 
   /* ---------- the course content itself ---------- */
-  var CK = 'content-v2';
+  var CK = 'content-v3';   /* v3: نسخة جديدة بعد دروس التأسيس التلاتة — أي نسخة قديمة على الجهاز تتجاهل */
   function saveContent(){
     try{
       if(typeof DC === 'undefined' || !DC || !DC.ready) return;
       var payload = { t: Date.now(), cats: DC.cats, l: DC.lessonsByCat, w: DC.wordsByLesson, v: DC.videosByLesson };
       kvPut(CK, payload);
-      try{ localStorage.setItem('accSnapV1', JSON.stringify(payload)); }catch(e){}
+      try{ localStorage.setItem('accSnapV2', JSON.stringify(payload)); }
+      catch(e){ try{ localStorage.removeItem('accSnapV2'); }catch(_){} }
     }catch(e){}
   }
   var _pre = window.dcPreload;
@@ -8725,35 +8727,63 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       if(p && p.then){
         p.then(function(){
           if(typeof DC !== 'undefined' && DC && DC.ready) saveContent();
-          if(bootSnap && !refreshedOnce && typeof DC !== 'undefined' && DC && DC.ready){
-            refreshedOnce = true;
-            try{ if(typeof window.loadCategories === 'function') window.loadCategories(); }catch(e){}
-          }
+          if(typeof DC !== 'undefined' && DC && DC.ready) refreshCourseView();
         }, function(){});
       }
       return p;
     };
   }
   var refreshedOnce = false;
-  function applySnapshot(s){
+  function applySnapshot(s, force){
     try{
       if(!s || typeof DC === 'undefined' || !DC) return false;
-      if(DC.ready) return false;
+      if(DC.ready && !force) return false;
       if(!(s.cats && s.cats.length)) return false;
       DC.cats = s.cats || []; DC.lessonsByCat = s.l || {}; DC.wordsByLesson = s.w || {}; DC.videosByLesson = s.v || {};
       DC.ready = true;
       return true;
     }catch(e){ return false; }
   }
+  /* الدرس اللي الطالب شايفه على الشاشة لازم يتطابق مع أحدث بيانات؛ لو الدروس اتغيّرت
+     في السيرفر بنعيد رسم شريط الدروس مكانه بدل ما نستنى إعادة فتح التطبيق */
+  function refreshCourseView(){
+    try{
+      if(typeof lessons === 'undefined' || !lessons || !lessons.length) return false;
+      if(typeof currentCategoryId === 'undefined' || !currentCategoryId) return false;
+      if(typeof DC === 'undefined' || !DC || !DC.ready) return false;
+      var lvl = (typeof selectedLevel === 'number' && selectedLevel) ? selectedLevel : 1;
+      var fresh = DC.lessonsFor(currentCategoryId).filter(function(l){
+        var ws = DC.wordsFor(l.id) || [];
+        for(var i = 0; i < ws.length; i++){ if((ws[i].level || 1) === lvl) return true; }
+        return false;
+      });
+      var same = fresh.length === lessons.length;
+      if(same){
+        for(var j = 0; j < fresh.length; j++){
+          if(fresh[j].id !== lessons[j].id || fresh[j].name !== lessons[j].name){ same = false; break; }
+        }
+      }
+      if(same) return false;
+      if(typeof loadLessonsForCategory === 'function'){ loadLessonsForCategory(currentCategoryId); return true; }
+    }catch(e){}
+    return false;
+  }
   function lsSnapshot(){
-    try{ return JSON.parse(localStorage.getItem('accSnapV1') || 'null'); }catch(e){ return null; }
+    try{ return JSON.parse(localStorage.getItem('accSnapV2') || 'null'); }catch(e){ return null; }
   }
   function restoreContent(){
+    var lsS = lsSnapshot();
     return kvGet(CK).then(function(s){
-      if(applySnapshot(s)) return 'idb';
-      return applySnapshot(lsSnapshot()) ? 'localStorage' : false;
+      /* اللي بيتكتب في IndexedDB هو أحدث نسخة دايمًا؛ نسخة localStorage بتتكتب الأول
+         وقت الفتح عشان الرسم يبقى سريع، فلو الاتنين مختلفين نكمّل بالأحدث ونعيد الرسم */
+      if(s && (s.t || 0) >= (lsS ? (lsS.t || 0) : 0)){
+        var did = applySnapshot(s, !!DC.ready);
+        if(did && DC.ready) refreshCourseView();
+        return did ? 'idb' : false;
+      }
+      return applySnapshot(lsS) ? 'localStorage' : false;
     }, function(){
-      return applySnapshot(lsSnapshot()) ? 'localStorage' : false;
+      return applySnapshot(lsS) ? 'localStorage' : false;
     });
   }
 
@@ -9098,13 +9128,34 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   try{
     if(typeof DC !== 'undefined' && DC && !DC.ready) bootSnap = applySnapshot(lsSnapshot());
   }catch(e){}
+  /* لو الرسم اتبني من نسخة محفوظة، لازم نسأل السيرفر في نفس اللحظة — من غير كده
+     التطبيق بيفضل يعرض النسخة القديمة لحد ما المؤقت اللي كل 90 ثانية يشتغل */
+  try{
+    if(bootSnap && typeof window.dcPreload === 'function'){ window.dcPreload(); }
+  }catch(e){}
   window.__accReady = withTimeout(restoreContent(), 3500, false);
+  /* ---- فرض التحديث: لو النسخة اللي شغالة أقدم من اللي على السيرفر، نعمل ريلود واحد بس ---- */
+  (function(){
+    try{
+      var last = parseInt(sessionStorage.getItem('accForcedReload') || '0', 10);
+      if(Date.now() - last < 10 * 60 * 1000) return;
+      fetch('manifest.json?ts=' + Date.now(), { cache: 'no-store' })
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(m){
+          if(!m || !m.version || !window.__accBuild) return;
+          if(String(m.version) !== String(window.__accBuild)){
+            try{ sessionStorage.setItem('accForcedReload', String(Date.now())); }catch(e){}
+            location.reload();
+          }
+        }).catch(function(){});
+    }catch(e){}
+  })();
   kvGet(FILL_KEY).then(function(v){ fillInfo = v || null; });
   setTimeout(function(){ try{ checkStorage().then(function(st){ storageResolve(st); }); }catch(e){ storageResolve(null); } }, 1200);
 
   try{
     if('serviceWorker' in navigator && location.protocol !== 'file:'){
-      navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function(){});
+      navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).catch(function(){});
     }
   }catch(e){}
 
@@ -9764,12 +9815,12 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   }
 
   /* ---- keep the course data so the app still opens with the network off ---- */
-  var SNAP_KEY = 'accSnapV1';
+  var SNAP_KEY = 'accSnapV2';
   function snapshotSave(){
     try{
       if(typeof DC === 'undefined' || !DC || !DC.ready) return;
       localStorage.setItem(SNAP_KEY, JSON.stringify({ t: Date.now(), cats: DC.cats, l: DC.lessonsByCat, w: DC.wordsByLesson, v: DC.videosByLesson }));
-    }catch(e){}
+    }catch(e){ try{ localStorage.removeItem(SNAP_KEY); }catch(_){} }
   }
   function snapshotRestore(){
     try{
