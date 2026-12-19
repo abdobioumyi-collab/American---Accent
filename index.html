@@ -8862,7 +8862,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-19at';
+  window.__accBuild = '2026-12-19au';
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -10329,7 +10329,21 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   function C(u){ return new Promise(function(res){ var l=document.createElement('link'); l.rel='stylesheet'; l.href=u; l.onload=res; l.onerror=res; document.head.appendChild(l); }); }
   function J(u){ return fetch(u).then(function(r){return r.json();}).then(function(d){ window.__SQ_DATA=d; }).catch(function(){}); }
   function S(u){ return new Promise(function(res){ var el=document.createElement('script'); el.src=u; el.async=false; el.onload=res; el.onerror=res; document.body.appendChild(el); }); }
-  function step(){ if(i>=Q.length){ try{ window.dispatchEvent(new Event('accExtReady')); }catch(e){} return; } Promise.resolve(Q[i++]()).then(step, step); }
+  function step(){ if(i>=Q.length){ try{ window.dispatchEvent(new Event('accExtReady')); }catch(e){} warmBookPages(); return; } Promise.resolve(Q[i++]()).then(step, step); }
+  function warmBookPages(){
+    try{
+      var c = navigator.connection || {};
+      if(c.saveData === true) return;
+      if(/2g/.test(String(c.effectiveType || ''))) return;
+      if(!(navigator.serviceWorker && navigator.serviceWorker.controller)) return;
+      var urls = [];
+      [['b1',83],['b2',84],['b3',25]].forEach(function(b){
+        for(var k=1;k<=b[1];k++){ urls.push('books/preview/' + b[0] + '/p-' + ('000' + k).slice(-3) + '.jpg'); }
+      });
+      urls.push('shorts/e3-im-busy-b5298a98.mp4');
+      navigator.serviceWorker.controller.postMessage({ type:'cache-urls', urls: urls });
+    }catch(e){}
+  }
   /* ✂️ الأجزاء الإضافية مبتتحملش غير لما الشاشة الأساسية تكون جاهزة فعلا */
   function coreUsable(){
     try{
