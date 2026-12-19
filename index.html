@@ -5480,6 +5480,8 @@ function qgRecord(){
       setTimeout(begin, 250);   // بيكمّل سمع لوحده لحد ما الطالب يدوس تاني
     };
     try{ rec.start(); }catch(e){ r.rec = null; quick++; if(quick >= 4) qgStopRec(); else setTimeout(begin, 400); }
+    /* المقياس بعد ما التعرف ياخد الميك، عشان ما يزاحمش عليه أول كلمة */
+    setTimeout(function(){ try{ if(window.__accMeter && window.__accMeter.start) window.__accMeter.start('quiz'); }catch(e){} }, 0);
   };
   begin();
 }
@@ -8992,7 +8994,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-19cc';
+  window.__accBuild = '2026-12-19cd';
   window.__accCode = 'e06efbb';
   window.__accNo = 7;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';

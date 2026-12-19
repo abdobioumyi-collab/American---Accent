@@ -507,14 +507,17 @@
     var need = content >= 4 ? Math.max(2, Math.ceil(content * 0.4)) : 0;
     res.unheard = !!res.heardNothing || heardWords === 0 || (need > 0 && heardWords < need);
     res.unsure = (res.conf !== null && res.conf > 0 && res.conf < SURE_CONF);
-    res.ok = !!res.pass || (res.score || 0) >= FULL_PASS;
-    /* كلمة اتقالت غلط (كلمة تانية) أو ما اتقالتش خالص = مفيش درجة كاملة، مهما كان المتوسط.
-       التسامح في اللكنة بس، مش في الكلام الناقص. */
+    /* قرار المستر: أي كلام مسموع = عدّى. الصمت بس هو اللي يسقط.
+       وأقل درجة تظهر للطالب 60. */
+    var anyHeard = !res.heardNothing && heardWords > 0;
+    res.ok = anyHeard;
+    if(anyHeard && (res.score || 0) < FULL_PASS) res.score = FULL_PASS;
     var hardMiss = 0;
     for(i = 0; i < words.length; i++){
       if(words[i].weight > 0.5 && !words[i].ok && (!words[i].heard || words[i].saidOther)) hardMiss++;
     }
-    if(hardMiss){ res.ok = false; res.hardMiss = hardMiss; }
+    res.hardMiss = hardMiss;
+    res.anyHeard = anyHeard;
     return res;
   }
   function note(where, target, txt, res){
@@ -716,6 +719,26 @@
     var cap = document.getElementById(w === 'exam' ? 'examMicCap' : 'qzMicCap');
     if(cap) cap.textContent = (w === 'exam' ? 'دوس على الميك واقرأها بصوتك 👇' : 'دوس على الميك واقرأها 👇');
   }
+
+  /* تسخين الميك قبل الدوسة: أول دوسة بتفتح الميك وتاخد وقت، فالطالب بيبدأ يقرا والتسجيل لسه بيجهز.
+     بنفتح الميك مرة واحدة من أول لمسة على الصفحة وبنحتفظ بالستريم، والدوسة بتاخد نسخة منه فورًا. */
+  function warmMic(){
+    try{
+      if(MM.pre) return;
+      if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+      var ua = String(navigator.userAgent || '');
+      var safariLike = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
+                       (/safari/i.test(ua) && !/chrome|crios|android|edg/i.test(ua));
+      if(safariLike) return;   /* سفاري بيتخانق على الميك مع التعرف على الكلام */
+      navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}})
+        .then(function(s){ MM.pre = s; })
+        .catch(function(){});
+    }catch(e){}
+  }
+  try{
+    document.addEventListener('pointerdown', function once(){ warmMic(); document.removeEventListener('pointerdown', once); }, {passive:true});
+    setTimeout(warmMic, 1200);
+  }catch(e){}
   function meterStart(where){
     try{
       meterStop();
@@ -735,7 +758,12 @@
       if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ blindMeter(where); return; }
       /* الـ AudioContext بيتفتح جوه نفس اللمسة، وإلا iOS بيسيبه مقفول والمقياس يقرأ صمت */
       try{ if(!MM.shared) MM.shared = new AC(); if(MM.shared.state === 'suspended'){ MM.shared.resume(); } }catch(e){}
-      navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}})
+      var getStream;
+      try{
+        var live = MM.pre && MM.pre.getAudioTracks && MM.pre.getAudioTracks().some(function(t){ return t.readyState === 'live'; });
+        getStream = live ? Promise.resolve(MM.pre.clone()) : navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}});
+      }catch(e){ getStream = navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}}); }
+      getStream
         .then(function(stream){
           if(MM.where !== where){ try{ stream.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); }catch(e){} return; }
           MM.stream = stream;
