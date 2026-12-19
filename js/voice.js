@@ -221,6 +221,10 @@
   /* الكلمات اللي ليها ملف مستقل — بنعرفها مقدمًا عشان الكلمة اللي ليها مقطع
      في الماستر وملهاش ملف ما تستناش رد 404 قبل ما تتشغل. */
   var WORDKEYS = new Set('able about absorbed across advice afar affairs afraid after again agreed alex all almost alone along also always am among an anger animal animals annoyed another answer answered answers anxiously any anyone anything apologies appetites appreciated approached are aren-t aroma around arrived art as aseel ashamed asked asking asleep assigned assistance assumptions assured at ate attacked attacking away awfully baby bag bags banged barely be became become been before began behind being believe bell below better between biscuits bit blind bored both bought boy branches bread break bridge bright brooded brothers brought build bundle burrow business but buy by call called calmly came can can-t candle cannot capable carried carry carrying case cat cat-s catch catching celebrate certain chase chased chasing child-s city cleverness climbed closed closely closer coins color come comfortably coming common complain complaining completely constant content continue continued corner cotton could counted country covered covering crash cross crossed crossing crowed cry crying cunning cunningly dance danced day dear decided deep deeply defeat definitely delicious delighted dembo den desert designated destined destroyed did didn-t different digest digested dining disagreements disappeared disappointment dissolved distant do dog dogs doing don-t donkey donkey-s down during dust each easier easily eat eaten eating echo echoed educate eldest else emergency empty end energy enjoying enter entered entertain entire errand escape essential even every everybody everything explained eyelashes eyes face faced faces failed far farm fear feathers feeding feel feeling feet fell felt fetch few fight fighting fill filled finally find fine flapped flew flock followed following food forest forget forgot fought found free freely fresh friend friends friendship frightened from fruits full fun garden gathered generously get getting give go gobble going gold-s gone grain grass gravely great greed grocer grocer-s grocery ground group guarded guiding had handle happened happening happily happiness hard harm harmony hasn-t hat hats have haven-t having hay he-s headed heading hear heard hearing heavy heir held help helped here hey hid hidden hiding hill him himself holding hole home homes hooves house however hug hump humps hunting hurt i-ll i-m i-ve idea if illuminate imitating impaired importance in including increased indeed independently inflict inherit inside insight inspect instead instructed intellect intelligence into invited is isn-t issued it-s job join joke journeys jump jumped just keep kept kicked kill kinds king kingdom knew knocked know knowledge known lack lake lamb lamb-s lantern large late later laugh laughed law leads learned learning leave left legs lesson let let-s liar liars lied life like lion lion-s listen listened lit little live lived lives living location long longer look looked looking looks lose lost lot loud loudly love loved loyalty lying made madly majesty make making man market matter may maybe me meanwhile measured meat meeting melvin members met mice might mighty mind miser misery missing mommy monarch money monkey monkeys months more morning most mouse move movements moves much music must nation nature near neck needed neighbor never news next night nightfall no nobody none nor not notice noticed now occasion of off offered ok old on once one-s only opportunity or order other others out outside over overcome overjoyed own owned packed panicked passed passing path peace people people-s perfect person picked piece pieces pitch place play played pleased plentiful plenty poverty practical prey problem problems proceeded promised prompting prosperous protect purpose put qualities question quickly rabbit ran reach ready real realize realized realm received reflected reflection remained remaining remains repeat repeated repeating replied respectful rest return returned rid right ringing river roar roared room rooster rounded ruled running sacrifice safe said salesman salt same sand sank sat save saved saving saw saying scare scared scattered scholars science screamed screaming search searching secret secure see seek select sell seller sense separate separation shade shadow shake shape sharp sheep shepherd shining shocked shook should shouted show showed shut sighed sight sighted silent single sir sit sitting situation size skills sleep sleeping slowly slyly smallest smartlooking smelled smiled snake snake-s sneak so softly sold solution solve some someone something somewhere son-s sons sound sounds space spent spoiled standing started stay stepped stick sticks still stingy stone stones stood stopped store storing storm strayed strength strengths struggled stubborn stunned stupid successful suddenly suggested suggestion suitable summoned sun sure surface swing take task tasks taste teach tell tells tend tending terrified test that that-s the them then there there-s therefore these they-re thief think thinking this though thought threw throne tiger time tiptoes to together told tomorrow too took top totally tour toward travelers treats treaty tree trees trick tricks tried trust truth tucking tummy unable unaware undefeatable under understood unfair unhappy unintentional unite united unity untie untied until up upon us use used using vain valley very village villagers visually voice wait waited waiting walk walked wandered wanted warned was wasted wastes watched watching water water-s way weak weakest weakness wearing weather weeping weight well went were weren-t wet whenever while whole will william win wings wisdom wise with without woke wolf won-t wondered wooden words work worked worried worrying would wouldn-t years yelled yes yet you-ll you-re young younger yourselves zoo team match goal referee ball score swim champion player game race whistle field racket run practice trophy hair eye ear nose mouth hand finger leg tooth lip tongue thumb skin bone heart brain elbow chest fridge spoon fork knife plate cup bowl pan mix cut kettle glass sugar oil wash cook peel bottle towel singer doctor nurse teacher driver youtuber gamer blogger podcaster trend 1200 0102 0211 0315 0428 0530 0736 0845 1048 1155 1990 1780 2018 2000 2001 2002'.split(' '));
+  /* ملفات جاهزة مستضافة مع التطبيق نفسه: النص الموحّد -> مسار الملف (صوت Gacrux) */
+  var HOSTED = {"go dutch": "/audio/words/godutch.mp3", "take your time": "/audio/words/takeyourtime.mp3", "grab a bite": "/audio/words/grababite.mp3", "order": "/audio/words/order.mp3", "refill": "/audio/words/refill.mp3", "takeaway": "/audio/words/takeaway.mp3", "leftovers": "/audio/words/leftovers.mp3", "the bill": "/audio/words/thebill.mp3", "tip": "/audio/words/tip.mp3", "hang out": "/audio/words/hangout.mp3", "catch up": "/audio/words/catchup.mp3", "running late": "/audio/words/runninglate.mp3", "no rush": "/audio/words/norush.mp3", "my treat": "/audio/words/mytreat.mp3", "split it evenly": "/audio/words/splititevenly.mp3", "stuffed": "/audio/words/stuffed.mp3", "not my thing": "/audio/words/notmything.mp3", "sounds good": "/audio/words/soundsgood.mp3", "i'm in": "/audio/words/i-min.mp3", "count me out": "/audio/words/countmeout.mp3", "book a table": "/audio/words/bookatable.mp3", "table for four": "/audio/words/tableforfour.mp3", "server": "/audio/words/server.mp3", "menu": "/audio/words/menu.mp3", "spicy": "/audio/words/spicy.mp3", "allergy": "/audio/words/allergy.mp3", "change the order": "/audio/words/changetheorder.mp3", "doggy bag": "/audio/words/doggybag.mp3", "on the house": "/audio/words/onthehouse.mp3", "cover the bill": "/audio/words/coverthebill.mp3", "if you're free after class we could grab a bite somewhere near the station": "/audio/by-id/2139.mp3", "i'll book a table for six but call me if anyone drops out so i can change it": "/audio/by-id/2140.mp3", "we usually split it evenly unless someone orders something much more expensive": "/audio/by-id/2141.mp3", "don't worry about the bill tonight it's on me since you got the tickets": "/audio/by-id/2142.mp3", "i'm running about fifteen minutes late so order without me if you're hungry": "/audio/by-id/2143.mp3", "take your time with the menu the server isn't in a rush anyway": "/audio/by-id/2144.mp3", "could you ask the server to make it less spicy my stomach can't take it": "/audio/by-id/2145.mp3", "i have a serious allergy to nuts so could you check what's in the sauce": "/audio/by-id/2146.mp3", "we had to change the order twice because the kitchen ran out of chicken": "/audio/by-id/2147.mp3", "i'm completely stuffed so i'll take the rest home in a doggy bag": "/audio/by-id/2148.mp3", "the dessert was on the house because we waited so long for the main course": "/audio/by-id/2149.mp3", "let's go dutch this time you always end up paying for everyone": "/audio/by-id/2150.mp3", "i'd rather stay in tonight to be honest i've had a long week": "/audio/by-id/2151.mp3", "do you want to hang out on friday or are you going out with your cousins": "/audio/by-id/2152.mp3", "we should catch up properly soon texting doesn't cover everything": "/audio/by-id/2153.mp3", "i'm in for dinner but i'll have to leave before eleven": "/audio/by-id/2154.mp3", "count me out this time i promised my mother i'd be home early": "/audio/by-id/2155.mp3", "it sounds good on paper but i'm not sure it'll work on a friday night": "/audio/by-id/2156.mp3", "that kind of place isn't really my thing but i'll come for the company": "/audio/by-id/2157.mp3", "can we get a refill on the drinks before the food arrives": "/audio/by-id/2158.mp3", "i asked for the bill twice and nobody came so i went to the counter": "/audio/by-id/2159.mp3", "i left a tip on the table because the service was honestly excellent": "/audio/by-id/2160.mp3", "next time it's my treat and i won't let you near your wallet": "/audio/by-id/2161.mp3", "if we take it away we can eat it in the park instead of paying for a table": "/audio/by-id/2162.mp3", "the leftovers were better the next day believe it or not": "/audio/by-id/2163.mp3", "i didn't catch what the server said could you repeat it for me": "/audio/by-id/2164.mp3", "let's cover the bill together and settle it between us later": "/audio/by-id/2165.mp3", "there's no rush at all we can sit here until they close": "/audio/by-id/2166.mp3", "a table for four by the window would be perfect if it's free": "/audio/by-id/2167.mp3", "honestly the food was fine but the place was too noisy to talk": "/audio/by-id/2168.mp3"};
+  function hostedPath(t){ return HOSTED[norm(t)] || ''; }
+  var hmem = {}, hgone = {};
   var wmem = {}, wgone = {};
   function wordKey(w){
     return norm(w).replace(/'/g, '-').replace(/[^a-z0-9-]/g, '').replace(/^-+|-+$/g, '');
@@ -243,6 +247,19 @@
         }, function(err){ release(); if(String((err && err.message) || '').indexOf('404') >= 0) wgone[url] = 1; throw err; });
       });
     }).then(function(blob){ var obj = URL.createObjectURL(blob); wmem[url] = obj; return obj; });
+  }
+  function getHostedClip(path, prio){
+    var url = (location.origin || '') + path;
+    if(hmem[url]) return Promise.resolve(hmem[url]);
+    if(hgone[url]) return Promise.reject(new Error('http 404'));
+    return getStored(url).then(function(stored){
+      if(stored) return stored;
+      return acquire(prio).then(function(){
+        return fetchRetry(url).then(function(res){ return res.blob(); }).then(function(blob){
+          release(); saveStored(url, blob); return blob;
+        }, function(err){ release(); if(String((err && err.message) || '').indexOf('404') >= 0) hgone[url] = 1; throw err; });
+      });
+    }).then(function(blob){ var obj = URL.createObjectURL(blob); hmem[url] = obj; return obj; });
   }
   /* بترجّع true لو الكلمة اتشغلت من ملفاتنا، وfalse لو مفيش لها ملف (من غير صوت موبايل) */
   window.__sayStoryWord = function(word, cardEl, onDone){
@@ -442,8 +459,9 @@
     var rep = currentRepeat || 1;
     var pos = seqForText(text);
     var wkey = wordKey(text);
+    var hpath = hostedPath(text);
     var useWordClip = !!(wkey && WORDNEW.has(wkey));
-    if(!pos && !useWordClip) return origSpeak ? origSpeak(text, cardEl, rep, onFinish) : undefined;
+    if(!pos && !useWordClip && !hpath) return origSpeak ? origSpeak(text, cardEl, rep, onFinish) : undefined;
     lastTap = Date.now();
     var grade = currentGrade();
     var token = ++tapToken;
@@ -453,7 +471,7 @@
       spoken = true;
       fallback(text, cardEl, rep, onFinish);   /* 1.2 s and still nothing: use the device voice */
     }, 1200);
-    (useWordClip ? getWordClip(text, true) : getClip(pos, grade, true)).then(function(uri){
+    (hpath ? getHostedClip(hpath, true) : (useWordClip ? getWordClip(text, true) : getClip(pos, grade, true))).then(function(uri){
       clearTimeout(timer);
       if(token !== tapToken || spoken) return;
       spoken = true;
@@ -535,6 +553,26 @@
       });
     }
     warm(q, grade);
+    /* الملفات المستضافة للدرس الحالي: نجهزها في الخلفية برضه */
+    var hq = [];
+    try{
+      var hl = list && list.length ? list : [];
+      for(var z = 0; z < hl.length && hq.length < 20; z++){
+        var hp = hostedPath(hl[z] && hl[z].word_en);
+        if(hp && hq.indexOf(hp) < 0) hq.push(hp);
+      }
+    }catch(e){}
+    warmHosted(hq);
+  }
+  function warmHosted(q){
+    var i = 0, active = 0;
+    function next(){
+      if(Date.now() - lastTap < 4000) return;
+      if(i >= q.length || active >= 3) return;
+      var p = q[i++]; active++;
+      getHostedClip(p).catch(function(){}).then(function(){ active--; setTimeout(next, 120); });
+    }
+    for(var k = 0; k < 3; k++) next();
   }
   function warm(q, grade){
     var i = 0, active = 0, stopped = false;
