@@ -129,7 +129,7 @@
     btn.type = 'button'; btn.className = 'k-play'; btn.textContent = '\u25B6 اسمع مع الكلمات';
     btn.onclick = function(ev){
       if(ev) ev.stopPropagation();
-      if(au.paused){ au.currentTime = 0; au.play(); btn.textContent = '\u23F8 وقف'; }
+      if(au.paused){ try{ window.__accStopAll && window.__accStopAll(au); }catch(e){} au.currentTime = 0; au.play(); btn.textContent = '\u23F8 وقف'; }
       else { au.pause(); btn.textContent = '\u25B6 اسمع مع الكلمات'; }
     };
     au.addEventListener('ended', function(){ btn.textContent = '\u25B6 اسمع مع الكلمات'; });
