@@ -1792,14 +1792,14 @@ function exClean(t){ return String(t == null ? '' : t).replace(/\[\[|\]\]/g, '')
 
 
 /* كروت القواعد: العنوان اسم قاعدة مش كلمة، فالصوت بيشتغل على أول كلمة في الأمثلة */
-var RULE_HEADS = ["Flap T and D", "T + R", "D + R", "T + Y / U (Between Words)", "D + Y / U (Between Words)", "S / Z + Y / U (Between Words)", "Letter C (S sound)", "Letter C (K sound)", "Light L", "Dark L", "American R", "TH Sounds", "Weak Sound (Schwa)", "Can vs Can't", "Glottal T", "Silent T after N", "American Short O", "Dropped G (ing)", "ED (Voiceless T)", "ED (Voiced D)", "ED (Id)", "Magic E", "Linking C to C", "Linking C to V", "Linking V to V", "3 Consonants Rule", "Dropped H (him)", "Dropped H (her)", "Dropped TH (them)"];
-function isRuleHead(t){ return RULE_HEADS.indexOf(String(t||'').trim()) > -1; }
-function spokenHead(w){
+window.RULE_HEADS = ["Flap T and D", "T + R", "D + R", "T + Y / U (Between Words)", "D + Y / U (Between Words)", "S / Z + Y / U (Between Words)", "Letter C (S sound)", "Letter C (K sound)", "Light L", "Dark L", "American R", "TH Sounds", "Weak Sound (Schwa)", "Can vs Can't", "Glottal T", "Silent T after N", "American Short O", "Dropped G (ing)", "ED (Voiceless T)", "ED (Voiced D)", "ED (Id)", "Magic E", "Linking C to C", "Linking C to V", "Linking V to V", "3 Consonants Rule", "Dropped H (him)", "Dropped H (her)", "Dropped TH (them)"];
+function isRuleHead(t){ return window.RULE_HEADS.indexOf(String(t||'').trim()) > -1; }
+window.spokenHead = function(w){
   var t = exClean(w && w.word_en || '');
   if(!isRuleHead(t)) return t;
   var first = String(w.example_en || '').split(/\s*\/\s*/)[0].split('->')[0].replace(/\[\[|\]\]/g,'').trim();
   return first || t;
-}
+};
 
 function exColoredHTML(t){
   const esc = v => String(v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1874,7 +1874,7 @@ function renderWordsGrid(){
     const trSlots = [];
     const wordBlock = document.createElement('div');
     wordBlock.className = 'word-block';
-    wordBlock.onclick = () => speakWord(null, spokenHead(w), card, 'word');
+    wordBlock.onclick = () => speakWord(null, window.spokenHead(w), card, 'word');
     
     const speakIcon1 = document.createElement('div');
     speakIcon1.className = 'speak-icon';
@@ -6196,7 +6196,7 @@ function renderWordsGrid(){
     const trSlots = [];
     const wordBlock = document.createElement('div');
     wordBlock.className = 'word-block';
-    wordBlock.onclick = () => speakWord(null, spokenHead(w), card, 'word');
+    wordBlock.onclick = () => speakWord(null, window.spokenHead(w), card, 'word');
     
     const speakIcon1 = document.createElement('div');
     speakIcon1.className = 'speak-icon';
@@ -8972,7 +8972,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-19bo';
+  window.__accBuild = '2026-12-19bp';
   window.__accCode = 'e06efbb';
   window.__accNo = 7;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
