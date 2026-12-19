@@ -320,18 +320,12 @@ function renderWordsGrid(){
       exampleBlock.appendChild(exampleEn);
       
       if(!hideAr && w.example_ar){
+        /* ترجمة الجملة بقت ظاهرة تحت الإنجليزي على طول، مش مستخبية ورا العين */
         const exampleAr = document.createElement('div');
-        exampleAr.className = 'example-ar';
+        exampleAr.className = 'example-ar example-ar-open';
+        exampleAr.setAttribute('dir', 'rtl');
         exampleAr.textContent = w.example_ar;
-        if(eyeMode){
-          const slot2 = document.createElement('div');
-          slot2.className = 'tr-slot';
-          const inner2 = document.createElement('div');
-          inner2.appendChild(exampleAr);
-          slot2.appendChild(inner2);
-          exampleBlock.appendChild(slot2);
-          trSlots.push(slot2);
-        } else exampleBlock.appendChild(exampleAr);
+        exampleBlock.appendChild(exampleAr);
       }
       card.appendChild(exampleBlock);
     }
