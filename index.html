@@ -335,6 +335,7 @@ input:checked + .slider-toggle:before{transform:translateX(24px);}
   bottom:-10px !important;transform:translateX(-50%) !important;margin:0 !important;}
 .example-ar{font-size:.88rem;color:var(--text-light);margin-top:4px;font-weight:600;}
 /* ترجمة الجملة ظاهرة تحت الإنجليزية: سطر لوحده، يمين، وبفاصل بسيط عشان متلخبطش مع الإنجليزي */
+.tr-slot .example-ar-open{border-top:0;padding-top:0;margin-top:4px;}
 .example-ar-open{
   display:block;
   direction:rtl;
@@ -1154,7 +1155,7 @@ body.is-king .honor-card .hp:active,body.is-king .honor-card .honor-row:active{t
   border:1px solid color-mix(in srgb,var(--text-light) 15%,transparent);margin-bottom:8px;box-shadow:0 2px 8px rgba(51,43,36,.04)}
 .hp-emblem{position:relative;flex:none;width:52px;height:52px;display:flex;align-items:center;justify-content:center}
 .hp-emblem .an-wrap{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;overflow:hidden}
-.hp-emblem .an-img{width:100%;height:100%;object-fit:cover;display:block}
+.hp-emblem .an-img{width:84%;height:84%;object-fit:contain;display:block}
 .honor-medal-wrap{display:flex;flex-direction:column;align-items:center;flex:0 0 auto}
 .ha-num{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);display:inline-flex;align-items:center;justify-content:center;
   min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#12131a;color:#F2CB84;
@@ -1229,7 +1230,7 @@ body.is-king .honor-card .hp:active,body.is-king .honor-card .honor-row:active{t
   box-shadow:0 4px 12px rgba(51,43,36,.10),inset 0 1px 0 #fff;
   overflow:visible}
 .hp-emblem .an-wrap{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;overflow:hidden}
-.hp-emblem .an-img{width:100%;height:100%;object-fit:cover;display:block}
+.hp-emblem .an-img{width:84%;height:84%;object-fit:contain;display:block}
 .honor-medal-wrap{display:flex;flex-direction:column;align-items:center;flex:0 0 auto}
 .ha-num{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);display:inline-flex;align-items:center;justify-content:center;
   min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#12131a;color:#F2CB84;
@@ -1749,8 +1750,13 @@ function makeEyeHold(card, slots){
     slots.forEach(sl => { sl.style.transitionDelay = '0ms'; sl.classList.remove('show'); });
     icon.className = 'fa-solid fa-eye-slash';
   };
-  eye.addEventListener('pointerdown', on);
-  ['pointerup','pointercancel','lostpointercapture'].forEach(t => eye.addEventListener(t, off));
+  /* ضغطة تفتح، وضغطة تانية تقفل */
+  eye.addEventListener('pointerdown', e => {
+    const isOn = eye.classList.contains('held') || slots.some(sl => sl.classList.contains('show'));
+    if(isOn) off(e); else on(e);
+  });
+  eye.addEventListener('pointerup', e => e.stopPropagation());
+  ['pointercancel','lostpointercapture'].forEach(t => eye.addEventListener(t, e => e.stopPropagation()));
   eye.addEventListener('click', e => e.stopPropagation());
   eye.addEventListener('contextmenu', e => e.preventDefault());
   return eye;
@@ -1787,7 +1793,7 @@ function renderWordsGrid(){
   if(eyeMode && !eyeHintSeen()){
     const hint = document.createElement('div');
     hint.className = 'eo-hint';
-    hint.innerHTML = '👁️ محتاج ترجمة؟ اضغط واستمر على العين في ركن الكارت';
+    hint.innerHTML = '👁️ محتاج ترجمة؟ اضغط على العين في ركن الكارت';
     container.appendChild(hint);
     setTimeout(eyeHintDone, 12000);   // التلميح بيظهر أول مرة بس وبعدها بيتشال نهائيًا
   }
@@ -1915,17 +1921,23 @@ function renderWordsGrid(){
       exampleBlock.appendChild(exampleEn);
       
       if(!hideAr && w.example_ar){
-        /* ترجمة الجملة بقت ظاهرة تحت الإنجليزي على طول، مش مستخبية ورا العين */
+        /* ترجمة الجملة مستخبية ورا العين زي ترجمة الكلمة، في كل الكورسات */
         const exampleAr = document.createElement('div');
         exampleAr.className = 'example-ar example-ar-open';
         exampleAr.setAttribute('dir', 'rtl');
         exampleAr.textContent = w.example_ar;
-        exampleBlock.appendChild(exampleAr);
+        const slot2 = document.createElement('div');
+        slot2.className = 'tr-slot';
+        const inner2 = document.createElement('div');
+        inner2.appendChild(exampleAr);
+        slot2.appendChild(inner2);
+        exampleBlock.appendChild(slot2);
+        trSlots.push(slot2);
       }
       card.appendChild(exampleBlock);
     }
     
-    if(eyeMode && trSlots.length){ card.classList.add('has-eye'); card.appendChild(makeEyeHold(card, trSlots)); }
+    if(trSlots.length){ card.classList.add('has-eye'); card.appendChild(makeEyeHold(card, trSlots)); }
     container.appendChild(card);
   });
   qgAppendStart(container);
@@ -4588,7 +4600,7 @@ async function loadHonorBoard(){
       const pos = (r && r.pos) ? r.pos : 0;
       const name = HONOR_ANIMALS[pos - 1];
       if(!name) return '<span class="an-wrap an-empty"></span>';
-      return `<span class="an-wrap"><img class="an-img" src="assets/animals/${name}.jpg" alt="" loading="lazy" decoding="async"></span>`;
+      return `<span class="an-wrap"><img class="an-img" src="assets/animals/cartoon/${name}.svg" alt="" loading="lazy" decoding="async"></span>`;
     };
     const mine = r => (studentName && r.full_name === studentName) ? ' honor-me' : '';
     const top = rows.slice(0, 3);
@@ -5933,8 +5945,13 @@ function makeEyeHold(card, slots){
     slots.forEach(sl => { sl.style.transitionDelay = '0ms'; sl.classList.remove('show'); });
     icon.className = 'fa-solid fa-eye-slash';
   };
-  eye.addEventListener('pointerdown', on);
-  ['pointerup','pointercancel','lostpointercapture'].forEach(t => eye.addEventListener(t, off));
+  /* ضغطة تفتح، وضغطة تانية تقفل */
+  eye.addEventListener('pointerdown', e => {
+    const isOn = eye.classList.contains('held') || slots.some(sl => sl.classList.contains('show'));
+    if(isOn) off(e); else on(e);
+  });
+  eye.addEventListener('pointerup', e => e.stopPropagation());
+  ['pointercancel','lostpointercapture'].forEach(t => eye.addEventListener(t, e => e.stopPropagation()));
   eye.addEventListener('click', e => e.stopPropagation());
   eye.addEventListener('contextmenu', e => e.preventDefault());
   return eye;
@@ -5977,7 +5994,7 @@ function renderWordsGrid(){
   if(eyeMode && !eyeHintSeen()){
     const hint = document.createElement('div');
     hint.className = 'eo-hint';
-    hint.innerHTML = '👁️ محتاج ترجمة؟ اضغط واستمر على العين في ركن الكارت';
+    hint.innerHTML = '👁️ محتاج ترجمة؟ اضغط على العين في ركن الكارت';
     container.appendChild(hint);
     setTimeout(eyeHintDone, 12000);   // التلميح بيظهر أول مرة بس وبعدها بيتشال نهائيًا
   }
@@ -6105,17 +6122,23 @@ function renderWordsGrid(){
       exampleBlock.appendChild(exampleEn);
       
       if(!hideAr && w.example_ar){
-        /* ترجمة الجملة بقت ظاهرة تحت الإنجليزي على طول، مش مستخبية ورا العين */
+        /* ترجمة الجملة مستخبية ورا العين زي ترجمة الكلمة، في كل الكورسات */
         const exampleAr = document.createElement('div');
         exampleAr.className = 'example-ar example-ar-open';
         exampleAr.setAttribute('dir', 'rtl');
         exampleAr.textContent = w.example_ar;
-        exampleBlock.appendChild(exampleAr);
+        const slot2 = document.createElement('div');
+        slot2.className = 'tr-slot';
+        const inner2 = document.createElement('div');
+        inner2.appendChild(exampleAr);
+        slot2.appendChild(inner2);
+        exampleBlock.appendChild(slot2);
+        trSlots.push(slot2);
       }
       card.appendChild(exampleBlock);
     }
     
-    if(eyeMode && trSlots.length){ card.classList.add('has-eye'); card.appendChild(makeEyeHold(card, trSlots)); }
+    if(trSlots.length){ card.classList.add('has-eye'); card.appendChild(makeEyeHold(card, trSlots)); }
     container.appendChild(card);
   });
   qgAppendStart(container);
@@ -8785,7 +8808,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-19y';
+  window.__accBuild = '2026-12-19aa';
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
