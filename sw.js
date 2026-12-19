@@ -1,6 +1,6 @@
-const SHELL = 'acc-shell-v31';
+const SHELL = 'acc-shell-v32';
 const AUDIO = 'accent-audio-v1';
-const SHELL_FILES = ['./', './index.html'];
+const SHELL_FILES = ['./', './index.html', './fonts.css', './assets/fa/all.min.css', './js/supabase-v2.min.js'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
