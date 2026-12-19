@@ -8856,7 +8856,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-19aq';
+  window.__accBuild = '2026-12-19ar';
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -9426,9 +9426,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     }, 1000);
   })();
 
-  contentReady().then(function(){
-    setTimeout(function(){ try{ autoStart(false); }catch(e){} }, START_DELAY);
-  });
+  /* ✂️ اتشال: التنزيل التلقائي لآلاف ملفات الصوت في الخلفية كان بيزحم الشبكة، فالكلمات والكروت كانت بتستنى. الصوت بيتحفظ أول ما الطالب يشغّله. */
 
 
   window.__accOffline = { state: state, netGate: netGate, netLabel: netLabel, autoStart: autoStart, stop: stopFill,
@@ -10326,7 +10324,20 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   function J(u){ return fetch(u).then(function(r){return r.json();}).then(function(d){ window.__SQ_DATA=d; }).catch(function(){}); }
   function S(u){ return new Promise(function(res){ var el=document.createElement('script'); el.src=u; el.async=false; el.onload=res; el.onerror=res; document.body.appendChild(el); }); }
   function step(){ if(i>=Q.length){ try{ window.dispatchEvent(new Event('accExtReady')); }catch(e){} return; } Promise.resolve(Q[i++]()).then(step, step); }
-  function go(){ setTimeout(step, 0); }
+  /* ✂️ الأجزاء الإضافية مبتتحملش غير لما الشاشة الأساسية تكون جاهزة فعلا */
+  function coreUsable(){
+    try{
+      return !!(document.querySelector('.word-card .word-en') &&
+                document.querySelectorAll('#lessonsNav .lesson-tab').length);
+    }catch(e){ return false; }
+  }
+  function go(){
+    var t0 = Date.now();
+    (function wait(){
+      if(coreUsable() || Date.now() - t0 > 4000){ setTimeout(step, 250); return; }
+      setTimeout(wait, 150);
+    })();
+  }
   if(document.readyState==='complete') go(); else window.addEventListener('load', go);
 })();
 </script>
