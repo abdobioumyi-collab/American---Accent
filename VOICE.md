@@ -23,7 +23,9 @@ Measured with ffprobe on the live files in the `accent-audio` bucket:
 - channels: mono
 - sample rate: 24 000 Hz
 - bit rate: 64 kbps CBR
-- peak: −7.3 dBTP
+- loudness: about −16 to −20 LUFS (measured on five master word clips)
+- true peak: −0.1 to −3.9 dBFS on the same five clips (one lesson clip measured
+  −7.3 dBTP, so treat the peak as "just under 0 dBFS", not a fixed number)
 - typical duration: 2–7 s per word
 
 Any new clip must be delivered with exactly these settings, or the app will
@@ -44,8 +46,9 @@ sound uneven from card to card.
 
 1. Generate or record with the voice above, never with the browser voice.
 2. Encode to the settings above.
-3. Check the file with `ffprobe` (mono, 24 kHz, 64 kbps, peak near −7.3 dBTP)
-   and compare duration and pitch with an existing master before uploading.
+3. Check the file with `ffprobe` (mono, 24 kHz, 64 kbps), normalise it to about
+   −18 LUFS with true peak under −1 dBFS, and compare duration and pitch with an
+   existing master before uploading.
 4. Upload to `words/<key>.wav`, add the key to `WORDKEYS`, bump the build.
 
 ## Words still waiting for a clip
