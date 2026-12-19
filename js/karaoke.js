@@ -78,7 +78,27 @@
       }
       raf = requestAnimationFrame(paint);
     }
-    function start(){ measure(); if(raf) cancelAnimationFrame(raf); raf = requestAnimationFrame(paint); }
+    function start(){
+      measure();
+      /* أول فريم من غير transition: الشريط يستقر على الكلمة الأولى فورًا بدل ما يزحف من بره الشاشة */
+      band.style.transition = 'none';
+      paintOnce();
+      setTimeout(function(){ band.style.transition = ''; }, 60);
+      if(raf) cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(paint);
+    }
+    function paintOnce(){
+      var t = (audioEl.currentTime || 0) * 1000;
+      var ws = map.words, i = 0;
+      while(i < ws.length - 1 && t >= ws[i].e) i++;
+      if(!R) measure();
+      var cur = R[i];
+      band.style.transform = 'translate3d(' + cur.l.toFixed(1) + 'px,' + cur.t.toFixed(1) + 'px,0)';
+      band.style.width = Math.max(8, cur.w).toFixed(1) + 'px';
+      band.style.height = cur.h.toFixed(1) + 'px';
+      if(spans[i]) spans[i].classList.add('k-on');
+      lastIdx = i;
+    }
     function stop(){ if(raf) cancelAnimationFrame(raf); raf = null; if(lastIdx>-1 && spans[lastIdx]) spans[lastIdx].classList.remove('k-on'); band.style.transform='translate3d(-9999px,0,0)'; }
 
     audioEl.addEventListener('play', start);
