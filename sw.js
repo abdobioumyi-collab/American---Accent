@@ -1,4 +1,4 @@
-const SHELL = 'acc-shell-v61';
+const SHELL = 'acc-shell-v62';
 const AUDIO = 'accent-audio-v1';
 
 /* كل ملفات البرنامج: الصفحة، الخطوط، الأيقونات، صور الحيوانات، السكربتات والاستايلات.
@@ -49,6 +49,9 @@ const SHELL_FILES = [
   './audio/karaoke/dumbo_p4.mp3',
   './audio/karaoke/dumbo_p5.mp3',
   './audio/karaoke/dumbo_p6.mp3',
+  './audio/karaoke/catbell_p1.mp3',
+  './audio/karaoke/catbell_p2.mp3',
+  './audio/karaoke/catbell_p3.mp3',
   './js/pronscore.js',
   './js/sqmodule.js',
   './js/loginwatch.js',
