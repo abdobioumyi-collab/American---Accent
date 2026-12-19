@@ -8884,7 +8884,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-19aw';
+  window.__accBuild = '2026-12-19ax';
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -9395,10 +9395,13 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
         .then(function(m){
           if(!m || !m.version || !window.__accBuild) return;
           if(String(m.version) !== String(window.__accBuild)){
+            /* مفيش ريفريش تلقائي: بنجيب النسخة الجديدة في الخلفية وتتفعّل مع الفتحة الجاية */
             try{ sessionStorage.setItem('accForcedReload', String(Date.now())); }catch(e){}
-            /* ?u= بيخلي السيرفس وركر يجيب النسخة الجديدة من الشبكة بدل المحفوظة */
-            try{ location.replace(location.pathname + '?u=' + encodeURIComponent(m.version)); }
-            catch(e){ location.reload(); }
+            try{
+              if(navigator.serviceWorker && navigator.serviceWorker.controller){
+                navigator.serviceWorker.controller.postMessage({ type:'refresh-shell' });
+              }
+            }catch(e){}
           }
         }).catch(function(){});
     }catch(e){}

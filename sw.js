@@ -1,4 +1,4 @@
-const SHELL = 'acc-shell-v38';
+const SHELL = 'acc-shell-v39';
 const AUDIO = 'accent-audio-v1';
 
 /* كل ملفات البرنامج: الصفحة، الخطوط، الأيقونات، صور الحيوانات، السكربتات والاستايلات.
@@ -86,6 +86,16 @@ self.addEventListener('activate', (e) => {
 /* الصفحة بتقول للسيرفس وركر يخزّن ملفات زيادة (زي صفحات الكتب) */
 self.addEventListener('message', (e) => {
   const d = e.data || {};
+  if (d.type === 'refresh-shell') {
+    e.waitUntil(caches.open(SHELL).then((c) =>
+      Promise.all(['./', './index.html', './manifest.json', './sw.js', './fonts.css'].map((u) =>
+        fetch(u, { cache: 'reload' })
+          .then((r) => (r && r.ok ? c.put(new Request(u), r.clone()) : null))
+          .catch(() => {})
+      ))
+    ).catch(() => {}));
+    return;
+  }
   if (d.type === 'cache-urls' && Array.isArray(d.urls)) {
     e.waitUntil(caches.open(SHELL).then((c) =>
       Promise.all(d.urls.slice(0, 400).map((u) =>
