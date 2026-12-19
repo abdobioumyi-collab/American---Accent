@@ -20,7 +20,7 @@ window.KARAOKE_MAP = {
    {w:"Dembo",s:0,e:520},{w:"the",s:600,e:900},{w:"elephant",s:980,e:1600},
    {w:"woke",s:1680,e:2160},{w:"up",s:2240,e:2520}]}
 };
-var au=new Audio("audio/karaoke/demo.mp3"); au.preload="auto";
+var au=new Audio("audio/karaoke/demo.mp3"); au.preload="auto"; au.id="k-audio"; document.body.appendChild(au); window.au=au;
 var h=null;
 document.getElementById('play').onclick=function(){ if(!h) h=karaokeAttach(document.getElementById('text'), document.getElementById('text').textContent, au, karaokeFor(document.getElementById('text').textContent)); au.currentTime=0; au.play(); };
 window.__karaokeProbe=function(){ return {band:document.querySelector('.k-band'), spans:[].slice.call(document.querySelectorAll('.k-word'))}; };
