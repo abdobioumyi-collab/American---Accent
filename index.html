@@ -1751,7 +1751,7 @@ function makeEyeHold(card, slots){
     icon.className = 'fa-solid fa-eye-slash';
   };
   eye.addEventListener('pointerdown', on);
-  ['pointerup','pointercancel','lostpointercapture'].forEach(t => eye.addEventListener(t, off));
+  ['pointerup','pointercancel','lostpointercapture','pointerleave'].forEach(t => eye.addEventListener(t, off));
   eye.addEventListener('click', e => e.stopPropagation());
   eye.addEventListener('contextmenu', e => e.preventDefault());
   return eye;
