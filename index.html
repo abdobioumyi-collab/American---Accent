@@ -4757,7 +4757,13 @@ try{ if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitHer
 function paintBuildStamp(){
   try{
     const el = document.getElementById('buildStamp');
-    if(el) el.textContent = 'v ' + (window.__accBuild || '') + ' \u00b7 ' + (window.__accCode || '');
+    const no = document.getElementById('buildNo');
+    if(no) no.textContent = String(window.__accNo || 1);
+    /* رقم البناء الحقيقي وبصمة الكود مخفيين هنا للتحقق بس، مش على الشاشة */
+    if(el){
+      el.setAttribute('data-build', window.__accBuild || '');
+      el.setAttribute('data-code', window.__accCode || '');
+    }
   }catch(e){}
 }
 function applySettingsToHeader(){
@@ -8899,8 +8905,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-19az';
-  window.__accCode = '6329a26';
+  window.__accBuild = '2026-12-19ba';
+  window.__accCode = '41795e3';
+  window.__accNo = 1;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -10474,7 +10481,9 @@ function closeBookPreview(){
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeBookPreview(); });
 })();
 </script>
-<div id="buildStamp" style="display:block;padding:18px 12px 26px;text-align:center;font:600 11px/1.5 'Poppins',sans-serif;color:#9A9086;letter-spacing:.4px;direction:ltr;"></div>
+<div id="buildStamp" style="display:block;padding:20px 12px 28px;text-align:center;direction:ltr;">
+  <span style="display:inline-block;padding:6px 14px;border-radius:999px;background:rgba(154,144,134,.10);font:700 11.5px/1.2 'Poppins',sans-serif;color:#9A9086;letter-spacing:.6px;">Version 2026 &middot; No. <span id="buildNo">1</span></span>
+</div>
 </body>
 </html>
 
