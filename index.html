@@ -1878,11 +1878,9 @@ function renderWordsGrid(){
     
     const speakIcon1 = document.createElement('div');
     speakIcon1.className = 'speak-icon';
-    speakIcon1.textContent = '🔊 الكلمة';
-    const head1 = document.createElement('div');
-    head1.className = 'blk-head';
-    head1.appendChild(speakIcon1);
-    wordBlock.appendChild(head1);
+    speakIcon1.textContent = '';
+    /* المستر طلب: مفيش زرار سماع منفصل — الكارت نفسه هو اللي بيتداس */
+    if(false){ const head1 = document.createElement('div'); head1.className = 'blk-head'; head1.appendChild(speakIcon1); wordBlock.appendChild(head1); }
     
     const wordEn = document.createElement('div');
     wordEn.className = 'word-en';
@@ -1930,11 +1928,8 @@ function renderWordsGrid(){
       
       const speakIcon2 = document.createElement('div');
       speakIcon2.className = 'speak-icon';
-      speakIcon2.textContent = '🔊 المثال';
-      const head2 = document.createElement('div');
-      head2.className = 'blk-head';
-      head2.appendChild(speakIcon2);
-      exampleBlock.appendChild(head2);
+      speakIcon2.textContent = '';
+      if(false){ const head2 = document.createElement('div'); head2.className = 'blk-head'; head2.appendChild(speakIcon2); exampleBlock.appendChild(head2); }
       
       const exampleEn = document.createElement('div');
       const parts = String(w.example_en).split(/\s*\/\s*/).map(s => s.trim()).filter(Boolean);
@@ -3956,9 +3951,28 @@ function speakText(text, cardEl, currentRepeat = 1, onFinish = null){
   synth.speak(utterance);
 }
 
+
+/* ===== مشغل واحد للبرنامج: مفيش صوتين شغالين مع بعض ===== */
+window.__accStopAll = function(except){
+  try{ window.speechSynthesis && window.speechSynthesis.cancel(); }catch(e){}
+  var list = document.querySelectorAll('audio');
+  for(var i = 0; i < list.length; i++){ if(list[i] !== except){ try{ list[i].pause(); }catch(e){} } }
+};
+/* نطق العربي: مفيش تسجيل عربي، فصوت الجهاز هو المتاح */
+window.speakArabic = function(t){
+  if(!t) return;
+  window.__accStopAll();
+  try{
+    var u = new SpeechSynthesisUtterance(String(t));
+    u.lang = 'ar-EG'; u.rate = 0.95;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+};
+
 function speakWord(event, text, cardEl, kind){
   if(event) event.stopPropagation();
   if(!text) return;
+  try{ window.__accStopAll && window.__accStopAll(); }catch(e){}
   if(!canPlayWord()) return;
   maybeShowMotivation();
   /* علامات تلوين الحروف [[..]] مش جزء من الكلام */
@@ -6212,11 +6226,9 @@ function renderWordsGrid(){
     
     const speakIcon1 = document.createElement('div');
     speakIcon1.className = 'speak-icon';
-    speakIcon1.textContent = '🔊 الكلمة';
-    const head1 = document.createElement('div');
-    head1.className = 'blk-head';
-    head1.appendChild(speakIcon1);
-    wordBlock.appendChild(head1);
+    speakIcon1.textContent = '';
+    /* المستر طلب: مفيش زرار سماع منفصل — الكارت نفسه هو اللي بيتداس */
+    if(false){ const head1 = document.createElement('div'); head1.className = 'blk-head'; head1.appendChild(speakIcon1); wordBlock.appendChild(head1); }
     
     const wordEn = document.createElement('div');
     wordEn.className = 'word-en';
@@ -6264,11 +6276,8 @@ function renderWordsGrid(){
       
       const speakIcon2 = document.createElement('div');
       speakIcon2.className = 'speak-icon';
-      speakIcon2.textContent = '🔊 المثال';
-      const head2 = document.createElement('div');
-      head2.className = 'blk-head';
-      head2.appendChild(speakIcon2);
-      exampleBlock.appendChild(head2);
+      speakIcon2.textContent = '';
+      if(false){ const head2 = document.createElement('div'); head2.className = 'blk-head'; head2.appendChild(speakIcon2); exampleBlock.appendChild(head2); }
       
       const exampleEn = document.createElement('div');
       const parts = String(w.example_en).split(/\s*\/\s*/).map(s => s.trim()).filter(Boolean);
@@ -8994,9 +9003,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-19cf';
+  window.__accBuild = '2026-12-19cg';
   window.__accCode = 'e06efbb';
-  window.__accNo = 10;
+  window.__accNo = 11;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
