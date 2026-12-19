@@ -1,4 +1,4 @@
-const SHELL = 'acc-shell-v66';
+const SHELL = 'acc-shell-v67';
 const AUDIO = 'accent-audio-v1';
 
 /* كل ملفات البرنامج: الصفحة، الخطوط، الأيقونات، صور الحيوانات، السكربتات والاستايلات.
@@ -63,6 +63,8 @@ const SHELL_FILES = [
   './audio/karaoke/camel_p1.mp3',
   './audio/karaoke/camel_p2.mp3',
   './audio/karaoke/camel_p3.mp3',
+  './audio/karaoke/camel_p4.mp3',
+  './audio/karaoke/camel_p5.mp3',
   './js/pronscore.js',
   './js/sqmodule.js',
   './js/loginwatch.js',
