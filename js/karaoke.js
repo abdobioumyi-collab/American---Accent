@@ -56,7 +56,10 @@
       if(!R) measure();
       var cur = R[i], nxt = R[Math.min(i + 1, R.length - 1)];
       var span = Math.max(1, ws[i].e - ws[i].s);
-      var p = Math.max(0, Math.min(1, (t - ws[i].s) / span));
+      var raw = Math.max(0, Math.min(1, (t - ws[i].s) / span));
+      /* الشريط يفضل على الكلمة طول ما هي بتتنطق، ويبدأ يزحف للكلمة اللي بعدها في آخر 35% */
+      var p = raw < 0.65 ? 0 : (raw - 0.65) / 0.35;
+      p = p * p * (3 - 2 * p);
       var x = cur.l + (nxt.l - cur.l) * p;
       var w = cur.w + (nxt.w - cur.w) * p;
       var y = cur.t + (nxt.t - cur.t) * p;
