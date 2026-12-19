@@ -1968,6 +1968,16 @@ function renderWordsGrid(){
         exampleBlock.appendChild(exampleAr);
       }
       card.appendChild(exampleBlock);
+
+      try{
+        if(window.karaokeFor && window.karaokeMountInto){
+          var _kEl = card.querySelector('.word-en');
+          var _kEx = card.querySelector('.example-block .example-en') || card.querySelector('.example-block .example-lines');
+          if(_kEl && window.karaokeFor(_kEl.textContent)) window.karaokeMountInto(_kEl, _kEl.textContent);
+          else if(_kEx && window.karaokeFor(_kEx.textContent)) window.karaokeMountInto(_kEx, _kEx.textContent);
+        }
+      }catch(e){}
+
     }
     
     if(eyeMode && trSlots.length){ card.classList.add('has-eye'); card.appendChild(makeEyeHold(card, trSlots)); }
@@ -6296,6 +6306,16 @@ function renderWordsGrid(){
         trSlots.push(slot2);
       }
       card.appendChild(exampleBlock);
+
+      try{
+        if(window.karaokeFor && window.karaokeMountInto){
+          var _kEl = card.querySelector('.word-en');
+          var _kEx = card.querySelector('.example-block .example-en') || card.querySelector('.example-block .example-lines');
+          if(_kEl && window.karaokeFor(_kEl.textContent)) window.karaokeMountInto(_kEl, _kEl.textContent);
+          else if(_kEx && window.karaokeFor(_kEx.textContent)) window.karaokeMountInto(_kEx, _kEx.textContent);
+        }
+      }catch(e){}
+
     }
     
     if(trSlots.length){ card.classList.add('has-eye'); card.appendChild(makeEyeHold(card, trSlots)); }
@@ -10456,7 +10476,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 /* الأجزاء اللي مش محتاجة تتحمّل قبل أول رسم: الإدارة، القواعد، الامتحان، الصوت، القصص.
    بتتحمّل بالترتيب بعد ما التطبيق يرسم أول شاشة، فالشاشة الأولى مش مستنياها. */
 (function(){
-  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js'); },function(){ return S('js/voice.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },function(){ return S('js/grammar.js'); }];
+  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js'); },function(){ return S('js/voice.js'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },function(){ return S('js/grammar.js'); }];
   var i=0;
   function C(u){ return new Promise(function(res){ var l=document.createElement('link'); l.rel='stylesheet'; l.href=u; l.onload=res; l.onerror=res; document.head.appendChild(l); }); }
   function J(u){ return fetch(u).then(function(r){return r.json();}).then(function(d){ window.__SQ_DATA=d; }).catch(function(){}); }
