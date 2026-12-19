@@ -337,6 +337,8 @@ input:checked + .slider-toggle:before{transform:translateX(24px);}
 .example-ar{font-size:.88rem;color:var(--text-light);margin-top:4px;font-weight:600;}
 /* ترجمة الجملة ظاهرة تحت الإنجليزية: سطر لوحده، يمين، وبفاصل بسيط عشان متلخبطش مع الإنجليزي */
 .tr-slot .example-ar-open{border-top:0;padding-top:0;margin-top:6px;text-align:center;}
+.tr-slot{transition:opacity .08s linear,visibility 0s linear .08s!important}
+.tr-slot.show{transition:opacity .08s linear!important}
 .example-ar-open{
   display:block;
   direction:rtl;
@@ -1744,7 +1746,7 @@ function makeEyeHold(card, slots){
     try{ eye.setPointerCapture(e.pointerId); }catch(_){}
     eyeHintDone();
     eye.classList.add('held'); card.classList.add('revealing');
-    slots.forEach((sl, k) => { sl.style.transitionDelay = (k * 90) + 'ms'; sl.classList.add('show'); });
+    slots.forEach(sl => { sl.style.transitionDelay = '0ms'; sl.classList.add('show'); });
     icon.className = 'fa-solid fa-eye';
   };
   const off = e => {
@@ -4747,7 +4749,19 @@ function applySettingsToHeader(){
   document.getElementById('headerBadgeText').innerText = appSettings.header_badge_text || 'AMERICAN ACCENT';
   document.getElementById('motivationText').innerText = appSettings.motivation_text || '🌟 تعلّم الكلمة... واحفظ الجملة... وابقى واثق من نفسك! 🌟';
   const logoEl = document.getElementById('brandLogo');
-  logoEl.innerHTML = appSettings.logo_url ? `<img src="${appSettings.logo_url}" alt="">` : '<i class="fa-solid fa-graduation-cap"></i>';
+  /* الصورة مبتتشالشش خالص وهي بتتحمّل: بنجهز الصورة الجديدة برّا الشاشة، ولما تخلص بنبدّلها في نفس اللحطة */
+  if(appSettings.logo_url){
+    const cur = logoEl.querySelector('img');
+    if(!(cur && cur.getAttribute('src') === appSettings.logo_url)){
+      const pre = new Image();
+      pre.onload = function(){ try{ logoEl.innerHTML = `<img src="${appSettings.logo_url}" alt="">`; applyLogoDisplay(); }catch(e){} };
+      pre.onerror = function(){ try{ logoEl.innerHTML = `<img src="${appSettings.logo_url}" alt="">`; }catch(e){} };
+      pre.src = appSettings.logo_url;
+      if(pre.complete && pre.naturalWidth > 0){ logoEl.innerHTML = `<img src="${appSettings.logo_url}" alt="">`; }
+    }
+  } else if(!logoEl.querySelector('img')){
+    logoEl.innerHTML = '<i class="fa-solid fa-graduation-cap"></i>';
+  }
   applyLogoDisplay();
   const phoneEl = document.getElementById('teacherPhone');
   if(phoneEl){
@@ -5992,7 +6006,7 @@ function makeEyeHold(card, slots){
     try{ eye.setPointerCapture(e.pointerId); }catch(_){}
     eyeHintDone();
     eye.classList.add('held'); card.classList.add('revealing');
-    slots.forEach((sl, k) => { sl.style.transitionDelay = (k * 90) + 'ms'; sl.classList.add('show'); });
+    slots.forEach(sl => { sl.style.transitionDelay = '0ms'; sl.classList.add('show'); });
     icon.className = 'fa-solid fa-eye';
   };
   const off = e => {
@@ -8862,7 +8876,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-19au';
+  window.__accBuild = '2026-12-19av';
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -10283,7 +10297,6 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     var prev = null;
     try{ prev = localStorage.getItem(LAST); }catch(e){}
     if(prev && prev !== c){
-      try{ localStorage.removeItem('acc_last_lesson'); }catch(e){}
       try{
         if(localStorage.getItem(FAV_OWNER) !== c){
           localStorage.removeItem('bayomyiFavWords');
