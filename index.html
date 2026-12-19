@@ -4746,7 +4746,14 @@ window.addEventListener('resize', fitHeroName);
 window.addEventListener('orientationchange', function(){ setTimeout(fitHeroName, 250); });
 try{ if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitHeroName); }catch(e){}
 
+function paintBuildStamp(){
+  try{
+    const el = document.getElementById('buildStamp');
+    if(el) el.textContent = 'v ' + (window.__accBuild || '') + ' \u00b7 ' + (window.__accCode || '');
+  }catch(e){}
+}
 function applySettingsToHeader(){
+  paintBuildStamp();
   document.getElementById('teacherNameTitle').innerText = appSettings.teacher_name || 'Mr. Abdel Rahman Bayomyi';
   fitHeroName();
   document.getElementById('headerBadgeText').innerText = appSettings.header_badge_text || 'AMERICAN ACCENT';
@@ -8884,7 +8891,8 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-19ax';
+  window.__accBuild = '2026-12-19ay';
+  window.__accCode = '3cbb03e';
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -9395,8 +9403,26 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
         .then(function(m){
           if(!m || !m.version || !window.__accBuild) return;
           if(String(m.version) !== String(window.__accBuild)){
-            /* مفيش ريفريش تلقائي: بنجيب النسخة الجديدة في الخلفية وتتفعّل مع الفتحة الجاية */
-            try{ sessionStorage.setItem('accForcedReload', String(Date.now())); }catch(e){}
+            /* التحديث بيتفعّل مع أول فتحة: لو لسه في أول 3 ثواني والطالب مالمسش حاجة،
+               ريفريش واحد بس من الشبكة. لو بيستخدم البرنامج خلاص، مفيش ريفريش قدامه. */
+            var touched = false;
+            try{
+              ['pointerdown','touchstart','keydown','scroll'].forEach(function(t){
+                window.addEventListener(t, function(){ touched = true; }, { once:true, passive:true });
+              });
+            }catch(e){}
+            var early = (performance.now() < 3000) && !touched;
+            var didReload = false;
+            try{
+              var last = parseInt(sessionStorage.getItem('accUpdateReload') || '0', 10);
+              if(early && Date.now() - last > 60000){
+                sessionStorage.setItem('accUpdateReload', String(Date.now()));
+                didReload = true;
+              }
+            }catch(e){}
+            if(didReload){
+              try{ location.replace(location.pathname + '?u=' + encodeURIComponent(m.version)); return; }catch(e){}
+            }
             try{
               if(navigator.serviceWorker && navigator.serviceWorker.controller){
                 navigator.serviceWorker.controller.postMessage({ type:'refresh-shell' });
@@ -10440,6 +10466,7 @@ function closeBookPreview(){
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeBookPreview(); });
 })();
 </script>
+<div id="buildStamp" style="display:block;padding:18px 12px 26px;text-align:center;font:600 11px/1.5 'Poppins',sans-serif;color:#9A9086;letter-spacing:.4px;direction:ltr;"></div>
 </body>
 </html>
 
