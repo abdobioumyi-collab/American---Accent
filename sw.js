@@ -1,0 +1,156 @@
+const SHELL = 'acc-shell-v50';
+const AUDIO = 'accent-audio-v1';
+
+/* كل ملفات البرنامج: الصفحة، الخطوط، الأيقونات، صور الحيوانات، السكربتات والاستايلات.
+   بتتحفظ مرة واحدة على الجهاز أول ما البرنامج يفتح، وبعد كده البرنامج بيفتح من غير نت خالص. */
+const SHELL_FILES = [
+  './', './index.html', './fonts.css', './manifest.json',
+  './assets/teacher.jpg',
+  './assets/fa/all.min.css',
+  './assets/fa/webfonts/fa-solid-900.woff2',
+  './assets/fa/webfonts/fa-regular-400.woff2',
+  './assets/fa/webfonts/fa-brands-400.woff2',
+  './assets/fa/webfonts/fa-v4compatibility.woff2',
+  './assets/fonts/Cairo-400-arabic.woff2',
+  './assets/fonts/Cairo-700-arabic.woff2',
+  './assets/fonts/Cairo-900-arabic.woff2',
+  './assets/fonts/Cairo-400-latin.woff2',
+  './assets/fonts/Cairo-700-latin.woff2',
+  './assets/fonts/Cairo-900-latin.woff2',
+  './assets/fonts/Poppins-400-latin.woff2',
+  './assets/fonts/Poppins-600-latin.woff2',
+  './assets/fonts/Poppins-800-latin.woff2',
+  './assets/fonts/DancingScript-700-latin.woff2',
+  './assets/fonts/PlayfairDisplay-Italic-700.woff2',
+  './assets/fonts/CormorantGaramond-Italic-600.woff2',
+  './assets/fonts/BodoniModa-Italic-700.woff2',
+  './assets/fonts/LibreBaskerville-Italic-700.woff2',
+  './assets/fonts/PinyonScript-400.woff2',
+  './assets/animals/noto/lion.svg',
+  './assets/animals/noto/tiger.svg',
+  './assets/animals/noto/eagle.svg',
+  './assets/animals/noto/bird.svg',
+  './assets/animals/noto/leopard.svg',
+  './assets/animals/noto/wolf.svg',
+  './assets/animals/noto/cat.svg',
+  './assets/animals/noto/owl.svg',
+  './assets/animals/noto/shark.svg',
+  './assets/animals/noto/crocodile.svg',
+  './js/supabase-v2.min.js',
+  './js/firstpaint.js',
+  './js/sq.js',
+  './js/voice.js',
+  './js/pronscore.js',
+  './js/sqmodule.js',
+  './js/loginwatch.js',
+  './js/voicetakes.js',
+  './js/panels.js',
+  './js/seedstudents.js',
+  './js/profile.js',
+  './js/admin.js',
+  './js/admin2.js',
+  './js/grammar.js',
+  './css/gx-lessons.css',
+  './css/gxb.css',
+  './css/sq-story.css',
+  './css/accadmin.css',
+  './css/accadmin2.css',
+  './css/acc-print.css',
+  './css/pronscorestyle.css',
+  './css/cefr-progress.css',
+  './data/stories.json',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png',
+  './apple-touch-icon.png',
+  './favicon-32.png'
+];
+
+self.addEventListener('install', (e) => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(SHELL).then((c) =>
+    Promise.all(SHELL_FILES.map((u) =>
+      c.add(new Request(u, { cache: 'reload' })).catch(() => {})
+    ))
+  ).catch(() => {}));
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== SHELL && k !== AUDIO).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+/* الصفحة بتقول للسيرفس وركر يخزّن ملفات زيادة (زي صفحات الكتب) */
+self.addEventListener('message', (e) => {
+  const d = e.data || {};
+  if (d.type === 'refresh-shell') {
+    e.waitUntil(caches.open(SHELL).then((c) =>
+      Promise.all(['./', './index.html', './manifest.json', './sw.js', './fonts.css'].map((u) =>
+        fetch(u, { cache: 'reload' })
+          .then((r) => (r && r.ok ? c.put(new Request(u), r.clone()) : null))
+          .catch(() => {})
+      ))
+    ).catch(() => {}));
+    return;
+  }
+  if (d.type === 'cache-urls' && Array.isArray(d.urls)) {
+    e.waitUntil(caches.open(SHELL).then((c) =>
+      Promise.all(d.urls.slice(0, 400).map((u) =>
+        c.match(u).then((hit) => hit || c.add(new Request(u, { cache: 'reload' })).catch(() => {}))
+      ))
+    ).catch(() => {}));
+  }
+});
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  let url;
+  try { url = new URL(req.url); } catch (err) { return; }
+
+  if (url.pathname.indexOf('/accent-audio/') >= 0) {
+    e.respondWith(caches.open(AUDIO).then((c) =>
+      c.match(req).then((hit) => hit || fetch(req).then((r) => {
+        try { c.put(req, r.clone()); } catch (err) {}
+        return r;
+      }))
+    ));
+    return;
+  }
+
+  if (url.origin !== self.location.origin) return;
+
+  if (req.mode === 'navigate') {
+    /* النسخة المحفوظة تظهر فورًا والتحديث بيحصل في الخلفية، فالفتح التاني
+       مش مستني الشبكة خالص. التحديث الإجباري (?u=) بيقرأ من الشبكة. */
+    const forced = /[?&]u=/.test(url.search);
+    e.respondWith(caches.open(SHELL).then((c) =>
+      c.match(req, { ignoreSearch: true }).then((hit) => {
+        const net = fetch(req).then((r) => {
+          if (r && r.ok) {
+            try { c.put(req, r.clone()); } catch (err) {}
+            if (forced) { try { c.put(new Request(url.origin + url.pathname), r.clone()); } catch (err) {} }
+          }
+          return r;
+        }).catch(() => hit || null);
+        if (forced) return net;
+        if (hit) { net.catch(() => {}); return hit; }
+        return net;
+      })
+    ));
+    return;
+  }
+
+  e.respondWith(caches.open(SHELL).then((c) =>
+    c.match(req).then((hit) => {
+      const net = fetch(req).then((r) => {
+        if (r && r.ok) { try { c.put(req, r.clone()); } catch (err) {} }
+        return r;
+      }).catch(() => hit || null);
+      return hit || net;
+    })
+  ));
+});
