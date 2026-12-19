@@ -1,4 +1,4 @@
-const SHELL = 'acc-shell-v55';
+const SHELL = 'acc-shell-v56';
 const AUDIO = 'accent-audio-v1';
 
 /* كل ملفات البرنامج: الصفحة، الخطوط، الأيقونات، صور الحيوانات، السكربتات والاستايلات.
