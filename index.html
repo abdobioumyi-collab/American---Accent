@@ -4736,7 +4736,7 @@ function fitHeroName(){
   var el = document.getElementById('teacherNameTitle');
   if(!el) return;
   var box = el.parentElement ? el.parentElement.clientWidth : window.innerWidth;
-  var avail = Math.max(120, box - 18);
+  var avail = Math.max(120, box - 40);   // هامش صغير على الجنبين
   el.style.whiteSpace = 'nowrap';
   el.style.fontSize = '';                       // يرجع لمقاس الـ CSS الأصلي
   var base = parseFloat(getComputedStyle(el).fontSize) || 20;
@@ -8868,7 +8868,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-19am';
+  window.__accBuild = '2026-12-19an';
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
