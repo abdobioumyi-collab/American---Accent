@@ -1750,13 +1750,8 @@ function makeEyeHold(card, slots){
     slots.forEach(sl => { sl.style.transitionDelay = '0ms'; sl.classList.remove('show'); });
     icon.className = 'fa-solid fa-eye-slash';
   };
-  /* ضغطة تفتح، وضغطة تانية تقفل */
-  eye.addEventListener('pointerdown', e => {
-    const isOn = eye.classList.contains('held') || slots.some(sl => sl.classList.contains('show'));
-    if(isOn) off(e); else on(e);
-  });
-  eye.addEventListener('pointerup', e => e.stopPropagation());
-  ['pointercancel','lostpointercapture'].forEach(t => eye.addEventListener(t, e => e.stopPropagation()));
+  eye.addEventListener('pointerdown', on);
+  ['pointerup','pointercancel','lostpointercapture'].forEach(t => eye.addEventListener(t, off));
   eye.addEventListener('click', e => e.stopPropagation());
   eye.addEventListener('contextmenu', e => e.preventDefault());
   return eye;
@@ -1793,7 +1788,7 @@ function renderWordsGrid(){
   if(eyeMode && !eyeHintSeen()){
     const hint = document.createElement('div');
     hint.className = 'eo-hint';
-    hint.innerHTML = '👁️ محتاج ترجمة؟ اضغط على العين في ركن الكارت';
+    hint.innerHTML = '👁️ محتاج ترجمة؟ اضغط واستمر على العين في ركن الكارت';
     container.appendChild(hint);
     setTimeout(eyeHintDone, 12000);   // التلميح بيظهر أول مرة بس وبعدها بيتشال نهائيًا
   }
@@ -1921,23 +1916,17 @@ function renderWordsGrid(){
       exampleBlock.appendChild(exampleEn);
       
       if(!hideAr && w.example_ar){
-        /* ترجمة الجملة مستخبية ورا العين زي ترجمة الكلمة، في كل الكورسات */
+        /* ترجمة الجملة بقت ظاهرة تحت الإنجليزي على طول، مش مستخبية ورا العين */
         const exampleAr = document.createElement('div');
         exampleAr.className = 'example-ar example-ar-open';
         exampleAr.setAttribute('dir', 'rtl');
         exampleAr.textContent = w.example_ar;
-        const slot2 = document.createElement('div');
-        slot2.className = 'tr-slot';
-        const inner2 = document.createElement('div');
-        inner2.appendChild(exampleAr);
-        slot2.appendChild(inner2);
-        exampleBlock.appendChild(slot2);
-        trSlots.push(slot2);
+        exampleBlock.appendChild(exampleAr);
       }
       card.appendChild(exampleBlock);
     }
     
-    if(trSlots.length){ card.classList.add('has-eye'); card.appendChild(makeEyeHold(card, trSlots)); }
+    if(eyeMode && trSlots.length){ card.classList.add('has-eye'); card.appendChild(makeEyeHold(card, trSlots)); }
     container.appendChild(card);
   });
   qgAppendStart(container);
@@ -5945,13 +5934,10 @@ function makeEyeHold(card, slots){
     slots.forEach(sl => { sl.style.transitionDelay = '0ms'; sl.classList.remove('show'); });
     icon.className = 'fa-solid fa-eye-slash';
   };
-  /* ضغطة تفتح، وضغطة تانية تقفل */
-  eye.addEventListener('pointerdown', e => {
-    const isOn = eye.classList.contains('held') || slots.some(sl => sl.classList.contains('show'));
-    if(isOn) off(e); else on(e);
-  });
-  eye.addEventListener('pointerup', e => e.stopPropagation());
-  ['pointercancel','lostpointercapture'].forEach(t => eye.addEventListener(t, e => e.stopPropagation()));
+  /* ضغط مستمر: طول ما الصباع على العين الترجمة ظاهرة، وأول ما يتشال تتقفل لوحدها.
+     ولو الصباع زحلق بره الزرار أو اللمسة اتلغت، بتتقفل برضه عشان ما تعلقش مفتوحة. */
+  eye.addEventListener('pointerdown', on);
+  ['pointerup','pointercancel','lostpointercapture','pointerleave'].forEach(t => eye.addEventListener(t, off));
   eye.addEventListener('click', e => e.stopPropagation());
   eye.addEventListener('contextmenu', e => e.preventDefault());
   return eye;
@@ -5994,7 +5980,7 @@ function renderWordsGrid(){
   if(eyeMode && !eyeHintSeen()){
     const hint = document.createElement('div');
     hint.className = 'eo-hint';
-    hint.innerHTML = '👁️ محتاج ترجمة؟ اضغط على العين في ركن الكارت';
+    hint.innerHTML = '👁️ محتاج ترجمة؟ اضغط واستمر على العين في ركن الكارت';
     container.appendChild(hint);
     setTimeout(eyeHintDone, 12000);   // التلميح بيظهر أول مرة بس وبعدها بيتشال نهائيًا
   }
@@ -8808,7 +8794,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-19aa';
+  window.__accBuild = '2026-12-19ab';
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
