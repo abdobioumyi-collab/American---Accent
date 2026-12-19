@@ -4596,12 +4596,12 @@ async function loadHonorBoard(){
     /* نفس ستايل منصة مس زينب: أيقونات حيوانات مسطحة صغيرة جوه دايرة فاتحة، بالترتيب اللي المستر حدده.
        lion, tiger, eagle, falcon, leopard, wolf, panther, owl, shark, crocodile
        (falcon و panther مفيش ليهم إيموجي، فبنستخدم أقرب حاجة في نفس الطقم: طير وقطة) */
-    const HONOR_ANIMALS = ['1f981','1f42f','1f985','1f426','1f406','1f43a','1f408','1f989','1f988','1f40a'];
+    const HONOR_ANIMALS = ['lion','tiger','eagle','bird','leopard','wolf','cat','owl','shark','crocodile'];
     const anImg = r => {
       const pos = (r && r.pos) ? r.pos : 0;
-      const cp = HONOR_ANIMALS[pos - 1];
-      if(!cp) return '<span class="an-wrap an-empty"></span>';
-      return `<span class="an-wrap"><img class="an-img" src="assets/animals/emoji/${cp}.svg" alt="" loading="lazy" decoding="async"></span>`;
+      const nm = HONOR_ANIMALS[pos - 1];
+      if(!nm) return '<span class="an-wrap an-empty"></span>';
+      return `<span class="an-wrap"><img class="an-img" src="assets/animals/noto/${nm}.svg" alt="" loading="lazy" decoding="async"></span>`;
     };
     const mine = r => (studentName && r.full_name === studentName) ? ' honor-me' : '';
     const top = rows.slice(0, 3);
@@ -8806,7 +8806,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-19ac';
+  window.__accBuild = '2026-12-19ae';
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -10280,6 +10280,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   if(document.readyState==='complete') go(); else window.addEventListener('load', go);
 })();
 </script>
+
 </body>
 </html>
 
