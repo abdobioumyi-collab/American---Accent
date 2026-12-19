@@ -1,7 +1,14 @@
 /* ===== أول رسم (bootstrap) =====
    بيرسم شريط الكورسات والدروس وكروت الدرس من البيانات المدمجة في الصفحة،
    قبل ما كود التطبيق الكبير يوصل. التطبيق بعد كده بيرسم نفس الحاجة بنفس الكود
-   فيبقى مفيش أي فرق أو حركة على الشاشة. */
+   فيبقى مفيش أي فرق أو حركة على الشاشة.
+
+   ⚠️ الدوال اللي تحت (getVisibleCategories / renderCategoryNav / renderLessonsNav /
+   getVisibleWords / curLessonEnglishOnly / eyeHintSeen / eyeHintDone / makeEyeHold /
+   exClean / exColoredHTML / renderWordsGrid) منسوخة حرفيًا من index.html.
+   لو اتغيّر شكل الكارت أو الشريط في index.html، لازم تتنقل نفس التغييرات هنا
+   في نفس الكوميت، وإلا أول رسمة هتظهر بالشكل القديم لثانية.
+   مصدر النسخ: index.html — الدوال بنفس الأسماء. */
 (function(){
   var selectedLevel = parseInt(localStorage.getItem('bayomyiSelectedLevel'), 10) || null;
   var categories = [], lessons = [], currentCategoryId = null, currentLessonId = null, currentWordsList = [];
