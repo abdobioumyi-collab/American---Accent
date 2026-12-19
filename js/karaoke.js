@@ -10,7 +10,7 @@
     s = s.replace(/[^a-z0-9' ]+/g,' ');
     return s.replace(/\s+/g,' ').trim();
   }
-  function keyOf(t){ return norm(t).slice(0,80); }
+  function keyOf(t){ return norm(t); }
 
   function buildSpans(host, text){
     host.innerHTML = '';
