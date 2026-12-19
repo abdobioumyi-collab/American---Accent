@@ -1912,11 +1912,12 @@ function renderWordsGrid(){
         const slot = document.createElement('div');
         slot.className = 'tr-slot';
         const inner = document.createElement('div');
+        wordAr.onclick = (ev) => { ev.stopPropagation(); window.speakArabic(w.word_ar); };
         inner.appendChild(wordAr);
         slot.appendChild(inner);
         wordBlock.appendChild(slot);
         trSlots.push(slot);
-      } else wordBlock.appendChild(wordAr);
+      } else { wordAr.onclick = (ev) => { ev.stopPropagation(); window.speakArabic(w.word_ar); }; wordBlock.appendChild(wordAr); }
     }
     card.appendChild(wordBlock);
     
@@ -6260,11 +6261,12 @@ function renderWordsGrid(){
         const slot = document.createElement('div');
         slot.className = 'tr-slot';
         const inner = document.createElement('div');
+        wordAr.onclick = (ev) => { ev.stopPropagation(); window.speakArabic(w.word_ar); };
         inner.appendChild(wordAr);
         slot.appendChild(inner);
         wordBlock.appendChild(slot);
         trSlots.push(slot);
-      } else wordBlock.appendChild(wordAr);
+      } else { wordAr.onclick = (ev) => { ev.stopPropagation(); window.speakArabic(w.word_ar); }; wordBlock.appendChild(wordAr); }
     }
     card.appendChild(wordBlock);
     
