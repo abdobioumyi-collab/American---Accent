@@ -1951,8 +1951,8 @@ function renderWordsGrid(){
   }
 
   window.__accFirstPaintRun = boot;
-  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-  else boot();
+  /* بنرسم على طول، إحنا أصلاً بعد الحاويات مباشرة — مش مستنيين أي حدث */
+  boot();
 })();
 
 </script>
@@ -8753,7 +8753,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-19o';
+  window.__accBuild = '2026-12-19p';
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
