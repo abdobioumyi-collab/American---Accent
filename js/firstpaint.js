@@ -105,18 +105,21 @@ function renderLessonsNav(){
       ? `<span>${lesson.name}</span> <i class="fa-solid fa-lock" style="margin-right:5px;"></i>`
       : lesson.name + (passedMark ? ' <i class="fa-solid fa-circle-check" style="margin-right:5px;color:#2ecc71;"></i>' : '');
     btn.onclick = () => {
-      currentLessonId = lesson.id;
-      rememberLesson(lesson.id);
-      document.querySelectorAll('.lesson-tab').forEach(el => el.classList.remove('active'));
-      btn.classList.add('active');
-      pauseSpeaking();
-      if(isLocked){
-        renderLockedView(document.getElementById('wordsContainer'), 'lesson', lesson.name);
-      } else if(quizLocked){
-        qgLockedClick(lesson);
-      } else {
-        fetchWordsFromSupabase();
-      }
+      try{
+        currentLessonId = lesson.id;
+        try{ rememberLesson(lesson.id); }catch(e){}
+        document.querySelectorAll('.lesson-tab').forEach(el => el.classList.remove('active'));
+        btn.classList.add('active');
+        try{ pauseSpeaking(); }catch(e){}
+        if(isLocked){
+          renderLockedView(document.getElementById('wordsContainer'), 'lesson', lesson.name);
+          return;
+        }
+        if(quizLocked){ qgLockedClick(lesson); return; }
+        const cached = (typeof DC !== 'undefined' && DC && DC.ready) ? DC.wordsFor(lesson.id) : null;
+        if(cached && cached.length){ currentWordsList = cached; renderWordsGrid(); }
+        else { fetchWordsFromSupabase(); }
+      }catch(err){ console.error('lesson switch failed', err); }
     };
     nav.appendChild(btn);
   });
