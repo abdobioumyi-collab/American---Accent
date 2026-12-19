@@ -1884,7 +1884,8 @@ function renderWordsGrid(){
       if(a1 && !a0){ wordLine = wParts[0]; glossText = wParts[1]; }
       else if(a0 && !a1){ wordLine = wParts[1]; glossText = wParts[0]; }
     }
-    wordEn.textContent = wordLine;
+    if(String(wordLine).indexOf('[[') > -1) wordEn.innerHTML = exColoredHTML(wordLine);
+    else wordEn.textContent = wordLine;
     wordBlock.appendChild(wordEn);
 
     if(glossText){
@@ -3939,6 +3940,8 @@ function speakWord(event, text, cardEl, kind){
   if(!text) return;
   if(!canPlayWord()) return;
   maybeShowMotivation();
+  /* علامات تلوين الحروف [[..]] مش جزء من الكلام */
+  text = exClean(text);
   trackHeardStat(kind || 'word', text);
   speakText(text, cardEl);
 }
@@ -6203,7 +6206,8 @@ function renderWordsGrid(){
       if(a1 && !a0){ wordLine = wParts[0]; glossText = wParts[1]; }
       else if(a0 && !a1){ wordLine = wParts[1]; glossText = wParts[0]; }
     }
-    wordEn.textContent = wordLine;
+    if(String(wordLine).indexOf('[[') > -1) wordEn.innerHTML = exColoredHTML(wordLine);
+    else wordEn.textContent = wordLine;
     wordBlock.appendChild(wordEn);
 
     if(glossText){
@@ -8957,9 +8961,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-19bh';
-  window.__accCode = 'a4898d3';
-  window.__accNo = 6;
+  window.__accBuild = '2026-12-19bi';
+  window.__accCode = 'e06efbb';
+  window.__accNo = 7;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
