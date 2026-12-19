@@ -151,7 +151,7 @@
     if(!list || !list.length) return 0;
     for(var i = 0; i < list.length; i++){
       var w = list[i];
-      if(w.word_en && norm(w.word_en) === key){
+      if(w.word_en && norm(exClean(w.word_en)) === key){
         var a = IDX[w.lesson_id + '-' + w.id + '-w'] || IDX[w.lesson_id + '-' + w.id + '-p'];
         if(a) return a;
       }
@@ -178,7 +178,7 @@
     if(!rows.length){ try{ rows = (currentWordsList || []).slice(); }catch(e){ rows = []; } }
     for(var i = 0; i < rows.length; i++){
       var w = rows[i]; if(!w || !w.word_en) continue;
-      var key = norm(w.word_en); if(!key || WIDX[key]) continue;
+      var key = norm(exClean(w.word_en)); if(!key || WIDX[key]) continue;
       var a = IDX[w.lesson_id + '-' + w.id + '-w'] || IDX[w.lesson_id + '-' + w.id + '-p'];
       if(a) WIDX[key] = a;
     }
