@@ -91,5 +91,5 @@
   }
 
   window.karaokeAttach = attach;
-  window.karaokeFor = function(text){ return MAP[keyOf(text)] || null; };
+  window.karaokeFor = function(text){ var m = window.KARAOKE_MAP || MAP; return m[keyOf(text)] || null; };
 })();
