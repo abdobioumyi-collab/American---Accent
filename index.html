@@ -1078,7 +1078,7 @@ html.dark-theme .hero,html.s-night .hero{--text-dark:#332B24;--text-light:#8B807
 .hero-photo-wrap{width:min(100%,760px);height:var(--hero-h);display:flex;align-items:flex-end;justify-content:center;position:relative;z-index:2}
 .hero-photo{width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;font-size:5rem;color:color-mix(in srgb,var(--primary) 30%,transparent)}
 .hero-photo>i{align-self:center}
-.hero-photo img{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:bottom;mix-blend-mode:multiply;-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent 99%);mask-image:linear-gradient(180deg,#000 82%,transparent 99%);animation:zReveal 1.2s cubic-bezier(.2,.8,.2,1) .15s both}
+.hero-photo img{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:bottom;mix-blend-mode:multiply;-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent 99%);mask-image:linear-gradient(180deg,#000 82%,transparent 99%);animation:none!important;clip-path:none!important;transition:none!important}
 .hero-card{position:relative;z-index:4;width:min(100%,760px);margin:-26px auto 0;padding:0 8px 26px;text-align:center}
 .hero-title{margin:0;padding:.1em 0 .42em;font-family:var(--hero-face,'Pinyon Script'),'Cairo',serif;font-weight:var(--hero-weight,400);font-style:var(--hero-style,normal);font-size:clamp(2rem,8.6vw,3.8rem);line-height:1.28;white-space:nowrap;background:linear-gradient(100deg,var(--text-dark) 0%,var(--primary) 45%,var(--secondary) 60%,var(--text-dark) 100%);background-size:230% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:zName 1.1s cubic-bezier(.2,.8,.2,1) .5s both,zSheen 2.6s ease-in-out 1.3s both}
 .hero-divider{width:min(240px,55%);height:1px;margin:0 auto 14px;background:linear-gradient(90deg,transparent,var(--primary),transparent);animation:zLine 1s ease 1s both}
@@ -4776,12 +4776,18 @@ function applySettingsToHeader(){
   /* الصورة مبتتشالشش خالص وهي بتتحمّل: بنجهز الصورة الجديدة برّا الشاشة، ولما تخلص بنبدّلها في نفس اللحطة */
   if(appSettings.logo_url){
     const cur = logoEl.querySelector('img');
-    if(!(cur && cur.getAttribute('src') === appSettings.logo_url)){
+    if(cur && cur.getAttribute('src') === appSettings.logo_url){
+      /* نفس الصورة اللي على الشاشة — مفيش أي تغيير */
+    } else if(cur){
+      /* بنغير src بس بعد ما الصورة الجديدة تخلص تحميل — مفيش مسح للعنصر ولا أنيميشن */
+      const pre = new Image();
+      pre.onload = function(){ try{ cur.src = appSettings.logo_url; }catch(e){} };
+      pre.src = appSettings.logo_url;
+      if(pre.complete && pre.naturalWidth > 0){ cur.src = appSettings.logo_url; }
+    } else {
       const pre = new Image();
       pre.onload = function(){ try{ logoEl.innerHTML = `<img src="${appSettings.logo_url}" alt="">`; applyLogoDisplay(); }catch(e){} };
-      pre.onerror = function(){ try{ logoEl.innerHTML = `<img src="${appSettings.logo_url}" alt="">`; }catch(e){} };
       pre.src = appSettings.logo_url;
-      if(pre.complete && pre.naturalWidth > 0){ logoEl.innerHTML = `<img src="${appSettings.logo_url}" alt="">`; }
     }
   } else if(!logoEl.querySelector('img')){
     logoEl.innerHTML = '<i class="fa-solid fa-graduation-cap"></i>';
@@ -8905,9 +8911,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-19ba';
-  window.__accCode = '41795e3';
-  window.__accNo = 1;
+  window.__accBuild = '2026-12-19bb';
+  window.__accCode = '78255d4';
+  window.__accNo = 2;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
