@@ -317,6 +317,11 @@ function renderWordsGrid(){
         if(String(w.example_en).indexOf('[[') > -1) exampleEn.innerHTML = exColoredHTML(w.example_en);
         else exampleEn.textContent = w.example_en;
       }
+      /* في كورس القصص النص العربي متخزن في خانة المثال نفسه — نخليه يمين و RTL */
+      if(/[\u0600-\u06FF]/.test(String(w.example_en || '')) && !/[A-Za-z]{2,}/.test(String(w.example_en || ''))){
+        exampleEn.classList.add('example-ar-open');
+        exampleEn.setAttribute('dir', 'rtl');
+      }
       exampleBlock.appendChild(exampleEn);
       
       if(!hideAr && w.example_ar){

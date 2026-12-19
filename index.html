@@ -1907,6 +1907,11 @@ function renderWordsGrid(){
         if(String(w.example_en).indexOf('[[') > -1) exampleEn.innerHTML = exColoredHTML(w.example_en);
         else exampleEn.textContent = w.example_en;
       }
+      /* في كورس القصص النص العربي متخزن في خانة المثال نفسه — نخليه يمين و RTL */
+      if(/[\u0600-\u06FF]/.test(String(w.example_en || '')) && !/[A-Za-z]{2,}/.test(String(w.example_en || ''))){
+        exampleEn.classList.add('example-ar-open');
+        exampleEn.setAttribute('dir', 'rtl');
+      }
       exampleBlock.appendChild(exampleEn);
       
       if(!hideAr && w.example_ar){
@@ -6092,6 +6097,11 @@ function renderWordsGrid(){
         if(String(w.example_en).indexOf('[[') > -1) exampleEn.innerHTML = exColoredHTML(w.example_en);
         else exampleEn.textContent = w.example_en;
       }
+      /* في كورس القصص النص العربي متخزن في خانة المثال نفسه — نخليه يمين و RTL */
+      if(/[\u0600-\u06FF]/.test(String(w.example_en || '')) && !/[A-Za-z]{2,}/.test(String(w.example_en || ''))){
+        exampleEn.classList.add('example-ar-open');
+        exampleEn.setAttribute('dir', 'rtl');
+      }
       exampleBlock.appendChild(exampleEn);
       
       if(!hideAr && w.example_ar){
@@ -8775,7 +8785,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-19x';
+  window.__accBuild = '2026-12-19y';
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
