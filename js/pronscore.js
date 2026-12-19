@@ -730,8 +730,10 @@
       var safariLike = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
                        (/safari/i.test(ua) && !/chrome|crios|android|edg/i.test(ua));
       if(safariLike) return;   /* سفاري بيتخانق على الميك مع التعرف على الكلام */
+      /* بنفتح الميك ونقفله على طول: نسخّن الإذن والجهاز من غير ستريم مفتوح،
+         عشان التعرف على الكلام ياخد الميك لوحده من أول لحظة */
       navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}})
-        .then(function(s){ MM.pre = s; })
+        .then(function(s){ try{ s.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); }catch(e){} MM.preReady = Date.now(); })
         .catch(function(){});
     }catch(e){}
   }
