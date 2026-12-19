@@ -333,6 +333,15 @@ input:checked + .slider-toggle:before{transform:translateX(24px);}
 /* رقم الترتيب بيتزح تحت الصورة شوية عشان الحيوان يبان */
 .hp-emblem > .ha-ranknum{position:absolute !important;left:50% !important;right:auto !important;inset-inline-end:auto !important;
   bottom:-10px !important;transform:translateX(-50%) !important;margin:0 !important;}
+
+/* ===== لوحة الشرف: أيقونة حيوان صغيرة جوه دايرة فاتحة جنب الاسم، زي منصة مس زينب ===== */
+.honor-row .honor-medal.hp-emblem{width:30px;height:30px;border-radius:50%;background:#FBF3E4;
+  border:1px solid rgba(139,128,115,.22);box-shadow:none;flex:0 0 auto;overflow:hidden}
+.honor-row .honor-medal.hp-emblem .an-wrap{width:100%;height:100%;border:0;box-shadow:none;border-radius:50%;overflow:hidden}
+.honor-row .honor-medal.hp-emblem .an-img{width:100%;height:100%;object-fit:contain;padding:2px;box-sizing:border-box}
+.honor-rank{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;margin-inline-end:6px;
+  border-radius:9px;background:rgba(139,128,115,.14);color:var(--text-light);font-size:.62rem;font-weight:900}
+.honor-pts{display:flex;align-items:center;gap:2px}
 .example-ar{font-size:.88rem;color:var(--text-light);margin-top:4px;font-weight:600;}
 /* ترجمة الجملة ظاهرة تحت الإنجليزية: سطر لوحده، يمين، وبفاصل بسيط عشان متلخبطش مع الإنجليزي */
 .tr-slot .example-ar-open{border-top:0;padding-top:0;margin-top:4px;}
@@ -4584,12 +4593,15 @@ async function loadHonorBoard(){
       return;
     }
     /* صور الحيوانات اللي المستر اختارها، بالترتيب اللي كان مظبوط: الأول أسد، التاني نمر... */
-    const HONOR_ANIMALS = ['lion','tiger','eagle','falcon','leopard','wolf','panther','owl','shark','crocodile'];
+    /* نفس ستايل منصة مس زينب: أيقونات حيوانات مسطحة صغيرة جوه دايرة فاتحة، بالترتيب اللي المستر حدده.
+       lion, tiger, eagle, falcon, leopard, wolf, panther, owl, shark, crocodile
+       (falcon و panther مفيش ليهم إيموجي، فبنستخدم أقرب حاجة في نفس الطقم: طير وقطة) */
+    const HONOR_ANIMALS = ['1f981','1f42f','1f985','1f426','1f406','1f43a','1f408','1f989','1f988','1f40a'];
     const anImg = r => {
       const pos = (r && r.pos) ? r.pos : 0;
-      const name = HONOR_ANIMALS[pos - 1];
-      if(!name) return '<span class="an-wrap an-empty"></span>';
-      return `<span class="an-wrap"><img class="an-img" src="assets/animals/cartoon/${name}.svg" alt="" loading="lazy" decoding="async"></span>`;
+      const cp = HONOR_ANIMALS[pos - 1];
+      if(!cp) return '<span class="an-wrap an-empty"></span>';
+      return `<span class="an-wrap"><img class="an-img" src="assets/animals/emoji/${cp}.svg" alt="" loading="lazy" decoding="async"></span>`;
     };
     const mine = r => (studentName && r.full_name === studentName) ? ' honor-me' : '';
     const top = rows.slice(0, 3);
@@ -4605,9 +4617,9 @@ async function loadHonorBoard(){
     }).join('') + '</div>';
     const rest = rows.slice(3);
     if(more) more.innerHTML = rest.map(r => `<div class="honor-row${mine(r)}" data-name="${escapeHtml(r.full_name)}">
-      <div class="honor-medal hp-emblem">${anImg(r)}<b class="ha-num ha-ranknum">${r.pos}</b></div>
+      <div class="honor-medal hp-emblem">${anImg(r)}</div>
       <div class="honor-name">${escapeHtml(r.full_name)}<div class="honor-meta">🔁 ${r.opens} دخول · 🔤 ${r.words} كلمة · 💬 ${r.sentences} جملة · ⏱️ ${formatDuration(r.minutes * 60)}</div></div>
-      <div class="honor-pts">${fmtPts(r.points)}<small>نقطة</small></div></div>`).join('');
+      <div class="honor-pts"><span class="honor-rank">${r.pos}</span>${fmtPts(r.points)}<small>نقطة</small></div></div>`).join('');
     if(toggle) toggle.style.display = rest.length ? 'flex' : 'none';
   }catch(e){
     console.error(e);
@@ -8794,7 +8806,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-19ab';
+  window.__accBuild = '2026-12-19ac';
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
