@@ -9,11 +9,12 @@ a different voice and never ship a clip that does not match these numbers.
 | Field | Value | Status |
 |---|---|---|
 | Service | Google Gemini TTS (paid tier) | confirmed by the teacher |
-| Model | `gemini-3.8-flash-tts` (API `v1beta`) | to confirm: the masters were made in July 2026, when `gemini-2.5-flash-preview-tts` was current |
-| Voice name | not yet confirmed | to confirm by matching a generated sample against a master |
+| Model | Gemini TTS (3.8 Flash family) | confirmed by the teacher |
+| Voice name | `Gacrux` | confirmed: matched against the masters and confirmed by the teacher side by side |
 | Language | English (en-US) | confirmed by the content |
 | Style / emotion | warm, natural, native American, with feeling | to confirm: set per clip through `speech_metadata.style` |
-| Speed | default model pace | to confirm against a master |
+| Speed | default model pace | matches the masters |
+| Instruction | "Natural American English, warm and clear, like a teacher saying one word for a student" | used for the 64 word clips made on 2026-12-19 |
 
 ## How the master files are encoded
 
@@ -41,6 +42,11 @@ sound uneven from card to card.
   build number when it ships.
 - Sentence / example clips come from the positional master clips, not from this
   folder.
+- The 64 clips made on 2026-12-19 (voice Gacrux) are hosted by the app itself:
+  `/audio/words/<key>.wav` in this repo, plus an id-named copy at
+  `/audio/by-id/<course row id>.mp3`. They are listed in `WORDNEW` in
+  `js/voice.js`, and `speakText` plays them before any master clip or device
+  voice.
 
 ## Rule for every future recording
 
