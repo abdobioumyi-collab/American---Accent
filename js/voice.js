@@ -516,6 +516,8 @@
     host.querySelectorAll('.word-card').forEach(function(card){
       card.querySelectorAll('.word-en, .example-en').forEach(function(el){
         if(el.dataset.accMarked) return;
+        /* السطر اللي فيه حروف ملوّنة بنسيب تنسيقه زى ما هو، التلوين أهم من سهم النغمة */
+        if(el.querySelector('.ex-sound')){ el.dataset.accMarked = '1'; return; }
         var txt = el.textContent || '';
         var m = MARKS[norm(txt)];
         if(m){ el.dataset.accMarked = '1'; el.innerHTML = markedHTML(m); return; }
