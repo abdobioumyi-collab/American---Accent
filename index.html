@@ -8806,7 +8806,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-19ag';
+  window.__accBuild = '2026-12-19ah';
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -10283,13 +10283,15 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 
 
 <!-- معاينة الكتب: صفحة صفحة جوّه الموقع، بدون تاب جديد -->
-<div id="bookPreview" aria-hidden="true" style="display:none;position:fixed;inset:0;z-index:100000;background:#FBF5E9;">
-  <div style="position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 12px;background:#fff;border-bottom:1px solid #E3D6C2;box-shadow:0 2px 10px rgba(51,43,36,.06);">
-    <button type="button" id="bpClose" style="border:none;background:#FBE7E1;color:#E1654B;font-weight:800;font-size:15px;padding:8px 14px;border-radius:10px;cursor:pointer;">✕ إغلاق</button>
-    <div id="bpTitle" style="font-weight:800;color:#332B24;font-size:14px;line-height:1.3;"></div>
-    <div id="bpCount" style="margin-inline-start:auto;color:#8B8073;font-size:12px;white-space:nowrap;"></div>
+<div id="bookPreview" aria-hidden="true" style="display:none;position:fixed;inset:0;z-index:100000;background:#FBF5E9;flex-direction:column;">
+  <div style="flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:8px 12px;background:#fff;border-bottom:1px solid #E3D6C2;box-shadow:0 2px 10px rgba(51,43,36,.06);">
+    <button type="button" id="bpClose" style="flex:0 0 auto;border:none;background:#FBE7E1;color:#E1654B;font-weight:800;font-size:14px;padding:9px 13px;border-radius:10px;cursor:pointer;white-space:nowrap;">✕ إغلاق</button>
+    <div style="flex:1 1 auto;min-width:0;">
+      <div id="bpTitle" style="font-weight:800;color:#332B24;font-size:13.5px;line-height:1.3;"></div>
+      <div id="bpCount" style="color:#8B8073;font-size:11.5px;margin-top:2px;"></div>
+    </div>
   </div>
-  <div id="bpPages" style="position:absolute;top:60px;left:0;right:0;bottom:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 10px 30px;display:flex;flex-direction:column;align-items:center;gap:10px;background:#FBF5E9;"></div>
+  <div id="bpPages" style="flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 10px 30px;display:flex;flex-direction:column;align-items:center;gap:10px;background:#FBF5E9;"></div>
 </div>
 <script>
 var BOOK_PREVIEW = {
@@ -10314,7 +10316,7 @@ function openBookPreview(k){
   }
   box.scrollTop = 0;
   var ov = document.getElementById('bookPreview');
-  ov.style.display = 'block'; ov.setAttribute('aria-hidden', 'false');
+  ov.style.display = 'flex'; ov.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
   return false;
 }
