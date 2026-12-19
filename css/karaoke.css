@@ -1,12 +1,11 @@
 .k-host{position:relative}
 .k-word{position:relative;z-index:1;transition:color .18s ease}
 .k-word.k-on{color:#1b2430}
-.k-band{position:absolute;left:0;top:0;z-index:0;pointer-events:none;border-radius:10px;
-  background:linear-gradient(180deg,rgba(225,101,75,.30),rgba(225,101,75,.55));
-  border:1.5px solid rgba(225,101,75,.65);
-  box-shadow:0 6px 18px rgba(225,101,75,.28), inset 0 0 0 1px rgba(255,255,255,.35);
+.k-band{position:absolute;left:0;top:0;z-index:0;pointer-events:none;border-radius:14px;
+  background:linear-gradient(180deg,rgba(46,156,147,.20),rgba(46,156,147,.34));
+  border:1.5px solid rgba(46,156,147,.45);
   transition:transform .16s linear,width .16s linear,height .16s linear;will-change:transform,width}
-.k-word.k-on{color:#7a2418;font-weight:900}
+.k-word.k-on{color:#17635C;font-weight:900}
 .karaoke-scroll{max-height:340px;overflow:auto;scroll-behavior:smooth}
 
 .k-text{font-size:1.15rem;line-height:2.1;font-weight:800;color:#2b3440;direction:ltr;text-align:left}

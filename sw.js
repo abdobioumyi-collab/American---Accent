@@ -1,4 +1,4 @@
-const SHELL = 'acc-shell-v73';
+const SHELL = 'acc-shell-v74';
 const AUDIO = 'accent-audio-v1';
 
 /* كل ملفات البرنامج: الصفحة، الخطوط، الأيقونات، صور الحيوانات، السكربتات والاستايلات.
@@ -44,6 +44,7 @@ const SHELL_FILES = [
   './css/karaoke.css',
   './audio/karaoke/dumbo_para1.mp3',
   './audio/karaoke/dumbo_para1_seam.mp3',
+  './audio/karaoke/dumbo_para1_nat2.mp3',
   './audio/karaoke/camel_p1_seam.mp3',
   './audio/karaoke/camel_p2_seam.mp3',
   './audio/karaoke/camel_p3_seam.mp3',
