@@ -226,6 +226,7 @@ function renderWordsGrid(){
       imgWrap.className = 'word-image-wrap';
       const img = document.createElement('img');
       img.className = 'word-rule-image';
+      img.loading = 'lazy';
       img.decoding = 'async';
       img.onload = () => img.classList.add('img-ready');
       img.src = w.image_url;
