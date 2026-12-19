@@ -518,6 +518,7 @@
         if(el.dataset.accMarked) return;
         /* السطر اللي فيه حروف ملوّنة بنسيب تنسيقه زى ما هو، التلوين أهم من سهم النغمة */
         if(el.querySelector('.ex-sound')){ el.dataset.accMarked = '1'; return; }
+        if(el.querySelector('.k-band')){ el.dataset.accMarked = '1'; return; }
         var txt = el.textContent || '';
         var m = MARKS[norm(txt)];
         if(m){ el.dataset.accMarked = '1'; el.innerHTML = markedHTML(m); return; }

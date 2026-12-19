@@ -140,6 +140,30 @@
     return true;
   };
 
+
+  var scanTimer = null;
+  function scan(){
+    if(!window.karaokeFor || !window.karaokeMountInto) return;
+    var cards = document.querySelectorAll('.word-card');
+    for(var i=0;i<cards.length;i++){
+      var card = cards[i];
+      if(card.dataset && card.dataset.kDone) continue;
+      var el = card.querySelector('.word-en');
+      var ex = card.querySelector('.example-block .example-en') || card.querySelector('.example-block .example-lines');
+      if(el && !el.querySelector('.k-band') && window.karaokeFor(el.textContent)){
+        if(window.karaokeMountInto(el, el.textContent) && card.dataset) card.dataset.kDone = '1';
+      } else if(ex && !ex.querySelector('.k-band') && window.karaokeFor(ex.textContent)){
+        if(window.karaokeMountInto(ex, ex.textContent) && card.dataset) card.dataset.kDone = '1';
+      }
+    }
+  }
+  function scanSoon(){ if(scanTimer) return; scanTimer = setTimeout(function(){ scanTimer = null; try{ scan(); }catch(e){} }, 250); }
+  try{
+    new MutationObserver(scanSoon).observe(document.documentElement, {childList:true, subtree:true});
+    document.addEventListener('DOMContentLoaded', function(){ setTimeout(scan, 600); });
+    setTimeout(scan, 1500);
+  }catch(e){}
+
   window.karaokeAttach = attach;
   window.karaokeFor = function(text){ var m = window.KARAOKE_MAP || MAP; return m[keyOf(text)] || null; };
 })();
