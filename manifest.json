@@ -4,7 +4,7 @@
   "description": "كورس اللهجة الأمريكية: كلمات وجمل واختبارات وصوت أمريكي، ويشتغل من غير نت بعد التنزيل.",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./index.html?v=20261222b",
+  "start_url": "./index.html?v=20261222a",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
@@ -30,5 +30,5 @@
       "purpose": "maskable"
     }
   ],
-  "version": "2026-12-22b"
+  "version": "2026-12-22a"
 }
