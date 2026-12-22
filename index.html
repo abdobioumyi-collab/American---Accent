@@ -9005,9 +9005,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-19cn';
+  window.__accBuild = '2026-12-22a';
   window.__accCode = 'e06efbb';
-  window.__accNo = 18;
+  window.__accNo = 19;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -10584,6 +10584,234 @@ function closeBookPreview(){
 <div id="buildStamp" style="display:block;padding:20px 12px 28px;text-align:center;direction:ltr;">
   <span style="display:inline-block;padding:6px 14px;border-radius:999px;background:rgba(154,144,134,.10);font:700 11.5px/1.2 'Poppins',sans-serif;color:#9A9086;letter-spacing:.6px;">Version 2026 &middot; No. <span id="buildNo">1</span></span>
 </div>
+<!-- ===== حالة الأوفلاين: شريحة صغيرة + تحضير أصوات الدرس ===== -->
+<style id="acc-off-css">
+#accOffChip{position:fixed;bottom:76px;left:16px;z-index:130;display:none;align-items:center;gap:6px;border:1px solid color-mix(in srgb,var(--text-light) 26%,transparent);background:color-mix(in srgb,var(--card-bg) 92%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--text-dark);font-family:inherit;font-weight:800;font-size:11.5px;line-height:1;padding:8px 12px;border-radius:999px;box-shadow:0 6px 18px rgba(51,43,36,.12);cursor:pointer;transition:.25s;direction:rtl}
+#accOffChip.show{display:inline-flex}
+#accOffChip:active{transform:scale(.97)}
+#accOffChip .aoc-dot{width:7px;height:7px;border-radius:50%;background:var(--text-light);flex:0 0 auto}
+#accOffChip.ok{border-color:color-mix(in srgb,var(--secondary) 42%,transparent)}
+#accOffChip.ok .aoc-dot{background:var(--secondary)}
+#accOffChip.off{border-color:color-mix(in srgb,var(--accent) 48%,transparent)}
+#accOffChip.off .aoc-dot{background:var(--accent)}
+#accOffChip.busy .aoc-dot{background:var(--primary);animation:aocPulse 1.1s ease-in-out infinite}
+@keyframes aocPulse{0%,100%{opacity:1}50%{opacity:.25}}
+#accOffSheet{position:fixed;inset:0;z-index:9600;display:none;align-items:flex-end;justify-content:center;background:rgba(20,14,26,.42)}
+#accOffSheet.show{display:flex}
+#accOffSheet .aos-card{width:100%;max-width:460px;background:var(--card-bg,#FFFDF8);border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.24);direction:rtl;max-height:86vh;overflow:auto}
+#accOffSheet h3{font-size:1rem;font-weight:900;color:var(--text-dark);margin:0 0 4px}
+#accOffSheet .aos-sub{font-size:.74rem;font-weight:700;color:var(--text-light);line-height:1.8;margin-bottom:14px}
+#accOffSheet .aos-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid color-mix(in srgb,var(--text-light) 20%,transparent);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+#accOffSheet .aos-row b{font-size:.78rem;font-weight:900;color:var(--text-dark)}
+#accOffSheet .aos-row span{font-size:.76rem;font-weight:800;color:var(--text-light);direction:ltr}
+#accOffSheet .aos-row span.good{color:var(--secondary)}
+#accOffSheet .aos-btn{width:100%;border:none;border-radius:14px;padding:13px 16px;font-family:inherit;font-weight:900;font-size:.86rem;color:#fff;background:var(--primary);cursor:pointer;margin-top:4px}
+#accOffSheet .aos-btn:disabled{opacity:.6}
+#accOffSheet .aos-close{width:100%;border:none;background:transparent;color:var(--text-light);font-family:inherit;font-weight:800;font-size:.8rem;padding:12px;cursor:pointer}
+</style>
+<div id="accOffSheet" role="dialog" aria-modal="true" aria-label="حالة الأوفلاين"><div class="aos-card">
+  <h3>الأوفلاين</h3>
+  <div class="aos-sub">أول ما تفتح الدرس والنت شغال، أصواته بتتحفظ لوحدها على الجهاز، وبعد كده الدرس بيشتغل من غير نت خالص.</div>
+  <div class="aos-row"><b>الصفحة والدروس</b><span id="aosShell">—</span></div>
+  <div class="aos-row"><b>الأصوات المحفوظة</b><span id="aosClips">—</span></div>
+  <div class="aos-row"><b>الحجم على الجهاز</b><span id="aosSize">—</span></div>
+  <div class="aos-row"><b>النت</b><span id="aosNet">—</span></div>
+  <button type="button" class="aos-btn" id="aosPrep">نزّل أصوات الدرس الحالي</button>
+  <button type="button" class="aos-close" id="aosClose">إغلاق</button>
+</div></div>
+<script id="acc-off-ui">
+/* ================= حالة الأوفلاين الظاهرة + تحضير أصوات الدرس =================
+   - شريحة صغيرة تحت على الشمال بتقول: متاح أوفلاين / بيتجهّز / شغال من غير نت.
+   - الضغط عليها بيفتح تفاصيل: الصفحة والدروس، عدد المقاطع، الحجم، حالة النت.
+   - أصوات الدرس اللي مفتوح بتتحفظ لوحدها في الخلفية (اتنين في المرة)، فالكلمة
+     اللي اتفتح درسها بتشتغل من غير نت من غير ما يفتحها الأول.
+   - مفيش أي حاجة بتشتغل أو بتتنزّل والجهاز أوفلاين، ومفيش تنزيل على وضع توفير
+     البيانات أو شبكة 2g. */
+(function(){
+  'use strict';
+  var MAXC = 2, GAP = 80, DEBOUNCE = 1400;
+  var q = [], qi = 0, active = 0, stored = {}, running = false, todo = 0, finished = 0, timer = null;
+
+  function conn(){ try{ return navigator.connection || navigator.mozConnection || null; }catch(e){ return null; } }
+  function online(){ return navigator.onLine !== false; }
+  function allowed(){
+    if(!online()) return false;
+    var c = conn();
+    if(c && c.saveData === true) return false;
+    if(c && /(^|-)2g$/.test(String(c.effectiveType || ''))) return false;
+    return true;
+  }
+  function clean(s){ try{ return (typeof exClean === 'function') ? exClean(s) : String(s || ''); }catch(e){ return String(s || ''); } }
+  function list(){ try{ return (typeof currentWordsList !== 'undefined' && currentWordsList) ? currentWordsList : []; }catch(e){ return []; } }
+
+  /* كل روابط الصوت اللي الدرس ده محتاجها: ملف كل كلمة + مقطع الجملة */
+  function urlsForLesson(){
+    var out = [], have = {}, grade = null;
+    try{ grade = window.__acc.currentGrade(); }catch(e){}
+    function push(u){ if(!u || have[u]) return; have[u] = 1; out.push(u); }
+    list().forEach(function(w){
+      if(!w) return;
+      try{ push(window.__wordClipURL ? window.__wordClipURL(w.word_en || '') : ''); }catch(e){}
+      try{
+        var pos = window.__acc.seqForText(clean(w.example_en || ''));
+        if(pos && grade) push(window.__acc.clipURL(pos, grade));
+      }catch(e){}
+    });
+    return out;
+  }
+
+  function pump(){
+    if(active >= MAXC || qi >= q.length){
+      if(active === 0){ running = false; render(); }
+      return;
+    }
+    if(!allowed()){ running = false; render(); return; }
+    var u = q[qi++];
+    active++;
+    (function(u){
+      var p;
+      try{ p = window.__acc.getStored(u); }catch(e){ p = Promise.resolve(null); }
+      Promise.resolve(p).then(function(b){
+        if(b && b.size){ stored[u] = 1; return null; }
+        return fetch(u, { cache: 'no-store' }).then(function(r){
+          if(!r || !r.ok) throw new Error('http ' + (r && r.status));
+          var ct = '';
+          try{ ct = String(r.headers.get('content-type') || '').toLowerCase(); }catch(e){}
+          return r.blob().then(function(bl){
+            /* مفيش صوت حقيقي: مبنحفظش صفحة خطأ صغيرة على إنها مقطع */
+            if(!bl || bl.size < 1024) throw new Error('too small');
+            if(ct && ct.indexOf('audio') < 0 && ct.indexOf('octet-stream') < 0) throw new Error('not audio');
+            return bl;
+          });
+        }).then(function(bl){
+          return window.__acc.saveStored(u, bl).then(function(){ stored[u] = 1; });
+        });
+      }).catch(function(){}).then(function(){
+        active--; finished++;
+        if(active === 0 && qi >= q.length){ running = false; render(); return; }
+        setTimeout(pump, GAP);
+      });
+    })(u);
+  }
+
+  function start(force){
+    if(running) return;
+    if(!allowed()){ render(); return; }
+    var urls = urlsForLesson();
+    if(!urls.length) return;
+    q = urls.filter(function(u){ return !stored[u]; });
+    qi = 0; todo = q.length; finished = 0;
+    if(!q.length){ render(); return; }
+    running = true;
+    render();
+    setTimeout(pump, force ? 0 : 400);
+  }
+  function schedule(){
+    clearTimeout(timer);
+    timer = setTimeout(function(){ start(false); }, DEBOUNCE);
+  }
+
+  /* ---------- الأرقام على الشاشة ---------- */
+  var shellOk = false, clipCount = 0, bytesUsed = 0;
+  function refresh(){
+    var jobs = [];
+    jobs.push(caches.keys().then(function(keys){
+      shellOk = keys.some(function(k){ return k.indexOf('acc-shell-') === 0; });
+    }).catch(function(){}));
+    try{
+      jobs.push(window.__accFill.stored().then(function(s){ clipCount = (s && s.clips) || 0; }).catch(function(){}));
+    }catch(e){}
+    try{
+      if(navigator.storage && navigator.storage.estimate){
+        jobs.push(navigator.storage.estimate().then(function(e){ bytesUsed = (e && e.usage) || 0; }).catch(function(){}));
+      }
+    }catch(e){}
+    return Promise.all(jobs).then(render, render);
+  }
+  function mb(n){ return (n / 1048576).toFixed(n > 10485760 ? 0 : 1) + ' MB'; }
+  function pct(){
+    if(!todo) return 100;
+    return Math.max(0, Math.min(100, Math.round((finished / todo) * 100)));
+  }
+
+  var chip = null, sheet = null;
+  function build(){
+    chip = document.createElement('button');
+    chip.type = 'button';
+    chip.id = 'accOffChip';
+    chip.innerHTML = '<i class="aoc-dot"></i><span id="accOffChipTx">متاح أوفلاين</span>';
+    chip.addEventListener('click', function(){ openSheet(); });
+    document.body.appendChild(chip);
+    sheet = document.getElementById('accOffSheet');
+    var close = document.getElementById('aosClose');
+    if(close) close.addEventListener('click', function(){ sheet.classList.remove('show'); });
+    if(sheet) sheet.addEventListener('click', function(e){ if(e.target === sheet) sheet.classList.remove('show'); });
+    var prep = document.getElementById('aosPrep');
+    if(prep) prep.addEventListener('click', function(){
+      if(!allowed()){ prep.textContent = 'محتاج نت عشان ينزّل'; setTimeout(function(){ prep.textContent = 'نزّل أصوات الدرس الحالي'; }, 2200); return; }
+      prep.textContent = 'بنزّل…';
+      start(true);
+      setTimeout(function(){ prep.textContent = 'نزّل أصوات الدرس الحالي'; refresh(); }, 1500);
+    });
+  }
+
+  function render(){
+    if(!chip) return;
+    var tx = document.getElementById('accOffChipTx');
+    chip.classList.remove('ok', 'off', 'busy');
+    var label;
+    if(!online()){ chip.classList.add('off'); label = 'شغال من غير نت'; }
+    else if(running){ chip.classList.add('busy'); label = 'بيتجهّز أوفلاين ' + pct() + '٪'; }
+    else if(shellOk && clipCount > 0){ chip.classList.add('ok'); label = 'متاح أوفلاين'; }
+    else { chip.classList.add('busy'); label = 'بيتجهّز أوفلاين'; }
+    if(tx.textContent !== label) tx.textContent = label;
+    chip.classList.add('show');
+    var elShell = document.getElementById('aosShell');
+    if(elShell){
+      elShell.textContent = shellOk ? '✓ محفوظة' : 'لسه';
+      elShell.className = shellOk ? 'good' : '';
+      document.getElementById('aosClips').textContent = clipCount + ' مقطع';
+      document.getElementById('aosSize').textContent = bytesUsed ? mb(bytesUsed) : '—';
+      var n = document.getElementById('aosNet');
+      n.textContent = online() ? 'متصل' : 'من غير نت';
+      n.className = online() ? 'good' : '';
+    }
+  }
+
+  function openSheet(){
+    if(!sheet) return;
+    sheet.classList.add('show');
+    refresh();
+  }
+
+  /* ---------- التشغيل ---------- */
+  function boot(){
+    if(chip) return;
+    build();
+    refresh();
+    setTimeout(function(){ start(false); }, 2500);
+    setInterval(refresh, 30000);
+    window.addEventListener('online', function(){ refresh(); schedule(); });
+    window.addEventListener('offline', function(){ render(); });
+    /* كل ما درس يرسم، نجهّز أصواته (لو النت شغال) */
+    try{
+      var r = window.renderWordsGrid;
+      if(typeof r === 'function'){
+        window.renderWordsGrid = function(){
+          var out = r.apply(null, arguments);
+          schedule();
+          return out;
+        };
+      }
+    }catch(e){}
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden){ refresh(); schedule(); } });
+  }
+  window.__accOffline = { start: start, state: function(){ return { running: running, todo: todo, finished: finished, left: Math.max(0, q.length - qi), clips: clipCount, shell: shellOk, bytes: bytesUsed }; }, refresh: refresh };
+  if(document.readyState === 'complete' || document.readyState === 'interactive') setTimeout(boot, 1200);
+  else window.addEventListener('load', function(){ setTimeout(boot, 1200); });
+})();
+</script>
+
 </body>
 </html>
 

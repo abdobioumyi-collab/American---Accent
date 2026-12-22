@@ -100,8 +100,12 @@
         .then(function(){ stats.cachePuts++; }, function(e){ stats.cacheFails = (stats.cacheFails || 0) + 1; throw e; });
     }catch(e){ return Promise.reject(e); }
   }
+  /* a clip that is on the device must be real audio: a few dozen bytes is an error
+     page saved by mistake, and playing it would only fall back to the device voice */
+  function realClip(b){ return !!(b && b.size >= 1024); }
   function getStored(url){
-    return cacheMatch(url).then(function(b){ return b || idbGet(url); });
+    return cacheMatch(url).then(function(b){ return realClip(b) ? b : idbGet(url); })
+      .then(function(b){ return realClip(b) ? b : null; });
   }
   /* one copy on the device, not two: Cache Storage is the primary store (it is also
      the cache the service worker reads), IndexedDB only catches the case where the
@@ -245,7 +249,9 @@
       if(stored) return stored;
       return acquire(prio).then(function(){
         return fetchRetry(url).then(function(res){ return res.blob(); }).then(function(blob){
-          release(); saveStored(url, blob); return blob;
+          release();
+          if(!realClip(blob)) throw new Error('http 404');
+          saveStored(url, blob); return blob;
         }, function(err){ release(); if(String((err && err.message) || '').indexOf('404') >= 0) wgone[url] = 1; throw err; });
       });
     }).then(function(blob){ var obj = URL.createObjectURL(blob); wmem[url] = obj; return obj; });
@@ -258,7 +264,9 @@
       if(stored) return stored;
       return acquire(prio).then(function(){
         return fetchRetry(url).then(function(res){ return res.blob(); }).then(function(blob){
-          release(); saveStored(url, blob); return blob;
+          release();
+          if(!realClip(blob)) throw new Error('http 404');
+          saveStored(url, blob); return blob;
         }, function(err){ release(); if(String((err && err.message) || '').indexOf('404') >= 0) hgone[url] = 1; throw err; });
       });
     }).then(function(blob){ var obj = URL.createObjectURL(blob); hmem[url] = obj; return obj; });
@@ -404,6 +412,7 @@
       return acquire(prio).then(function(){
         return fetchRetry(url).then(function(res){ return res.blob(); }).then(function(blob){
           release();
+          if(!realClip(blob)) throw new Error('http 404');
           saveStored(url, blob);
           return blob;
         }, function(err){ release(); if(String((err && err.message) || '').indexOf('404') >= 0) gone[url] = 1; throw err; });
