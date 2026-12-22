@@ -10653,6 +10653,11 @@ function closeBookPreview(){
       if(!w) return;
       try{ push(window.__wordClipURL ? window.__wordClipURL(w.word_en || '') : ''); }catch(e){}
       try{
+        /* ملفاتنا المستضافة على نفس الموقع (audio/words/…) */
+        var hp = window.__hostedPath ? window.__hostedPath(w.word_en || '') : '';
+        if(hp) push((location.origin || '') + hp);
+      }catch(e){}
+      try{
         var pos = window.__acc.seqForText(clean(w.example_en || ''));
         if(pos && grade) push(window.__acc.clipURL(pos, grade));
       }catch(e){}

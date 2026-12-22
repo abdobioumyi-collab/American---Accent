@@ -240,6 +240,7 @@
     return (WORDNEW.has(k) ? APPW_BASE : WORDS_BASE) + k + WORDS_EXT;
   }
   window.__wordClipURL = wordClipURL;
+  window.__hostedPath = hostedPath;
   function getWordClip(w, prio){
     var url = wordClipURL(w);
     if(!url) return Promise.reject(new Error('no-key'));
