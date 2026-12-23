@@ -2480,13 +2480,13 @@ const DC = {
    فأول رسم بعد فتح البرنامج بيلاقي كل حاجة جاهزة من غير ما يستنى الشبكة، والتحديث بيحصل في الخلفية */
 function dcSave(){
   try{
-    localStorage.setItem('bayomyiDC1', JSON.stringify({v:'2026-12-23u', t:Date.now(), cats:DC.cats, lessonsByCat:DC.lessonsByCat, wordsByLesson:DC.wordsByLesson, videosByLesson:DC.videosByLesson}));
+    localStorage.setItem('bayomyiDC1', JSON.stringify({v:'2026-12-23v', t:Date.now(), cats:DC.cats, lessonsByCat:DC.lessonsByCat, wordsByLesson:DC.wordsByLesson, videosByLesson:DC.videosByLesson}));
   }catch(e){ try{ localStorage.removeItem('bayomyiDC1'); }catch(_){} }
 }
 (function dcHydrate(){
   try{
     var raw = localStorage.getItem('bayomyiDC1'); if(!raw) return;
-    var o = JSON.parse(raw); if(!o || !o.cats || !o.cats.length) return; if(o.v!=='2026-12-23u'){ try{ localStorage.removeItem('bayomyiDC1'); }catch(_){} return; }
+    var o = JSON.parse(raw); if(!o || !o.cats || !o.cats.length) return; if(o.v!=='2026-12-23v'){ try{ localStorage.removeItem('bayomyiDC1'); }catch(_){} return; }
     DC.cats = o.cats;
     DC.lessonsByCat = o.lessonsByCat || {};
     DC.wordsByLesson = o.wordsByLesson || {};
@@ -9117,9 +9117,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-23u';
+  window.__accBuild = '2026-12-23v';
   window.__accCode = 'e06efbb';
-  window.__accNo = 38;
+  window.__accNo = 39;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
