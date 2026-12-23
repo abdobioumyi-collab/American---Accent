@@ -309,11 +309,15 @@ function renderWordsGrid(){
       const parts = String(w.example_en).split(/\s*\/\s*/).map(s => s.trim()).filter(Boolean);
       if(parts.length > 1){
         exampleEn.className = 'example-lines';
+        /* كل مثال لوحده: الدوسة على السطر بتشغّل المثال ده بس من أوله، ومفيش تشغيل للمجموعة كلها */
+        exampleBlock.onclick = null;
         parts.forEach(part => {
           const line = document.createElement('div');
           line.className = 'example-line';
           if(part.indexOf('[[') > -1) line.innerHTML = exColoredHTML(part);
           else line.textContent = part;
+          line.style.cursor = 'pointer';
+          line.onclick = (ev) => { if(ev) ev.stopPropagation(); speakWord(null, exClean(part), card, 'sentence'); };
           exampleEn.appendChild(line);
         });
       } else {
