@@ -4280,6 +4280,8 @@ function buildGateWhatsappUrl(){
 }
 
 function openGateModal(lockedMessage){
+  /* المالك مايتسألش هو مين: لو الجلسة جلسة مالك، البوابة تتقفل فورًا */
+  try{ if(typeof accOwnerIdentity === 'function' && accOwnerIdentity()){ closeGateModal(); return; } }catch(e){}
   if(!lockedMessage) lockedMessage = accTakeGateMsg();
   updateGateBranding();
   document.getElementById('gateOverlay').classList.add('show');
@@ -4454,11 +4456,52 @@ function forceKickOut(message){
   openGateModal(message);
 }
 
+// ---------- جلسة المالك: الكينج مايتسألش هو مين بعد ما يدخل بكلمة سر الإدارة ----------
+function accOwnerIdentity(){
+  try{ if(typeof adminVerifiedNow !== 'function' || !adminVerifiedNow()) return null; }catch(e){ return null; }
+  var code = '';
+  try{ code = localStorage.getItem('bayomyiVerifiedCode') || ''; }catch(e){}
+  if(!code){ try{ code = (typeof KING_PHONES !== 'undefined' && KING_PHONES[0]) || ''; }catch(e){} }
+  var name = '';
+  try{ name = localStorage.getItem('bayomyiLastName') || ''; }catch(e){}
+  return { code: code, name: name, device: getDeviceId() };
+}
+// دخول المالك: مفيش بوابة اسم ورقم، ومفيش طرد بسبب الجهاز، ومفيش أي كتابة على صف الطلاب
+async function accOwnerLand(owner){
+  studentCode = owner.code;
+  deviceId = owner.device;
+  gateVerified = true;
+  studentName = owner.name || '';
+  document.body.classList.add('is-king');
+  try{ closeGateModal(); }catch(e){}
+  try{
+    localStorage.setItem('bayomyiVerifiedCode', owner.code);
+    localStorage.setItem('bayomyiVerifiedDevice', owner.device);
+    localStorage.setItem('bayomyiLastCode', owner.code);
+    if(studentName) localStorage.setItem('bayomyiLastName', studentName);
+  }catch(e){}
+  try{ accSessSave(owner.code, studentName, owner.device); }catch(e){}
+  // الاسم للعرض بس - قراءة من غير أي تعديل
+  try{
+    const { data } = await _supabase.from('students').select('full_name').eq('student_code', owner.code).maybeSingle();
+    if(data && data.full_name){
+      studentName = data.full_name;
+      try{ localStorage.setItem('bayomyiLastName', studentName); }catch(e){}
+    }
+  }catch(e){}
+  try{ showWatermark(); }catch(e){}
+  try{ qgAfterLogin(); }catch(e){}
+  try{ accRefreshStudentProgress(); }catch(e){}
+}
+
 // عند فتح اللينك: لو الجلسة المحفوظة سليمة يدخل على طول، غير كده تظهر شاشة الاسم والرقم إجباري
 async function initGateOnLoad(){
   if(window.__gateInited) return;
   window.__gateInited = true;
   window.__accGateInits = (window.__accGateInits || 0) + 1;
+  // المالك: يدخل على طول من غير بوابة
+  var owner = accOwnerIdentity();
+  if(owner && owner.code){ await accOwnerLand(owner); return; }
   let sess = await accSessAny();
   if(!sess){
     const c0 = localStorage.getItem('bayomyiVerifiedCode');
@@ -6452,6 +6495,8 @@ async function openAdminModal(){
     document.body.classList.add('is-king');
     showToast('👑 أهلاً بالكينج مستر عبد الرحمن! المنصة منصتك');
     try{ qgAfterLogin(); }catch(e){}
+    /* لو البوابة كانت فاتحة قبل ما يدخل كلمة السر: يدخل على طول كمالك */
+    try{ if(!gateVerified){ var ow = accOwnerIdentity(); if(ow && ow.code) accOwnerLand(ow); } }catch(e){}
   }
   closeGateModal();
   document.getElementById('adminModal').style.display = 'block';
@@ -8835,22 +8880,42 @@ function accEarlyPaint(){
     renderLessonsNav();
     const words = DC.wordsFor(pick.id);
     if(words.length){ currentWordsList = words; renderWordsGrid(); }
+    /* شرائط المستويات تترسم مع أول رسم من بيانات الصفحة نفسها،
+       مش مستنية أي طلب شبكة - عشان مايغيبوش لو النت بطيء أو واقف */
+    try{ if(typeof renderLevelSwitcher === 'function') renderLevelSwitcher(); }catch(e){}
+    try{ if(typeof window.paintLevelLocks === 'function') window.paintLevelLocks(); }catch(e){}
     return true;
   }catch(e){ return false; }
 }
 window.accEarlyPaint = accEarlyPaint;
 
 window.onload = async () => {
+  /* شرائط المستويات أول حاجة، قبل أي انتظار للشبكة */
+  try{ renderLevelSwitcher(); }catch(e){}
   try{ await Promise.race([window.__accSbReady, new Promise(function(r){ setTimeout(r, 4000); })]); }catch(e){}
-  await loadAppSettings();
-  try{ await loadExamPassed(); }catch(e){}
-  await initGateOnLoad();
-  loadHonorBoard(); setInterval(loadHonorBoard, 60000);
+  try{ await loadAppSettings(); }catch(e){ console.error('boot: settings', e); }
+  try{ await loadExamPassed(); }catch(e){ console.error('boot: exam passed', e); }
+  try{ await initGateOnLoad(); }catch(e){ console.error('boot: gate', e); }
+  try{ loadHonorBoard(); }catch(e){}
+  setInterval(loadHonorBoard, 60000);
   setInterval(() => { const sec = document.getElementById('adminSecStudents'); if(sec && sec.classList.contains('active')) renderStudentsList(); }, 30000);
-  await loadCategories();
-  renderLevelSwitcher();
-  renderCertBanner();
+  try{ await loadCategories(); }catch(e){ console.error('boot: categories', e); }
+  try{ renderLevelSwitcher(); }catch(e){}
+  try{ renderCertBanner(); }catch(e){}
 };
+/* شبكة أمان: لو الصف فضي لأي سبب، نرسمه تاني بدل ما يفضل ناقص */
+(function(){
+  var tries = 0;
+  var t = setInterval(function(){
+    tries++;
+    try{
+      var row = document.getElementById('levelSwitchRow');
+      if(row && !row.children.length && typeof renderLevelSwitcher === 'function') renderLevelSwitcher();
+      if(row && row.children.length){ clearInterval(t); }
+    }catch(e){}
+    if(tries > 40) clearInterval(t);
+  }, 1500);
+})();
 </script>
 
 <!-- ===== القائمة السريعة (☰) + مميزات الطالب — sq ===== -->
@@ -9025,9 +9090,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-23c';
+  window.__accBuild = '2026-12-23d';
   window.__accCode = 'e06efbb';
-  window.__accNo = 19;
+  window.__accNo = 21;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -9712,24 +9777,34 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     if(LVL.loading) return LVL.loading;
     if(!force && LVL.loaded) return Promise.resolve();
     LVL.loading = (async function(){
+      var prevPassed = LVL.passed, prevAllowed = LVL.allowed;
       LVL.passed = {}; LVL.allowed = {1:0,2:0,3:0};
+      var failed = false;
       if(studentCode){
         var pass = passMark();
         try{
           var r1 = await _supabase.from('exam_results').select('level,percentage,disqualified').eq('student_code', studentCode);
+          if(r1.error) throw r1.error;
           (r1.data || []).forEach(function(x){
             if(x.disqualified) return;
             if((Number(x.percentage) || 0) >= pass) LVL.passed[x.level] = true;
           });
-        }catch(e){ console.error('level gate: exam_results', e); }
+        }catch(e){ console.error('level gate: exam_results', e); failed = true; }
         try{
           var r2 = await _supabase.from('students').select('exam_allowed_1,exam_allowed_2,exam_allowed_3').eq('student_code', studentCode).maybeSingle();
+          if(r2.error) throw r2.error;
           if(r2.data){
             LVL.allowed[1] = r2.data.exam_allowed_1 || 0;
             LVL.allowed[2] = r2.data.exam_allowed_2 || 0;
             LVL.allowed[3] = r2.data.exam_allowed_3 || 0;
           }
-        }catch(e){ console.error('level gate: exam_allowed', e); }
+        }catch(e){ console.error('level gate: exam_allowed', e); failed = true; }
+      }
+      /* لو الطلب فشل: مانكتبش حالة ناقصة في الكاش - نرجع للحالة القديمة،
+         فمستوى طالب نجح فيه مايتقفلش بسبب نت وقع لحظة */
+      if(failed){
+        LVL.passed = prevPassed; LVL.allowed = prevAllowed;
+        return;
       }
       LVL.loaded = true;
       gateCacheWrite();
