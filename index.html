@@ -9093,9 +9093,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-23e';
+  window.__accBuild = '2026-12-23f';
   window.__accCode = 'e06efbb';
-  window.__accNo = 22;
+  window.__accNo = 23;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -10290,6 +10290,10 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       el = document.getElementById('examAvail' + i);
       if(!el) continue;
       var s = statusFor(i, st);
+      if(i === 1){
+        el.innerText = '✅ متاح: محاولات مفتوحة بلا حد';
+        continue;
+      }
       if(s.kind === 'passed'){
         el.innerText = (i < 3)
           ? ('✅ نجحت في المستوى ' + NAMES[i] + ' — المستوى ' + NAMES[i + 1] + ' مفتوح')
@@ -10310,6 +10314,8 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     if(!st){ try{ st = await syncGrant(await readState()); window.__examPassState = st; }catch(e){ st = null; } }
     if(!st || !st.ok) return origStartExam.apply(this, arguments);
     var s = statusFor(level, st);
+    // المستوى الأول: محاولات مفتوحة لأي طالب بلا حد، حتى لو عدّاه قبل كده (قرار المستر)
+    if(level === 1) return origStartExam.apply(this, arguments);
     if(s.kind === 'passed'){
       showExamNotice('✅', 'انت عدّيت المستوى ' + NAMES[level] + ' خلاص',
         (level < 3)
