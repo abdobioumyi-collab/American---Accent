@@ -2713,6 +2713,7 @@ async function refreshExamAvailability(){
   for(let lvl = 1; lvl <= 3; lvl++){
     const el = document.getElementById('examAvail' + lvl);
     if(!el) continue;
+    if(lvl === 1){ el.innerText = '✅ متاح: محاولات مفتوحة بلا حد'; continue; }
     const remaining = (allowed[lvl] || 0) - (used[lvl] || 0);
     el.innerText = remaining > 0 ? `✅ متاح: ${remaining} محاولة متبقية` : '🔒 لسه المستر ما فتحلكش الفرصة';
   }
@@ -2735,6 +2736,8 @@ async function startExam(level){
     return;
   }
   const { allowed, used } = await fetchExamPermissions();
+  // المستوى الأول مفتوح لأي طالب بلا حد للمحاولات (قرار المستر)
+  if(Number(level) === 1){ pendingExamLevel = 1; openExamCertNameOverlay(); return; }
   const remaining = (allowed[level] || 0) - (used[level] || 0);
   if(remaining <= 0){
     showExamNotice('🔒', 'لسه الاختبار مقفول عندك', 'مستر عبد الرحمن هو بس اللي بيفتحلك فرصة دخول الاختبار، لما يشوفك مستعد وجاهز. 🌟<br>كلّمه واطلب منه يفتحلك المحاولة، وهتلاقي الاختبار متاح فورًا. 🎯');
@@ -9090,9 +9093,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-23d';
+  window.__accBuild = '2026-12-23e';
   window.__accCode = 'e06efbb';
-  window.__accNo = 21;
+  window.__accNo = 22;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -9738,6 +9741,26 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
    كلها فوق الملف الأساسي: مفيش سطر في المنصة الأساسية اتغير. */
 (function(){
   var LVL = { loaded:false, loading:null, passed:{}, allowed:{1:0,2:0,3:0} };
+  /* المستويات اللي الطالب نجح فيها بتفضل مفتوحة للأبد: مخزنة على الجهاز باسم الكود،
+     وبتتضافر مع اللي جاي من السيرفر - عمرها ما بتتشال لو نت وقع أو لو الطالب أعاد امتحان عدّاه */
+  var PASS_KEY = 'bayomyiPassedLevels';
+  function passedStoreRead(code){
+    try{
+      var raw = localStorage.getItem(PASS_KEY); if(!raw) return {};
+      var o = JSON.parse(raw); if(!o || !o.levels) return {};
+      var c = code || studentCode || localStorage.getItem('bayomyiVerifiedCode');
+      if(!c || o.code !== c) return {};
+      return o.levels || {};
+    }catch(e){ return {}; }
+  }
+  function passedStoreWrite(levels){
+    try{ if(studentCode) localStorage.setItem(PASS_KEY, JSON.stringify({ code: studentCode, levels: levels, ts: Date.now() })); }catch(e){}
+  }
+  function passedUnion(a, b){
+    var out = {};
+    [a, b].forEach(function(o){ if(o) Object.keys(o).forEach(function(k){ if(o[k]) out[k] = true; }); });
+    return out;
+  }
   var NM = {1:'الأول', 2:'الثاني', 3:'الثالث'};
 
   function passMark(){ try{ return (window.appSettings && appSettings.exam_pass_percent) || 60; }catch(e){ return 60; } }
@@ -9771,7 +9794,8 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   function hydrateGate(){
     if(LVL.loaded) return;
     var c = gateCacheRead(); if(!c) return;
-    LVL.passed = c.passed || {}; LVL.allowed = c.allowed || {1:0,2:0,3:0}; LVL.loaded = true;
+    LVL.passed = passedUnion(c.passed, passedStoreRead(c.code));
+    LVL.allowed = c.allowed || {1:0,2:0,3:0}; LVL.loaded = true;
   }
   function loadLevelGate(force){
     if(LVL.loading) return LVL.loading;
@@ -9800,12 +9824,17 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
           }
         }catch(e){ console.error('level gate: exam_allowed', e); failed = true; }
       }
-      /* لو الطلب فشل: مانكتبش حالة ناقصة في الكاش - نرجع للحالة القديمة،
+      /* لو الطلب فشل: مانكتبش حالة ناقصة في الكاش - نرجع للحالة القديمة + المخزّن
          فمستوى طالب نجح فيه مايتقفلش بسبب نت وقع لحظة */
       if(failed){
-        LVL.passed = prevPassed; LVL.allowed = prevAllowed;
+        LVL.passed = passedUnion(passedUnion(prevPassed, passedStoreRead(studentCode)), LVL.passed);
+        LVL.allowed = prevAllowed;
         return;
       }
+      /* النجاح عمره ما بيرجع لورا: أي مستوى اتعدّى قبل كده يفضل مفتوح */
+      var merged = passedUnion(passedUnion(passedStoreRead(studentCode), prevPassed), LVL.passed);
+      LVL.passed = merged;
+      passedStoreWrite(merged);
       LVL.loaded = true;
       gateCacheWrite();
     })();
