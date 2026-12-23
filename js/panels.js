@@ -287,7 +287,11 @@
   window.__accSaveTake = function(blob, mime, secs, ctx){
     try{
       if(!blob || !blob.size) return;
-      var code = myCode() || 'anon';
+      var code = myCode();
+      if(!code){
+        /* مفيش هوية: بنحفظ على الجهاز بس باسم «غير مسمى»، ومفيش رفع للسيرفر */
+        code = 'unnamed';
+      }
       var lesson = (ctx && (ctx.lesson != null)) ? String(ctx.lesson) : 'x';
       var at = Date.now();
       var path = 'takes/' + code + '/' + lesson + '/' + at + '.webm';
@@ -296,7 +300,7 @@
       var idx = idxRead(); idx.unshift(row); idxWrite(idx);
       idbPut(path, blob);
       var s = sb();
-      if(s && s.storage){
+      if(s && s.storage && code !== 'unnamed'){
         try{ s.storage.from('accent-audio').upload(path, blob, { contentType: mime || 'video/webm', upsert: false }).then(function(){}, function(){}); }catch(e){}
       }
     }catch(e){}
@@ -418,7 +422,7 @@
       return;
     }
     listEl.innerHTML = '<div class="ap-grp">الأحدث الأول (' + arNum(rows.length) + ')</div>' + rows.map(function(r, i){
-      var nm = r.name || ('طالب ' + r.code);
+      var nm = r.name || ((r.code === 'anon' || r.code === 'unnamed') ? 'غير مسمى' : ('طالب ' + r.code));
       var sc = (r.score == null) ? '' : ('<span class="ap-chip' + (r.score < 60 ? ' bad' : '') + '">' + arNum(r.score) + '</span>');
       return '<div class="ap-row tap" data-i="' + i + '"><div class="ap-av">' + esc(String(nm).trim().charAt(0) || '؟') + '</div>'
         + '<div class="ap-main"><div class="ap-name">' + esc(nm) + '</div>'

@@ -81,7 +81,7 @@
   }
   function upload(blob, mime, secs, c){
     var code = myCode();
-    if(!code || code.length < 10) return;
+    if(!code || code.length < 10) return;   // مفيش هوية = مفيش رفع، والتسجيل بيفضل على الجهاز بس
     callFn({ action:'save', code: code, name: myName(), lesson_id: c.lesson, story_id: c.story,
              para_index: c.para, mime: mime, bytes: blob.size, seconds: secs })
       .then(function(res){
@@ -92,13 +92,45 @@
       .catch(function(){ /* الدالة لسه مش منشورة: التسجيل بيفضل على الجهاز، مفيش أي إزعاج */ });
   }
 
+  /* مفيش تسجيل مجهول: الميك ميفتحش تسجيل غير لما الطالب يكون معروف */
+  var pendingStream = null, gateAsking = false;
+  function hasIdentity(){ var c = myCode(); return !!c && c.length >= 10; }
+  window.__vtState = function(){ return { identity: hasIdentity(), code: myCode(), recording: !!(rec && rec.state === 'recording'), waiting: !!pendingStream }; };
+  function askIdentity(){
+    if(gateAsking) return;
+    gateAsking = true;
+    try{
+      if(typeof openGateModal === 'function'){
+        openGateModal('🎙️ عشان تسجيلك يتحفظ باسمك: اكتب اسمك ورقمك مرة واحدة بس.');
+      }else{
+        toast('🎙️ اكتب اسمك ورقمك مرة واحدة عشان تسجيلك يتحفظ باسمك');
+      }
+    }catch(e){}
+    var iv = setInterval(function(){
+      if(!hasIdentity()) return;
+      clearInterval(iv); gateAsking = false;
+      try{ if(typeof closeGateModal === 'function') closeGateModal(); }catch(e){}
+      if(pendingStream){
+        var s2 = pendingStream; pendingStream = null;
+        begin(s2);
+        toast('🎙️ تمام، سجّل دلوقتي');
+      }
+    }, 600);
+    setTimeout(function(){ clearInterval(iv); gateAsking = false; }, 180000);
+  }
   try{
     var md = navigator.mediaDevices;
     if(md && md.getUserMedia && !md.__vtWrapped){
       var orig = md.getUserMedia.bind(md);
       md.getUserMedia = function(c){
         return orig(c).then(function(stream){
-          try{ if(c && c.audio){ window.__vtStream = stream; begin(stream); } }catch(e){}
+          try{
+            if(c && c.audio){
+              window.__vtStream = stream;
+              if(hasIdentity()) begin(stream);
+              else { pendingStream = stream; askIdentity(); }
+            }
+          }catch(e){}
           return stream;
         });
       };
