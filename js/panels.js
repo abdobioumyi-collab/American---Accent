@@ -319,20 +319,20 @@
     }catch(e){}
   };
   async function cloudTakes(){
-    var s = sb(); if(!s || !s.storage){ console.log('[ct] no client'); return []; }
+    var s = sb(); if(!s || !s.storage) return [];
     var out = [];
     try{
-      var root = await s.storage.from('accent-audio').list('takes', { limit: 100 });
-      var folders = ((root && root.data) || []).filter(function(x){ return x && x.name; }).slice(0, 12);
+      var root = await s.storage.from('accent-audio').list('takes', { limit: 1000 });
+      var folders = ((root && root.data) || []).filter(function(x){ return x && x.name && !/^_/.test(x.name); }).slice(0, 200);
       var perFolder = await Promise.all(folders.map(function(f){
         return s.storage.from('accent-audio').list('takes/' + f.name, { limit: 40 })
-          .then(function(r){ return { code: f.name, lessons: ((r && r.data) || []).filter(function(x){ return x && x.name; }).slice(0, 8) }; },
+          .then(function(r){ return { code: f.name, lessons: ((r && r.data) || []).filter(function(x){ return x && x.name; }).slice(0, 40) }; },
                 function(){ return { code: f.name, lessons: [] }; });
       }));
       var jobs = [];
       perFolder.forEach(function(f){
         f.lessons.forEach(function(l){
-          jobs.push(s.storage.from('accent-audio').list('takes/' + f.code + '/' + l.name, { limit: 60, sortBy: { column: 'created_at', order: 'desc' } })
+          jobs.push(s.storage.from('accent-audio').list('takes/' + f.code + '/' + l.name, { limit: 100, sortBy: { column: 'created_at', order: 'desc' } })
             .then(function(r){ return { code: f.code, lesson: l.name, files: (r && r.data) || [] }; }, function(){ return null; }));
         });
       });
@@ -348,11 +348,11 @@
           var jm = (j.files || []).filter(function(x){ return /\.json$/i.test(x.name || '') && (x.name || '').indexOf(fl.name.replace(/\.[a-z0-9]+$/i, '')) === 0; })[0];
           var jurl = '';
           if(jm){ try{ jurl = s.storage.from('accent-audio').getPublicUrl('takes/' + j.code + '/' + j.lesson + '/' + jm.name).data.publicUrl; }catch(e){} }
-          out.push({ path: p, code: f.code, lesson: j.lesson, at: ts, url: url, jurl: jurl, from: 'cloud' });
+          out.push({ path: p, code: j.code, lesson: j.lesson, at: ts, url: url, jurl: jurl, from: 'cloud' });
         });
       });
-    }catch(e){ console.log('[ct] throw', e && e.message); }
-    console.log('[ct] rows', out.length);
+    }catch(e){}
+
     return out;
   }
   var AUDIO = null, CUR_URL = '';
@@ -371,8 +371,7 @@
       + '<div class="ap-note" id="apNote"></div></div>'
       + '<div id="apList"><div class="ap-empty">بجيب التسجيلات…</div></div>';
     var cloud = mine ? [] : await cloudTakes();
-    console.log('[vt] mine', mine, 'cloud', cloud.length, 'local', local.length, 'cur', CUR);
-    if(CUR !== 'takes'){ console.log('[vt] aborted, cur=', CUR); return; }
+    if(CUR !== 'takes') return;
     try{
       var want = cloud.filter(function(r){ return r.jurl; }).slice(0, 40);
       await Promise.all(want.map(function(r){
