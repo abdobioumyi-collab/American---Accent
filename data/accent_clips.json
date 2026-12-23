@@ -230,5 +230,25 @@
  "2013": {
   "a": "assets/accent-video/2013/a.mp4",
   "pa": "assets/accent-video/2013/a.jpg"
+ },
+ "2014": {
+  "a": "assets/accent-video/2014/a.mp4",
+  "pa": "assets/accent-video/2014/a.jpg"
+ },
+ "2015": {
+  "a": "assets/accent-video/2015/a.mp4",
+  "pa": "assets/accent-video/2015/a.jpg"
+ },
+ "2019": {
+  "a": "assets/accent-video/2019/a.mp4",
+  "pa": "assets/accent-video/2019/a.jpg"
+ },
+ "2021": {
+  "a": "assets/accent-video/2021/a.mp4",
+  "pa": "assets/accent-video/2021/a.jpg"
+ },
+ "2023": {
+  "a": "assets/accent-video/2023/a.mp4",
+  "pa": "assets/accent-video/2023/a.jpg"
  }
 }
