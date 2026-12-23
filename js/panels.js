@@ -388,7 +388,17 @@
       if(seen[r.path]){ var c = rows.filter(function(x){ return x.path === r.path; })[0]; if(c){ c.score = r.score; c.name = r.name; } return; }
       rows.push({ path: r.path, code: r.code, name: r.name, lesson: r.lesson, at: r.at, score: r.score, from: 'local', url: '' });
     });
-    rows = rows.filter(function(r){ return r.at; }).sort(function(a, b){ return b.at - a.at; }).slice(0, 60);
+    rows = rows.filter(function(r){ return r.at; }).sort(function(a, b){ return b.at - a.at; });
+    /* الأحدث الأول، بس بحد أقصى ٦ تسجيلات لكل طالب عشان القايمة تبيّن كل الطلبة مش طالب واحد */
+    (function(){
+      var per = {}, picked = [];
+      rows.forEach(function(r){
+        var k = String(r.code || '');
+        per[k] = (per[k] || 0) + 1;
+        if(per[k] <= 6) picked.push(r);
+      });
+      rows = picked.slice(0, 60);
+    })();
     /* أسماء الطلبة الحقيقية بدل الأرقام: نجيبها مرة واحدة من جدول الطلاب */
     try{
       var needName = rows.filter(function(r){ return !r.name && r.code; }).map(function(r){ return String(r.code); });
