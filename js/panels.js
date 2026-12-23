@@ -389,6 +389,19 @@
       rows.push({ path: r.path, code: r.code, name: r.name, lesson: r.lesson, at: r.at, score: r.score, from: 'local', url: '' });
     });
     rows = rows.filter(function(r){ return r.at; }).sort(function(a, b){ return b.at - a.at; }).slice(0, 60);
+    /* أسماء الطلبة الحقيقية بدل الأرقام: نجيبها مرة واحدة من جدول الطلاب */
+    try{
+      var needName = rows.filter(function(r){ return !r.name && r.code; }).map(function(r){ return String(r.code); });
+      if(needName.length){
+        var s2 = sb();
+        if(s2){
+          var sr = await s2.from('students').select('student_code,full_name').in('student_code', needName.slice(0, 100));
+          var nmMap = {};
+          ((sr && sr.data) || []).forEach(function(x){ if(x && x.student_code) nmMap[String(x.student_code)] = x.full_name || ''; });
+          rows.forEach(function(r){ if(!r.name && r.code && nmMap[String(r.code)]) r.name = nmMap[String(r.code)]; });
+        }
+      }
+    }catch(e){}
     var listEl = body.querySelector('#apList');
     if(!rows.length){
       listEl.innerHTML = '<div class="ap-empty">لسه مفيش تسجيلات.<br>أول ما طالب يسجل فقرة هتلاقيها هنا.</div>';
