@@ -2761,6 +2761,22 @@ function closeExamNoticeOverlay(){
 
 // شاشة يكتب فيها الطالب اسمه بالإنجليزي زي ما عاوزه يظهر في الشهادة، قبل ما يبدأ الامتحان فعليًا
 function openExamCertNameOverlay(){
+  /* جلسة المالك معروفة: مش هيتسأل عن اسم الشهادة ولا عن هويته */
+  try{
+    if(typeof adminVerifiedNow === 'function' && adminVerifiedNow()){
+      var ownerName = '';
+      try{ ownerName = (studentCode && localStorage.getItem('certNameEN_' + studentCode)) || ''; }catch(e){}
+      if(!isValidEnglishCertName(ownerName)){
+        var tn = (window.appSettings && appSettings.teacher_name) || '';
+        ownerName = isValidEnglishCertName(tn) ? tn : 'Mr. Abdel Rahman Bayoumi';
+      }
+      try{ if(studentCode) localStorage.setItem('certNameEN_' + studentCode, ownerName); }catch(e){}
+      var lvl0 = pendingExamLevel || 1;
+      document.getElementById('examCertNameOverlay').classList.remove('show');
+      startExamActual(lvl0, ownerName);
+      return;
+    }
+  }catch(e){}
   const input = document.getElementById('examCertNameInput');
   const errBox = document.getElementById('examCertNameError');
   let saved = '';
@@ -9093,9 +9109,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-23k';
+  window.__accBuild = '2026-12-23l';
   window.__accCode = 'e06efbb';
-  window.__accNo = 28;
+  window.__accNo = 29;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';

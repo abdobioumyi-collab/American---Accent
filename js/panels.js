@@ -4,7 +4,22 @@
   function sb(){ try{ return (typeof _supabase !== 'undefined') ? _supabase : null; }catch(e){ return null; } }
   function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function isAdmin(){ try{ return (typeof adminVerifiedNow === 'function') && adminVerifiedNow(); }catch(e){ return false; } }
-  function myCode(){ try{ return String(typeof studentCode !== 'undefined' && studentCode ? studentCode : '').replace(/\D/g,''); }catch(e){ return ''; } }
+  function myCode(){
+    var c = '';
+    try{ c = String(typeof studentCode !== 'undefined' && studentCode ? studentCode : '').replace(/\D/g,''); }catch(e){ c = ''; }
+    if(c && c.length >= 10) return c;
+    /* جلسة المالك: هويته معروفة من كلمة سر الإدارة */
+    try{
+      if(typeof adminVerifiedNow === 'function' && adminVerifiedNow()){
+        var o = '';
+        try{ o = localStorage.getItem('bayomyiVerifiedCode') || ''; }catch(e){}
+        if(!o){ try{ o = (typeof KING_PHONES !== 'undefined' && KING_PHONES[0]) || ''; }catch(e){} }
+        o = String(o).replace(/\D/g,'');
+        if(o.length >= 10) return o;
+      }
+    }catch(e){}
+    return '';
+  }
   function myName(){ try{ return String(typeof studentName !== 'undefined' && studentName ? studentName : ''); }catch(e){ return ''; } }
   function arNum(n){ var d='٠١٢٣٤٥٦٧٨٩'; return String(n).replace(/\d/g,function(x){ return d[+x]; }); }
   function pad2(n){ return (n < 10 ? '0' : '') + n; }

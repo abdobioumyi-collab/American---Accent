@@ -18,7 +18,23 @@
     return { u: u, k: k };
   }
   function digits(v){ return String(v == null ? '' : v).replace(/\D/g, ''); }
-  function myCode(){ try{ return digits(typeof studentCode !== 'undefined' ? studentCode : ''); }catch(e){ return ''; } }
+  /* جلسة المالك معروفة من كلمة سر الإدارة: هويته جاهزة، مش محتاج يكتب اسمه ورقمه */
+  function ownerCode(){
+    try{
+      if(typeof adminVerifiedNow !== 'function' || !adminVerifiedNow()) return '';
+      var c = '';
+      try{ c = localStorage.getItem('bayomyiVerifiedCode') || ''; }catch(e){}
+      if(!c){ try{ c = (typeof KING_PHONES !== 'undefined' && KING_PHONES[0]) || ''; }catch(e){} }
+      c = digits(c);
+      return c.length >= 10 ? c : '';
+    }catch(e){ return ''; }
+  }
+  function myCode(){
+    var c = '';
+    try{ c = digits(typeof studentCode !== 'undefined' ? studentCode : ''); }catch(e){ c = ''; }
+    if(c && c.length >= 10) return c;
+    return ownerCode();
+  }
   function myName(){ try{ return String(typeof studentName !== 'undefined' && studentName ? studentName : ''); }catch(e){ return ''; } }
   function isAdmin(){ try{ return document.body.classList.contains('is-king') || (typeof qgIsAdminView === 'function' && qgIsAdminView()); }catch(e){ return false; } }
   function toast(m){ try{ if(typeof showToast === 'function') showToast(m); }catch(e){} }
