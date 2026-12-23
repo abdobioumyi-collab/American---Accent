@@ -427,7 +427,8 @@
           var sr = await s2.from('students').select('student_code,full_name').in('student_code', needName.slice(0, 100));
           var nmMap = {};
           ((sr && sr.data) || []).forEach(function(x){ if(x && x.student_code) nmMap[String(x.student_code)] = x.full_name || ''; });
-          rows.forEach(function(r){ if(!r.name && r.code && nmMap[String(r.code)]) r.name = nmMap[String(r.code)]; });
+          /* الاسم الحالي من جدول الطلاب هو المرجع، حتى لو التسجيل محفوظ باسم قديم */
+          rows.forEach(function(r){ if(r.code && nmMap[String(r.code)]) r.name = nmMap[String(r.code)]; });
         }
       }
     }catch(e){}

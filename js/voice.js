@@ -1,8 +1,8 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2026-12-23l';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 29;
+  window.__accBuild = '2026-12-23m';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 30;
   /* ---- offline boot: never let a network call hang the app while the device is offline ---- */
   try{
     if(navigator.onLine === false){
