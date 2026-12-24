@@ -131,6 +131,10 @@
     + '.mc-pchip.on{background:#f5b942;border-color:#f5b942;color:#3b2a00}'
     + '.mc-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}'
     + '.mc-actions .mc-lc{padding:7px 9px;font-size:11.5px}'
+    + '.mc-toolbar2{margin-top:7px}'
+    + '.mc-lc.mc-nav{padding:6px 11px;font-size:15px;font-weight:800;line-height:1}'
+    + '.mc-lc.mc-tgl{font-size:11px;padding:7px 10px}'
+    + '.mc-lc.mc-tgl.on{background:#f5b942;border-color:#f5b942;color:#3b2a00}'
     + '.mc-lc{font:inherit;font-size:.74rem;font-weight:800;border:1px solid color-mix(in srgb,var(--text-light) 22%,transparent);background:transparent;color:var(--text-light);border-radius:999px;padding:6px 14px;cursor:pointer;transition:background .15s,color .15s}'
     + '.mc-lc.on{background:var(--accent);border-color:var(--accent);color:#fff}'
     + '.mc-live-en{direction:ltr;unicode-bidi:isolate;text-align:center;font-weight:900;font-size:1.16rem;line-height:1.5;color:var(--text-dark);letter-spacing:-.2px;max-width:44ch;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:3em;min-height:3em}'
@@ -222,7 +226,14 @@
       + '<button type="button" class="mc-pchip" data-rate="1.25">1.25×</button>'
       + '<button type="button" class="mc-pchip" data-rate="1.5">1.5×</button></div></div>'
       + '<div class="mc-actions">'
-      + '<button type="button" class="mc-lc" id="mcRepeat">🔁 كرّر</button>'
+      + '<button type="button" class="mc-lc mc-nav" id="mcPrevLine" aria-label="السطر السابق">‹</button>'
+      + '<button type="button" class="mc-lc mc-nav" id="mcNextLine" aria-label="السطر التالي">›</button>'
+      + '<button type="button" class="mc-lc" id="mcRepeat">🔁 كرّر</button></div></div>'
+      + '<div class="mc-toolbar mc-toolbar2">'
+      + '<div class="mc-actions">'
+      + '<button type="button" class="mc-lc mc-tgl" id="mcAutoPause">توقّف عند آخر السطر</button>'
+      + '<button type="button" class="mc-lc mc-tgl" id="mcLoopLine">تكرار السطر</button></div>'
+      + '<div class="mc-actions">'
       + '<button type="button" class="mc-lc" id="mcTr">الترجمة</button>'
       + '<button type="button" class="mc-lc" id="mcWide">عرض كامل</button></div></div>'
       + (mcIsAdmin() ? ('<div class="mc-syncwrap"><button type="button" class="mc-synctoggle" id="mcSyncToggle">⚙ ضبط توقيت الترجمة (للمعلم)</button>'
@@ -424,7 +435,7 @@
   }
 
   /* ===== الترجمة الحيّة: سطر واحد بس، بيتغيّر مع وقت الفيديو ===== */
-  var _liveTimer = null, _liveIdx = -1, _liveLesson = null;
+  var _liveTimer = null, _liveIdx = -1, _liveLesson = null, _pausedIdx = -1;
   /* ===== الترجمة الحيّة: بنجمّع المقاطع لجُمل، وبنسيب كل سطر لحد ما اللي بعده يبدأ ===== */
   function mcNorm(t){
     return String(t||'').toLowerCase().replace(/[^a-z0-9\s']/g,' ').replace(/\s+/g,' ').trim();
@@ -524,7 +535,10 @@
   }
   /* تقديم كل سطر بالليد + ضمان الترتيب: مفيش مقطع < ٤٠٠ مللي، مفيش تداخل، مفيش فراغ */
   function mcApplyLead(base, lead){
-    var out = [], prevEnd = 0, sec = Math.max(0, lead) / 1000;
+    /* الليد بالمللي وقت حقيقي: بنقسمه على سرعة التشغيل عشان الإحساس يبقى واحد
+       على 0.5× و1× و1.5×. التقفيل (٤٠٠ مللي، مفيش تداخل) زي ما هو بعد التحويل. */
+    var rate = (typeof window.__mcRate === 'number' && window.__mcRate > 0) ? window.__mcRate : 1;
+    var out = [], prevEnd = 0, sec = Math.max(0, lead) / 1000 / rate;
     for(var i = 0; i < base.length; i++){
       var s = Math.max(prevEnd, Math.max(0, base[i].start - sec));
       var e = (i + 1 < base.length) ? Math.max(s, Math.max(0, base[i + 1].start - sec)) : Math.max(s + 0.4, base[i].end);
@@ -555,6 +569,7 @@
     var base = lines;
     var lines2 = mcApplyLead(base, mcGetLead());
     lines = lines2;
+    window.__mcRetune = null;
     try{ window.__mcLead = mcGetLead()/1000; window.__mcLines = lines; }catch(e){}
     (function(){
       var tg = document.getElementById('mcSyncToggle'), box = document.getElementById('mcSync');
@@ -566,11 +581,12 @@
       }
       function retune(){
         lines = mcApplyLead(base, mcGetLead());
-        _liveIdx = -1;                        /* التطبيق فوري على الفيديو الشغال */
+        _liveIdx = -1; _pausedIdx = -1;       /* التطبيق فوري على الفيديو الشغال */
         try{ window.__mcLead = mcGetLead()/1000; window.__mcLines = lines; }catch(e){}
         label();
       }
       if(tg && box) tg.onclick = function(){ box.classList.toggle('on'); };
+      window.__mcRetune = retune;
       if(early) early.onclick = function(){ mcSaveGlobalLead(mcGetLead() + 50); retune(); };
       if(late) late.onclick = function(){ mcSaveGlobalLead(mcGetLead() - 50); retune(); };
       label();
@@ -612,6 +628,21 @@
         else { hit = mid; break; }
       }
       if(hit < 0 && t < lines[0].start) hit = 0;
+      /* تكرار السطر / التوقّف عند آخر السطر — من نفس المقاطع المقفّلة */
+      if(hit >= 0 && lines[hit]){
+        var p2 = mcPlayerRef();
+        if(p2){
+          if(window.__mcLoop && t >= lines[hit].end - 0.02){
+            try{ p2.seekTo(lines[hit].start, true); }catch(e){}
+            _pausedIdx = -1;
+            return;
+          }
+          if(window.__mcAutoPause && !window.__mcLoop && t >= lines[hit].end - 0.05 && _pausedIdx !== hit){
+            _pausedIdx = hit;
+            try{ if(p2.pauseVideo) p2.pauseVideo(); }catch(e){}
+          }
+        }
+      }
       if(hit === _liveIdx) return;
       _liveIdx = hit;
       var txt = hit >= 0 ? lines[hit].text : '';
@@ -679,10 +710,11 @@
       var p = mcPlayerRef();
       if(p && p.setPlaybackRate){ try{ p.setPlaybackRate(r); }catch(e){} }
       paintRate(r);
+      try{ if(window.__mcRetune) window.__mcRetune(); }catch(e){}   /* الليد بالوقت الحقيقي بيتغيّر مع السرعة */
     };
     window.__mcSetRate = setRate;
-    var savedRate = parseFloat(localStorage.getItem('mc_speed') || '1');
-    if(!isFinite(savedRate) || savedRate <= 0) savedRate = 1;
+    var savedRate = parseFloat(localStorage.getItem('mc_speed') || '1.5');
+    if(!isFinite(savedRate) || savedRate <= 0) savedRate = 1.5;
     window.__mcRate = savedRate;
     paintRate(savedRate);
     var sm = document.getElementById('mcSpdMinus'), sp = document.getElementById('mcSpdPlus');
@@ -696,6 +728,38 @@
       };
     }
     document.addEventListener('click', function(){ if(spdMenu) spdMenu.classList.remove('on'); }, { once: true });
+    /* توقّف عند آخر السطر + تكرار السطر: من مقاطعنا المحسوبة (بنفس التقفيل) */
+    var apBtn = document.getElementById('mcAutoPause'), lpBtn = document.getElementById('mcLoopLine');
+    var paintToggles = function(){
+      if(apBtn) apBtn.classList.toggle('on', !!window.__mcAutoPause);
+      if(lpBtn) lpBtn.classList.toggle('on', !!window.__mcLoop);
+    };
+    window.__mcAutoPause = localStorage.getItem('mc_apause') === '1';
+    window.__mcLoop = localStorage.getItem('mc_loop') === '1';
+    paintToggles();
+    if(apBtn) apBtn.onclick = function(){
+      window.__mcAutoPause = !window.__mcAutoPause;
+      try{ localStorage.setItem('mc_apause', window.__mcAutoPause ? '1' : '0'); }catch(e){}
+      paintToggles();
+    };
+    if(lpBtn) lpBtn.onclick = function(){
+      window.__mcLoop = !window.__mcLoop;
+      try{ localStorage.setItem('mc_loop', window.__mcLoop ? '1' : '0'); }catch(e){}
+      paintToggles();
+    };
+    var jump = function(dir){
+      var t = window.__mcT, L = window.__mcLines || [];
+      if(t == null || !L.length) return;
+      var idx = -1;
+      for(var i = 0; i < L.length; i++){ if(t >= L[i].start && t < L[i].end){ idx = i; break; } }
+      if(idx < 0) return;
+      var tgt = L[Math.max(0, Math.min(L.length - 1, idx + dir))];
+      var p = mcPlayerRef(); if(!p || !p.seekTo) return;
+      try{ p.seekTo(tgt.start, true); if(p.playVideo) p.playVideo(); }catch(e){}
+    };
+    var pv = document.getElementById('mcPrevLine'), nx = document.getElementById('mcNextLine');
+    if(pv) pv.onclick = function(){ jump(-1); };
+    if(nx) nx.onclick = function(){ jump(1); };
     var repBtn = document.getElementById('mcRepeat');
     if(repBtn) repBtn.onclick = function(){
       var t = window.__mcT, L = window.__mcLines || [];
