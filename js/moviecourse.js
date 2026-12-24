@@ -120,8 +120,17 @@
     + '.mc-live{margin-top:14px;height:132px;min-height:132px;max-height:132px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 16px;border-radius:18px;text-align:center;background:rgba(255,255,255,.92);border:1px solid rgba(51,43,36,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 10px 26px -22px rgba(51,43,36,.5);transition:opacity .18s ease,transform .18s ease}'
     + '.mc-live.fade{opacity:0}'
     + '.mc-live-ctrls{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:10px}'
-    + '.mc-lc.mc-spd{padding:7px 9px;font-size:11.5px;min-width:44px}'
-    + '.mc-lc.mc-spd.on{background:#f5b942;color:#3b2a00;border-color:#f5b942}'
+    + '.mc-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}'
+    + '.mc-speedgroup{position:relative;display:flex;align-items:center;background:#f6f7f9;border:1px solid #e8ebef;border-radius:14px;padding:2px;flex:0 0 auto}'
+    + '.mc-sbtn{border:0;background:none;color:#5a636d;width:29px;height:29px;border-radius:11px;font:700 15px inherit;cursor:pointer;line-height:1;padding:0}'
+    + '.mc-sbtn:active{background:#e9edf2}'
+    + '.mc-speedval{border:0;background:none;color:#2f3740;font:800 12.5px inherit;min-width:54px;padding:6px 2px;cursor:pointer;letter-spacing:.2px}'
+    + '.mc-speedmenu{position:absolute;bottom:calc(100% + 6px);right:0;display:none;gap:5px;background:#fff;border:1px solid #e8ebef;border-radius:14px;padding:6px;box-shadow:0 8px 22px rgba(20,30,45,.12);z-index:7}'
+    + '.mc-speedmenu.on{display:flex}'
+    + '.mc-pchip{border:1px solid #e8ebef;background:#fff;color:#5a636d;font:700 11px inherit;padding:6px 7px;border-radius:10px;cursor:pointer;min-width:38px}'
+    + '.mc-pchip.on{background:#f5b942;border-color:#f5b942;color:#3b2a00}'
+    + '.mc-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}'
+    + '.mc-actions .mc-lc{padding:7px 9px;font-size:11.5px}'
     + '.mc-lc{font:inherit;font-size:.74rem;font-weight:800;border:1px solid color-mix(in srgb,var(--text-light) 22%,transparent);background:transparent;color:var(--text-light);border-radius:999px;padding:6px 14px;cursor:pointer;transition:background .15s,color .15s}'
     + '.mc-lc.on{background:var(--accent);border-color:var(--accent);color:#fff}'
     + '.mc-live-en{direction:ltr;unicode-bidi:isolate;text-align:center;font-weight:900;font-size:1.16rem;line-height:1.5;color:var(--text-dark);letter-spacing:-.2px;max-width:44ch;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:3em;min-height:3em}'
@@ -201,15 +210,21 @@
       + '<span class="mc-time" id="mcTime">0:00</span>'
       + '<button type="button" class="mc-cbtn" id="mcExp" aria-label="تكبير"><i class="fa-solid fa-expand"></i></button></div>'
       + '<div class="mc-live" id="mcLive"><div class="mc-live-en" id="mcLiveEn"></div><div class="mc-live-ar" id="mcLiveAr"></div></div>'
-      + '<div class="mc-live-ctrls">'
-      + '<button type="button" class="mc-lc mc-spd" data-rate="0.5">0.5×</button>'
-      + '<button type="button" class="mc-lc mc-spd" data-rate="0.75">0.75×</button>'
-      + '<button type="button" class="mc-lc mc-spd" data-rate="1">1×</button>'
-      + '<button type="button" class="mc-lc mc-spd" data-rate="1.25">1.25×</button>'
-      + '<button type="button" class="mc-lc mc-spd" data-rate="1.5">1.5×</button>'
-      + '<button type="button" class="mc-lc" id="mcRepeat">🔁 كرّر السطر</button>'
+      + '<div class="mc-toolbar">'
+      + '<div class="mc-speedgroup">'
+      + '<button type="button" class="mc-sbtn" id="mcSpdMinus" aria-label="أبطأ">−</button>'
+      + '<button type="button" class="mc-speedval" id="mcSpdVal">1.00×</button>'
+      + '<button type="button" class="mc-sbtn" id="mcSpdPlus" aria-label="أسرع">+</button>'
+      + '<div class="mc-speedmenu" id="mcSpdMenu">'
+      + '<button type="button" class="mc-pchip" data-rate="0.5">0.5×</button>'
+      + '<button type="button" class="mc-pchip" data-rate="0.75">0.75×</button>'
+      + '<button type="button" class="mc-pchip" data-rate="1">1×</button>'
+      + '<button type="button" class="mc-pchip" data-rate="1.25">1.25×</button>'
+      + '<button type="button" class="mc-pchip" data-rate="1.5">1.5×</button></div></div>'
+      + '<div class="mc-actions">'
+      + '<button type="button" class="mc-lc" id="mcRepeat">🔁 كرّر</button>'
       + '<button type="button" class="mc-lc" id="mcTr">الترجمة</button>'
-      + '<button type="button" class="mc-lc" id="mcWide">عرض كامل</button></div>'
+      + '<button type="button" class="mc-lc" id="mcWide">عرض كامل</button></div></div>'
       + (mcIsAdmin() ? ('<div class="mc-syncwrap"><button type="button" class="mc-synctoggle" id="mcSyncToggle">⚙ ضبط توقيت الترجمة (للمعلم)</button>'
           + '<div class="mc-sync" id="mcSync"><button type="button" class="mc-syncbtn" id="mcLeadEarly">أبدر</button>'
           + '<span class="mc-syncval" id="mcLeadVal">الترجمة قبل الصوت بـ ٥٠٠ مللي</span>'
@@ -645,28 +660,42 @@
     var setWide = function(on){ try{ if(wrapEl) wrapEl.classList.toggle('mc-wide', !!on); }catch(e){} if(wideBtn) wideBtn.classList.toggle('on', !!on); };
     setWide(localStorage.getItem('mc_wide') === '1');
     /* ===== شريط التعلم: سرعة الفيديو + تكرار السطر الحالي ===== */
-    var rateBtns = document.querySelectorAll('.mc-spd');
-    var applyRateClass = function(r){
-      for(var i = 0; i < rateBtns.length; i++){
-        var v = parseFloat(rateBtns[i].getAttribute('data-rate'));
-        rateBtns[i].classList.toggle('on', Math.abs(v - r) < 0.01);
+    var spdVal = document.getElementById('mcSpdVal');
+    var spdMenu = document.getElementById('mcSpdMenu');
+    var pchips = document.querySelectorAll('.mc-pchip');
+    var fmtRate = function(r){ return (Math.round(r * 100) / 100).toFixed(2) + '×'; };
+    var paintRate = function(r){
+      if(spdVal) spdVal.textContent = fmtRate(r);
+      for(var i = 0; i < pchips.length; i++){
+        var v = parseFloat(pchips[i].getAttribute('data-rate'));
+        pchips[i].classList.toggle('on', Math.abs(v - r) < 0.001);
       }
     };
     var setRate = function(r){
       if(!isFinite(r) || r <= 0) r = 1;
+      r = Math.max(0.25, Math.min(2, Math.round(r * 100) / 100));
       window.__mcRate = r;
       try{ localStorage.setItem('mc_speed', String(r)); }catch(e){}
       var p = mcPlayerRef();
       if(p && p.setPlaybackRate){ try{ p.setPlaybackRate(r); }catch(e){} }
-      applyRateClass(r);
+      paintRate(r);
     };
-    for(var ri = 0; ri < rateBtns.length; ri++){
-      rateBtns[ri].onclick = function(){ setRate(parseFloat(this.getAttribute('data-rate'))); };
-    }
+    window.__mcSetRate = setRate;
     var savedRate = parseFloat(localStorage.getItem('mc_speed') || '1');
     if(!isFinite(savedRate) || savedRate <= 0) savedRate = 1;
     window.__mcRate = savedRate;
-    applyRateClass(savedRate);
+    paintRate(savedRate);
+    var sm = document.getElementById('mcSpdMinus'), sp = document.getElementById('mcSpdPlus');
+    if(sm) sm.onclick = function(){ setRate((window.__mcRate || 1) - 0.05); };
+    if(sp) sp.onclick = function(){ setRate((window.__mcRate || 1) + 0.05); };
+    if(spdVal && spdMenu) spdVal.onclick = function(ev){ ev.stopPropagation(); spdMenu.classList.toggle('on'); };
+    for(var pi = 0; pi < pchips.length; pi++){
+      pchips[pi].onclick = function(){
+        setRate(parseFloat(this.getAttribute('data-rate')));
+        if(spdMenu) spdMenu.classList.remove('on');
+      };
+    }
+    document.addEventListener('click', function(){ if(spdMenu) spdMenu.classList.remove('on'); }, { once: true });
     var repBtn = document.getElementById('mcRepeat');
     if(repBtn) repBtn.onclick = function(){
       var t = window.__mcT, L = window.__mcLines || [];
