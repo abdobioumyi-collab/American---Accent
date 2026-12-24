@@ -1,8 +1,8 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2026-12-26w';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 71;
+  window.__accBuild = '2026-12-26x';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 72;
   /* ٢٤ ديسمبر: صوت الجهاز (speechSynthesis) ممنوع تمامًا في التطبيق.
      أي كلمة ملهاش تسجيل عندنا بتفضل ساكتة بدل ما تتقال بصوت الموبايل. */
   try{
@@ -269,8 +269,9 @@
   /* ٢٤ ديسمبر: مش بنفترض امتداد واحد — بنجرب wav ثم mp3، ومن ملفات التطبيق للبكت */
   function wordClipURLs(w){
     var k = wordKey(w); if(!k) return [];
+    /* ملفات التطبيق الأول (سريعة ومحلية) وبعدها البكت — كلمة ناقصة في البكت مش بتكلّف طلب فاشل */
     if(WORDNEW.has(k)) return [APPW_BASE + k + '.wav', APPW_BASE + k + '.mp3', WORDS_BASE + k + '.wav', WORDS_BASE + k + '.mp3'];
-    return [WORDS_BASE + k + '.wav', WORDS_BASE + k + '.mp3', APPW_BASE + k + '.wav', APPW_BASE + k + '.mp3'];
+    return [APPW_BASE + k + '.wav', APPW_BASE + k + '.mp3', WORDS_BASE + k + '.wav', WORDS_BASE + k + '.mp3'];
   }
   function getAnyClip(urls, prio){
     var i = 0;
