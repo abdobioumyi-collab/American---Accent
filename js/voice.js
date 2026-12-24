@@ -1,8 +1,8 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2026-12-26t';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 68;
+  window.__accBuild = '2026-12-26u';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 69;
   /* ٢٤ ديسمبر: صوت الجهاز (speechSynthesis) ممنوع تمامًا في التطبيق.
      أي كلمة ملهاش تسجيل عندنا بتفضل ساكتة بدل ما تتقال بصوت الموبايل. */
   try{
@@ -559,13 +559,15 @@
       try{ if(window.speakArabic) return window.speakArabic(text); }catch(e){}
     }
     var key = norm(text);
-    var pos = seqForText(text);
+    /* ٢٤ ديسمبر: كلمة واحدة = ملفها بالظبط بس. ممنوع مقطع موضعي أو كلمة جارة. */
+    var isSingleWord = /^[A-Za-z][A-Za-z'\u2019\-]*$/.test(String(text || '').trim());
+    var pos = isSingleWord ? 0 : seqForText(text);
     if(!pos) pos = POSALIAS[key] || 0;
     var wkey = wordKey(text);
     var hpath = hostedPath(text);
     /* كلمة ليها ملفها المستقل في البكت (words/<key>.wav) تتشغل منه بدل صوت الجهاز */
-    var useWordClip = !!(wkey && (WORDNEW.has(wkey) || (!pos && WORDKEYS.has(wkey))));
-    var tclip = (!pos && !useWordClip && !hpath) ? textClipURL(text) : '';
+    var useWordClip = !!(wkey && (isSingleWord || WORDNEW.has(wkey) || (!pos && WORDKEYS.has(wkey))));
+    var tclip = (!isSingleWord && !pos && !useWordClip && !hpath) ? textClipURL(text) : '';
     /* الكلمة اللي ملهاش أي تسجيل عندنا هي الوحيدة اللي تتقال بصوت الجهاز */
     if(!pos && !useWordClip && !hpath && !tclip){
       /* جسر مؤقت: مفيش تسجيل للكلمة دي — صوت الجهاز بدل السكوت */
@@ -595,7 +597,16 @@
           playURI(uri, cardEl, rep, onFinish, text);
         }, function(){ fallback(text, cardEl, rep, onFinish); });
       }
-      /* مفيش ملف للتسجيل ده أصلًا (404): صوت الجهاز هو البديل الوحيد */
+      /* ٢٤ ديسمبر: الكلمة ملهاش ملف — نشغّل مثال الكارت بدل كلمة غلط أو سكوت */
+      if((m.indexOf('404') >= 0 || m.indexOf('no-key') >= 0) && isSingleWord && cardEl && !cardEl.__mcExTried){
+        var exEl = cardEl.querySelector ? cardEl.querySelector('.example-en, .ex-tx .example-en, .example-line .ex-tx') : null;
+        var exTxt = exEl ? String(exEl.textContent || '').trim() : '';
+        if(exTxt && norm(exTxt) !== key){
+          cardEl.__mcExTried = 1;
+          setTimeout(function(){ cardEl.__mcExTried = 0; }, 4000);
+          try{ return window.speakText(exTxt, cardEl, rep, onFinish); }catch(e){}
+        }
+      }
       if(m.indexOf('404') >= 0 || m.indexOf('no-key') >= 0){ fallback(text, cardEl, rep, onFinish); return; }
       /* الملف موجود بس الشبكة وقعت: نجرب تاني، ومش بنقولها بصوت الجهاز */
       if(!retried[key]){

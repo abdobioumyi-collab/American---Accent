@@ -372,6 +372,12 @@
       return;
     }
     var lines = buildLiveLines(cues);
+    /* ٢٤ ديسمبر: تعويض تأخير التسجيل (كل cue اتسجل بعد ظهوره بفاصل polling) + تأخير الرسم */
+    var LEAD = 0.25;
+    for(var li = 0; li < lines.length; li++){
+      lines[li].start = Math.max(0, lines[li].start - LEAD);
+      if(li > 0 && lines[li].end <= lines[li].start) lines[li].end = lines[li].start + 0.4;
+    }
     /* العربي: أقرب كارت في الدرس لنفس الجملة، ولو التشابه ضعيف ما بنحطش حاجة */
     var arMap = {};
     var wantAr = (localStorage.getItem('mc_tr') === '1');
@@ -423,7 +429,7 @@
         apply(txt);
       }
     }
-    _liveTimer = setInterval(tick, 120);
+    _liveTimer = setInterval(tick, 60);
     tick();
   }
 
