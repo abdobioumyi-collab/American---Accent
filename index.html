@@ -136,6 +136,10 @@ header,section,nav,main,.admin-modal,.toast{position:relative;z-index:1;}
 .example-line .ex-play:hover{background:var(--secondary);color:#fff}
 .example-line .ex-play i{margin:0}
 .example-line .ex-tx{flex:1;min-width:0}
+/* ٢٤ ديسمبر: أي نص إنجليزي جوه واجهة عربية بيتعرض LTR معزول، فالترتيب والحروف ما بيتقلبوش */
+.ltr-run{direction:ltr;unicode-bidi:isolate}
+.word-en.ltr-run,.example-en.ltr-run,.ex-tx.ltr-run{text-align:center}
+.word-en,.example-en,.ex-tx,.example-line{unicode-bidi:isolate}
 .btn-admin{background:var(--purple);color:#fff;box-shadow:0 5px 16px color-mix(in srgb, var(--purple) 32%, transparent);}
 .slider-container{display:flex;align-items:center;gap:15px;}
 input[type=range]{flex:1;height:6px;background:color-mix(in srgb, var(--text-light) 18%, transparent);border-radius:4px;accent-color:var(--primary);cursor:pointer;}
@@ -2042,6 +2046,7 @@ function renderWordsGrid(){
     }
     if(String(wordLine).indexOf('[[') > -1) wordEn.innerHTML = exColoredHTML(wordLine);
     else wordEn.textContent = wordLine;
+    accBidi(wordEn, wordLine);
     wordBlock.appendChild(wordEn);
 
     if(glossText){
@@ -2085,8 +2090,7 @@ function renderWordsGrid(){
       if(parts.length > 1){
         exampleEn.className = 'example-lines';
         /* كل مثال لوحده: الدوسة على السطر بتشغّل المثال ده بس من أوله، ومفيش تشغيل للمجموعة كلها */
-        /* ٢٤ ديسمبر: الدوسة على أي سطر بتشغّل الأمثلة كلها ورا بعض بوقفة قصيرة،
-           والعلامة الصغيرة جنب السطر بتشغّل السطر ده لوحده */
+        /* ٢٤ ديسمبر: كل مثال وحدة لوحده، والسطر الإنجليزي بيتعرض ltr معزول عن اتجاه الواجهة العربية */
         exampleBlock.onclick = null;
         const cleanParts = parts.map(x => exClean(x));
         parts.forEach((part, pi) => {
@@ -2102,6 +2106,7 @@ function renderWordsGrid(){
           tx.className = 'ex-tx';
           if(part.indexOf('[[') > -1) tx.innerHTML = exColoredHTML(part);
           else tx.textContent = part;
+          accBidi(tx, part);
           line.appendChild(mark); line.appendChild(tx);
           line.style.cursor = 'pointer';
           line.onclick = (ev) => { if(ev) ev.stopPropagation(); window.accPlaySentences(cleanParts, card); };
@@ -2111,6 +2116,7 @@ function renderWordsGrid(){
         exampleEn.className = 'example-en';
         if(String(w.example_en).indexOf('[[') > -1) exampleEn.innerHTML = exColoredHTML(w.example_en);
         else exampleEn.textContent = w.example_en;
+        accBidi(exampleEn, w.example_en);
       }
       /* في كورس القصص النص العربي متخزن في خانة المثال نفسه — نخليه يمين و RTL */
       if(/[\u0600-\u06FF]/.test(String(w.example_en || '')) && !/[A-Za-z]{2,}/.test(String(w.example_en || ''))){
@@ -2626,13 +2632,13 @@ const DC = {
    فأول رسم بعد فتح البرنامج بيلاقي كل حاجة جاهزة من غير ما يستنى الشبكة، والتحديث بيحصل في الخلفية */
 function dcSave(){
   try{
-    localStorage.setItem('bayomyiDC1', JSON.stringify({v:'2026-12-24r', t:Date.now(), cats:DC.cats, lessonsByCat:DC.lessonsByCat, wordsByLesson:DC.wordsByLesson, videosByLesson:DC.videosByLesson}));
+    localStorage.setItem('bayomyiDC1', JSON.stringify({v:'2026-12-24s', t:Date.now(), cats:DC.cats, lessonsByCat:DC.lessonsByCat, wordsByLesson:DC.wordsByLesson, videosByLesson:DC.videosByLesson}));
   }catch(e){ try{ localStorage.removeItem('bayomyiDC1'); }catch(_){} }
 }
 (function dcHydrate(){
   try{
     var raw = localStorage.getItem('bayomyiDC1'); if(!raw) return;
-    var o = JSON.parse(raw); if(!o || !o.cats || !o.cats.length) return; if(o.v!=='2026-12-24r'){ try{ localStorage.removeItem('bayomyiDC1'); }catch(_){} return; }
+    var o = JSON.parse(raw); if(!o || !o.cats || !o.cats.length) return; if(o.v!=='2026-12-24s'){ try{ localStorage.removeItem('bayomyiDC1'); }catch(_){} return; }
     DC.cats = o.cats;
     DC.lessonsByCat = o.lessonsByCat || {};
     DC.wordsByLesson = o.wordsByLesson || {};
@@ -4183,6 +4189,20 @@ window.speakArabic = function(t){
 };
 
 /* ===== ٢٤ ديسمبر: الأمثلة بتتقال ورا بعض بوقفة قصيرة، وكل مثال وحدة لوحده ===== */
+/* ===== ٢٤ ديسمبر: الإنجليزي جوه واجهة عربية ما يورثش RTL أبدًا ===== */
+function accBidi(el, txt){
+  try{
+    if(!el) return;
+    var t = String(txt == null ? '' : txt);
+    var hasAr = /[\u0600-\u06FF]/.test(t);
+    var hasLat = /[A-Za-z]/.test(t);
+    if(hasLat && !hasAr){ el.setAttribute('dir','ltr'); el.style.unicodeBidi = 'isolate'; el.classList.add('ltr-run'); }
+    else if(hasAr && hasLat){ el.setAttribute('dir','auto'); el.style.unicodeBidi = 'isolate'; }
+    else { el.style.unicodeBidi = 'isolate'; }
+  }catch(e){}
+}
+window.accBidi = accBidi;
+
 window.accPlaySentences = function(list, cardEl){
   list = (list || []).filter(function(x){ return !!x; });
   if(!list.length) return;
@@ -6537,6 +6557,7 @@ function renderWordsGrid(){
     }
     if(String(wordLine).indexOf('[[') > -1) wordEn.innerHTML = exColoredHTML(wordLine);
     else wordEn.textContent = wordLine;
+    accBidi(wordEn, wordLine);
     wordBlock.appendChild(wordEn);
 
     if(glossText){
@@ -6579,21 +6600,33 @@ function renderWordsGrid(){
       const parts = String(w.example_en).split(/\s*\/\s*/).map(s => s.trim()).filter(Boolean);
       if(parts.length > 1){
         exampleEn.className = 'example-lines';
-        /* كل مثال لوحده: الدوسة على السطر بتشغّل المثال ده بس من أوله، ومفيش تشغيل للمجموعة كلها */
+        /* ٢٤ ديسمبر: كل مثال وحدة لوحده، والسطر الإنجليزي بيتعرض ltr معزول عن اتجاه الواجهة العربية */
         exampleBlock.onclick = null;
-        parts.forEach(part => {
+        const cleanParts = parts.map(x => exClean(x));
+        parts.forEach((part, pi) => {
           const line = document.createElement('div');
           line.className = 'example-line';
-          if(part.indexOf('[[') > -1) line.innerHTML = exColoredHTML(part);
-          else line.textContent = part;
+          const mark = document.createElement('button');
+          mark.type = 'button';
+          mark.className = 'ex-play';
+          mark.setAttribute('aria-label', 'تشغيل المثال ده لوحده');
+          mark.innerHTML = '<i class="fa-solid fa-play"></i>';
+          mark.onclick = (ev) => { if(ev){ ev.stopPropagation(); ev.preventDefault(); } window.accPlaySentences([cleanParts[pi]], card); };
+          const tx = document.createElement('span');
+          tx.className = 'ex-tx';
+          if(part.indexOf('[[') > -1) tx.innerHTML = exColoredHTML(part);
+          else tx.textContent = part;
+          accBidi(tx, part);
+          line.appendChild(mark); line.appendChild(tx);
           line.style.cursor = 'pointer';
-          line.onclick = (ev) => { if(ev) ev.stopPropagation(); speakWord(null, exClean(part), card, 'sentence'); };
+          line.onclick = (ev) => { if(ev) ev.stopPropagation(); window.accPlaySentences(cleanParts, card); };
           exampleEn.appendChild(line);
         });
       } else {
         exampleEn.className = 'example-en';
         if(String(w.example_en).indexOf('[[') > -1) exampleEn.innerHTML = exColoredHTML(w.example_en);
         else exampleEn.textContent = w.example_en;
+        accBidi(exampleEn, w.example_en);
       }
       /* في كورس القصص النص العربي متخزن في خانة المثال نفسه — نخليه يمين و RTL */
       if(/[\u0600-\u06FF]/.test(String(w.example_en || '')) && !/[A-Za-z]{2,}/.test(String(w.example_en || ''))){
@@ -9325,7 +9358,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-24r';
+  window.__accBuild = '2026-12-24s';
   window.__accCode = 'e06efbb';
   window.__accNo = 48;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
@@ -11160,6 +11193,12 @@ function closeBookPreview(){
         window.renderWordsGrid = function(){
           var out = r.apply(null, arguments);
           schedule();
+          /* ٢٤ ديسمبر: نحمّل أصوات أول كلمات الدرس قبل ما إيده تلمسها */
+          try{
+            var ws = [].slice.call(document.querySelectorAll('.word-card .word-en')).slice(0,16)
+              .map(function(e){ return (e.textContent || '').trim(); }).filter(Boolean);
+            if(window.accPrefetchWords) window.accPrefetchWords(ws);
+          }catch(e){}
           return out;
         };
       }

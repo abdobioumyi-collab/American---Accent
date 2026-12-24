@@ -1,8 +1,21 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2026-12-24r';   /* 22 Dec: every card has its own recorded clip */
+  window.__accBuild = '2026-12-24t';   /* 22 Dec: every card has its own recorded clip */
   window.__accNo = 48;
+  /* ٢٤ ديسمبر: صوت الجهاز (speechSynthesis) ممنوع تمامًا في التطبيق.
+     أي كلمة ملهاش تسجيل عندنا بتفضل ساكتة بدل ما تتقال بصوت الموبايل. */
+  try{
+    var _ss = window.speechSynthesis;
+    if(_ss){
+      _ss.speak = function(){ return undefined; };
+      _ss.cancel = function(){ return undefined; };
+      _ss.pause = function(){ return undefined; };
+      _ss.resume = function(){ return undefined; };
+      window.__accTTSBlocked = true;
+    }
+  }catch(e){}
+
   /* ---- offline boot: never let a network call hang the app while the device is offline ---- */
   try{
     if(navigator.onLine === false){
@@ -489,8 +502,10 @@
     });
   }
   function fallback(text, cardEl, rep, onFinish){
+    /* مفيش صوت جهاز خلاص: لو مفيش تسجيل، الكارت بيسكت */
     if(cardEl) cardEl.classList.remove('playing');
-    if(origSpeak) origSpeak(text, cardEl, rep, onFinish);
+    try{ if(window.__accNoClip) window.__accNoClip(text, cardEl); }catch(e){}
+    if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
   }
 
   window.speakText = function(text, cardEl, currentRepeat, onFinish){
@@ -509,7 +524,12 @@
     var useWordClip = !!(wkey && (WORDNEW.has(wkey) || (!pos && WORDKEYS.has(wkey))));
     var tclip = (!pos && !useWordClip && !hpath) ? textClipURL(text) : '';
     /* الكلمة اللي ملهاش أي تسجيل عندنا هي الوحيدة اللي تتقال بصوت الجهاز */
-    if(!pos && !useWordClip && !hpath && !tclip) return origSpeak ? origSpeak(text, cardEl, rep, onFinish) : undefined;
+    if(!pos && !useWordClip && !hpath && !tclip){
+      /* الكلمة دي ملهاش تسجيل عندنا: بنسكت، مش بننطقها بصوت الجهاز */
+      try{ if(window.__accNoClip) window.__accNoClip(text, cardEl); }catch(e){}
+      if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
+      return undefined;
+    }
     lastTap = Date.now(); lastText = key;
     var grade = currentGrade();
     var token = ++tapToken;
@@ -540,6 +560,24 @@
       try{ if(window.showToast) window.showToast('الصوت مش راضي يجي دلوقتي — جرّب تاني'); }catch(e){}
     });
   };
+  /* ٢٤ ديسمبر: قبل ما إيده تلمس الكارت، أول كلمات الدرس بتتحمّل في الخلفية بأولوية عالية */
+  window.accPrefetchWords = function(list){
+    (list || []).slice(0, 16).forEach(function(txt){
+      try{
+        if(!txt) return;
+        var key = norm(txt);
+        var pos = seqForText(txt) || POSALIAS[key] || 0;
+        var wkey = wordKey(txt), hpath = hostedPath(txt);
+        var useWordClip = !!(wkey && (WORDNEW.has(wkey) || (!pos && WORDKEYS.has(wkey))));
+        var tclip = (!pos && !useWordClip && !hpath) ? textClipURL(txt) : '';
+        if(tclip) getHostedClip(tclip, true);
+        else if(hpath) getHostedClip(hpath, true);
+        else if(useWordClip) getWordClip(txt, true);
+        else if(pos) getClip(pos, currentGrade(), true);
+      }catch(e){}
+    });
+  };
+
   window.pauseSpeaking = function(){
     halt();
     if(origPause){ try{ return origPause.apply(null, arguments); }catch(e){} }
