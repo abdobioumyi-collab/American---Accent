@@ -159,8 +159,10 @@
     + '.mc-wrap.mc-present .mc-toolbar{flex:0 0 auto!important;width:100%!important;max-width:820px!important;margin:6px auto 0!important;justify-content:space-evenly!important;flex-wrap:nowrap!important;gap:8px!important}'
     + '.mc-wrap.mc-present .mc-qwrap,.mc-wrap.mc-present .mc-syncwrap,.mc-wrap.mc-present .mc-spdtoast{display:none!important}'
     + 'body.mc-present-on #sqTop{display:none!important}'
+    + 'body.mc-present-on{overflow:hidden!important}'
+    + 'body.mc-present-on header.hero,body.mc-present-on .hero,body.mc-present-on .unit-tabs,body.mc-present-on .levels-row{display:none!important}'
     + '.mc-wrap.mc-present ~ *{display:none!important}'
-    + '@media (orientation:portrait){.mc-wrap.mc-present .mc-player{height:38vh!important;max-height:38vh!important}.mc-wrap.mc-present .mc-live{max-height:26vh!important;padding:14px 18px!important}.mc-wrap.mc-present .mc-live-en{font-size:20px!important}.mc-wrap.mc-present .mc-live-ar{font-size:17px!important}}'
+    + '@media (orientation:portrait){.mc-wrap.mc-present .mc-player{height:34vh!important;max-height:34vh!important}.mc-wrap.mc-present .mc-live{max-height:30vh!important;padding:16px 18px!important;margin-bottom:8px!important}.mc-wrap.mc-present .mc-live-en{font-size:20px!important}.mc-wrap.mc-present .mc-live-ar{font-size:17px!important}.mc-wrap.mc-present .mc-toolbar{margin-top:12px!important;margin-bottom:10px!important}}'
     + '#sqTop{display:none!important}'
     + '}'
 
@@ -1023,8 +1025,9 @@
       if(apBtn){ apBtn.classList.toggle('on', !!window.__mcAutoPause); apBtn.setAttribute('aria-pressed', window.__mcAutoPause ? 'true' : 'false'); }
       if(lpBtn){ lpBtn.classList.toggle('on', !!window.__mcLoop); lpBtn.setAttribute('aria-pressed', window.__mcLoop ? 'true' : 'false'); }
     };
-    window.__mcAutoPause = localStorage.getItem('mc_apause') === '1';
-    window.__mcLoop = localStorage.getItem('mc_loop') === '1';
+    /* ٢٤ ديسمبر: مفيش استرجاع لحالة التكرار/الوقوف من التخزين — التشغيل بيتغيّر بدوسة المستر بس */
+    window.__mcAutoPause = false;
+    window.__mcLoop = false;
     /* وضع العرض: بيقلب الدرس لعرض مناسب للفصل (فيديو متوسط + ترجمة كبيرة) ويرجع تاني */
     var presBtn = document.getElementById('mcPresent');
     var paintPresent = function(){
@@ -1040,6 +1043,20 @@
     if(presBtn) presBtn.onclick = function(){
       var w = document.querySelector('.mc-wrap');
       if(!w) return;
+      var goingOn = !w.classList.contains('mc-present');
+      /* ٢٤ ديسمبر: وضع العرض بيلفّ الشاشة نفسها — fullscreen ثم قفل الاتجاه أفقي (أندرويد)، ولو المتصفح رفض نكمل بالشكل بس */
+      try{
+        if(goingOn){
+          var de = document.documentElement;
+          if(!document.fullscreenElement && de.requestFullscreen) { var pr = de.requestFullscreen(); if(pr && pr.catch) pr.catch(function(){}); }
+          setTimeout(function(){
+            try{ if(screen.orientation && screen.orientation.lock){ var lk = screen.orientation.lock('landscape'); if(lk && lk.catch) lk.catch(function(){}); } }catch(e){}
+          }, 120);
+        } else {
+          try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
+          if(document.fullscreenElement && document.exitFullscreen){ var ex = document.exitFullscreen(); if(ex && ex.catch) ex.catch(function(){}); }
+        }
+      }catch(e){}
       var on = w.classList.toggle('mc-present');
       document.body.classList.toggle('mc-present-on', on);
       window.__mcPresent = on;
