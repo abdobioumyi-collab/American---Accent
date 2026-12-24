@@ -721,30 +721,30 @@
       showAr(txt);
       measureWords(e);            /* بنقيس مرة واحدة لكل سطر، مش كل فريم */
     };
-    /* ٢٤ ديسمبر: الصندوق بيمشي ٣ كلمات مرة واحدة (مش كلمة كلمة) — أهدى وأشيك،
-       وبيتوقف عند آخر كلمة في نفس السطر عشان ما يتقطّعش بين سطرين. */
-    var MC_GROUP = 3;
-    var moveHL = function(start){
+    /* ٢٤ ديسمبر: الهايلايت بقى بالسطر المعروض مش بالكلمة.
+       بنعرف الكلمة اللي بتتقال دلوقتي (تقدير جوه السطر)، وبنعمل الصندوق على
+       سطر العرض اللي فيه الكلمة دي: السطر الأول الأول، وبعدها بيتنقل للتاني.
+       لو فيه سطر واحد بس، الصندوق بيغطي السطر كله. */
+    var moveHL = function(widx){
       if(!_hostEl) return;
-      var spans = _hostEl.querySelectorAll('.mc-w');
       var n = _wordRects.length;
       if(!n) return;
-      if(start >= n) start = Math.max(0, n - 1);
-      if(start < 0) start = 0;
+      if(widx >= n) widx = n - 1;
+      if(widx < 0) widx = 0;
+      var lineY = _wordRects[widx].y;
+      var start = widx, end = widx;
+      while(start > 0 && _wordRects[start - 1].y === lineY) start--;
+      while(end < n - 1 && _wordRects[end + 1].y === lineY) end++;
       if(start === _hlIdx) return;
-      var end = Math.min(n - 1, start + MC_GROUP - 1);
-      for(var j = start + 1; j <= end; j++){
-        if(_wordRects[j].y !== _wordRects[start].y){ end = j - 1; break; }
-      }
-      var x0 = _wordRects[start].x, y0 = _wordRects[start].y;
+      var x0 = _wordRects[start].x, y0 = lineY;
       var x1 = _wordRects[end].x + _wordRects[end].w;
-      var h0 = _wordRects[start].h;
       var hl = _hostEl.querySelector('.mc-hl');
       if(!hl) return;
       hl.style.width = Math.max(0, x1 - x0) + 'px';
-      hl.style.height = h0 + 'px';
+      hl.style.height = _wordRects[start].h + 'px';
       hl.style.transform = 'translate(' + x0 + 'px,' + y0 + 'px)';
       hl.classList.add('on');
+      var spans = _hostEl.querySelectorAll('.mc-w');
       for(var i = 0; i < spans.length; i++){
         spans[i].classList.toggle('cur', i >= start && i <= end);
         spans[i].classList.toggle('done', i < start);
@@ -830,7 +830,7 @@
         var wts = ln._w, total = 0, acc = 0, widx = 0;
         for(var q = 0; q < wts.length; q++) total += wts[q];
         for(var q2 = 0; q2 < wts.length; q2++){ acc += wts[q2]; if(prog < acc / total){ widx = q2; break; } widx = q2; }
-        moveHL(Math.floor(widx / MC_GROUP) * MC_GROUP);
+        moveHL(widx);
       }
       if(hit === _liveIdx) return;
       _liveIdx = hit;
