@@ -287,27 +287,42 @@
     B.forEach(function(w){ if(m[w]) hit++; });
     return hit / Math.max(A.length, B.length);
   }
+  function mcMerge(a, b){
+    a = String(a||'').trim(); b = String(b||'').trim();
+    if(!a) return b;
+    if(!b) return a;
+    if(b.indexOf(a) === 0) return b;
+    if(a.indexOf(b) === 0) return a;
+    var max = Math.min(a.length, b.length), k;
+    for(k = max; k > 3; k--){
+      if(a.slice(-k) === b.slice(0, k)) return a + b.slice(k);
+    }
+    return a + ' ' + b;
+  }
   function buildLiveLines(cues){
     var groups = [], i, c, prev;
     for(i = 0; i < cues.length; i++){
       c = cues[i];
       prev = groups[groups.length - 1];
-      if(prev && c[2].indexOf(prev.text) === 0 && (c[0] - prev.end) < 1.5){
-        prev.text = c[2]; prev.end = c[1];
-      } else {
-        groups.push({ start: c[0], end: c[1], text: c[2] });
+      if(prev && (c[0] - prev.end) < 1.6){
+        var joined = mcMerge(prev.text, c[2]);
+        if(joined.length <= c[2].length + prev.text.length){
+          prev.text = joined; prev.end = c[1];
+          continue;
+        }
       }
+      groups.push({ start: c[0], end: c[1], text: c[2] });
     }
+    /* سطر واحد لكل جملة: بنقفل السطر عند علامة وقف، أو لما يطول أكتر من ~١٠٠ حرف،
+       والتوقيت بيفضل توقيت المقاطع الأصلية بالظبط (مفيش إعادة توقيت) */
     var lines = [], cur = null, endRe = /[.!?]["')\]]?\s*$/;
     for(i = 0; i < groups.length; i++){
       var g = groups[i];
       if(!cur) cur = { start: g.start, end: g.end, text: g.text };
-      else if(g.text.indexOf(cur.text) === 0) { cur.text = g.text; cur.end = g.end; }
-      else { cur.text = (cur.text + ' ' + g.text).replace(/\s+/g, ' '); cur.end = g.end; }
-      if(endRe.test(g.text)){ lines.push(cur); cur = null; }
+      else { cur.text = mcMerge(cur.text, g.text); cur.end = g.end; }
+      if(endRe.test(g.text) || cur.text.length >= 100){ lines.push(cur); cur = null; }
     }
     if(cur) lines.push(cur);
-    /* السطر بيفضل ظاهر لحد ما اللي بعده يبدأ — مفيش فراغ ولا خفقان */
     for(i = 0; i < lines.length; i++){
       if(i + 1 < lines.length) lines[i].end = lines[i + 1].start;
       else lines[i].end = Math.max(lines[i].end, lines[i].start + 4);
