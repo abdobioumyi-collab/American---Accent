@@ -1,8 +1,8 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2026-12-26h';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 56;
+  window.__accBuild = '2026-12-26i';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 57;
   /* ٢٤ ديسمبر: صوت الجهاز (speechSynthesis) ممنوع تمامًا في التطبيق.
      أي كلمة ملهاش تسجيل عندنا بتفضل ساكتة بدل ما تتقال بصوت الموبايل. */
   try{
@@ -501,10 +501,33 @@
       }, 150);
     });
   }
+  /* ===== جسر مؤقت (٢٤ ديسمبر): صوت الجهاز لحد ما نصلّح ملفات التسجيل ===== */
+  function sayDevice(text){
+    try{
+      if(!text || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return false;
+      var t = String(text).replace(/[*_#\[\]]/g,' ').replace(/\s+/g,' ').trim();
+      if(!t) return false;
+      var ar = /[\u0600-\u06FF]/.test(t);
+      var u = new SpeechSynthesisUtterance(t);
+      u.lang = ar ? 'ar-EG' : 'en-US';
+      u.rate = ar ? 0.95 : 0.92; u.pitch = 1; u.volume = 1;
+      var vs = (speechSynthesis.getVoices && speechSynthesis.getVoices()) || [];
+      var pick = null;
+      for(var i=0;i<vs.length;i++){
+        var l = String(vs[i].lang||'');
+        if(ar ? /^ar/i.test(l) : /^en/i.test(l)){ pick = vs[i]; break; }
+      }
+      if(pick) u.voice = pick;
+      try{ speechSynthesis.cancel(); }catch(e){}
+      speechSynthesis.speak(u);
+      return true;
+    }catch(e){ return false; }
+  }
+  window.__sayDevice = sayDevice;
   function fallback(text, cardEl, rep, onFinish){
-    /* مفيش صوت جهاز خلاص: لو مفيش تسجيل، الكارت بيسكت */
+    /* جسر مؤقت: لو مفيش تسجيل أو الملف ٤٠٤، بننطقها بصوت الجهاز بدل السكوت */
+    sayDevice(text);
     if(cardEl) cardEl.classList.remove('playing');
-    try{ if(window.__accNoClip) window.__accNoClip(text, cardEl); }catch(e){}
     if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
   }
 
@@ -525,8 +548,8 @@
     var tclip = (!pos && !useWordClip && !hpath) ? textClipURL(text) : '';
     /* الكلمة اللي ملهاش أي تسجيل عندنا هي الوحيدة اللي تتقال بصوت الجهاز */
     if(!pos && !useWordClip && !hpath && !tclip){
-      /* الكلمة دي ملهاش تسجيل عندنا: بنسكت، مش بننطقها بصوت الجهاز */
-      try{ if(window.__accNoClip) window.__accNoClip(text, cardEl); }catch(e){}
+      /* جسر مؤقت: مفيش تسجيل للكلمة دي — صوت الجهاز بدل السكوت */
+      sayDevice(text);
       if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
       return undefined;
     }
