@@ -1437,8 +1437,9 @@
       (list || []).forEach(function(v){
         if(!v || !v.videoId || have[v.videoId]) return;
         have[v.videoId] = 1; n++;
+        var cap = (window.MC_CAPTIONS && window.MC_CAPTIONS[v.videoId]) || null;
         out.push({ id: prefix + '-' + n, num: n, name: v.name || ('Lesson ' + n), dur: v.dur || '',
-                   videoId: v.videoId, lines: [], cues: null, questions: [] });
+                   videoId: v.videoId, lines: [], cues: cap, questions: [] });
       });
       out.forEach(function(l, i){ if(!l.num) l.num = i + 1; });
       return out;
