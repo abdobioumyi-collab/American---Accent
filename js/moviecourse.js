@@ -721,21 +721,35 @@
       showAr(txt);
       measureWords(e);            /* بنقيس مرة واحدة لكل سطر، مش كل فريم */
     };
-    var moveHL = function(idx){
-      if(!_hostEl || idx === _hlIdx) return;
-      var r = _wordRects[idx];
-      var hl = _hostEl.querySelector('.mc-hl');
-      if(!r || !hl) return;
-      hl.style.width = r.w + 'px';
-      hl.style.height = r.h + 'px';
-      hl.style.transform = 'translate(' + r.x + 'px,' + r.y + 'px)';
-      hl.classList.add('on');
+    /* ٢٤ ديسمبر: الصندوق بيمشي ٣ كلمات مرة واحدة (مش كلمة كلمة) — أهدى وأشيك،
+       وبيتوقف عند آخر كلمة في نفس السطر عشان ما يتقطّعش بين سطرين. */
+    var MC_GROUP = 3;
+    var moveHL = function(start){
+      if(!_hostEl) return;
       var spans = _hostEl.querySelectorAll('.mc-w');
-      for(var i = 0; i < spans.length; i++){
-        spans[i].classList.toggle('cur', i === idx);
-        spans[i].classList.toggle('done', i < idx);
+      var n = _wordRects.length;
+      if(!n) return;
+      if(start >= n) start = Math.max(0, n - 1);
+      if(start < 0) start = 0;
+      if(start === _hlIdx) return;
+      var end = Math.min(n - 1, start + MC_GROUP - 1);
+      for(var j = start + 1; j <= end; j++){
+        if(_wordRects[j].y !== _wordRects[start].y){ end = j - 1; break; }
       }
-      _hlIdx = idx;
+      var x0 = _wordRects[start].x, y0 = _wordRects[start].y;
+      var x1 = _wordRects[end].x + _wordRects[end].w;
+      var h0 = _wordRects[start].h;
+      var hl = _hostEl.querySelector('.mc-hl');
+      if(!hl) return;
+      hl.style.width = Math.max(0, x1 - x0) + 'px';
+      hl.style.height = h0 + 'px';
+      hl.style.transform = 'translate(' + x0 + 'px,' + y0 + 'px)';
+      hl.classList.add('on');
+      for(var i = 0; i < spans.length; i++){
+        spans[i].classList.toggle('cur', i >= start && i <= end);
+        spans[i].classList.toggle('done', i < start);
+      }
+      _hlIdx = start;
     };
     /* الضغط على كلمة: معناها العربي + سماعها. مش بيوقف الفيديو. */
     var pop = null;
@@ -816,8 +830,7 @@
         var wts = ln._w, total = 0, acc = 0, widx = 0;
         for(var q = 0; q < wts.length; q++) total += wts[q];
         for(var q2 = 0; q2 < wts.length; q2++){ acc += wts[q2]; if(prog < acc / total){ widx = q2; break; } widx = q2; }
-        if(hit !== _liveIdx){ /* السطر اتغيّر: نعيد القياس بعد الرسم */ }
-        moveHL(widx);
+        moveHL(Math.floor(widx / MC_GROUP) * MC_GROUP);
       }
       if(hit === _liveIdx) return;
       _liveIdx = hit;
