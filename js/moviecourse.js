@@ -132,7 +132,9 @@
     + '.mc-quizhead{font-weight:900;color:var(--text-dark);font-size:1rem;margin-bottom:12px}'
     + '.mc-quizbtn{width:100%;max-width:340px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:10px;border:none;border-radius:16px;padding:16px 18px;font:inherit;font-weight:900;font-size:1rem;color:#fff;background:var(--accent);cursor:pointer;box-shadow:0 14px 28px -18px rgba(226,86,63,.9);transition:transform .12s ease,opacity .2s ease}'
     + '.mc-quizbtn:active{transform:scale(.985)}'
-    + '.mc-quizbtn[disabled]{background:color-mix(in srgb,var(--text-light) 26%,transparent);box-shadow:none;cursor:default;opacity:.85}'
+    + '.mc-quizbtn.locked{background:color-mix(in srgb,var(--text-light) 26%,transparent);box-shadow:none;cursor:pointer;opacity:.85}'
+    + '.mc-quizhint{margin-top:8px;font-size:.76rem;font-weight:900;color:var(--accent);opacity:0;transform:translateY(-2px);transition:opacity .18s ease,transform .18s ease}'
+    + '.mc-quizhint.on{opacity:1;transform:none}'
     + '.mc-quizlock{margin-top:10px;font-size:.78rem;font-weight:800;color:var(--text-light)}'
     + '.mc-quizmeta{margin-top:6px;font-size:.72rem;font-weight:800;color:var(--text-light)}'
     + '.mc-qview{padding:18px}'
@@ -196,8 +198,9 @@
       + '</div></div>'
       + '</div>'
       + '<div class="mc-card mc-qwrap"><div class="mc-quizhead">اختبار الدرس</div>'
-      + '<button type="button" class="mc-quizbtn" id="mcQuizBtn" disabled><i class="fa-solid fa-lock"></i> اختبار الدرس</button>'
-      + '<div class="mc-quizlock" id="mcQuizLock">خلّص الفيديو الأول، وبعدها الاختبار يفتح</div>'
+      + '<button type="button" class="mc-quizbtn locked" id="mcQuizBtn" aria-disabled="true"><i class="fa-solid fa-lock"></i> اختبار الدرس</button>'
+      + '<div class="mc-quizlock" id="mcQuizLock">خلّص ٧٥٪ من الفيديو، وبعدها الاختبار يفتح</div>'
+      + '<div class="mc-quizhint" id="mcQuizHint">عايز تبدأ الاختبار على طول؟ اضغط تاني</div>'
       + '<div class="mc-quizmeta" id="mcQuizMeta"></div>'
       + '</div>'
       + '<div class="mc-card mc-qview" id="mcQuizView" style="display:none">'
@@ -210,7 +213,7 @@
 
   function unlockQuiz(){
     var btn = document.getElementById('mcQuizBtn');
-    if(btn){ btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> اختبار الدرس'; }
+    if(btn){ btn.disabled = false; btn.classList.remove('locked'); btn.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> اختبار الدرس'; }
     var lk = document.getElementById('mcQuizLock');
     if(lk){ lk.textContent = 'الفيديو خلص — الاختبار مفتوح'; lk.style.color = '#2e9e63'; }
     var pct = document.getElementById('mcLockPct');
@@ -295,6 +298,8 @@
       if(time) time.textContent = fmt(t);
       if(lfill && d) lfill.style.width = Math.min(100, (t / d) * 100) + '%';
       if(lpct && d) lpct.textContent = Math.round(Math.min(100, (t / d) * 100)) + '%';
+      /* الاختبار بيفتح عند ٧٥٪ من الفيديو، مش بس عند النهاية */
+      if(d && (t / d) >= 0.75){ var qb = document.getElementById('mcQuizBtn'); if(qb && qb.classList.contains('locked')) unlockQuiz(); }
     }, 500);
   }
 
@@ -546,8 +551,26 @@
     if(!btn || !view) return;
     _quiz = { lesson: lesson, idx: 0, right: 0, answers: {} };
     if(meta) meta.textContent = ((lesson.questions || []).length) + ' أسئلة';
+    var firstTap = 0;
     btn.onclick = function(){
-      if(btn.disabled) return;
+      if(btn.classList.contains('locked')){
+        var now = Date.now();
+        if(now - firstTap < 3000){
+          /* الضغط التاني = عدّى الفيديو، افتح الاختبار */
+          unlockQuiz();
+          firstTap = 0;
+          var h0 = document.getElementById('mcQuizHint'); if(h0) h0.classList.remove('on');
+          quizRestart();
+          if(movie) movie.style.display = 'none';
+          view.style.display = '';
+          try{ view.scrollIntoView({ block: 'start' }); }catch(e){}
+          return;
+        }
+        firstTap = now;
+        var hint = document.getElementById('mcQuizHint');
+        if(hint) hint.classList.add('on');
+        return;
+      }
       quizRestart();
       if(movie) movie.style.display = 'none';
       view.style.display = '';
