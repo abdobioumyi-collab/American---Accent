@@ -206,7 +206,7 @@
       + '<div class="mc-card mc-qview" id="mcQuizView" style="display:none">'
       + '<div class="mc-qtop"><button type="button" class="mc-qback" id="mcQuizBack"><i class="fa-solid fa-arrow-right"></i> رجوع للفيديو</button><span class="mc-qcount" id="mcQCount"></span></div>'
       + '<div class="mc-qbody" id="mcQBody"></div>'
-      + '<div class="mc-qnav"><button type="button" class="mc-qnext" id="mcQNext" disabled>التالي</button></div>'
+      + '<div class="mc-qnav"><button type="button" class="mc-qnext" id="mcQNext" data-ready="0">التالي</button></div>'
       + '</div></div>';
     return h;
   }
