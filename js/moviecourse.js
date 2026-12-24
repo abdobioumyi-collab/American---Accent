@@ -174,7 +174,15 @@
     loadYT(function(){
       try{
         var frame = document.getElementById('mcFrame'); if(!frame) return;
-        var pl = new window.YT.Player(frame, { events: { onStateChange: function(ev){
+        var pl = new window.YT.Player(frame, { events: { onReady: function(ev){
+          try{
+            var box = document.getElementById('mcPlayer');
+            if(box && ev && ev.target && ev.target.setSize){
+              var w = Math.round(box.clientWidth), h = Math.round(box.clientHeight);
+              if(w > 40 && h > 40) ev.target.setSize(w, h);
+            }
+          }catch(e){}
+        }, onStateChange: function(ev){
           if(ev && ev.data === 0) unlockQuiz();     /* 0 = ENDED */
         } } });
         window.__mcPlayer = pl;
