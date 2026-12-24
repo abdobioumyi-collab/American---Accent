@@ -1616,11 +1616,6 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
       </div>
       <div class="lvl-now" id="lvlNowCard" onclick="openLevelOverlay()" role="button">
         <div class="lvl-now-tx"><div class="lvl-now-name" id="lvlNowName">المستوى الأول</div><div class="lvl-now-sub">مستواك الحالي (اضغط للتغيير)</div></div>
-        <div class="lvl-now-badge"><b id="cefrBadge">A1</b><span>مستواك في الكورس</span></div>
-      </div>
-      <div id="cefrCard">
-        <div class="cefr-track"><div class="cefr-fill" id="cefrFill"></div><div class="cefr-knob" id="cefrKnob">A1</div></div>
-        <div class="cefr-stops"><span>A1</span><span>A2</span><span>B1</span><span>B2</span><span>C1</span><span>C2</span></div>
       </div>
       <div class="lvl-circles" id="lvlCircles"></div>
       <div class="lvl-name" id="lvlName">المستوى الأول</div>
@@ -1628,7 +1623,6 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
       <div class="level-switch-row" id="levelSwitchRow" style="display:none"></div>
       <script id="acc-levels-page">
       (function(){
-        var BANDS=['A1','A2','B1','B2','C1','C2'];
         var NAMES={1:'المستوى الأول',2:'المستوى الثاني',3:'المستوى الثالث'};
         var SUBS={1:'للمبتدئين 🌱',2:'متوسط 📘',3:'متقدم 👑'};
         var band=0;
@@ -1657,7 +1651,7 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
           if(c) c.textContent=SUBS[lv]||SUBS[1];
           paintCircles();
         }
-        window.accLevelsPaint=function(idx){ if(typeof idx==='number'&&idx>=0) band=Math.max(0,Math.min(BANDS.length-1,idx)); paintLevels(); };
+        window.accLevelsPaint=function(){ paintLevels(); };
         window.accLevelsRefresh=paintLevels;
         if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',paintLevels); else setTimeout(paintLevels,50);
       })();
@@ -2601,13 +2595,13 @@ const DC = {
    فأول رسم بعد فتح البرنامج بيلاقي كل حاجة جاهزة من غير ما يستنى الشبكة، والتحديث بيحصل في الخلفية */
 function dcSave(){
   try{
-    localStorage.setItem('bayomyiDC1', JSON.stringify({v:'2026-12-24n', t:Date.now(), cats:DC.cats, lessonsByCat:DC.lessonsByCat, wordsByLesson:DC.wordsByLesson, videosByLesson:DC.videosByLesson}));
+    localStorage.setItem('bayomyiDC1', JSON.stringify({v:'2026-12-24p', t:Date.now(), cats:DC.cats, lessonsByCat:DC.lessonsByCat, wordsByLesson:DC.wordsByLesson, videosByLesson:DC.videosByLesson}));
   }catch(e){ try{ localStorage.removeItem('bayomyiDC1'); }catch(_){} }
 }
 (function dcHydrate(){
   try{
     var raw = localStorage.getItem('bayomyiDC1'); if(!raw) return;
-    var o = JSON.parse(raw); if(!o || !o.cats || !o.cats.length) return; if(o.v!=='2026-12-24n'){ try{ localStorage.removeItem('bayomyiDC1'); }catch(_){} return; }
+    var o = JSON.parse(raw); if(!o || !o.cats || !o.cats.length) return; if(o.v!=='2026-12-24p'){ try{ localStorage.removeItem('bayomyiDC1'); }catch(_){} return; }
     DC.cats = o.cats;
     DC.lessonsByCat = o.lessonsByCat || {};
     DC.wordsByLesson = o.wordsByLesson || {};
@@ -9260,7 +9254,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-24n';
+  window.__accBuild = '2026-12-24p';
   window.__accCode = 'e06efbb';
   window.__accNo = 47;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
