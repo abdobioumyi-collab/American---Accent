@@ -1,4 +1,4 @@
-const SHELL = 'acc-shell-v175';   /* ⬅️ زوّد الرقم ده في كل نشرة: كده النسخة القديمة بتتمسح والجديدة بتتحمّل */
+const SHELL = 'acc-shell-v176';   /* ⬅️ زوّد الرقم ده في كل نشرة: كده النسخة القديمة بتتمسح والجديدة بتتحمّل */
 const AUDIO = 'accent-audio-v1';
 
 /* كل ملفات البرنامج: الصفحة، الخطوط، الأيقونات، صور الحيوانات، السكربتات والاستايلات.
@@ -183,23 +183,29 @@ self.addEventListener('fetch', (e) => {
   if (url.pathname.slice(-13) === '/manifest.json') return;
 
   if (req.mode === 'navigate') {
-    /* النسخة المحفوظة تظهر فورًا والتحديث بيحصل في الخلفية، فالفتح التاني
-       مش مستني الشبكة خالص. التحديث الإجباري (?u=) بيقرأ من الشبكة. */
-    const forced = /[?&]u=/.test(url.search);
-    e.respondWith(caches.open(SHELL).then((c) =>
-      c.match(req, { ignoreSearch: true }).then((hit) => {
-        const net = fetch(req).then((r) => {
-          if (r && r.ok) {
-            try { c.put(req, r.clone()); } catch (err) {}
-            if (forced) { try { c.put(new Request(url.origin + url.pathname), r.clone()); } catch (err) {} }
-          }
-          return r;
-        }).catch(() => hit || null);
-        if (forced) return net;
-        if (hit) { net.catch(() => {}); return hit; }
-        return net;
-      })
-    ));
+    /* ٢٤ ديسمبر: الصفحة بقت network-first. قبل كده كانت cache-first فالتحديث كان
+       محتاج فتحتين (واحد يجيب السيرفس وركر وواحد يجيب الصفحة) — وده اللي خلّى
+       المتصفح يفضل يقول رقم قديم. دلوقتي لو الشبكة ردّت في خلال ٢ ثانية بنستخدم
+       الجديد، ولو مفيش نت خالص بنفتح من المحفوظ زي الأول. */
+    e.respondWith((async () => {
+      const c = await caches.open(SHELL);
+      const key = new Request(url.origin + url.pathname);
+      const hit = await c.match(key);
+      const net = fetch(req).then((r) => {
+        if (r && r.ok) { try { c.put(key, r.clone()); } catch (err) {} }
+        return r;
+      });
+      if (hit) {
+        const raced = await Promise.race([
+          net.catch(() => null),
+          new Promise((res) => setTimeout(() => res(null), 2000))
+        ]);
+        if (raced) return raced;
+        net.catch(() => {});
+        return hit;
+      }
+      return net.catch(() => hit || Response.error());
+    })());
     return;
   }
 
