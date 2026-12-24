@@ -12,7 +12,12 @@ VOICE = os.path.join(ROOT, 'js', 'voice.js')
 OUT = os.path.join(ROOT, 'data', 'audio-manifest.json')
 
 def key(t):
-    return re.sub(r'[^a-z0-9]', '', str(t).lower())
+    # نفس دالة norm() في voice.js بالظبط: حروف صغيرة، من غير أكسنت، علامات الترقيم بمسافة
+    s = str(t or '').lower()
+    s = s.replace('\u2019', "'").replace('\u2018', "'").replace('`', "'").replace('\u00b4', "'")
+    s = s.replace('\u201c', '"').replace('\u201d', '"')
+    s = re.sub(r"[^a-z0-9' ]+", ' ', s)
+    return re.sub(r'\s+', ' ', s).strip()
 
 def main():
     items = {}
@@ -22,13 +27,14 @@ def main():
             base, ext = os.path.splitext(fn)
             if ext.lower() not in ('.wav', '.mp3'):
                 continue
-            k = key(base)
-            if not k:
-                continue
-            cur = items.get(k)
-            # wav قبل mp3
-            if cur is None or (cur['src'].endswith('.mp3') and ext.lower() == '.wav'):
-                items[k] = {'src': '/audio/words/' + fn, 'type': 'word'}
+            src = '/audio/words/' + fn
+            for k in {key(base), key(base.replace('-', ' ')), key(base.replace('-', "'"))}:
+                if not k:
+                    continue
+                cur = items.get(k)
+                # wav قبل mp3
+                if cur is None or (cur['src'].endswith('.mp3') and ext.lower() == '.wav'):
+                    items[k] = {'src': src, 'type': 'word'}
     # 2) مقاطع الجمل من voice.js: TEXTIDX (takes/_clips) و HOSTED (audio/by-id)
     try:
         src = open(VOICE, encoding='utf-8').read()
