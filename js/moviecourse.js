@@ -821,7 +821,11 @@
     window.addEventListener('scroll', function(){ closePop(); }, { passive: true });
     window.addEventListener('resize', function(){ closePop(); });
     function tick(){
-      var t = window.__mcT;
+      /* ٢٤ ديسمبر: بنقرا أحدث وقت من المشغّل نفسه (مش من آخر تحديث للشريط)
+         عشان «الوقوف عند آخر السطر» ميتفوّتش لو التحديث اتأخر */
+      var t = null;
+      try{ t = mcNow(); }catch(e){ t = null; }
+      if(t == null) t = window.__mcT;
       if(t == null) return;
       var lo = 0, hi = lines.length - 1, hit = -1;
       while(lo <= hi){
@@ -845,7 +849,7 @@
         var p3 = mcPlayerRef();
         if(p3){
           /* أي قفزة في الوقت (سحب الشريط) بتعيد الضبط من غير ما تتحسب عبور */
-          var jumped = (_apT == null || t < _apT - 0.3 || t > _apT + 1.2);
+          var jumped = (_apT == null || t < _apT - 0.3 || t > _apT + 3.0);
           var ended = -1;
           if(jumped){
             _apPrev = -1;

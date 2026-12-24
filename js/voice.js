@@ -1,8 +1,8 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2026-12-28o';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 115;
+  window.__accBuild = '2026-12-28p';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 116;
   /* ٢٤ ديسمبر: صوت الجهاز (speechSynthesis) ممنوع تمامًا في التطبيق.
      أي كلمة ملهاش تسجيل عندنا بتفضل ساكتة بدل ما تتقال بصوت الموبايل. */
   try{
