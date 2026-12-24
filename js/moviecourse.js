@@ -276,7 +276,7 @@
     return p;
   }
   /* مصدر تاني للوقت: رسايل infoDelivery اللي الإطار نفسه بيبعتها، مستقلة عن كائن المشغّل */
-  var _mcInfo = { t: null, at: 0, state: null };
+  var _mcInfo = { t: null, d: 0, at: 0, state: null };
   var _mcMsgHooked = false;
   function mcHookMessages(){
     if(_mcMsgHooked) return;
@@ -288,6 +288,7 @@
         if(!d || d.event !== 'infoDelivery' || !d.info) return;
         var inf = d.info;
         if(typeof inf.currentTime === 'number' && isFinite(inf.currentTime)){ _mcInfo.t = inf.currentTime; _mcInfo.at = Date.now(); }
+        if(typeof inf.duration === 'number' && isFinite(inf.duration) && inf.duration > 0){ _mcInfo.d = inf.duration; }
         if(typeof inf.playerState === 'number'){
           _mcInfo.state = inf.playerState;
           if(inf.playerState === 1 || inf.playerState === 3){ var po = document.getElementById('mcPoster'); if(po) po.classList.add('hide'); }
@@ -312,6 +313,7 @@
   function mcDuration(){
     var d = 0, p = mcPlayerRef();
     if(p){ try{ d = p.getDuration() || 0; }catch(e){} }
+    if(!d && _mcInfo.d) d = _mcInfo.d;      /* المدة كمان بتيجي من رسايل الإطار */
     return d;
   }
 
@@ -510,7 +512,7 @@
   function renderMovie(lesson){
     mcClearTimers();
     injectCSS();
-    _mcInfo = { t: null, at: 0, state: null };
+    _mcInfo = { t: null, d: 0, at: 0, state: null };
     window.__mcT = null;
     _mcHooks = 0; _mcLastHookTry = 0;
     mcHookMessages();
