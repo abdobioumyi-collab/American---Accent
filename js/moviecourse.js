@@ -1004,12 +1004,17 @@
        الضغط المطوّل (٠.٦ ث) بيأرم/بيلغي «الوقوف عند آخر السطر» وبيظهر نقطة كهرمانية. */
     var apLong = false, apTimer = null;
     var paintPlayIco = function(){
-      var ico = document.getElementById('mcPlayIco');
-      if(!ico) return;
       var st = -1, p = mcPlayerRef();
       if(p){ try{ st = p.getPlayerState ? p.getPlayerState() : -1; }catch(e){} }
       var cls = (st === 1) ? 'fa-solid fa-pause' : 'fa-solid fa-play';
-      if(ico.className !== cls) ico.className = cls;
+      var ico = document.getElementById('mcPlayIco');
+      if(ico && ico.className !== cls) ico.className = cls;
+      /* زرار الشريط تحت الفيديو بيتزامن مع نفس الحالة — أيقونتين متضادتين بيلخبطوا */
+      var strip = document.getElementById('mcPlay');
+      if(strip){
+        var si = strip.querySelector('i');
+        if(si && si.className !== cls) si.className = cls;
+      }
     };
     window.__mcPaintPlayIco = paintPlayIco;
     var mcTogglePlay = function(){
