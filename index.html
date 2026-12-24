@@ -117,13 +117,17 @@ header,section,nav,main,.admin-modal,.toast{position:relative;z-index:1;}
 .btn-play-all{background:var(--secondary);color:#fff;box-shadow:0 5px 16px color-mix(in srgb, var(--secondary) 32%, transparent);}
 /* ٢٤ ديسمبر: التحكم في التسميع رجع لشكله القديم (تسميع الكل + إيقاف) بشكل أنضف،
    وزرار التنزيل بقى أيقونة هادية: التنزيل نفسه بيحصل في الخلفية لوحده */
-.play-controls{display:flex;gap:10px;align-items:stretch}
-.play-controls .btn{border-radius:16px;padding:15px 12px;font-size:.9rem;letter-spacing:0}
-.btn-play-all{background:linear-gradient(135deg,var(--secondary),color-mix(in srgb,var(--secondary) 82%, #000));box-shadow:0 8px 20px color-mix(in srgb, var(--secondary) 26%, transparent)}
-.btn-pause{background:color-mix(in srgb, var(--primary) 9%, var(--card-bg));color:var(--primary);border:1px solid color-mix(in srgb, var(--primary) 28%, transparent);box-shadow:none}
-.btn-dl-quiet{flex:0 0 48px;display:flex;align-items:center;justify-content:center;border-radius:16px;
-  border:1px solid color-mix(in srgb, var(--text-light) 18%, transparent);background:transparent;color:var(--text-light);font-size:.92rem;cursor:pointer;transition:var(--transition)}
-.btn-dl-quiet:hover{color:var(--secondary);border-color:color-mix(in srgb, var(--secondary) 38%, transparent)}
+/* ٢٤ ديسمبر: صف التحكم بقى الزرارين بس، بعرض كامل وشكل أرقى */
+.play-controls{display:flex;gap:12px;align-items:stretch}
+.play-controls .btn{flex:1;border-radius:18px;padding:17px 14px;font-size:1rem;font-weight:900;letter-spacing:0;gap:9px;min-height:58px}
+.play-controls .btn i{font-size:.95rem;opacity:.95}
+.btn-play-all{background:linear-gradient(135deg, color-mix(in srgb,var(--secondary) 88%, #fff), color-mix(in srgb,var(--secondary) 80%, #000));
+  color:#fff;box-shadow:0 14px 28px -8px color-mix(in srgb, var(--secondary) 55%, transparent), inset 0 1px 0 rgba(255,255,255,.28)}
+.btn-play-all:hover{box-shadow:0 18px 34px -8px color-mix(in srgb, var(--secondary) 62%, transparent);transform:translateY(-2px)}
+.btn-pause{background:color-mix(in srgb, var(--primary) 7%, var(--card-bg));color:var(--primary);
+  border:1.5px solid color-mix(in srgb, var(--primary) 24%, transparent);
+  box-shadow:inset 0 1px 0 #fff, 0 8px 18px -10px color-mix(in srgb, var(--primary) 55%, transparent)}
+.btn-pause:hover{background:color-mix(in srgb, var(--primary) 12%, var(--card-bg));border-color:color-mix(in srgb, var(--primary) 40%, transparent)}
 .example-lines{display:flex;flex-direction:column;gap:6px}
 .example-line{display:flex;align-items:flex-start;gap:8px}
 .example-line .ex-play{flex:0 0 24px;width:24px;height:24px;margin-top:1px;border-radius:50%;border:none;cursor:pointer;
@@ -1684,9 +1688,8 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
     <div class="control-group">
       <div class="control-label"><i class="fa-solid fa-volume-high"></i> التحكم في التسميع</div>
       <div class="play-controls">
-        <button class="btn btn-play-all" onclick="playAllWords()"><i class="fa-solid fa-play"></i> تسميع الكل 🎧</button>
+        <button class="btn btn-play-all" onclick="playAllWords()"><i class="fa-solid fa-play"></i> تسميع الكل</button>
         <button class="btn btn-pause" onclick="pauseSpeaking()"><i class="fa-solid fa-pause"></i> إيقاف</button>
-        <button type="button" class="btn-dl-quiet" title="تنزيل أصوات الدرس" aria-label="تنزيل أصوات الدرس" onclick="if(window.__accOffline&&window.__accOffline.openSheet)window.__accOffline.openSheet()"><i class="fa-solid fa-download"></i></button>
       </div>
     </div>
     <div class="control-group">
@@ -2623,13 +2626,13 @@ const DC = {
    فأول رسم بعد فتح البرنامج بيلاقي كل حاجة جاهزة من غير ما يستنى الشبكة، والتحديث بيحصل في الخلفية */
 function dcSave(){
   try{
-    localStorage.setItem('bayomyiDC1', JSON.stringify({v:'2026-12-24q', t:Date.now(), cats:DC.cats, lessonsByCat:DC.lessonsByCat, wordsByLesson:DC.wordsByLesson, videosByLesson:DC.videosByLesson}));
+    localStorage.setItem('bayomyiDC1', JSON.stringify({v:'2026-12-24r', t:Date.now(), cats:DC.cats, lessonsByCat:DC.lessonsByCat, wordsByLesson:DC.wordsByLesson, videosByLesson:DC.videosByLesson}));
   }catch(e){ try{ localStorage.removeItem('bayomyiDC1'); }catch(_){} }
 }
 (function dcHydrate(){
   try{
     var raw = localStorage.getItem('bayomyiDC1'); if(!raw) return;
-    var o = JSON.parse(raw); if(!o || !o.cats || !o.cats.length) return; if(o.v!=='2026-12-24q'){ try{ localStorage.removeItem('bayomyiDC1'); }catch(_){} return; }
+    var o = JSON.parse(raw); if(!o || !o.cats || !o.cats.length) return; if(o.v!=='2026-12-24r'){ try{ localStorage.removeItem('bayomyiDC1'); }catch(_){} return; }
     DC.cats = o.cats;
     DC.lessonsByCat = o.lessonsByCat || {};
     DC.wordsByLesson = o.wordsByLesson || {};
@@ -2759,6 +2762,17 @@ function closeLevelOverlay(){
   document.getElementById('levelOverlay').classList.remove('show');
 }
 
+/* ٢٤ ديسمبر: المستوى بيتقري من التخزين من أول لحظة — كان null فالدواير كانت بتقول الأول
+   والتطبيق نفسه مش عارف هو في أنهي مستوى */
+try{
+  if(typeof selectedLevel === 'undefined' || selectedLevel == null){
+    var __sl = parseInt(localStorage.getItem('bayomyiSelectedLevel'), 10);
+    if(__sl === 1 || __sl === 2 || __sl === 3) window.selectedLevel = __sl;
+    else window.selectedLevel = 1;
+    try{ selectedLevel = window.selectedLevel; }catch(e){}
+  }
+}catch(e){}
+
 function chooseLevel(n){
   if(!Object.keys(EXAM_PASSED).length){ try{ loadExamPassed(); }catch(e){} }
   selectedLevel = n;
@@ -2767,12 +2781,28 @@ function chooseLevel(n){
   closeLevelOverlay();
   renderLevelSwitcher();
   renderCertBanner();
-  loadCategories();
+  var __p = loadCategories();
+  try{ Promise.resolve(__p).then(function(){ forceLevelCategory(n); }); }catch(e){ forceLevelCategory(n); }
   const names = {1:'المستوى الأول 🌱', 2:'المستوى الثاني 📘', 3:'المستوى الثالث 👑'};
   showToast(`✅ تم اختيار ${names[n] || ('المستوى ' + n)}`);
 }
 
 // 🏆 بانر الشهادة: يظهر تحت مبدل المستوى مباشرة، ويتحدّث بانيميشن بسيطة كل ما الطالب يغيّر مستواه
+/* ٢٤ ديسمبر: لما الطالب يدوس على مستوى، لازم يفتح على كورس من المستوى ده نفسه.
+   قبل كده كان بيفضل واقف على كورس مشترك (مستوى ٠) فالمستوى ٣ كان بيوريه محتوى مش بتاعه. */
+function forceLevelCategory(n){
+  try{
+    var vis = getVisibleCategories();
+    var own = vis.filter(function(c){ return c.level === n && c.is_active !== false; });
+    if(!own.length) return;                                  /* المستوى ده ملهوش كورسات خاصة: المشترك هو الصح */
+    var cur = (categories || []).find(function(c){ return c.id === currentCategoryId; });
+    if(cur && cur.level === n) return;                        /* واقف على كورس من نفس المستوى: سيب مكانه */
+    currentCategoryId = own[0].id;
+    renderCategoryNav();
+    loadLessonsForCategory(currentCategoryId);
+  }catch(e){ console.warn('forceLevelCategory', e); }
+}
+
 function renderCertBanner(){
   const banner = document.getElementById('certBanner');
   if(!banner) return;
@@ -5332,7 +5362,7 @@ function qgCat(){ return categories.find(c => c.id === currentCategoryId) || nul
 // وضع الأدمن (الافتراضي): كل الدروس مفتوحة ومفيش قفل ولا زرار اختبار. وضع «عرض كطالب»: الأدمن بيتعامل كطالب مشترك عادي بالظبط.
 function qgStudentView(){ return qgIsKing() && localStorage.getItem('bayomyiStudentView') === '1'; }
 function qgIsAdminView(){ return qgIsKing() && !qgStudentView(); }
-function qgWho(){ return studentCode || (qgIsKing() ? '__admin__' : null); }
+function qgWho(){ return studentCode || (qgStudentView() ? null : (qgIsKing() ? '__admin__' : null)); }
 function qgOn(){ const c = qgCat(); return !!(c && c.quiz_gate === true && qgWho()); }
 // زرار «اختبر نفسك» في آخر كل درس: ظاهر في أي كورس مفعّل عليه الاختبار (حتى لو القفل مقفول)
 function qgShow(){ const c = qgCat(); return !!(c && c.quiz_enabled !== false && (studentCode || qgIsKing())); }
@@ -9295,7 +9325,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-24q';
+  window.__accBuild = '2026-12-24r';
   window.__accCode = 'e06efbb';
   window.__accNo = 48;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
