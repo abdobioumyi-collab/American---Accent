@@ -74,24 +74,41 @@
 
   var CSS = ''
     + '.mc-wrap{max-width:850px;margin:0 auto 26px;padding:0 15px}'
-    + '.mc-card{background:var(--card-bg);border:1px solid color-mix(in srgb,var(--text-light) 14%,transparent);border-radius:22px;padding:18px;box-shadow:0 14px 34px rgba(51,43,36,.08)}'
+    + '.mc-card{position:relative;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 4%,var(--card-bg)),var(--card-bg) 42%);border:1px solid color-mix(in srgb,var(--text-light) 12%,transparent);border-radius:24px;padding:20px;box-shadow:0 24px 48px -30px rgba(51,43,36,.38),0 2px 8px rgba(51,43,36,.04)}'
+    + '.mc-card::before{content:"";position:absolute;inset:0;border-radius:24px;pointer-events:none;background:radial-gradient(120% 60% at 50% -10%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 60%)}'
     + '.mc-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}'
-    + '.mc-title{font-weight:900;font-size:1.02rem;color:var(--text-dark)}'
-    + '.mc-sub{font-size:.72rem;font-weight:700;color:var(--text-light);margin-top:3px}'
+    + '.mc-title{font-weight:900;font-size:1.1rem;letter-spacing:-.2px;color:var(--text-dark)}'
+    + '.mc-sub{font-size:.72rem;font-weight:700;color:var(--text-light);margin-top:4px;letter-spacing:.1px}'
     + '.mc-toggle{border:1px solid color-mix(in srgb,var(--primary) 30%,transparent);background:color-mix(in srgb,var(--primary) 8%,transparent);color:var(--primary);font-weight:900;font-size:.8rem;padding:9px 14px;border-radius:14px;cursor:pointer;font-family:inherit;white-space:nowrap}'
     + '.mc-toggle.off{background:transparent;color:var(--text-light);border-color:color-mix(in srgb,var(--text-light) 26%,transparent)}'
-    + '.mc-player{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}'
+    + '.mc-player{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#0b0b0d;box-shadow:0 18px 40px -26px rgba(0,0,0,.75),inset 0 0 0 1px rgba(255,255,255,.05)}'
+    + '.mc-strip{display:flex;align-items:center;gap:12px;margin-top:10px;padding:0 2px}'
+    + '.mc-cbtn{flex:0 0 auto;width:38px;height:38px;border-radius:12px;border:1px solid color-mix(in srgb,var(--text-light) 16%,transparent);background:var(--card-bg);color:var(--text-dark);display:flex;align-items:center;justify-content:center;font-size:.85rem;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}'
+    + '.mc-cbtn:hover{transform:translateY(-1px);box-shadow:0 8px 18px -12px rgba(51,43,36,.5);border-color:color-mix(in srgb,var(--primary) 35%,transparent)}'
+    + '.mc-cbtn:active{transform:translateY(0) scale(.97)}'
+    + '.mc-prog{position:relative;flex:1;height:6px;border-radius:99px;background:color-mix(in srgb,var(--text-light) 16%,transparent);cursor:pointer;overflow:hidden}'
+    + '.mc-prog i{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:99px;background:linear-gradient(90deg,var(--primary),color-mix(in srgb,var(--primary) 70%,var(--accent)));transition:width .25s linear}'
+    + '.mc-time{flex:0 0 auto;font-size:.72rem;font-weight:800;color:var(--text-light);font-variant-numeric:tabular-nums;letter-spacing:.2px}'
     + '.mc-fs{position:absolute;top:8px;left:8px;z-index:5;width:38px;height:38px;border-radius:12px;border:none;cursor:pointer;background:rgba(0,0,0,.55);color:#fff;font-size:.95rem;display:flex;align-items:center;justify-content:center}'
     + '.mc-poster{position:absolute;inset:0;z-index:4;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;cursor:pointer}'
     + '.mc-poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.12),rgba(0,0,0,.34))}'
     + '.mc-poster i{position:relative;z-index:2;width:64px;height:64px;border-radius:50%;background:rgba(226,86,63,.95);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.4rem;box-shadow:0 10px 26px rgba(0,0,0,.45)}'
     + '.mc-poster.hide{display:none}'
-    + '.mc-locked{opacity:.55;pointer-events:none}'
-    + '.mc-lockmsg{margin-top:10px;padding:11px 13px;border-radius:14px;background:color-mix(in srgb,var(--accent) 12%,transparent);font-weight:800;font-size:.8rem;color:var(--text-dark);text-align:center}'
+    + '.mc-locked{opacity:.55;pointer-events:none;transition:opacity .25s ease}'
+    + '.mc-q{transition:opacity .25s ease,transform .25s ease}'
+    + '.mc-q.rise{animation:mcRise .34s cubic-bezier(.2,.8,.3,1) both}'
+    + '@keyframes mcRise{from{opacity:.4;transform:translateY(10px)}to{opacity:1;transform:none}}'
+    + '.mc-lockbar{display:flex;align-items:center;gap:10px;margin-top:12px}'
+    + '.mc-lockbar .mc-prog{height:5px}'
+    + '.mc-lock{display:flex;align-items:center;gap:6px;font-weight:900;font-size:.74rem;color:var(--text-light)}'
+    + '.mc-card,.unit-tab{will-change:transform}'
+    + '.mc-card{transition:box-shadow .2s ease,transform .2s ease}'
+    + '.mc-lockmsg{margin-top:10px;font-weight:700;font-size:.78rem;color:var(--text-light);text-align:center;letter-spacing:.1px}'
     + '.mc-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}'
-    + '.mc-live{margin-top:12px;min-height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--accent) 9%,transparent);text-align:center}'
-    + '.mc-live-en{direction:ltr;unicode-bidi:isolate;text-align:center;font-weight:900;font-size:1.06rem;line-height:1.5;color:var(--text-dark);letter-spacing:0}'
-    + '.mc-live-ar{font-weight:800;font-size:.86rem;line-height:1.7;color:var(--text-light);text-align:center}'
+    + '.mc-live{margin-top:14px;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px 18px;border-radius:18px;text-align:center;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);border:1px solid rgba(51,43,36,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 10px 26px -22px rgba(51,43,36,.5);transition:opacity .18s ease,transform .18s ease}'
+    + '.mc-live.fade{opacity:0;transform:translateY(2px)}'
+    + '.mc-live-en{direction:ltr;unicode-bidi:isolate;text-align:center;font-weight:900;font-size:1.16rem;line-height:1.45;color:var(--text-dark);letter-spacing:-.2px}'
+    + '.mc-live-ar{font-weight:700;font-size:.84rem;line-height:1.85;color:color-mix(in srgb,var(--text-light) 92%,var(--text-dark));text-align:center;max-width:46ch}'
     + '.mc-live-empty{color:var(--text-light);font-weight:800;font-size:.8rem}'
     + '.mc-caps{margin-top:14px;display:flex;flex-direction:column;gap:8px}'
     + '.mc-cap{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--accent) 7%,transparent)}'
@@ -133,8 +150,11 @@
       + '<div class="mc-sub">فيديو بترجمة — المدة ' + lesson.dur + '</div></div>'
       + '</div>'
       + '<div class="mc-player" id="mcPlayer"><iframe id="mcFrame" src="https://www.youtube-nocookie.com/embed/' + lesson.videoId + '?rel=0&modestbranding=1&playsinline=1&enablejsapi=1" title="' + lesson.name + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
-      + '<button type="button" class="mc-fs" id="mcFs" aria-label="تكبير الفيديو"><i class="fa-solid fa-expand"></i></button>'
       + '<div class="mc-poster" id="mcPoster" style="background-image:url(https://i.ytimg.com/vi/' + lesson.videoId + '/maxresdefault.jpg)"><i class="fa-solid fa-play"></i></div></div>'
+      + '<div class="mc-strip"><button type="button" class="mc-cbtn" id="mcPlay" aria-label="تشغيل/إيقاف"><i class="fa-solid fa-play"></i></button>'
+      + '<div class="mc-prog" id="mcProg"><i id="mcProgFill"></i></div>'
+      + '<span class="mc-time" id="mcTime">0:00</span>'
+      + '<button type="button" class="mc-cbtn" id="mcExp" aria-label="تكبير"><i class="fa-solid fa-expand"></i></button></div>'
       + '<div class="mc-live" id="mcLive"><div class="mc-live-en" id="mcLiveEn"></div><div class="mc-live-ar" id="mcLiveAr"></div></div>'
       + '<div class="mc-caps" id="mcCaps" style="display:none">'
       + lesson.lines.map(function(l, i){
@@ -150,15 +170,20 @@
             + q.options.map(function(o, oi){ return '<button type="button" class="mc-opt" data-q="' + qi + '" data-o="' + oi + '">' + o + '</button>'; }).join('')
             + '<div class="mc-why" id="mcWhy' + qi + '" style="display:none">' + q.why + '</div></div>';
         }).join('')
-      + '<div class="mc-lockmsg" id="mcLockMsg">🔒 خلّص الفيديو الأول، وبعدها الأسئلة هتفتح لوحدها</div>'
+      + '<div class="mc-lockbar" id="mcLockBar"><span class="mc-lock"><i class="fa-solid fa-lock"></i> <span id="mcLockPct">0%</span></span><div class="mc-prog"><i id="mcLockFill"></i></div></div>'
+      + '<div class="mc-lockmsg" id="mcLockMsg">خلّص الفيديو الأول، وبعدها الأسئلة هتفتح لوحدها</div>'
       + '</div></div>';
     return h;
   }
 
   function unlockQuiz(){
     var box = document.getElementById('wordsContainer'); if(!box) return;
-    box.querySelectorAll('.mc-q').forEach(function(q){ q.classList.remove('mc-locked'); });
-    var m = document.getElementById('mcLockMsg'); if(m) m.textContent = '✅ الفيديو خلص — الأسئلة مفتوحة دلوقتي';
+    box.querySelectorAll('.mc-q').forEach(function(q, i){
+      q.classList.remove('mc-locked');
+      setTimeout(function(){ q.classList.add('rise'); }, i * 70);
+    });
+    var m = document.getElementById('mcLockMsg'); if(m) m.textContent = 'الفيديو خلص — الأسئلة مفتوحة دلوقتي';
+    var lb = document.getElementById('mcLockBar'); if(lb) lb.style.display = 'none';
   }
   var _ytQueue = [];
   function loadYT(cb){
@@ -194,6 +219,51 @@
         window.__mcPlayer = pl;
       }catch(e){}
     });
+  }
+
+  /* ===== شريط تحكم بتاعنا + شريط تقدّم + cross-fade للترجمة ===== */
+  function fmt(t){
+    t = Math.max(0, Math.floor(t || 0));
+    var m = Math.floor(t / 60), sec = t % 60;
+    return m + ':' + (sec < 10 ? '0' : '') + sec;
+  }
+  function wireControls(lesson){
+    var play = document.getElementById('mcPlay');
+    var prog = document.getElementById('mcProg');
+    var fill = document.getElementById('mcProgFill');
+    var time = document.getElementById('mcTime');
+    var exp = document.getElementById('mcExp');
+    var lfill = document.getElementById('mcLockFill');
+    var lpct = document.getElementById('mcLockPct');
+    if(exp) exp.onclick = function(){
+      var box = document.getElementById('mcPlayer');
+      try{ document.fullscreenElement ? document.exitFullscreen() : (box && box.requestFullscreen && box.requestFullscreen()); }catch(e){}
+    };
+    function pl(){ try{ return window.__mcPlayer; }catch(e){ return null; } }
+    if(play) play.onclick = function(){
+      var p = pl(); if(!p) return;
+      try{
+        var st = p.getPlayerState ? p.getPlayerState() : -1;
+        if(st === 1){ p.pauseVideo(); play.innerHTML = '<i class="fa-solid fa-play"></i>'; }
+        else { p.playVideo(); play.innerHTML = '<i class="fa-solid fa-pause"></i>'; var po = document.getElementById('mcPoster'); if(po) po.classList.add('hide'); }
+      }catch(e){}
+    };
+    if(prog) prog.onclick = function(ev){
+      var p = pl(); if(!p || !p.getDuration) return;
+      var r = prog.getBoundingClientRect();
+      var x = (ev.clientX - r.left) / r.width;
+      x = Math.max(0, Math.min(1, x));
+      try{ p.seekTo(x * p.getDuration(), true); }catch(e){}
+    };
+    setInterval(function(){
+      var p = pl(); if(!p || !p.getCurrentTime) return;
+      var t = 0, d = 0;
+      try{ t = p.getCurrentTime() || 0; d = p.getDuration() || 0; }catch(e){ return; }
+      if(fill && d) fill.style.width = Math.min(100, (t / d) * 100) + '%';
+      if(time) time.textContent = fmt(t);
+      if(lfill && d) lfill.style.width = Math.min(100, (t / d) * 100) + '%';
+      if(lpct && d) lpct.textContent = Math.round(Math.min(100, (t / d) * 100)) + '%';
+    }, 500);
   }
 
   /* ===== الترجمة الحيّة: سطر واحد بس، بيتغيّر مع وقت الفيديو ===== */
@@ -239,9 +309,16 @@
       if(idx === _liveIdx) return;
       _liveIdx = idx;
       var en2 = document.getElementById('mcLiveEn'), ar2 = document.getElementById('mcLiveAr');
-      if(idx < 0){ if(en2) en2.textContent = ''; if(ar2) ar2.textContent = ''; return; }
-      if(en2) en2.textContent = lesson.lines[idx].en;
-      if(ar2) ar2.textContent = lesson.lines[idx].ar;
+      var bar = document.getElementById('mcLive');
+      var apply = function(){
+        if(idx < 0){ if(en2) en2.textContent = ''; if(ar2) ar2.textContent = ''; return; }
+        if(en2) en2.textContent = lesson.lines[idx].en;
+        if(ar2) ar2.textContent = lesson.lines[idx].ar;
+      };
+      if(bar && (en2 && en2.textContent)){
+        bar.classList.add('fade');
+        setTimeout(function(){ apply(); bar.classList.remove('fade'); }, 160);
+      } else { apply(); }
     }
     _liveTimer = setInterval(tick, 200);
     tick();
@@ -252,6 +329,7 @@
     var box = document.getElementById('wordsContainer');
     if(!box) return;
     box.innerHTML = movieView(lesson);
+    wireControls(lesson);
     var poster = document.getElementById('mcPoster');
     if(poster) poster.onclick = function(){
       poster.classList.add('hide');
