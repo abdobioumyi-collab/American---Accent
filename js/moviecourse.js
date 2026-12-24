@@ -576,6 +576,11 @@
      كل الطلبة بيقروه عند الفتح، والتعديل من واجهة المعلم بس. الافتراضي ٥٠٠ مللي. */
   var MC_SB = 'https://lshnoigbdwythysummrn.supabase.co', MC_KEY = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
   window.__mcLeadMs = (typeof window.__mcLeadMs === 'number') ? window.__mcLeadMs : 500;
+  /* السرعة الافتراضية ١.٥ لكل فيديو، وبتتقرأ قبل رسم الدرس عشان الليد يتحسب بالوقت الحقيقي */
+  if(typeof window.__mcRate !== 'number' || !(window.__mcRate > 0)){
+    var _sr = parseFloat(localStorage.getItem('mc_speed') || '1.5');
+    window.__mcRate = (isFinite(_sr) && _sr > 0) ? _sr : 1.5;
+  }
   function mcIsAdmin(){
     try{ if(typeof window.adminVerifiedNow === 'function') return !!window.adminVerifiedNow(); }catch(e){}
     try{ return (+localStorage.getItem('bayomyiAdminUntil') || 0) > Date.now(); }catch(e){ return false; }
@@ -887,7 +892,7 @@
     var savedRate = parseFloat(localStorage.getItem('mc_speed') || '1.5');
     if(!isFinite(savedRate) || savedRate <= 0) savedRate = 1.5;
     window.__mcRate = savedRate;
-    paintRate(savedRate);
+    setRate(savedRate);
     var sm = document.getElementById('mcSpdMinus'), sp = document.getElementById('mcSpdPlus');
     if(sm) sm.onclick = function(){ setRate((window.__mcRate || 1) - 0.05); };
     if(sp) sp.onclick = function(){ setRate((window.__mcRate || 1) + 0.05); };
