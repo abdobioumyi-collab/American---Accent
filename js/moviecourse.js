@@ -579,14 +579,28 @@
     /* يوتيوب بيبعت النص التراكمي (كل cue فيه اللي قبله + زيادة).
        فبنحسب الجزء الجديد بس (كلمات)، وبنجمعه في سطرين بالكتير، وبعدها بنبدأ سطر جديد.
        مفيش تكرار ومفيش تراكم: كل سطر بيظهر مرة واحدة وبيتستبدل. */
+    /* ٢٤ ديسمبر: فيديوهات يوتيوب بتبعت نص تراكمي، لكن ملفات SRT بتاعتنا كل سطر فيها الجزء بتاعه بس.
+       لازم نفرّق، وإلا بنقصّ أول كلمة من السطر الجاي (زي «Time.» اللي كانت بتطلع لوحدها). */
+    var cumulative = false;
+    try{
+      var cmpN = Math.min(cues.length - 1, 20), hit = 0;
+      for(var ci = 1; ci <= cmpN; ci++){
+        var pa = String(cues[ci-1][2] || ''), pb = String(cues[ci][2] || '');
+        if(pa && pb && pb.indexOf(pa) === 0) hit++;
+      }
+      cumulative = cmpN > 0 && (hit / cmpN) >= 0.5;
+    }catch(e){ cumulative = true; }
     var lines = [], buf = '', startT = null, endT = null, prev = [], endRe = /[.!?]["')\]]?$/;
     for(var i = 0; i < cues.length; i++){
       var c = cues[i], txt = String(c[2] || '').trim();
       if(!txt) continue;
       var cur = txt.split(/\s+/);
-      var k = 0, max = Math.min(prev.length, cur.length);
-      for(var n = max; n > 0; n--){
-        if(prev.slice(prev.length - n).join(' ') === cur.slice(0, n).join(' ')){ k = n; break; }
+      var k = 0;
+      if(cumulative){
+        var max = Math.min(prev.length, cur.length);
+        for(var n = max; n > 0; n--){
+          if(prev.slice(prev.length - n).join(' ') === cur.slice(0, n).join(' ')){ k = n; break; }
+        }
       }
       var delta = cur.slice(k);
       prev = cur;
