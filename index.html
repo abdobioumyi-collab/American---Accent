@@ -9370,9 +9370,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-28h';
+  window.__accBuild = '2026-12-28i';
   window.__accCode = 'e06efbb';
-  window.__accNo = 108;
+  window.__accNo = 109;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -10529,34 +10529,21 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     return st;
   }
 
-  /* نفس عدد المحاولات اللي المستر فتحه للمستوى اللي الطالب عدّاه (10 مثلًا)، وبحد أدنى محاولة واحدة */
-  function autoGrant(lvl, st){ return Math.max(1, Number(st.allowed[lvl - 1]) || 0); }
-  function autoOpen(lvl, st){ return lvl > 1 && !!st.passed[lvl - 1] && (Number(st.allowed[lvl]) || 0) === 0; }
+  /* ٢٤ ديسمبر: المستر هو الوحيد اللي بيفتح محاولات الامتحان بإيده. مفيش أي فتح تلقائي.
+     (كان هنا autoGrant بيكتب exam_allowed في صف الطالب لوحده أول ما يفتح لوحة الاختبارات —
+      ده كان بيتخطى قرار المستر، واتشال.) */
+  function autoGrant(){ return 0; }
+  function autoOpen(){ return false; }
 
   function statusFor(lvl, st){
     var left = Math.max(0, (Number(st.allowed[lvl]) || 0) - (Number(st.used[lvl]) || 0));
     if(st.passed[lvl]) return { kind:'passed', left:left };
     if(left > 0) return { kind:'open', left:left };
-    if(autoOpen(lvl, st)) return { kind:'open', left:Math.max(0, autoGrant(lvl, st) - (Number(st.used[lvl]) || 0)), auto:true };
     return { kind:'closed', left:0 };
   }
 
-  /* لو المستوى اللي بعده مستحق بالنجاح ولسه مش مسموح، بنفتحه في صف الطالب نفسه (مرة واحدة) */
-  async function syncGrant(st){
-    if(!st || !st.ok || !studentCode) return st;
-    for(var lvl = 2; lvl <= 3; lvl++){
-      if(!autoOpen(lvl, st)) continue;
-      var val = autoGrant(lvl, st);
-      try{
-        var r = await _supabase.from('students').update({ ['exam_allowed_' + lvl]: val }).eq('student_code', studentCode);
-        if(r && r.error) throw r.error;
-        st.allowed[lvl] = val;
-        st.granted = st.granted || [];
-        st.granted.push(lvl);
-      }catch(e){ console.error('exam pass gate: auto grant', e); }
-    }
-    return st;
-  }
+  /* مفيش كتابة خالص من ناحية الطالب: بنقرا حالة السماح زي ما المستر سابها وبنعرضها */
+  async function syncGrant(st){ return st; }
 
   window.examPassState = readState;
   window.examPassStatus = statusFor;
