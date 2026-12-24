@@ -1,8 +1,8 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2026-12-26i';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 57;
+  window.__accBuild = '2026-12-26j';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 58;
   /* ٢٤ ديسمبر: صوت الجهاز (speechSynthesis) ممنوع تمامًا في التطبيق.
      أي كلمة ملهاش تسجيل عندنا بتفضل ساكتة بدل ما تتقال بصوت الموبايل. */
   try{
@@ -255,6 +255,7 @@
   /* ملفات جاهزة مستضافة مع التطبيق نفسه: النص الموحّد -> مسار الملف (صوت Gacrux) */
   var HOSTED = {"go dutch": "/audio/words/godutch.mp3", "take your time": "/audio/words/takeyourtime.mp3", "grab a bite": "/audio/words/grababite.mp3", "order": "/audio/words/order.mp3", "refill": "/audio/words/refill.mp3", "takeaway": "/audio/words/takeaway.mp3", "leftovers": "/audio/words/leftovers.mp3", "the bill": "/audio/words/thebill.mp3", "tip": "/audio/words/tip.mp3", "hang out": "/audio/words/hangout.mp3", "catch up": "/audio/words/catchup.mp3", "running late": "/audio/words/runninglate.mp3", "no rush": "/audio/words/norush.mp3", "my treat": "/audio/words/mytreat.mp3", "split it evenly": "/audio/words/splititevenly.mp3", "stuffed": "/audio/words/stuffed.mp3", "not my thing": "/audio/words/notmything.mp3", "sounds good": "/audio/words/soundsgood.mp3", "i'm in": "/audio/words/i-min.mp3", "count me out": "/audio/words/countmeout.mp3", "book a table": "/audio/words/bookatable.mp3", "table for four": "/audio/words/tableforfour.mp3", "server": "/audio/words/server.mp3", "menu": "/audio/words/menu.mp3", "spicy": "/audio/words/spicy.mp3", "allergy": "/audio/words/allergy.mp3", "change the order": "/audio/words/changetheorder.mp3", "doggy bag": "/audio/words/doggybag.mp3", "on the house": "/audio/words/onthehouse.mp3", "cover the bill": "/audio/words/coverthebill.mp3", "if you're free after class we could grab a bite somewhere near the station": "/audio/by-id/2139.mp3", "i'll book a table for six but call me if anyone drops out so i can change it": "/audio/by-id/2140.mp3", "we usually split it evenly unless someone orders something much more expensive": "/audio/by-id/2141.mp3", "don't worry about the bill tonight it's on me since you got the tickets": "/audio/by-id/2142.mp3", "i'm running about fifteen minutes late so order without me if you're hungry": "/audio/by-id/2143.mp3", "take your time with the menu the server isn't in a rush anyway": "/audio/by-id/2144.mp3", "could you ask the server to make it less spicy my stomach can't take it": "/audio/by-id/2145.mp3", "i have a serious allergy to nuts so could you check what's in the sauce": "/audio/by-id/2146.mp3", "we had to change the order twice because the kitchen ran out of chicken": "/audio/by-id/2147.mp3", "i'm completely stuffed so i'll take the rest home in a doggy bag": "/audio/by-id/2148.mp3", "the dessert was on the house because we waited so long for the main course": "/audio/by-id/2149.mp3", "let's go dutch this time you always end up paying for everyone": "/audio/by-id/2150.mp3", "i'd rather stay in tonight to be honest i've had a long week": "/audio/by-id/2151.mp3", "do you want to hang out on friday or are you going out with your cousins": "/audio/by-id/2152.mp3", "we should catch up properly soon texting doesn't cover everything": "/audio/by-id/2153.mp3", "i'm in for dinner but i'll have to leave before eleven": "/audio/by-id/2154.mp3", "count me out this time i promised my mother i'd be home early": "/audio/by-id/2155.mp3", "it sounds good on paper but i'm not sure it'll work on a friday night": "/audio/by-id/2156.mp3", "that kind of place isn't really my thing but i'll come for the company": "/audio/by-id/2157.mp3", "can we get a refill on the drinks before the food arrives": "/audio/by-id/2158.mp3", "i asked for the bill twice and nobody came so i went to the counter": "/audio/by-id/2159.mp3", "i left a tip on the table because the service was honestly excellent": "/audio/by-id/2160.mp3", "next time it's my treat and i won't let you near your wallet": "/audio/by-id/2161.mp3", "if we take it away we can eat it in the park instead of paying for a table": "/audio/by-id/2162.mp3", "the leftovers were better the next day believe it or not": "/audio/by-id/2163.mp3", "i didn't catch what the server said could you repeat it for me": "/audio/by-id/2164.mp3", "let's cover the bill together and settle it between us later": "/audio/by-id/2165.mp3", "there's no rush at all we can sit here until they close": "/audio/by-id/2166.mp3", "a table for four by the window would be perfect if it's free": "/audio/by-id/2167.mp3", "honestly the food was fine but the place was too noisy to talk": "/audio/by-id/2168.mp3"};
   function hostedPath(t){ return HOSTED[norm(t)] || ''; }
+  var triedGrade = {};
   var hmem = {}, hgone = {};
   var wmem = {}, wgone = {};
   function wordKey(w){
@@ -265,6 +266,25 @@
     return (WORDNEW.has(k) ? APPW_BASE : WORDS_BASE) + k + WORDS_EXT;
   }
   window.__wordClipURL = wordClipURL;
+  /* ٢٤ ديسمبر: مش بنفترض امتداد واحد — بنجرب wav ثم mp3، ومن ملفات التطبيق للبكت */
+  function wordClipURLs(w){
+    var k = wordKey(w); if(!k) return [];
+    if(WORDNEW.has(k)) return [APPW_BASE + k + '.wav', APPW_BASE + k + '.mp3', WORDS_BASE + k + '.wav', WORDS_BASE + k + '.mp3'];
+    return [WORDS_BASE + k + '.wav', WORDS_BASE + k + '.mp3', APPW_BASE + k + '.wav', APPW_BASE + k + '.mp3'];
+  }
+  function getAnyClip(urls, prio){
+    var i = 0;
+    function next(){
+      if(i >= urls.length) return Promise.reject(new Error('http 404'));
+      var u = urls[i++];
+      return getHostedClip(u, prio).catch(function(err){
+        if(String((err && err.message) || '').indexOf('404') >= 0) return next();
+        throw err;
+      });
+    }
+    return next();
+  }
+  window.__wordClipURLs = wordClipURLs;
   window.__hostedPath = hostedPath;
   /* ٢٤ ديسمبر: طلب واحد لكل ملف — دوسة تانية على نفس الكلمة بتركب على نفس التحميل بدل ما تبدأ واحد جديد */
   var pend = {};
@@ -558,7 +578,7 @@
     var token = ++tapToken;
     if(cardEl) cardEl.classList.add('playing');
     var get = function(){
-      return tclip ? getHostedClip(tclip, true) : hpath ? getHostedClip(hpath, true) : (useWordClip ? getWordClip(text, true) : getClip(pos, grade, true));
+      return tclip ? getHostedClip(tclip, true) : hpath ? getHostedClip(hpath, true) : (useWordClip ? getAnyClip(wordClipURLs(text), true) : getClip(pos, grade, true));
     };
     /* ٢٤ ديسمبر: مفيش مهلة بتحوّل لصوت الجهاز. التسجيل اللي ليه ملف بيستنى لحد ما يوصل. */
     get().then(function(uri){
@@ -567,6 +587,14 @@
     }, function(err){
       if(token !== tapToken && lastText !== key) return;
       var m = String((err && err.message) || '');
+      /* ٢٤ ديسمبر: لو مقطع النص مش موجود، بنجرب مقطع الدرجة قبل أي بديل تاني */
+      if((m.indexOf('404') >= 0 || m.indexOf('no-key') >= 0) && tclip && pos && !triedGrade[key]){
+        triedGrade[key] = 1;
+        return getClip(pos, grade, true).then(function(uri){
+          if(token !== tapToken && lastText !== key) return;
+          playURI(uri, cardEl, rep, onFinish, text);
+        }, function(){ fallback(text, cardEl, rep, onFinish); });
+      }
       /* مفيش ملف للتسجيل ده أصلًا (404): صوت الجهاز هو البديل الوحيد */
       if(m.indexOf('404') >= 0 || m.indexOf('no-key') >= 0){ fallback(text, cardEl, rep, onFinish); return; }
       /* الملف موجود بس الشبكة وقعت: نجرب تاني، ومش بنقولها بصوت الجهاز */
