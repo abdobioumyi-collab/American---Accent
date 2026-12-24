@@ -1304,7 +1304,10 @@ body.is-king .honor-card .hp:active,body.is-king .honor-card .honor-row:active{t
 body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{display:flex!important}
 
 /* ===== الرئيسية + كارت «كمّل من حيث ما وقفت» ===== */
-.resume-wrap{padding:0 15px;margin:16px auto 4px;max-width:1200px;}
+.resume-wrap{padding:0 15px;margin:16px auto 4px;max-width:1200px;scroll-margin-top:76px;}
+/* زرار التشغيل في شمال الكارت: بعيد عن زرار المنيو الثابت (يمين فوق) عشان الإيد ما تدوسش على المنيو بالغلط */
+.resume-card .resume-play{order:2;}
+.resume-card .resume-tx{order:1;}
 .resume-card{width:100%;display:flex;align-items:center;gap:13px;text-align:right;cursor:pointer;
   padding:16px 16px;border:0;border-radius:24px;font-family:'Cairo','Poppins',sans-serif;
   background:linear-gradient(135deg,var(--primary) 0%,color-mix(in srgb,var(--primary) 72%,var(--purple)) 100%);
@@ -1542,13 +1545,12 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
 <!-- كمّل من حيث ما وقفت: بيظهر بس للطالب اللي عنده تقدم، وفوق الرئيسية على طول -->
 <section class="resume-wrap" id="resumeWrap" style="display:none">
   <button type="button" class="resume-card" id="resumeCard" onclick="accResumeTap()">
-    <div class="resume-play"><i class="fa-solid fa-play"></i></div>
     <div class="resume-tx">
       <div class="resume-kicker">كمّل من حيث ما وقفت</div>
       <div class="resume-title" id="resumeTitle"></div>
       <div class="resume-meta" id="resumeMeta"></div>
     </div>
-    <div class="resume-arrow"><i class="fa-solid fa-chevron-left"></i></div>
+    <div class="resume-play"><i class="fa-solid fa-play"></i></div>
   </button>
 </section>
 <div class="king-ribbon" id="kingRibbon"><div class="king-ribbon-in"><span class="k">👑</span> أهلاً بالكينج مستر عبد الرحمن بيومي — المنصة منصتك <span class="k">👑</span></div></div>
@@ -2513,13 +2515,13 @@ const DC = {
    فأول رسم بعد فتح البرنامج بيلاقي كل حاجة جاهزة من غير ما يستنى الشبكة، والتحديث بيحصل في الخلفية */
 function dcSave(){
   try{
-    localStorage.setItem('bayomyiDC1', JSON.stringify({v:'2026-12-24h', t:Date.now(), cats:DC.cats, lessonsByCat:DC.lessonsByCat, wordsByLesson:DC.wordsByLesson, videosByLesson:DC.videosByLesson}));
+    localStorage.setItem('bayomyiDC1', JSON.stringify({v:'2026-12-24i', t:Date.now(), cats:DC.cats, lessonsByCat:DC.lessonsByCat, wordsByLesson:DC.wordsByLesson, videosByLesson:DC.videosByLesson}));
   }catch(e){ try{ localStorage.removeItem('bayomyiDC1'); }catch(_){} }
 }
 (function dcHydrate(){
   try{
     var raw = localStorage.getItem('bayomyiDC1'); if(!raw) return;
-    var o = JSON.parse(raw); if(!o || !o.cats || !o.cats.length) return; if(o.v!=='2026-12-24h'){ try{ localStorage.removeItem('bayomyiDC1'); }catch(_){} return; }
+    var o = JSON.parse(raw); if(!o || !o.cats || !o.cats.length) return; if(o.v!=='2026-12-24i'){ try{ localStorage.removeItem('bayomyiDC1'); }catch(_){} return; }
     DC.cats = o.cats;
     DC.lessonsByCat = o.lessonsByCat || {};
     DC.wordsByLesson = o.wordsByLesson || {};
@@ -9316,9 +9318,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-24h';
+  window.__accBuild = '2026-12-24i';
   window.__accCode = 'e06efbb';
-  window.__accNo = 46;
+  window.__accNo = 47;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
