@@ -376,28 +376,29 @@ function renderWordsGrid(){
       categories = DC.cats.slice();
       var vis = getVisibleCategories();
       if(!vis.length) return false;
-      /* الرئيسية: مفيش فتح تلقائي لأي كورس. الكورسات بتظهر ككروت والطالب يختار. */
-      currentCategoryId = null;
-      currentLessonId = null;
-      lessons = [];
-      currentWordsList = [];
-      var uNav = document.getElementById('unitsNav'); if(uNav) uNav.style.display = 'none';
-      var lNav = document.getElementById('lessonsNav'); if(lNav){ lNav.innerHTML = ''; lNav.style.display = 'none'; }
-      var backRow = document.getElementById('accHomeBackRow'); if(backRow) backRow.style.display = 'none';
-      var box = document.getElementById('wordsContainer');
-      if(box){
-        var html = '<div class="acc-home-h"><b>الكورسات</b><span>اختار الكورس اللي عايز تبدأ فيه</span></div>';
-        vis.filter(function(c){ return c.is_active !== false; }).forEach(function(c){
-          var n = DC.lessonsFor(c.id).filter(function(l){ return l.is_active !== false; }).length;
-          html += '<button type="button" class="acc-course-card" onclick="accOpenCourseById(' + c.id + ')">' +
-            '<div class="acc-course-ic"><i class="fa-solid fa-book-open"></i></div>' +
-            '<div class="acc-course-tx"><div class="acc-course-name">' + c.name + '</div>' +
-            '<div class="acc-course-sub">' + (n ? (n + ' درس') : 'كورس') + '</div></div>' +
-            '<div class="resume-arrow"><i class="fa-solid fa-chevron-left"></i></div></button>';
-        });
-        box.className = 'words-container acc-home';
-        box.innerHTML = html;
+      var saved = parseInt(localStorage.getItem('acc_last_lesson'), 10) || 0;
+      var cat = null;
+      if(saved){
+        cat = vis.filter(function(c){
+          return c.is_active !== false && DC.lessonsFor(c.id).some(function(l){ return l.id === saved && l.is_active !== false; });
+        })[0] || null;
       }
+      if(!cat) cat = vis.filter(function(c){ return c.is_active !== false; })[0] || vis[0];
+      currentCategoryId = cat.id;
+      var lvl = selectedLevel || 1;
+      var all = DC.lessonsFor(cat.id);
+      if(!all.length) return false;
+      var has = {};
+      DC.levelRows(all.map(function(l){ return l.id; })).forEach(function(r){ if((r.level || 1) === lvl) has[r.lesson_id] = 1; });
+      lessons = all.filter(function(l){ return has[l.id]; });
+      if(!lessons.length) return false;
+      var pick = lessons.filter(function(l){ return l.id === saved && l.is_active !== false; })[0]
+              || lessons.filter(function(l){ return l.is_active !== false; })[0] || lessons[0];
+      currentLessonId = pick.id;
+      renderCategoryNav();
+      renderLessonsNav();
+      currentWordsList = DC.wordsFor(pick.id);
+      renderWordsGrid();
       window.__accFirstPaint = true;
       return true;
     }catch(e){ return false; }

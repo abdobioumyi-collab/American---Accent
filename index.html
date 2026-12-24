@@ -1302,45 +1302,6 @@ body.is-king .honor-card .hp:active,body.is-king .honor-card .honor-row:active{t
 /* مداخل لوحة الإدارة مخفية: الدخول بـ ٥ ضغطات في مكان فاضي */
 #gateSettingsBtn,.btn-admin,#sqAdmin{display:none!important}
 body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{display:flex!important}
-
-/* ===== الرئيسية + كارت «كمّل من حيث ما وقفت» ===== */
-.resume-wrap{padding:0 15px;margin:16px auto 4px;max-width:1200px;scroll-margin-top:76px;}
-/* زرار التشغيل في شمال الكارت: بعيد عن زرار المنيو الثابت (يمين فوق) عشان الإيد ما تدوسش على المنيو بالغلط */
-.resume-card .resume-play{order:2;}
-.resume-card .resume-tx{order:1;padding-inline-start:38px;}
-.resume-card{width:100%;display:flex;align-items:center;gap:13px;text-align:right;cursor:pointer;
-  padding:16px 16px;border:0;border-radius:24px;font-family:'Cairo','Poppins',sans-serif;
-  background:linear-gradient(135deg,var(--primary) 0%,color-mix(in srgb,var(--primary) 72%,var(--purple)) 100%);
-  color:#fff;box-shadow:0 14px 30px color-mix(in srgb,var(--primary) 30%,transparent);transition:var(--transition);}
-.resume-card:active{transform:scale(.985);}
-.resume-play{width:46px;height:46px;flex:0 0 46px;border-radius:50%;background:rgba(255,255,255,.22);
-  display:flex;align-items:center;justify-content:center;font-size:1rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.35);}
-.resume-tx{flex:1 1 auto;min-width:0;}
-.resume-kicker{font-size:.72rem;font-weight:800;opacity:.93;}
-.resume-title{font-size:1.05rem;font-weight:900;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.resume-meta{font-size:.76rem;font-weight:700;opacity:.95;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.resume-arrow{flex:0 0 auto;font-size:.95rem;opacity:.9;}
-.acc-home-back-row{display:flex;padding:4px 15px 0;max-width:1200px;margin:0 auto;}
-.acc-home-back{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:30px;
-  background:var(--card-bg);border:1.5px solid color-mix(in srgb,var(--text-light) 22%,transparent);
-  color:var(--text-dark);font-family:'Cairo','Poppins',sans-serif;font-weight:800;font-size:.8rem;cursor:pointer;
-  box-shadow:0 4px 12px rgba(51,43,36,.06);}
-.words-container.acc-home{display:flex;flex-direction:column;gap:13px;padding-top:6px;}
-.acc-home-h{text-align:center;padding:4px 8px 2px;}
-.acc-home-h b{display:block;font-size:1.1rem;font-weight:900;color:var(--text-dark);}
-.acc-home-h span{display:block;font-size:.78rem;font-weight:700;color:var(--text-light);margin-top:3px;}
-.acc-course-card{display:flex;align-items:center;gap:13px;width:100%;text-align:right;cursor:pointer;
-  padding:15px 16px;border-radius:22px;font-family:'Cairo','Poppins',sans-serif;background:var(--card-bg);
-  border:1px solid color-mix(in srgb,var(--accent) 26%,transparent);
-  box-shadow:0 10px 24px rgba(51,43,36,.07),inset 0 1px 0 #fff;transition:var(--transition);}
-.acc-course-card:active{transform:scale(.985);}
-.acc-course-ic{width:46px;height:46px;flex:0 0 46px;border-radius:16px;display:flex;align-items:center;justify-content:center;
-  font-size:1.15rem;color:#fff;background:linear-gradient(135deg,var(--accent),var(--primary));
-  box-shadow:0 6px 14px color-mix(in srgb,var(--primary) 22%,transparent);}
-.acc-course-tx{flex:1 1 auto;min-width:0;}
-.acc-course-name{font-size:.97rem;font-weight:900;color:var(--text-dark);}
-.acc-course-sub{font-size:.75rem;font-weight:700;color:var(--text-light);margin-top:2px;}
-.acc-course-card.locked{opacity:.72;}
 </style>
 
 <link rel="manifest" href="manifest.json?v=5">
@@ -1541,18 +1502,6 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
     <div class="social-links" id="socialLinks"></div>
   </div>
 </header>
-
-<!-- كمّل من حيث ما وقفت: بيظهر بس للطالب اللي عنده تقدم، وفوق الرئيسية على طول -->
-<section class="resume-wrap" id="resumeWrap" style="display:none">
-  <button type="button" class="resume-card" id="resumeCard" onclick="accResumeTap()">
-    <div class="resume-tx">
-      <div class="resume-kicker">كمّل من حيث ما وقفت</div>
-      <div class="resume-title" id="resumeTitle"></div>
-      <div class="resume-meta" id="resumeMeta"></div>
-    </div>
-    <div class="resume-play"><i class="fa-solid fa-play"></i></div>
-  </button>
-</section>
 <div class="king-ribbon" id="kingRibbon"><div class="king-ribbon-in"><span class="k">👑</span> أهلاً بالكينج مستر عبد الرحمن بيومي — المنصة منصتك <span class="k">👑</span></div></div>
 
 <section class="cefr-wrap" id="cefrCard" style="display:none">
@@ -1639,9 +1588,6 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
   </div>
 </div>
 
-<div class="acc-home-back-row" id="accHomeBackRow" style="display:none">
-  <button type="button" class="acc-home-back" onclick="accGoHome()"><i class="fa-solid fa-house"></i> الرئيسية</button>
-</div>
 <nav class="units-nav" id="unitsNav"></nav>
 <nav class="view-nav" id="viewNav"></nav>
 <nav class="lessons-nav" id="lessonsNav"></nav>
@@ -1722,7 +1668,25 @@ function renderCategoryNav(){
     const btn = document.createElement('div');
     btn.className = `unit-tab ${cat.id === currentCategoryId ? 'active' : ''} ${isLocked ? 'locked' : ''}`;
     btn.innerHTML = `<span>${cat.name}</span>` + (isLocked ? `<i class="fa-solid fa-lock" style="margin-right:6px;"></i>` : (cat.badge ? `<div class="cat-badge-student">${cat.badge}</div>` : ''));
-    btn.onclick = () => { accOpenCourseById(cat.id); };
+    btn.onclick = () => {
+      currentCategoryId = cat.id;
+      document.querySelectorAll('.unit-tab').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+      pauseSpeaking();
+      hideViewNav();
+      if(isLevelLocked(selectedLevel || 1)){
+        document.getElementById('lessonsNav').innerHTML = '';
+        renderLockedView(document.getElementById('wordsContainer'), 'level', getLevelLockMessage(selectedLevel || 1),
+        '<button type="button" class="qz-go" onclick="__goMyLevel()">🎯 ودّيني على دروسي</button>');
+        return;
+      }
+      if(isLocked){
+        document.getElementById('lessonsNav').innerHTML = '';
+        renderLockedView(document.getElementById('wordsContainer'), 'course', cat.name);
+      } else {
+        loadLessonsForCategory(cat.id);
+      }
+    };
     nav.appendChild(btn);
   });
 
@@ -2063,28 +2027,29 @@ function renderWordsGrid(){
       categories = DC.cats.slice();
       var vis = getVisibleCategories();
       if(!vis.length) return false;
-      /* الرئيسية: مفيش فتح تلقائي لأي كورس. الكورسات بتظهر ككروت والطالب يختار. */
-      currentCategoryId = null;
-      currentLessonId = null;
-      lessons = [];
-      currentWordsList = [];
-      var uNav = document.getElementById('unitsNav'); if(uNav) uNav.style.display = 'none';
-      var lNav = document.getElementById('lessonsNav'); if(lNav){ lNav.innerHTML = ''; lNav.style.display = 'none'; }
-      var backRow = document.getElementById('accHomeBackRow'); if(backRow) backRow.style.display = 'none';
-      var box = document.getElementById('wordsContainer');
-      if(box){
-        var html = '<div class="acc-home-h"><b>الكورسات</b><span>اختار الكورس اللي عايز تبدأ فيه</span></div>';
-        vis.filter(function(c){ return c.is_active !== false; }).forEach(function(c){
-          var n = DC.lessonsFor(c.id).filter(function(l){ return l.is_active !== false; }).length;
-          html += '<button type="button" class="acc-course-card" onclick="accOpenCourseById(' + c.id + ')">' +
-            '<div class="acc-course-ic"><i class="fa-solid fa-book-open"></i></div>' +
-            '<div class="acc-course-tx"><div class="acc-course-name">' + c.name + '</div>' +
-            '<div class="acc-course-sub">' + (n ? (n + ' درس') : 'كورس') + '</div></div>' +
-            '<div class="resume-arrow"><i class="fa-solid fa-chevron-left"></i></div></button>';
-        });
-        box.className = 'words-container acc-home';
-        box.innerHTML = html;
+      var saved = parseInt(localStorage.getItem('acc_last_lesson'), 10) || 0;
+      var cat = null;
+      if(saved){
+        cat = vis.filter(function(c){
+          return c.is_active !== false && DC.lessonsFor(c.id).some(function(l){ return l.id === saved && l.is_active !== false; });
+        })[0] || null;
       }
+      if(!cat) cat = vis.filter(function(c){ return c.is_active !== false; })[0] || vis[0];
+      currentCategoryId = cat.id;
+      var lvl = selectedLevel || 1;
+      var all = DC.lessonsFor(cat.id);
+      if(!all.length) return false;
+      var has = {};
+      DC.levelRows(all.map(function(l){ return l.id; })).forEach(function(r){ if((r.level || 1) === lvl) has[r.lesson_id] = 1; });
+      lessons = all.filter(function(l){ return has[l.id]; });
+      if(!lessons.length) return false;
+      var pick = lessons.filter(function(l){ return l.id === saved && l.is_active !== false; })[0]
+              || lessons.filter(function(l){ return l.is_active !== false; })[0] || lessons[0];
+      currentLessonId = pick.id;
+      renderCategoryNav();
+      renderLessonsNav();
+      currentWordsList = DC.wordsFor(pick.id);
+      renderWordsGrid();
       window.__accFirstPaint = true;
       return true;
     }catch(e){ return false; }
@@ -2515,13 +2480,13 @@ const DC = {
    فأول رسم بعد فتح البرنامج بيلاقي كل حاجة جاهزة من غير ما يستنى الشبكة، والتحديث بيحصل في الخلفية */
 function dcSave(){
   try{
-    localStorage.setItem('bayomyiDC1', JSON.stringify({v:'2026-12-24j', t:Date.now(), cats:DC.cats, lessonsByCat:DC.lessonsByCat, wordsByLesson:DC.wordsByLesson, videosByLesson:DC.videosByLesson}));
+    localStorage.setItem('bayomyiDC1', JSON.stringify({v:'2026-12-24g', t:Date.now(), cats:DC.cats, lessonsByCat:DC.lessonsByCat, wordsByLesson:DC.wordsByLesson, videosByLesson:DC.videosByLesson}));
   }catch(e){ try{ localStorage.removeItem('bayomyiDC1'); }catch(_){} }
 }
 (function dcHydrate(){
   try{
     var raw = localStorage.getItem('bayomyiDC1'); if(!raw) return;
-    var o = JSON.parse(raw); if(!o || !o.cats || !o.cats.length) return; if(o.v!=='2026-12-24j'){ try{ localStorage.removeItem('bayomyiDC1'); }catch(_){} return; }
+    var o = JSON.parse(raw); if(!o || !o.cats || !o.cats.length) return; if(o.v!=='2026-12-24g'){ try{ localStorage.removeItem('bayomyiDC1'); }catch(_){} return; }
     DC.cats = o.cats;
     DC.lessonsByCat = o.lessonsByCat || {};
     DC.wordsByLesson = o.wordsByLesson || {};
@@ -4250,8 +4215,6 @@ async function accCanonicalCode(code){
 // بعد ما الطالب يتعرف (دخول جديد أو رجوع بجلسة محفوظة): نحدّث حالة المستويات
 // والاختبارات من البيانات عشان مايفضلش مستوى مقفول على طالب عدّى اختباره.
 async function accRefreshStudentProgress(){
-  try{ if(typeof accHomeOn === 'function' && accHomeOn()){ accRenderHome(); } }catch(e){}
-  try{ if(typeof accLoadResume === 'function') accLoadResume(); }catch(e){}
   try{ if(typeof window.loadLevelGate === 'function') await window.loadLevelGate(true); }catch(e){}
   try{ if(typeof loadExamPassed === 'function') await loadExamPassed(); }catch(e){}
   try{ if(typeof window.paintLevelLocks === 'function') window.paintLevelLocks(); }catch(e){}
@@ -5109,12 +5072,6 @@ async function loadCategories(){
   }
   const visibleCats = getVisibleCategories();
   hideViewNav();
-  if(accHomeOn()){
-    /* الرئيسية: مفيش فتح تلقائي لأي كورس */
-    renderCategoryNav();
-    accRenderHome();
-    return;
-  }
   if(visibleCats.length > 0){
     const firstActive = visibleCats.find(c => c.is_active !== false);
     const savedCat = accSavedLessonCat(visibleCats);
@@ -5150,7 +5107,25 @@ function renderCategoryNav(){
     const btn = document.createElement('div');
     btn.className = `unit-tab ${cat.id === currentCategoryId ? 'active' : ''} ${isLocked ? 'locked' : ''}`;
     btn.innerHTML = `<span>${cat.name}</span>` + (isLocked ? `<i class="fa-solid fa-lock" style="margin-right:6px;"></i>` : (cat.badge ? `<div class="cat-badge-student">${cat.badge}</div>` : ''));
-    btn.onclick = () => { accOpenCourseById(cat.id); };
+    btn.onclick = () => {
+      currentCategoryId = cat.id;
+      document.querySelectorAll('.unit-tab').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+      pauseSpeaking();
+      hideViewNav();
+      if(isLevelLocked(selectedLevel || 1)){
+        document.getElementById('lessonsNav').innerHTML = '';
+        renderLockedView(document.getElementById('wordsContainer'), 'level', getLevelLockMessage(selectedLevel || 1),
+        '<button type="button" class="qz-go" onclick="__goMyLevel()">🎯 ودّيني على دروسي</button>');
+        return;
+      }
+      if(isLocked){
+        document.getElementById('lessonsNav').innerHTML = '';
+        renderLockedView(document.getElementById('wordsContainer'), 'course', cat.name);
+      } else {
+        loadLessonsForCategory(cat.id);
+      }
+    };
     nav.appendChild(btn);
   });
 
@@ -5974,177 +5949,6 @@ function populateCategorySelects(){
 // ---------------------------------------------------------
 /* آخر درس كان فيه: عشان فتح التطبيق تاني ما يرجّعوش لكورس الحروف */
 function rememberLesson(id){ try{ if(id != null) localStorage.setItem('acc_last_lesson', String(id)); }catch(e){} }
-
-/* =====================================================================
-   الرئيسية + «كمّل من حيث ما وقفت»
-   - التطبيق بيفتح على الرئيسية، مش على أول درس في أول كورس.
-   - كارت الكمّل بيظهر للطالب اللي عنده تقدم محفوظ في حسابه (lesson_progress)
-     فبيتابعه على أي جهاز، مش مربوط بذاكرة المتصفح.
-   ===================================================================== */
-var ACC_HOME = { on: true, resume: null };
-
-function accHomeOn(){ return ACC_HOME.on === true; }
-
-function accChrome(show){
-  try{ var u=document.getElementById('unitsNav'); if(u) u.style.display = show ? '' : 'none'; }catch(e){}
-  try{ var b=document.getElementById('accHomeBackRow'); if(b) b.style.display = show ? 'flex' : 'none'; }catch(e){}
-  try{ if(!show){ var l=document.getElementById('lessonsNav'); if(l){ l.innerHTML=''; l.style.display='none'; } } }catch(e){}
-}
-
-function accCourseCount(catId){
-  try{
-    if(typeof DC !== 'undefined' && DC && DC.ready){
-      return DC.lessonsFor(catId).filter(function(l){ return l.is_active !== false; }).length;
-    }
-  }catch(e){}
-  return 0;
-}
-
-function accCourseCardHtml(cat){
-  var n = accCourseCount(cat.id);
-  var name = (typeof escapeHtml === 'function') ? escapeHtml(cat.name) : String(cat.name || '');
-  return '<button type="button" class="acc-course-card' + (cat.is_active === false ? ' locked' : '') + '" onclick="accOpenCourseById(' + cat.id + ')">' +
-    '<div class="acc-course-ic"><i class="fa-solid fa-book-open"></i></div>' +
-    '<div class="acc-course-tx"><div class="acc-course-name">' + name + '</div>' +
-    '<div class="acc-course-sub">' + (n ? (n + ' درس') : 'كورس') + '</div></div>' +
-    '<div class="resume-arrow"><i class="fa-solid fa-chevron-left"></i></div></button>';
-}
-
-/* رسم الرئيسية: كروت الكورسات في نفس مكان المحتوى، من غير ما نفتح كورس تلقائيًا */
-function accRenderHome(){
-  ACC_HOME.on = true;
-  currentCategoryId = null;
-  currentLessonId = null;
-  lessons = [];
-  try{ pauseSpeaking(); }catch(e){}
-  try{ hideViewNav(); }catch(e){}
-  try{ document.getElementById('lessonsNav').innerHTML = ''; }catch(e){}
-  accChrome(false);
-  var box = document.getElementById('wordsContainer');
-  if(!box) return;
-  var cats = getVisibleCategories().filter(function(c){ return c.is_active !== false; });
-  var html = '<div class="acc-home-h"><b>الكورسات</b><span>اختار الكورس اللي عايز تبدأ فيه</span></div>';
-  cats.forEach(function(cat){ html += accCourseCardHtml(cat); });
-  box.className = 'words-container acc-home';
-  box.innerHTML = html;
-  try{ if(typeof renderCategoryNav === 'function') renderCategoryNav(); }catch(e){}
-}
-
-/* فتح كورس: نفس سلوك تاب الكورس بالظبط، بس بينده من الرئيسية كمان */
-function accOpenCourseById(catId, lessonId){
-  var cat = null;
-  try{ cat = (categories || []).find(function(c){ return String(c.id) === String(catId); }); }catch(e){}
-  if(!cat) return null;
-  ACC_HOME.on = false;
-  currentCategoryId = cat.id;
-  if(lessonId != null){ currentLessonId = lessonId; try{ rememberLesson(lessonId); }catch(e){} }
-  var box = document.getElementById('wordsContainer');
-  if(box) box.className = 'words-container';
-  accChrome(true);
-  try{ renderCategoryNav(); }catch(e){}
-  try{ pauseSpeaking(); }catch(e){}
-  try{ hideViewNav(); }catch(e){}
-  if(typeof isLevelLocked === 'function' && isLevelLocked(selectedLevel || 1)){
-    document.getElementById('lessonsNav').innerHTML = '';
-    renderLockedView(document.getElementById('wordsContainer'), 'level', getLevelLockMessage(selectedLevel || 1),
-      '<button type="button" class="qz-go" onclick="__goMyLevel()">🎯 ودّيني على دروسي</button>');
-    return null;
-  }
-  if(cat.is_active === false){
-    document.getElementById('lessonsNav').innerHTML = '';
-    renderLockedView(document.getElementById('wordsContainer'), 'course', cat.name);
-    return null;
-  }
-  var p = loadLessonsForCategory(cat.id);
-  try{ if(p && p.then) return p; }catch(e){}
-  return null;
-}
-
-/* رجوع للرئيسية من أي كورس */
-function accGoHome(){
-  accRenderHome();
-  accLoadResume();
-  try{ window.scrollTo({ top: 0, behavior: 'auto' }); }catch(e){}
-}
-
-/* ---- بيانات كارت الكمّل ---- */
-function accLessonInfo(lessonId){
-  var id = Number(lessonId), out = null;
-  try{
-    if(typeof DC !== 'undefined' && DC && DC.ready){
-      var cats = DC.cats || [];
-      for(var i=0;i<cats.length;i++){
-        var ls = DC.lessonsFor(cats[i].id) || [];
-        var found = null;
-        for(var j=0;j<ls.length;j++){ if(Number(ls[j].id) === id){ found = ls[j]; break; } }
-        if(found){
-          var active = ls.filter(function(l){ return l.is_active !== false; });
-          var pos = -1;
-          for(var k=0;k<active.length;k++){ if(Number(active[k].id) === id){ pos = k; break; } }
-          out = {
-            catId: cats[i].id, catName: cats[i].name, name: found.name,
-            num: (found.order_index != null ? found.order_index : (pos + 1)),
-            active: (found.is_active !== false)
-          };
-          break;
-        }
-      }
-    }
-  }catch(e){}
-  return out;
-}
-
-async function accLessonInfoRemote(lessonId){
-  try{
-    var r = await _supabase.from('lessons').select('id,category_id,name,order_index,is_active').eq('id', lessonId).maybeSingle();
-    if(r.error || !r.data) return null;
-    var les = r.data, catName = '';
-    try{
-      var c = await _supabase.from('course_categories').select('id,name').eq('id', les.category_id).maybeSingle();
-      if(c && c.data) catName = c.data.name || '';
-    }catch(e){}
-    return { catId: les.category_id, catName: catName, name: les.name, num: (les.order_index != null ? les.order_index : 1), active: (les.is_active !== false) };
-  }catch(e){ return null; }
-}
-
-/* بيقرا آخر درس اتحفظ في حساب الطالب نفسه (مش من ذاكرة المتصفح) */
-async function accLoadResume(){
-  ACC_HOME.resume = null;
-  var wrap = document.getElementById('resumeWrap');
-  if(wrap) wrap.style.display = 'none';
-  if(!studentCode) return;
-  var row = null;
-  try{
-    var r = await _supabase.from('lesson_progress')
-      .select('lesson_id,passed,quiz_passed,updated_at')
-      .eq('student_code', studentCode)
-      .order('updated_at', { ascending: false })
-      .limit(1);
-    if(r.error) throw r.error;
-    row = (r.data || [])[0] || null;
-  }catch(e){ console.error('resume: progress', e); return; }
-  if(!row || row.lesson_id == null) return;
-  var info = accLessonInfo(row.lesson_id);
-  if(!info) info = await accLessonInfoRemote(row.lesson_id);
-  if(!info || !info.active) return;
-  ACC_HOME.resume = { lessonId: row.lesson_id, catId: info.catId };
-  var t = document.getElementById('resumeTitle'), m = document.getElementById('resumeMeta');
-  if(t) t.textContent = info.name || '';
-  if(m) m.textContent = 'الدرس ' + (info.num || 1) + (info.catName ? ' • ' + info.catName : '');
-  if(wrap) wrap.style.display = '';
-}
-
-async function accResumeTap(){
-  var r = ACC_HOME.resume;
-  if(!r) return;
-  var p = accOpenCourseById(r.catId, r.lessonId);
-  try{ if(p && p.then) await p; }catch(e){}
-  try{
-    var el = document.getElementById('unitsNav');
-    if(el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 8, behavior: 'smooth' });
-  }catch(e){}
-}
-
 
 async function loadLessonsForCategory(categoryId){
   let allLessons = [];
@@ -9081,11 +8885,6 @@ function accEarlyPaint(){
     if(typeof DC === 'undefined' || !DC || !DC.ready) return false;
     if(!DC.cats || !DC.cats.length) return false;
     categories = DC.cats.slice();
-    /* الرئيسية أولًا: مش بنفتح كورس تلقائيًا */
-    if(typeof accHomeOn === 'function' && accHomeOn()){
-      try{ accRenderHome(); }catch(e){}
-      return true;
-    }
     const vis = (typeof getVisibleCategories === 'function') ? getVisibleCategories() : categories;
     const cat = (vis.find(c => c.is_active !== false) || vis[0]);
     if(!cat) return false;
@@ -9318,9 +9117,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-24j';
+  window.__accBuild = '2026-12-24g';
   window.__accCode = 'e06efbb';
-  window.__accNo = 48;
+  window.__accNo = 45;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
