@@ -1642,6 +1642,7 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
       <div class="play-controls">
         <button class="btn btn-play-all" onclick="playAllWords()"><i class="fa-solid fa-play"></i> تسميع الكل 🎧</button>
         <button class="btn btn-pause" onclick="pauseSpeaking()"><i class="fa-solid fa-pause"></i> إيقاف ⏸️</button>
+        <button class="btn" onclick="if(window.__accOffline&&window.__accOffline.openSheet)window.__accOffline.openSheet()" style="background:color-mix(in srgb,var(--secondary) 14%,var(--card-bg));color:var(--text-dark)"><i class="fa-solid fa-download"></i> تنزيل أصوات الدرس</button>
       </div>
     </div>
     <div class="control-group">
@@ -10996,14 +10997,10 @@ function closeBookPreview(){
     return Math.max(0, Math.min(100, Math.round((finished / todo) * 100)));
   }
 
+  /* ٢٤ ديسمبر: شريحة الأوفلاين اتشالت من الواجهة خالص (زي ما الكينج طلب).
+     الكاش والتحضير شغالين زي ما هما، والشيت بقى بيتفتح من زرار في صف التحكم. */
   var chip = null, sheet = null;
   function build(){
-    chip = document.createElement('button');
-    chip.type = 'button';
-    chip.id = 'accOffChip';
-    chip.innerHTML = '<i class="aoc-dot"></i><span id="accOffChipTx">متاح أوفلاين</span>';
-    chip.addEventListener('click', function(){ openSheet(); });
-    document.body.appendChild(chip);
     sheet = document.getElementById('accOffSheet');
     var close = document.getElementById('aosClose');
     if(close) close.addEventListener('click', function(){ sheet.classList.remove('show'); });
@@ -11068,7 +11065,7 @@ function closeBookPreview(){
     }catch(e){}
     document.addEventListener('visibilitychange', function(){ if(!document.hidden){ refresh(); schedule(); } });
   }
-  window.__accOffline = { start: start, state: function(){ return { running: running, todo: todo, finished: finished, left: Math.max(0, q.length - qi), clips: clipCount, shell: shellOk, bytes: bytesUsed }; }, refresh: refresh };
+  window.__accOffline = { start: start, openSheet: openSheet, state: function(){ return { running: running, todo: todo, finished: finished, left: Math.max(0, q.length - qi), clips: clipCount, shell: shellOk, bytes: bytesUsed }; }, refresh: refresh };
   if(document.readyState === 'complete' || document.readyState === 'interactive') setTimeout(boot, 1200);
   else window.addEventListener('load', function(){ setTimeout(boot, 1200); });
 })();
