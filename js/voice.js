@@ -1,8 +1,8 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2026-12-26u';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 69;
+  window.__accBuild = '2026-12-26v';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 70;
   /* ٢٤ ديسمبر: صوت الجهاز (speechSynthesis) ممنوع تمامًا في التطبيق.
      أي كلمة ملهاش تسجيل عندنا بتفضل ساكتة بدل ما تتقال بصوت الموبايل. */
   try{
@@ -495,6 +495,23 @@
     try{ window.speechSynthesis.cancel(); }catch(e){}
     try{ au.pause(); }catch(e){}
   }
+  /* تشغيل تسجيل القصة مباشرة من ملفه (streaming) — مفيش بلوب ولا صوت جهاز */
+  function playStoryFile(path, cardEl, onFinish){
+    halt();
+    document.querySelectorAll('.word-card').forEach(function(c){ c.classList.remove('playing'); });
+    if(cardEl) cardEl.classList.add('playing');
+    au.playbackRate = 1;
+    au.onended = function(){ if(cardEl) cardEl.classList.remove('playing'); if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} } };
+    au.src = path;
+    var pr = au.play();
+    if(pr && pr.catch) pr.catch(function(){
+      /* الملف مش موجود: نسيبها ساكتة، مش صوت جهاز */
+      if(cardEl) cardEl.classList.remove('playing');
+      if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
+    });
+  }
+  window.__playStoryFile = playStoryFile;
+
   function playURI(uri, cardEl, rep, onFinish, fallbackText){
     halt();
     document.querySelectorAll('.word-card').forEach(function(c){ c.classList.remove('playing'); });
@@ -551,9 +568,29 @@
     if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
   }
 
+  /* ٢٤ ديسمبر: القصص بقى ليها تسجيل طبيعي واحد لكل فقرة (Gacrux، أمريكاني، بمشاعر).
+     أي نص موجود في خريطة القصص بيتشغل من ملفه مباشرة، ومش بيروح لمسارات الكلمات ولا لصوت الجهاز. */
+  var _smap = {}, _smapV = -1;
+  function storyFileFor(text){
+    try{
+      var pr = window.__STORY_PAIRS;
+      if(!pr || !pr.length) return '';
+      if(pr.length !== _smapV){
+        _smap = {};
+        for(var i = 0; i < pr.length; i++){ var k = norm(pr[i][0]); if(k && !_smap[k]) _smap[k] = pr[i][1]; }
+        _smapV = pr.length;
+      }
+      return _smap[norm(text)] || '';
+    }catch(e){ return ''; }
+  }
+  window.__storyFileFor = storyFileFor;
+
   window.speakText = function(text, cardEl, currentRepeat, onFinish){
     try{ if(window.__accFill && window.__accFill.hold) window.__accFill.hold(6000); }catch(e){}
     var rep = currentRepeat || 1;
+    /* القصة: تسجيل الفقرة نفسه، مش كلمة كلمة */
+    var _sf = storyFileFor(text);
+    if(_sf){ playStoryFile(_sf, cardEl, onFinish); return undefined; }
     /* سطر عربي (ترجمة القصة أو كارت تمهيدي): يتقال بالصوت العربي، مش بصوت إنجليزي بيقرا عربي */
     if(text && /[\u0600-\u06FF]/.test(text) && !/[A-Za-z]/.test(text)){
       try{ if(window.speakArabic) return window.speakArabic(text); }catch(e){}

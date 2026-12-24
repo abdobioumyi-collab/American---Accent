@@ -23,6 +23,30 @@
   var BY_ID = {}, BY_TITLE = {};
   STORIES.forEach(function(s){ BY_ID[String(s.id)] = s; if(s.title_en) BY_TITLE[normT(s.title_en)] = s; });
 
+  /* ٢٤ ديسمبر: خريطة تسجيل القصص — نص كل فقرة -> ملفها الصوتي (audio/stories/<id>/p<n>.mp3).
+     voice.js بيعمل التطبيع بنفسه، هنا بنبعت النص الخام زي ما هو. */
+  window.__STORY_PAIRS = window.__STORY_PAIRS || [];
+  (function(){
+    function build(map){
+      var out = [];
+      for(var i = 0; i < STORIES.length; i++){
+        var st = STORIES[i], ps = st.chapter_paragraphs || [], list = map[String(st.id)];
+        if(!list || !list.length) continue;
+        for(var k = 0; k < ps.length && k < list.length; k++){
+          if(ps[k] && list[k]) out.push([ps[k], list[k]]);
+        }
+      }
+      window.__STORY_PAIRS = out;
+      try{ window.__storyMapReady = true; }catch(e){}
+    }
+    try{
+      fetch('data/story_audio.json', { cache: 'no-store' })
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(m){ if(m && typeof m === 'object') build(m); })
+        .catch(function(){});
+    }catch(e){}
+  })();
+
   function currentStory(){
     try{
       var lid = (typeof currentLessonId !== 'undefined') ? currentLessonId : null;

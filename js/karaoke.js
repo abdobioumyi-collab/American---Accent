@@ -140,5 +140,9 @@
   };
 
   window.karaokeAttach = attach;
-  window.karaokeFor = function(text){ var m = window.KARAOKE_MAP || MAP; return m[keyOf(text)] || null; };
+  window.karaokeFor = function(text){
+    /* ٢٤ ديسمبر: لو الفقرة ليها التسجيل الطبيعي الجديد، هو اللي يتشغّل (توقيتاته القديمة مش هتنطبق عليه) */
+    try{ if(window.__storyFileFor && window.__storyFileFor(text)) return null; }catch(e){}
+    var m = window.KARAOKE_MAP || MAP; return m[keyOf(text)] || null;
+  };
 })();
