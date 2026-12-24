@@ -177,7 +177,7 @@
 
   function movieView(lesson){
     var on = false;   /* الترجمة الموقوتة لسه: مفيش قائمة ترجمة تحت الفيديو */
-    var h = '<div class="mc-wrap"><div class="mc-card">'
+    var h = '<div class="mc-wrap" data-lesson="' + lesson.id + '"><div class="mc-card">'
       + '<div class="mc-head"><div><div class="mc-title" dir="ltr" style="unicode-bidi:isolate">' + (lesson.num ? lesson.num + '. ' : '') + lesson.name + '</div>'
       + '<div class="mc-sub">فيديو بترجمة — المدة ' + lesson.dur + '</div></div>'
       + '</div>'
@@ -510,6 +510,10 @@
   }
 
   function renderMovie(lesson){
+    /* ٢٤ ديسمبر: لو نفس الدرس مرسوم خلاص، ما نعيدش الرسم — إعادة الرسم بتعمل إطار جديد
+       وفيديو يوتيوب بيرجع من الأول (صوت قبل الصورة + الترجمة ترجع لأول سطر). */
+    var already = document.querySelector('.mc-wrap');
+    if(already && already.getAttribute('data-lesson') === String(lesson.id) && document.getElementById('mcFrame')) return;
     mcClearTimers();
     injectCSS();
     _mcInfo = { t: null, d: 0, at: 0, state: null };
