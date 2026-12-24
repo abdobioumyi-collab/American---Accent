@@ -4662,7 +4662,9 @@ function subscribeStudentRealtime(code){
   studentRealtimeChannel = _supabase.channel('student-watch-' + code)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'students', filter: `student_code=eq.${code}` }, payload => {
       const msg = payload.eventType === 'DELETE' ? gateKickMessage(null) : gateKickMessage(payload.new);
-      if(msg) forceKickOut(msg);
+      if(msg){ forceKickOut(msg); return; }
+      /* ٢٤ ديسمبر: لو المستر فتح محاولة امتحان والطالب فاتح التطبيق، القفل يتحدّث فورًا */
+      try{ if(typeof window.loadLevelGate === 'function') window.loadLevelGate(true).then(function(){ try{ window.paintLevelLocks && window.paintLevelLocks(); }catch(e){} }); }catch(e){}
     })
     .subscribe();
 }
@@ -4672,10 +4674,20 @@ function startGateRevalidationLoop(){
   if(gateRevalidateTimer) clearInterval(gateRevalidateTimer);
   gateRevalidateTimer = setInterval(async () => {
     if(!gateVerified || !studentCode) return;
-    const { data, error } = await _supabase.from('students').select('status,device_id').eq('student_code', studentCode).maybeSingle();
+    const { data, error } = await _supabase.from('students').select('status,device_id,exam_allowed_1,exam_allowed_2,exam_allowed_3').eq('student_code', studentCode).maybeSingle();
     if(error) return;
     const msg = gateKickMessage(data);
-    if(msg) forceKickOut(msg);
+    if(msg){ forceKickOut(msg); return; }
+    /* لو أرقام المحاولات اتغيّرت من عند المستر: نحدّث بوابة المستويات على طول */
+    try{
+      if(data){
+        var sig = (data.exam_allowed_1 || 0) + '/' + (data.exam_allowed_2 || 0) + '/' + (data.exam_allowed_3 || 0);
+        if(window.__accPermSig !== sig){
+          window.__accPermSig = sig;
+          if(typeof window.loadLevelGate === 'function') window.loadLevelGate(true).then(function(){ try{ window.paintLevelLocks && window.paintLevelLocks(); }catch(e){} });
+        }
+      }
+    }catch(e){}
   }, 10000);
 }
 
@@ -9358,9 +9370,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-28g';
+  window.__accBuild = '2026-12-28h';
   window.__accCode = 'e06efbb';
-  window.__accNo = 107;
+  window.__accNo = 108;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -10043,12 +10055,16 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 
   /* ---------- بيانات بوابة المستويات ---------- */
   var GATE_KEY = 'bayomyiLevelGate';
+  /* ٢٤ ديسمبر: الكاش بقى له عمر. قبل كده كان بيفضل للأبد، فأي طالب اتقفل عليه مستوى
+     قبل ما ينجح أو قبل ما المستر يفتحله محاولة كان بيفضل مقفول على جهازه لحد ما يعمل خروج ودخول. */
+  var GATE_TTL = 10 * 60 * 1000;
   function gateCacheRead(){
     try{
       var raw = localStorage.getItem(GATE_KEY); if(!raw) return null;
       var o = JSON.parse(raw); if(!o) return null;
       var code = studentCode || localStorage.getItem('bayomyiVerifiedCode');
       if(!code || o.code !== code) return null;
+      if(!o.ts || (Date.now() - o.ts) > GATE_TTL) return null;
       return o;
     }catch(e){ return null; }
   }
@@ -10150,12 +10166,24 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     window.chooseLevel = async function(n){
       try{
         if(!exempt()){
-          await loadLevelGate();
+          await loadLevelGate(true);            /* فحص جديد من السيرفر قبل أي قرار قفل */
           if(levelLocked(n)){
             try{ closeLevelOverlay(); }catch(e){}
             var cont = document.getElementById('wordsContainer');
             var tgt = nextActionLevel(n);
-            var btn = '<button class="qz-go" onclick="startExam(' + tgt + ')">🎯 روح لامتحان المستوى ' + (NM[tgt] || tgt) + '</button><br>';
+            var btn = '';
+            try{
+              var perm = await fetchExamPermissions();
+              var left = (perm.allowed[tgt] || 0) - (perm.used[tgt] || 0);
+              if(left > 0){
+                btn = '<button class="qz-go" onclick="startExam(' + tgt + ')">🎯 ادخل امتحان المستوى ' + (NM[tgt] || tgt) + '</button><br>';
+              } else {
+                btn = '<div style="margin:8px 0 10px;font-size:.92rem;line-height:1.7">امتحان المستوى ' + (NM[tgt] || tgt) + ' بيفتحه مستر عبد الرحمن بنفسه لما يشوفك جاهز.<br>كلّمه وهو هيفتحلك المحاولة، وبعدها المستوى هيفتح على طول.</div>'
+                    + '<button class="qz-go" onclick="__goMyLevel()">🎯 كمّل في دروسي</button><br>';
+              }
+            }catch(e){
+              btn = '<button class="qz-go" onclick="startExam(' + tgt + ')">🎯 امتحان المستوى ' + (NM[tgt] || tgt) + '</button><br>';
+            }
             if(cont) renderLockedView(cont, 'level', levelLockText(n), btn);
             showToast('🔒 المستوى ' + (NM[n] || n) + ' لسه مقفول');
             return;
@@ -10241,7 +10269,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     var origOpenLevel = window.openLevelOverlay;
     window.openLevelOverlay = function(){
       var out = origOpenLevel.apply(this, arguments);
-      if(!LVL.loaded) loadLevelGate().then(paintLevelLocks);
+      if(!LVL.loaded) loadLevelGate(true).then(paintLevelLocks);
       return out;
     };
   }
@@ -10409,7 +10437,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     window.qgAfterLogin = function(){
       var out = origAfterLogin.apply(this, arguments);
       if(!LVL.loaded) hydrateGate();
-      loadLevelGate().then(function(){ paintLevelLocks(); });
+      loadLevelGate(true).then(function(){ paintLevelLocks(); });
       return out;
     };
   }
@@ -10420,7 +10448,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     if(typeof origBoot === 'function'){
       window.onload = async function(ev){
         try{ hydrateGate(); }catch(e){}
-        try{ await loadLevelGate(); }catch(e){}
+        try{ await loadLevelGate(true); }catch(e){}
         try{ enforceLevelOnLoad(); }catch(e){}
         var r = origBoot.call(window, ev);
         try{ Promise.resolve(r).then(paintLevelLocks, paintLevelLocks); }catch(e){}
