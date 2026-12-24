@@ -116,7 +116,9 @@
     + '.mc-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}'
     + '.mc-live{margin-top:14px;height:132px;min-height:132px;max-height:132px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 16px;border-radius:18px;text-align:center;background:rgba(255,255,255,.92);border:1px solid rgba(51,43,36,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 10px 26px -22px rgba(51,43,36,.5);transition:opacity .18s ease,transform .18s ease}'
     + '.mc-live.fade{opacity:0}'
-    + '.mc-live-ctrls{display:flex;justify-content:center;gap:8px;margin-top:10px}'
+    + '.mc-live-ctrls{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:10px}'
+    + '.mc-lc.mc-spd{padding:7px 9px;font-size:11.5px;min-width:44px}'
+    + '.mc-lc.mc-spd.on{background:#f5b942;color:#3b2a00;border-color:#f5b942}'
     + '.mc-lc{font:inherit;font-size:.74rem;font-weight:800;border:1px solid color-mix(in srgb,var(--text-light) 22%,transparent);background:transparent;color:var(--text-light);border-radius:999px;padding:6px 14px;cursor:pointer;transition:background .15s,color .15s}'
     + '.mc-lc.on{background:var(--accent);border-color:var(--accent);color:#fff}'
     + '.mc-live-en{direction:ltr;unicode-bidi:isolate;text-align:center;font-weight:900;font-size:1.16rem;line-height:1.5;color:var(--text-dark);letter-spacing:-.2px;max-width:44ch;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:3em;min-height:3em}'
@@ -196,11 +198,19 @@
       + '<span class="mc-time" id="mcTime">0:00</span>'
       + '<button type="button" class="mc-cbtn" id="mcExp" aria-label="تكبير"><i class="fa-solid fa-expand"></i></button></div>'
       + '<div class="mc-live" id="mcLive"><div class="mc-live-en" id="mcLiveEn"></div><div class="mc-live-ar" id="mcLiveAr"></div></div>'
-      + '<div class="mc-live-ctrls"><button type="button" class="mc-lc" id="mcTr">الترجمة</button><button type="button" class="mc-lc" id="mcWide">عرض كامل</button></div>'
-      + '<div class="mc-syncwrap"><button type="button" class="mc-synctoggle" id="mcSyncToggle">⚙ ضبط الترجمة</button>'
-      + '<div class="mc-sync" id="mcSync"><button type="button" class="mc-syncbtn" id="mcLeadEarly">أبدر</button>'
-      + '<span class="mc-syncval" id="mcLeadVal">الترجمة قبل الصوت بـ ٥٠٠ مللي</span>'
-      + '<button type="button" class="mc-syncbtn" id="mcLeadLate">أأخر</button></div></div>'
+      + '<div class="mc-live-ctrls">'
+      + '<button type="button" class="mc-lc mc-spd" data-rate="0.5">0.5×</button>'
+      + '<button type="button" class="mc-lc mc-spd" data-rate="0.75">0.75×</button>'
+      + '<button type="button" class="mc-lc mc-spd" data-rate="1">1×</button>'
+      + '<button type="button" class="mc-lc mc-spd" data-rate="1.25">1.25×</button>'
+      + '<button type="button" class="mc-lc mc-spd" data-rate="1.5">1.5×</button>'
+      + '<button type="button" class="mc-lc" id="mcRepeat">🔁 كرّر السطر</button>'
+      + '<button type="button" class="mc-lc" id="mcTr">الترجمة</button>'
+      + '<button type="button" class="mc-lc" id="mcWide">عرض كامل</button></div>'
+      + (mcIsAdmin() ? ('<div class="mc-syncwrap"><button type="button" class="mc-synctoggle" id="mcSyncToggle">⚙ ضبط توقيت الترجمة (للمعلم)</button>'
+          + '<div class="mc-sync" id="mcSync"><button type="button" class="mc-syncbtn" id="mcLeadEarly">أبدر</button>'
+          + '<span class="mc-syncval" id="mcLeadVal">الترجمة قبل الصوت بـ ٥٠٠ مللي</span>'
+          + '<button type="button" class="mc-syncbtn" id="mcLeadLate">أأخر</button></div></div>') : '')
       + '<div class="mc-caps" id="mcCaps" style="display:none">'
       + lesson.lines.map(function(l, i){
           return '<div class="mc-cap"><span class="mc-n">' + (i + 1) + '</span><div style="flex:1;min-width:0">'
@@ -268,6 +278,7 @@
                 var w = Math.round(box.clientWidth), h = Math.round(box.clientHeight);
                 if(w > 40 && h > 40) ev.target.setSize(w, h);
               }
+              try{ if(window.__mcRate && ev.target.setPlaybackRate) ev.target.setPlaybackRate(window.__mcRate); }catch(e){}
             }catch(e){}
           },
           onStateChange: function(ev){
@@ -448,15 +459,38 @@
     if(_liveTimer){ try{ clearInterval(_liveTimer); }catch(e){} _liveTimer = null; }
   }
 
-  /* ليد الترجمة: افتراضي ٥٠٠ مللي، محفوظ على الجهاز، من ٠ لـ ١٥٠٠ */
-  function mcGetLead(){
-    var v = parseInt(localStorage.getItem('mc_lead') || '500', 10);
-    if(!isFinite(v)) v = 500;
-    return Math.max(0, Math.min(1500, v));
+  /* ٢٤ ديسمبر: ليد الترجمة إعداد عام في جدول settings (مفتاح caption_lead_ms).
+     كل الطلبة بيقروه عند الفتح، والتعديل من واجهة المعلم بس. الافتراضي ٥٠٠ مللي. */
+  var MC_SB = 'https://lshnoigbdwythysummrn.supabase.co', MC_KEY = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
+  window.__mcLeadMs = (typeof window.__mcLeadMs === 'number') ? window.__mcLeadMs : 500;
+  function mcIsAdmin(){
+    try{ if(typeof window.adminVerifiedNow === 'function') return !!window.adminVerifiedNow(); }catch(e){}
+    try{ return (+localStorage.getItem('bayomyiAdminUntil') || 0) > Date.now(); }catch(e){ return false; }
   }
-  function mcSetLead(ms){
-    var v = Math.max(0, Math.min(1500, Math.round(ms/50)*50));
-    try{ localStorage.setItem('mc_lead', String(v)); }catch(e){}
+  function mcClampLead(v){ return Math.max(0, Math.min(1500, Math.round(v/50)*50)); }
+  function mcGetLead(){ return mcClampLead(window.__mcLeadMs); }
+  function mcLoadGlobalLead(cb){
+    try{
+      fetch(MC_SB + '/rest/v1/settings?key=eq.caption_lead_ms&select=value', { headers: { apikey: MC_KEY, Authorization: 'Bearer ' + MC_KEY }, cache: 'no-store' })
+        .then(function(r){ return r.json(); })
+        .then(function(rows){
+          if(rows && rows[0] && rows[0].value != null){
+            var v = parseInt(rows[0].value, 10);
+            if(isFinite(v)) window.__mcLeadMs = mcClampLead(v);
+          }
+          if(cb) cb();
+        }).catch(function(){ if(cb) cb(); });
+    }catch(e){ if(cb) cb(); }
+  }
+  function mcSaveGlobalLead(ms, cb){
+    var v = mcClampLead(ms);
+    window.__mcLeadMs = v;
+    try{
+      fetch(MC_SB + '/rest/v1/settings', { method: 'POST',
+        headers: { apikey: MC_KEY, Authorization: 'Bearer ' + MC_KEY, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
+        body: JSON.stringify([{ key: 'caption_lead_ms', value: String(v) }]) })
+        .then(function(){ if(cb) cb(v); }).catch(function(){ if(cb) cb(v); });
+    }catch(e){ if(cb) cb(v); }
     return v;
   }
   /* تقديم كل سطر بالليد + ضمان الترتيب: مفيش مقطع < ٤٠٠ مللي، مفيش تداخل، مفيش فراغ */
@@ -508,8 +542,8 @@
         label();
       }
       if(tg && box) tg.onclick = function(){ box.classList.toggle('on'); };
-      if(early) early.onclick = function(){ mcSetLead(mcGetLead() + 50); retune(); };
-      if(late) late.onclick = function(){ mcSetLead(mcGetLead() - 50); retune(); };
+      if(early) early.onclick = function(){ mcSaveGlobalLead(mcGetLead() + 50); retune(); };
+      if(late) late.onclick = function(){ mcSaveGlobalLead(mcGetLead() - 50); retune(); };
       label();
     })();
     /* العربي: أقرب كارت في الدرس لنفس الجملة، ولو التشابه ضعيف ما بنحطش حاجة */
@@ -593,6 +627,39 @@
     var wrapEl = box.querySelector('.mc-wrap');
     var setWide = function(on){ try{ if(wrapEl) wrapEl.classList.toggle('mc-wide', !!on); }catch(e){} if(wideBtn) wideBtn.classList.toggle('on', !!on); };
     setWide(localStorage.getItem('mc_wide') === '1');
+    /* ===== شريط التعلم: سرعة الفيديو + تكرار السطر الحالي ===== */
+    var rateBtns = document.querySelectorAll('.mc-spd');
+    var applyRateClass = function(r){
+      for(var i = 0; i < rateBtns.length; i++){
+        var v = parseFloat(rateBtns[i].getAttribute('data-rate'));
+        rateBtns[i].classList.toggle('on', Math.abs(v - r) < 0.01);
+      }
+    };
+    var setRate = function(r){
+      if(!isFinite(r) || r <= 0) r = 1;
+      window.__mcRate = r;
+      try{ localStorage.setItem('mc_speed', String(r)); }catch(e){}
+      var p = mcPlayerRef();
+      if(p && p.setPlaybackRate){ try{ p.setPlaybackRate(r); }catch(e){} }
+      applyRateClass(r);
+    };
+    for(var ri = 0; ri < rateBtns.length; ri++){
+      rateBtns[ri].onclick = function(){ setRate(parseFloat(this.getAttribute('data-rate'))); };
+    }
+    var savedRate = parseFloat(localStorage.getItem('mc_speed') || '1');
+    if(!isFinite(savedRate) || savedRate <= 0) savedRate = 1;
+    window.__mcRate = savedRate;
+    applyRateClass(savedRate);
+    var repBtn = document.getElementById('mcRepeat');
+    if(repBtn) repBtn.onclick = function(){
+      var t = window.__mcT, L = window.__mcLines || [];
+      if(t == null || !L.length) return;
+      var lead = mcGetLead() / 1000, hit = null;
+      for(var i = 0; i < L.length; i++){ if(t >= L[i].start && t < L[i].end){ hit = L[i]; break; } }
+      if(!hit) return;
+      var p = mcPlayerRef(); if(!p || !p.seekTo) return;
+      try{ p.seekTo(hit.start + lead, true); if(p.playVideo) p.playVideo(); }catch(e){}
+    };
     if(wideBtn) wideBtn.onclick = function(){
       var on = !(wrapEl && wrapEl.classList.contains('mc-wide'));
       setWide(on);
@@ -763,6 +830,7 @@
 
   function boot(){
     injectCSS();
+    mcLoadGlobalLead();
     ensureInCategories();
     try{
       var og = window.getVisibleCategories;
