@@ -844,13 +844,16 @@
       if(window.__mcAutoPause && !window.__mcLoop && lines.length){
         var p3 = mcPlayerRef();
         if(p3){
-          if(_apT == null || t < _apT - 0.3){
+          /* أي قفزة في الوقت (سحب الشريط) بتعيد الضبط من غير ما تتحسب عبور */
+          var jumped = (_apT == null || t < _apT - 0.3 || t > _apT + 1.2);
+          var ended = -1;
+          if(jumped){
             _apPrev = -1;
             for(var ai = 0; ai < lines.length; ai++){ if(t >= lines[ai].end) _apPrev = ai; else break; }
+          } else {
+            while(_apPrev + 1 < lines.length && t >= lines[_apPrev + 1].end){ _apPrev++; ended = _apPrev; }
           }
           _apT = t;
-          var ended = -1;
-          while(_apPrev + 1 < lines.length && t >= lines[_apPrev + 1].end){ _apPrev++; ended = _apPrev; }
           if(ended >= 0){
             var stopAt = Math.max(0, lines[ended].end - 0.04);
             try{ if(p3.pauseVideo) p3.pauseVideo(); }catch(e){}
