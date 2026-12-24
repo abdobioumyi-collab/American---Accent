@@ -121,6 +121,23 @@
     + '.mc-n{flex:0 0 22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--accent) 30%,transparent);color:var(--text-dark);font-size:.68rem;font-weight:900;display:flex;align-items:center;justify-content:center;margin-top:2px}'
     + '.mc-en{direction:ltr;unicode-bidi:isolate;text-align:left;font-weight:800;font-size:.86rem;color:var(--text-dark);line-height:1.5}'
     + '.mc-ar{font-weight:700;font-size:.8rem;color:var(--text-light);line-height:1.6;margin-top:3px;text-align:right}'
+    + '.mc-qwrap{text-align:center}'
+    + '.mc-quizhead{font-weight:900;color:var(--text-dark);font-size:1rem;margin-bottom:12px}'
+    + '.mc-quizbtn{width:100%;max-width:340px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:10px;border:none;border-radius:16px;padding:16px 18px;font:inherit;font-weight:900;font-size:1rem;color:#fff;background:var(--accent);cursor:pointer;box-shadow:0 14px 28px -18px rgba(226,86,63,.9);transition:transform .12s ease,opacity .2s ease}'
+    + '.mc-quizbtn:active{transform:scale(.985)}'
+    + '.mc-quizbtn[disabled]{background:color-mix(in srgb,var(--text-light) 26%,transparent);box-shadow:none;cursor:default;opacity:.85}'
+    + '.mc-quizlock{margin-top:10px;font-size:.78rem;font-weight:800;color:var(--text-light)}'
+    + '.mc-quizmeta{margin-top:6px;font-size:.72rem;font-weight:800;color:var(--text-light)}'
+    + '.mc-qview{padding:18px}'
+    + '.mc-qtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}'
+    + '.mc-qback{border:none;background:transparent;color:var(--text-light);font:inherit;font-size:.78rem;font-weight:900;cursor:pointer;display:flex;align-items:center;gap:6px}'
+    + '.mc-qcount{font-size:.76rem;font-weight:900;color:var(--accent)}'
+    + '.mc-qbody .mc-q{margin-top:0;opacity:0;animation:mcRise .3s cubic-bezier(.2,.8,.3,1) forwards}'
+    + '.mc-qnav{margin-top:14px;display:flex;justify-content:flex-end}'
+    + '.mc-qnext{border:none;border-radius:12px;padding:12px 22px;font:inherit;font-weight:900;color:#fff;background:var(--accent);cursor:pointer;opacity:.5}'
+    + '.mc-qnext[data-ready="1"]{opacity:1}'
+    + '.mc-opt.ok{background:color-mix(in srgb,#2e9e63 18%,transparent);border-color:#2e9e63}'
+    + '.mc-opt.no{background:color-mix(in srgb,#d24b3e 16%,transparent);border-color:#d24b3e}'
     + '.mc-q{margin-top:16px;padding:14px;border-radius:16px;border:1px solid color-mix(in srgb,var(--text-light) 14%,transparent)}'
     + '.mc-q h4{font-size:.88rem;font-weight:900;color:var(--text-dark);margin-bottom:10px;line-height:1.6;direction:ltr;unicode-bidi:isolate;text-align:left}'
     + '.mc-opt{display:block;width:100%;text-align:right;padding:11px 13px;margin-bottom:8px;border-radius:12px;border:1px solid color-mix(in srgb,var(--text-light) 20%,transparent);background:transparent;font-family:inherit;font-weight:800;font-size:.82rem;color:var(--text-dark);cursor:pointer;direction:ltr;unicode-bidi:isolate;text-align:left}'
@@ -170,28 +187,29 @@
             + '<div class="mc-ar">' + l.ar + '</div></div></div>';
         }).join('')
       + '</div></div>'
-      + '<div class="mc-card" style="margin-top:14px"><div class="mc-title" style="margin-bottom:4px">أسئلة الدرس</div>'
-      + '<div class="mc-sub" style="margin-bottom:12px">خمسة أسئلة من اللي اتقال في الفيديو</div>'
-      + lesson.questions.map(function(q, qi){
-          return '<div class="mc-q mc-locked" data-q="' + qi + '"><h4>' + (qi + 1) + '. ' + q.q + '</h4>'
-            + q.options.map(function(o, oi){ return '<button type="button" class="mc-opt" data-q="' + qi + '" data-o="' + oi + '">' + o + '</button>'; }).join('')
-            + '<div class="mc-why" id="mcWhy' + qi + '" style="display:none">' + q.why + '</div></div>';
-        }).join('')
-      + '<div class="mc-lockbar" id="mcLockBar"><span class="mc-lock"><i class="fa-solid fa-lock"></i> <span id="mcLockPct">0%</span></span><div class="mc-prog"><i id="mcLockFill"></i></div></div>'
-      + '<div class="mc-lockmsg" id="mcLockMsg">خلّص الفيديو الأول، وبعدها الأسئلة هتفتح لوحدها</div>'
+      + '</div>'
+      + '<div class="mc-card mc-qwrap"><div class="mc-quizhead">اختبار الدرس</div>'
+      + '<button type="button" class="mc-quizbtn" id="mcQuizBtn" disabled><i class="fa-solid fa-lock"></i> اختبار الدرس</button>'
+      + '<div class="mc-quizlock" id="mcQuizLock">خلّص الفيديو الأول، وبعدها الاختبار يفتح</div>'
+      + '<div class="mc-quizmeta" id="mcQuizMeta"></div>'
+      + '</div>'
+      + '<div class="mc-card mc-qview" id="mcQuizView" style="display:none">'
+      + '<div class="mc-qtop"><button type="button" class="mc-qback" id="mcQuizBack"><i class="fa-solid fa-arrow-right"></i> رجوع للفيديو</button><span class="mc-qcount" id="mcQCount"></span></div>'
+      + '<div class="mc-qbody" id="mcQBody"></div>'
+      + '<div class="mc-qnav"><button type="button" class="mc-qnext" id="mcQNext" disabled>التالي</button></div>'
       + '</div></div>';
     return h;
   }
 
   function unlockQuiz(){
-    var box = document.getElementById('wordsContainer'); if(!box) return;
-    box.querySelectorAll('.mc-q').forEach(function(q, i){
-      q.classList.remove('mc-locked');
-      setTimeout(function(){ q.classList.add('rise'); }, i * 70);
-    });
-    var m = document.getElementById('mcLockMsg'); if(m) m.textContent = 'الفيديو خلص — الأسئلة مفتوحة دلوقتي';
-    var lb = document.getElementById('mcLockBar'); if(lb) lb.style.display = 'none';
+    var btn = document.getElementById('mcQuizBtn');
+    if(btn){ btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> اختبار الدرس'; }
+    var lk = document.getElementById('mcQuizLock');
+    if(lk){ lk.textContent = 'الفيديو خلص — الاختبار مفتوح'; lk.style.color = '#2e9e63'; }
+    var pct = document.getElementById('mcLockPct');
+    if(pct) pct.textContent = '100%';
   }
+
   var _ytQueue = [];
   function loadYT(cb){
     if(window.YT && window.YT.Player) return cb();
@@ -441,15 +459,81 @@
       t.textContent = show ? 'إخفاء الترجمة' : 'إظهار الترجمة';
       t.classList.toggle('off', !show);
     };
-    box.querySelectorAll('.mc-opt').forEach(function(btn){
-      btn.onclick = function(){
-        var qi = +btn.getAttribute('data-q'), oi = +btn.getAttribute('data-o');
-        var q = lesson.questions[qi]; if(!q) return;
-        box.querySelectorAll('.mc-opt[data-q="' + qi + '"]').forEach(function(b){ b.classList.remove('ok', 'no'); });
-        btn.classList.add(oi === q.answer ? 'ok' : 'no');
-        var why = document.getElementById('mcWhy' + qi); if(why) why.style.display = 'block';
-      };
-    });
+    wireQuiz(lesson);
+  }
+
+  /* ===== الاختبار: زرار مقفول لحد آخر الفيديو، وبيفتح كشاشة لوحدها سؤال ورا سؤال ===== */
+  function wireQuiz(lesson){
+    var btn = document.getElementById('mcQuizBtn');
+    var view = document.getElementById('mcQuizView');
+    var body = document.getElementById('mcQBody');
+    var next = document.getElementById('mcQNext');
+    var back = document.getElementById('mcQuizBack');
+    var count = document.getElementById('mcQCount');
+    var movie = document.querySelector('.mc-wrap .mc-card');
+    var qs = lesson.questions || [];
+    var idx = 0, right = 0, answered = {};
+    if(!btn || !view || !body) return;
+    var meta = document.getElementById('mcQuizMeta');
+    if(meta) meta.textContent = qs.length + ' أسئلة';
+    function render(){
+      var q = qs[idx]; if(!q) return;
+      if(count) count.textContent = 'سؤال ' + (idx + 1) + ' من ' + qs.length;
+      body.innerHTML = '<div class="mc-q"><h4>' + (idx + 1) + '. ' + q.q + '</h4>'
+        + q.options.map(function(o, oi){ return '<button type="button" class="mc-opt" data-o="' + oi + '">' + o + '</button>'; }).join('')
+        + '<div class="mc-why" id="mcWhyQ" style="display:none">' + q.why + '</div></div>';
+      var done = answered[idx] != null;
+      if(next) next.setAttribute('data-ready', done ? '1' : '0');
+      if(done){
+        body.querySelectorAll('.mc-opt').forEach(function(b){
+          var oi = +b.getAttribute('data-o');
+          b.classList.add(oi === q.answer ? 'ok' : (oi === answered[idx] ? 'no' : 'x'));
+          if(b.classList.contains('x')) b.classList.remove('x');
+        });
+        var why = document.getElementById('mcWhyQ'); if(why) why.style.display = 'block';
+      }
+      body.querySelectorAll('.mc-opt').forEach(function(b){
+        b.onclick = function(){
+          if(answered[idx] != null) return;
+          var oi = +b.getAttribute('data-o');
+          answered[idx] = oi;
+          if(oi === q.answer) right++;
+          body.querySelectorAll('.mc-opt').forEach(function(x){
+            var xi = +x.getAttribute('data-o');
+            if(xi === q.answer) x.classList.add('ok');
+            else if(xi === oi) x.classList.add('no');
+          });
+          var why = document.getElementById('mcWhyQ'); if(why) why.style.display = 'block';
+          if(next) next.setAttribute('data-ready', '1');
+        };
+      });
+      if(next) next.textContent = (idx + 1 === qs.length) ? 'خلص الاختبار' : 'التالي';
+    }
+    if(btn) btn.onclick = function(){
+      if(btn.disabled) return;
+      idx = 0; right = 0; answered = {};
+      if(movie) movie.style.display = 'none';
+      view.style.display = '';
+      try{ view.scrollIntoView({ block: 'start' }); }catch(e){}
+      render();
+    };
+    function step(){
+      if(next.getAttribute('data-ready') !== '1') return;
+      if(idx + 1 < qs.length){ idx++; render(); return; }
+      body.innerHTML = '<div class="mc-q" style="text-align:center"><h4 style="text-align:center">خلصت الاختبار</h4>'
+        + '<div style="font-weight:900;font-size:1.4rem;color:var(--accent);margin:8px 0">' + right + ' / ' + qs.length + '</div>'
+        + '<div class="mc-sub">تقدر ترجع للفيديو أو تعيد الاختبار</div></div>';
+      if(count) count.textContent = '';
+      if(next) next.textContent = 'إعادة الاختبار';
+      next.setAttribute('data-ready', '1');
+      next.onclick = function(){ idx = 0; right = 0; answered = {}; render(); next.onclick = step; };
+    }
+    if(next) next.onclick = step;
+    if(back) back.onclick = function(){
+      view.style.display = 'none';
+      if(movie) movie.style.display = '';
+      try{ movie.scrollIntoView({ block: 'start' }); }catch(e){}
+    };
   }
 
   function renderMovieLessonList(course){
