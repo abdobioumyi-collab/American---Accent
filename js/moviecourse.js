@@ -74,7 +74,10 @@
   ];
 
   var CSS = ''
-    + '.mc-wrap{width:100%;max-width:100%;margin:0 auto 26px;padding:0 15px;box-sizing:border-box;display:block;justify-self:stretch}'
+    + '.mc-wrap{width:100%;max-width:100%;margin:0 auto 26px;padding:0;box-sizing:border-box;display:block;justify-self:stretch}'
+    + '.mc-wrap .mc-card{padding-left:0;padding-right:0}'
+    + '.mc-wrap .mc-head,.mc-wrap .mc-live,.mc-wrap .mc-toolbar,.mc-wrap .mc-syncwrap,.mc-wrap .mc-qwrap,.mc-wrap .mc-qview{padding-left:14px;padding-right:14px}'
+    + '.mc-wrap .mc-player{border-radius:0}'
     + '#wordsContainer.mc-single,.words-container.mc-single{display:block!important;grid-template-columns:1fr!important;width:100%!important;max-width:none!important;margin:0 auto!important;padding-left:0!important;padding-right:0!important}'
     + '#wordsContainer.mc-single>*,.words-container.mc-single>*{width:100%!important;max-width:100%!important;min-width:0!important;float:none!important}'
     + '@media (orientation:landscape) and (max-height:600px){.mc-wrap{margin-bottom:14px}.mc-wrap .mc-card{padding:10px}}'
@@ -133,7 +136,9 @@
     + '.mc-actions .mc-lc{padding:7px 9px;font-size:11.5px}'
     + '.mc-toolbar2{margin-top:7px}'
     + '.mc-lc.mc-nav{padding:6px 11px;font-size:15px;font-weight:800;line-height:1}'
-    + '.mc-lc.mc-tgl{font-size:11px;padding:7px 10px}'
+    + '.mc-lc.mc-tgl{font-size:13px;padding:7px 11px;min-width:36px;min-height:32px;line-height:1}'
+    + '.mc-lc.mc-ico{font-size:13px;font-weight:800;padding:7px 11px;min-width:36px;min-height:32px;line-height:1}'
+    + '.mc-lc.mc-ico.on{background:#f5b942;border-color:#f5b942;color:#3b2a00}'
     + '.mc-lc.mc-tgl.on{background:#f5b942;border-color:#f5b942;color:#3b2a00}'
     + '.mc-live-en{position:relative}'
     + '.mc-w{position:relative;z-index:1;cursor:pointer;transition:opacity .16s ease;opacity:.62}'
@@ -244,11 +249,10 @@
       + '<button type="button" class="mc-lc" id="mcRepeat">🔁 كرّر</button></div></div>'
       + '<div class="mc-toolbar mc-toolbar2">'
       + '<div class="mc-actions">'
-      + '<button type="button" class="mc-lc mc-tgl" id="mcAutoPause">توقّف عند آخر السطر</button>'
-      + '<button type="button" class="mc-lc mc-tgl" id="mcLoopLine">تكرار السطر</button></div>'
+      + '<button type="button" class="mc-lc mc-tgl" id="mcAutoPause" title="توقّف عند آخر السطر" aria-label="توقّف عند آخر السطر">⏸</button>'
+      + '<button type="button" class="mc-lc mc-tgl" id="mcLoopLine" title="تكرار السطر" aria-label="تكرار السطر">🔁</button></div>'
       + '<div class="mc-actions">'
-      + '<button type="button" class="mc-lc" id="mcTr">الترجمة</button>'
-      + '<button type="button" class="mc-lc" id="mcWide">عرض كامل</button></div></div>'
+      + '<button type="button" class="mc-lc mc-ico" id="mcTr" title="الترجمة العربية" aria-label="الترجمة العربية">ع</button></div></div>'
       + (mcIsAdmin() ? ('<div class="mc-syncwrap"><button type="button" class="mc-synctoggle" id="mcSyncToggle">⚙ ضبط توقيت الترجمة (للمعلم)</button>'
           + '<div class="mc-sync" id="mcSync"><button type="button" class="mc-syncbtn" id="mcLeadEarly">أبدر</button>'
           + '<span class="mc-syncval" id="mcLeadVal">الترجمة قبل الصوت بـ ٥٠٠ مللي</span>'
@@ -740,9 +744,10 @@
       var x1 = _wordRects[end].x + _wordRects[end].w;
       var hl = _hostEl.querySelector('.mc-hl');
       if(!hl) return;
-      hl.style.width = Math.max(0, x1 - x0) + 'px';
-      hl.style.height = _wordRects[start].h + 'px';
-      hl.style.transform = 'translate(' + x0 + 'px,' + y0 + 'px)';
+      var padX = 4, padY = 2;
+      hl.style.width = Math.max(0, x1 - x0 + padX * 2) + 'px';
+      hl.style.height = Math.max(0, _wordRects[start].h + padY * 2) + 'px';
+      hl.style.transform = 'translate(' + Math.max(0, x0 - padX) + 'px,' + (y0 - padY) + 'px)';
       hl.classList.add('on');
       var spans = _hostEl.querySelectorAll('.mc-w');
       for(var i = 0; i < spans.length; i++){
@@ -875,10 +880,10 @@
     startLive(lesson);
     /* خيارات الطالب: الترجمة + عرض الفيديو — بتتفتكر للدرس اللي بعده */
     var trBtn = document.getElementById('mcTr');
-    var wideBtn = document.getElementById('mcWide');
+    var wideBtn = null;
     var wrapEl = box.querySelector('.mc-wrap');
-    var setWide = function(on){ try{ if(wrapEl) wrapEl.classList.toggle('mc-wide', !!on); }catch(e){} if(wideBtn) wideBtn.classList.toggle('on', !!on); };
-    setWide(localStorage.getItem('mc_wide') === '1');
+    var setWide = function(){ try{ if(wrapEl) wrapEl.classList.add('mc-wide'); }catch(e){} };
+    setWide(true);   /* العرض الكامل بقى دايم — مفيش زرار */
     /* ===== شريط التعلم: سرعة الفيديو + تكرار السطر الحالي ===== */
     var spdVal = document.getElementById('mcSpdVal');
     var spdMenu = document.getElementById('mcSpdMenu');
