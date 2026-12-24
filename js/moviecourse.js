@@ -300,32 +300,27 @@
     return a + ' ' + b;
   }
   function buildLiveLines(cues){
-    var groups = [], i, c, prev;
-    for(i = 0; i < cues.length; i++){
-      c = cues[i];
-      prev = groups[groups.length - 1];
-      if(prev && (c[0] - prev.end) < 1.6){
-        var joined = mcMerge(prev.text, c[2]);
-        if(joined.length <= c[2].length + prev.text.length){
-          prev.text = joined; prev.end = c[1];
-          continue;
-        }
+    /* يوتيوب بيبعت الترجمة كنافذة متحركة: كل cue فيه السطر اللي قبله + زيادة.
+       فبنجمع كل نافذة في سطر واحد بأطول نص ظهر فيها، والسطر بيفضل ظاهر لحد ما
+       اللي بعده يبدأ — مفيش فراغ ولا خفقان، والنص مش متكرر ولا مقطوع. */
+    var lines = [], cur = null, prevText = '';
+    for(var i = 0; i < cues.length; i++){
+      var c = cues[i], txt = String(c[2] || '').trim();
+      if(!txt) continue;
+      var extendsPrev = cur && prevText && (txt.indexOf(prevText) === 0);
+      if(cur && extendsPrev){
+        if(txt.length > cur.text.length) cur.text = txt;
+        cur.end = c[1];
+      } else {
+        if(cur) lines.push(cur);
+        cur = { start: c[0], end: c[1], text: txt };
       }
-      groups.push({ start: c[0], end: c[1], text: c[2] });
-    }
-    /* سطر واحد لكل جملة: بنقفل السطر عند علامة وقف، أو لما يطول أكتر من ~١٠٠ حرف،
-       والتوقيت بيفضل توقيت المقاطع الأصلية بالظبط (مفيش إعادة توقيت) */
-    var lines = [], cur = null, endRe = /[.!?]["')\]]?\s*$/;
-    for(i = 0; i < groups.length; i++){
-      var g = groups[i];
-      if(!cur) cur = { start: g.start, end: g.end, text: g.text };
-      else { cur.text = mcMerge(cur.text, g.text); cur.end = g.end; }
-      if(endRe.test(g.text) || cur.text.length >= 100){ lines.push(cur); cur = null; }
+      prevText = txt;
     }
     if(cur) lines.push(cur);
-    for(i = 0; i < lines.length; i++){
-      if(i + 1 < lines.length) lines[i].end = lines[i + 1].start;
-      else lines[i].end = Math.max(lines[i].end, lines[i].start + 4);
+    for(var k = 0; k < lines.length; k++){
+      if(k + 1 < lines.length) lines[k].end = lines[k + 1].start;
+      else lines[k].end = Math.max(lines[k].end, lines[k].start + 4);
     }
     return lines;
   }
