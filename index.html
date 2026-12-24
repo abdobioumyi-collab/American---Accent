@@ -1136,6 +1136,29 @@ body.is-king .king-ribbon{display:block}
 .lvl-name{text-align:center;font-size:1.2rem;font-weight:900;color:var(--text-dark);margin-top:20px}
 .lvl-name-sub{text-align:center;font-size:.78rem;font-weight:700;color:var(--text-light);margin-top:5px}
 
+
+/* ===== بوديوم التلاتة الأوائل (غامق + دهبي) ===== */
+.podium-card{position:relative;overflow:hidden;border-radius:26px;padding:22px 12px 16px;margin-bottom:12px;
+  background:radial-gradient(120% 90% at 50% 0%,#2A2438 0%,#16131C 55%,#0E0C12 100%);
+  border:1px solid rgba(242,203,132,.22);box-shadow:0 18px 40px rgba(20,14,26,.35)}
+.podium-glow{position:absolute;top:-70px;left:50%;width:280px;height:150px;transform:translateX(-50%);
+  background:radial-gradient(circle,rgba(242,203,132,.30),transparent 70%);pointer-events:none}
+.podium-card .honor-podium{margin-top:6px}
+.podium-card .hp-name{color:#F7EEDC}
+.podium-card .hp-rank{color:#C9AE74}
+.podium-card .hp-pts{color:#F2CB84}
+.podium-card .hp-pts small{color:#B79A5E}
+.podium-card .hp.p1{background:linear-gradient(180deg,rgba(242,203,132,.16),rgba(242,203,132,.03));border-radius:20px;padding:10px 8px 14px}
+.podium-card .hp.p1 .hp-name{color:#FFEFC9;font-size:.92rem}
+.podium-card .hp.p1 .hp-pts{color:#F6D98A;font-size:1.22rem}
+.podium-card .hp-emblem .an-wrap{background:radial-gradient(circle at 50% 40%,#3A3145,#221C2C);border:1px solid rgba(242,203,132,.35)}
+.podium-card .hp.p1 .hp-emblem .an-wrap{border:2px solid #F6D98A;box-shadow:0 0 0 4px rgba(242,203,132,.16),0 8px 22px rgba(0,0,0,.5)}
+.podium-card .hp-crown{filter:drop-shadow(0 2px 5px rgba(242,203,132,.5))}
+/* دواير المستوى (المبدّل الحقيقي) */
+.lvl-circle{font-size:.9rem;letter-spacing:0}
+.lvl-circle.on{font-size:.95rem}
+.lvl-circle.locked{color:#C3B3A4}
+
 /* ===== لوحة الشرف (زي صورة honor2) ===== */
 .honor-card{background:transparent!important;box-shadow:none!important;padding:0!important}
 .honor-card::before,.honor-card::after{display:none!important}
@@ -1610,10 +1633,19 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
         function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
         function paintCircles(){
           var box=document.getElementById('lvlCircles'); if(!box) return;
-          box.innerHTML=BANDS.map(function(n,i){
-            var on=(i===band);
-            return '<div class="lvl-circle'+(on?' on':'')+'">'+esc(n)+(on?'':'<span class="lk"><i class="fa-solid fa-lock"></i></span>')+'</div>';
+          var lv=1; try{ lv=parseInt(selectedLevel,10)||1; }catch(e){ lv=1; }
+          box.innerHTML=[1,2,3].map(function(n){
+            var on=(n===lv), locked=false;
+            try{ locked=(!on)&&(typeof isLevelLocked==='function')&&isLevelLocked(n); }catch(e){}
+            return '<div class="lvl-circle'+(on?' on':'')+(locked?' locked':'')+'" data-lv="'+n+'" role="button">'
+              + esc(NAMES[n].replace('المستوى ','')) + (locked?'<span class="lk"><i class="fa-solid fa-lock"></i></span>':'') + '</div>';
           }).join('');
+          [].slice.call(box.querySelectorAll('[data-lv]')).forEach(function(el){
+            el.onclick=function(){ var n=parseInt(el.getAttribute('data-lv'),10)||1;
+              if(n===lv) return;
+              try{ if(typeof chooseLevel==='function') chooseLevel(n); }catch(e){}
+            };
+          });
         }
         function paintLevels(){
           var lv=1; try{ lv=parseInt(selectedLevel,10)||1; }catch(e){ lv=1; }
@@ -2567,13 +2599,13 @@ const DC = {
    فأول رسم بعد فتح البرنامج بيلاقي كل حاجة جاهزة من غير ما يستنى الشبكة، والتحديث بيحصل في الخلفية */
 function dcSave(){
   try{
-    localStorage.setItem('bayomyiDC1', JSON.stringify({v:'2026-12-24k', t:Date.now(), cats:DC.cats, lessonsByCat:DC.lessonsByCat, wordsByLesson:DC.wordsByLesson, videosByLesson:DC.videosByLesson}));
+    localStorage.setItem('bayomyiDC1', JSON.stringify({v:'2026-12-24m', t:Date.now(), cats:DC.cats, lessonsByCat:DC.lessonsByCat, wordsByLesson:DC.wordsByLesson, videosByLesson:DC.videosByLesson}));
   }catch(e){ try{ localStorage.removeItem('bayomyiDC1'); }catch(_){} }
 }
 (function dcHydrate(){
   try{
     var raw = localStorage.getItem('bayomyiDC1'); if(!raw) return;
-    var o = JSON.parse(raw); if(!o || !o.cats || !o.cats.length) return; if(o.v!=='2026-12-24k'){ try{ localStorage.removeItem('bayomyiDC1'); }catch(_){} return; }
+    var o = JSON.parse(raw); if(!o || !o.cats || !o.cats.length) return; if(o.v!=='2026-12-24m'){ try{ localStorage.removeItem('bayomyiDC1'); }catch(_){} return; }
     DC.cats = o.cats;
     DC.lessonsByCat = o.lessonsByCat || {};
     DC.wordsByLesson = o.wordsByLesson || {};
@@ -4850,25 +4882,27 @@ function honorRender(data, extra, createdByName){
       return `<span class="an-wrap"><img class="an-img" src="assets/animals/noto/${nm}.svg" alt="" loading="lazy" decoding="async"></span>`;
     };
     const mine = r => (studentName && r.full_name === studentName) ? ' honor-me' : '';
-    /* ٢٤ ديسمبر: اللوحة بشكل صورة honor2 — الطلبة بس، مفيش كارت للمستر.
-       الأول والتاني كروت، وبعدهم صفوف من التالت لـ السادس، والباقي تحت «عرض أفضل ١٠». */
+    /* ٢٤ ديسمبر: بوديوم التلاتة الأوائل بشكل قوي (دهبي على غامق) + باقي اللستة زي ما هي */
     const ANAME = ['lion','tiger','eagle','bird','leopard','wolf','cat','owl','shark'];
     const anFor = (rank) => ANAME[rank-1] || 'lion';
     const rankTxt = ['', 'الأول', 'الثاني', 'الثالث'];
-    const two = rows.slice(0, 2);
-    const four = rows.slice(2, 6);
-    const rest = rows.slice(6);
+    const top = rows.slice(0, 3);
+    const order = top.length === 3 ? [top[1], top[0], top[2]] : (top.length === 2 ? [top[1], top[0]] : [top[0]]);
+    const rest = rows.slice(3);
     box.innerHTML =
-      '<div class="honor-two">' + two.map((r, i) => {
-        const nm = String(r.full_name || '').trim(); const pos = i + 1;
-        return '<div class="h2-card p' + pos + mine(r) + '" data-name="' + escapeHtml(nm) + '">' +
-          '<div class="h2-emblem"><img src="assets/animals/noto/' + anFor(pos) + '.svg" alt="" loading="lazy"></div>' +
-          '<div style="flex:1 1 auto;min-width:0"><div class="h2-rank">' + pos + '. ' + (rankTxt[pos] || pos) + '</div>' +
-          '<div class="h2-name">' + escapeHtml(nm) + '</div>' +
-          '<div class="h2-pts">' + fmtPts(r.points) + '</div></div></div>';
-      }).join('') + '</div>' +
-      '<div class="honor-rows">' + four.map((r, i) => {
-        const nm = String(r.full_name || '').trim(); const pos = i + 3;
+      '<div class="podium-card">' +
+        '<div class="podium-glow"></div>' +
+        '<div class="honor-podium">' + order.map(r => {
+          const nm = String(r.full_name || '').trim();
+          return '<div class="hp p' + r.pos + mine(r) + '" data-name="' + escapeHtml(nm) + '">' +
+            (r.pos === 1 ? '<div class="hp-crown">👑</div>' : '') +
+            '<div class="hp-emblem hp-e' + r.pos + '"><img class="an-img" src="assets/animals/noto/' + anFor(r.pos) + '.svg" alt="" loading="lazy"><b class="ha-num ha-ranknum">' + r.pos + '</b></div>' +
+            '<div class="hp-rank">' + (rankTxt[r.pos] || r.pos) + '</div>' +
+            '<div class="hp-name">' + escapeHtml(nm) + '</div>' +
+            '<div class="hp-pts">' + fmtPts(r.points) + '<small>نقطة</small></div></div>';
+        }).join('') + '</div></div>' +
+      '<div class="honor-rows">' + rows.slice(3, 7).map((r, i) => {
+        const nm = String(r.full_name || '').trim(); const pos = i + 4;
         return '<div class="hrow' + mine(r) + '" data-name="' + escapeHtml(nm) + '">' +
           '<div class="hrow-rank">' + pos + '</div>' +
           '<div class="hrow-tx"><div class="hrow-name">' + escapeHtml(nm) + '</div>' +
@@ -4876,8 +4910,8 @@ function honorRender(data, extra, createdByName){
           '<div class="hrow-emblem"><img src="assets/animals/noto/' + anFor(pos) + '.svg" alt="" loading="lazy"></div>' +
           '<div class="hrow-pts">' + fmtPts(r.points) + '</div></div>';
       }).join('') + '</div>';
-    if(more) more.innerHTML = rest.map((r, i) => {
-      const nm = String(r.full_name || '').trim(); const pos = i + 7;
+    if(more) more.innerHTML = rows.slice(7).map((r, i) => {
+      const nm = String(r.full_name || '').trim(); const pos = i + 8;
       return '<div class="hrow' + mine(r) + '" data-name="' + escapeHtml(nm) + '">' +
         '<div class="hrow-rank">' + pos + '</div>' +
         '<div class="hrow-tx"><div class="hrow-name">' + escapeHtml(nm) + '</div>' +
@@ -9224,9 +9258,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-24k';
+  window.__accBuild = '2026-12-24m';
   window.__accCode = 'e06efbb';
-  window.__accNo = 46;
+  window.__accNo = 47;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -10585,7 +10619,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     var pct = Math.max(3, Math.round(st.overall * 100));
     var band = Math.min(BANDS.length - 1, Math.floor(st.overall * BANDS.length));
     var name = BANDS[band];
-    try{ if(window.accLevelsPaint) window.accLevelsPaint(band); }catch(e){}
+    try{ if(window.accLevelsPaint) window.accLevelsPaint(); }catch(e){}
     var fill = document.getElementById('cefrFill');
     var knob = document.getElementById('cefrKnob');
     var badge = document.getElementById('cefrBadge');
