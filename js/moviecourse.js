@@ -75,6 +75,9 @@
 
   var CSS = ''
     + '.mc-wrap{width:100%;max-width:100%;margin:0 auto 26px;padding:0 15px;box-sizing:border-box;display:block;justify-self:stretch}'
+    + '#wordsContainer.mc-single,.words-container.mc-single{display:block!important;grid-template-columns:1fr!important;width:100%!important;max-width:none!important;margin:0 auto!important;padding-left:0!important;padding-right:0!important}'
+    + '#wordsContainer.mc-single>*,.words-container.mc-single>*{width:100%!important;max-width:100%!important;min-width:0!important;float:none!important}'
+    + '@media (orientation:landscape) and (max-height:600px){.mc-wrap{margin-bottom:14px}.mc-wrap .mc-card{padding:10px}}'
     + '.mc-wrap .mc-card{width:100%;max-width:100%;min-width:0;box-sizing:border-box}'
     + '.mc-wrap .mc-player,.mc-wrap .mc-live,.mc-wrap .mc-strip,.mc-wrap .mc-live-ctrls,.mc-wrap .mc-qwrap,.mc-wrap .mc-qview{width:100%;max-width:100%;box-sizing:border-box}'
     + '.mc-wrap .mc-quizbtn{width:100%;max-width:none}'
@@ -279,10 +282,13 @@
                 if(w > 40 && h > 40) ev.target.setSize(w, h);
               }
               try{ if(window.__mcRate && ev.target.setPlaybackRate) ev.target.setPlaybackRate(window.__mcRate); }catch(e){}
+              mcKillCaps(ev.target);
+              setTimeout(function(){ try{ mcKillCaps(window.__mcPlayer); }catch(e){} }, 1500);
             }catch(e){}
           },
           onStateChange: function(ev){
             if(ev && (ev.data === 1 || ev.data === 3)){ var po = document.getElementById('mcPoster'); if(po) po.classList.add('hide'); }
+            if(ev && ev.data === 1){ try{ mcKillCaps(ev.target); }catch(e){} }
             if(ev && ev.data === 0) unlockQuiz();     /* 0 = ENDED */
           }
         } });
@@ -291,6 +297,14 @@
   }
   /* المشغّل اللي بنكلّمه لازم يكون هو نفسه اللي في الصفحة دلوقتي.
      لو الدرس اترسم تاني الإطار بيتغيّر، والكائن القديم بيفضل يقول ٠ — ده كان سبب توقّف الساعة. */
+  /* ٢٤ ديسمبر: يوتيوب بيفتكر اختيار الترجمة بتاع الجهاز، فبنطفيها من الـ API كمان
+     مش بس من الباراميتر — عشان مايبقاش فيه سطرين ترجمة مع بعض. */
+  function mcKillCaps(p){
+    if(!p) return;
+    try{ if(p.unloadModule) p.unloadModule('captions'); }catch(e){}
+    try{ if(p.unloadModule) p.unloadModule('cc'); }catch(e){}
+    try{ if(p.setOption) p.setOption('captions', 'track', {}); }catch(e){}
+  }
   function mcPlayerRef(){
     var f = document.getElementById('mcFrame');
     var p = window.__mcPlayer;
@@ -614,6 +628,9 @@
     var box = document.getElementById('wordsContainer');
     if(!box) return;
     box.innerHTML = movieView(lesson);
+    box.classList.add('mc-single');
+    var wcs = document.querySelectorAll('.words-container');
+    for(var wi = 0; wi < wcs.length; wi++) wcs[wi].classList.add('mc-single');
     wireControls(lesson);
     var poster = document.getElementById('mcPoster');
     if(poster) poster.onclick = function(){
@@ -874,6 +891,11 @@
           var ls = null;
           COURSES.forEach(function(c){ c.lessons.forEach(function(l){ if(l.id === currentLessonId) ls = l; }); });
           if(ls){ renderMovie(ls); return; }
+          try{
+            document.getElementById('wordsContainer') && document.getElementById('wordsContainer').classList.remove('mc-single');
+            var ws = document.querySelectorAll('.words-container');
+            for(var k = 0; k < ws.length; k++) ws[k].classList.remove('mc-single');
+          }catch(e){}
           return ow.apply(this, arguments);
         };
         rw.__mcWrapped = true;
