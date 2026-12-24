@@ -1019,6 +1019,7 @@
     window.__mcPaintPlayIco = paintPlayIco;
     var mcTogglePlay = function(){
       var p = mcPlayerRef();
+      if(!p && window.__mcPlayer && window.__mcPlayer.pauseVideo) p = window.__mcPlayer;   /* المشغّل موجود بس مرجع الإطار اتغيّر */
       if(!p){
         hookPlayer(lesson);
         setTimeout(function(){ var q = mcPlayerRef(); if(q){ try{ q.getPlayerState() === 1 ? q.pauseVideo() : q.playVideo(); }catch(e){} paintPlayIco(); } }, 450);
