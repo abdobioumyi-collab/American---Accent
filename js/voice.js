@@ -1,8 +1,8 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2026-12-29p';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 142;
+  window.__accBuild = '2026-12-29q';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 143;
   /* ٢٤ ديسمبر: صوت الجهاز (speechSynthesis) ممنوع تمامًا في التطبيق.
      أي كلمة ملهاش تسجيل عندنا بتفضل ساكتة بدل ما تتقال بصوت الموبايل. */
   try{
@@ -621,7 +621,7 @@
     var manHit = (AUDIO_MAN && AUDIO_MAN[key]) ? AUDIO_MAN[key] : null;
     /* ٢٥ ديسمبر: بنجرّب الملف الحقيقي الأول (ريبو، بكت، مقطع درجة، أو مقطع جملة).
        صوت الجهاز ما بيتنطقش غير لما يكون مفيش أي مصدر خالص. */
-    var hasSource = !!(manHit || hpath || tclip || wkey || pos);
+    var hasSource = !!(manHit || hpath || tclip || useWordClip || pos);
     if(!hasSource){
       sayDevice(text);
       if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
@@ -632,7 +632,7 @@
     var token = ++tapToken;
     if(cardEl) cardEl.classList.add('playing');
     var get = function(){
-      return manHit ? getHostedClip(manHit.src, true) : tclip ? getHostedClip(tclip, true) : hpath ? getHostedClip(hpath, true) : (useWordClip ? getAnyClip(wordClipURLs(text), true) : getClip(pos, grade, true));
+      return manHit ? getHostedClip(manHit.src, true) : tclip ? getHostedClip(tclip, true) : hpath ? getHostedClip(hpath, true) : (useWordClip ? getAnyClip(wordClipURLs(text), true) : (pos ? getClip(pos, grade, true) : Promise.reject(new Error('http 404'))));
     };
     /* ٢٤ ديسمبر: مفيش مهلة بتحوّل لصوت الجهاز. التسجيل اللي ليه ملف بيستنى لحد ما يوصل. */
     get().then(function(uri){

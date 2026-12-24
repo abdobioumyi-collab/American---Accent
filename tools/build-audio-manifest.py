@@ -155,6 +155,23 @@ def main():
     except Exception as e:
         print('WARN seed/grade: %s' % e, file=sys.stderr)
 
+    # 4ب) مقاطع إضافية بترفع لوحدها: data/extra-clips.json = { "النص": "words/xxx.mp3" }
+    extra = os.path.join(ROOT, 'data', 'extra-clips.json')
+    if os.path.exists(extra):
+        try:
+            add = json.load(open(extra, encoding='utf-8'))
+            cnt = 0
+            for text, path in add.items():
+                k = key(text)
+                if not k or not path:
+                    continue
+                src = path if path.startswith('http') else '%s/%s' % (BUCKET, path.lstrip('/'))
+                items[k] = {'src': src, 'type': 'word' if len(str(text).split()) == 1 else 'sentence'}
+                cnt += 1
+            print('extra clips: %d' % cnt)
+        except Exception as e:
+            print('WARN extra-clips: %s' % e, file=sys.stderr)
+
     # 5) فقرات القصص
     stories = {}
     story = os.path.join(ROOT, 'data', 'story_audio.json')
