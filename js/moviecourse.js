@@ -140,20 +140,27 @@
     + '.mc-ic.mc-loop.on{background:#6a45d6;border-color:#6a45d6;color:#fff;box-shadow:0 0 0 3px rgba(106,69,214,.24)}'
     + '.mc-ic.flash{animation:mcFlash .5s ease}'
     + '@keyframes mcFlash{0%{transform:scale(1)}40%{transform:scale(.86)}100%{transform:scale(1)}}'
-    /* ٢٤ ديسمبر: شاشة بالعرض — فيديو فوق + ترجمة تحته + الأزرار، كله في شاشة واحدة بدون scroll */
-    + '@media (orientation:landscape) and (max-height:540px){'
-    + '.mc-wrap{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;height:100vh;max-height:100vh;overflow:hidden;padding-top:0;margin:0;border-radius:0;row-gap:0}'
-    + '.mc-wrap .mc-head{display:none}'
-    + '.mc-player{flex:0 0 auto;height:42vh;max-height:42vh;margin:0;border-radius:0;width:100%}'
-    + '.mc-strip{flex:0 0 auto;padding:2px 10px;gap:8px;height:36px}'
-    + '.mc-strip .mc-cbtn{width:30px;height:30px;border-radius:10px;font-size:12px}'
-    + '.mc-time{font-size:11px;min-width:34px}'
-    + '.mc-live{min-height:0;height:auto;max-height:none;margin:4px 10px 0;padding:4px 10px;overflow:hidden;border-radius:12px;display:flex;flex-direction:column;justify-content:center}'
-    + '.mc-live-en{font-size:15px;line-height:1.3}'
-    + '.mc-live-ar{font-size:12.5px;line-height:1.3;margin-top:2px}'
-    + '.mc-toolbar{flex:0 0 auto;margin:5px 10px 6px;padding:0;gap:5px}'
-    + '.mc-ic{width:38px;height:38px;border-radius:12px;font-size:14px}'
-    + '.mc-qwrap,.mc-syncwrap,.mc-spdtoast{display:none}'
+    /* ٢٤ ديسمبر (توجيه المستر): «وضع العرض» — الاختيار رقم ٦: فيديو فوق، شريط ترجمة عريض تحته، والأزرار آخر سطر */
+    + '.mc-ic.mc-pres{background:#eaeefb;color:#3b4a7a}'
+    + '.mc-ic.mc-pres.on{background:#2b4a86;color:#fff;border-color:#2b4a86}'
+    + '@media (max-width:430px){.mc-toolbar{gap:5px}.mc-ic{width:40px;height:40px;font-size:15px}}'
+    + '.mc-wrap.mc-present{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:space-between!important;height:100vh!important;max-height:100vh!important;padding:12px 14px 8px!important;margin:0!important;overflow:hidden!important;border-radius:0!important}'
+    + '.mc-wrap.mc-present .mc-head{display:none!important}'
+    + '.mc-wrap.mc-present .mc-card{background:#fff!important;box-shadow:none!important;border-radius:0!important;margin:0!important}'
+    + '.mc-wrap.mc-present .mc-card:before,.mc-wrap.mc-present .mc-card:after{display:none!important}'
+    + '.mc-wrap.mc-present .mc-player{flex:0 0 auto!important;width:auto!important;height:41vh!important;max-height:41vh!important;aspect-ratio:16/9!important;margin:0 auto!important;padding:6px!important;box-sizing:border-box!important;background:linear-gradient(160deg,#fff7ea,#eef4fb)!important;border:1px solid rgba(20,30,45,.09)!important;border-radius:20px!important;box-shadow:0 14px 30px rgba(20,30,45,.16)!important;overflow:hidden!important}'
+    + '.mc-wrap.mc-present .mc-player iframe,.mc-wrap.mc-present .mc-player .mc-poster{border-radius:14px!important}'
+    + '.mc-wrap.mc-present .mc-live{flex:1 1 auto!important;width:100%!important;max-width:820px!important;height:auto!important;min-height:0!important;max-height:26vh!important;margin:6px auto 0!important;padding:14px 22px!important;box-sizing:border-box!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;text-align:center!important;border-radius:16px!important;background:#fff!important;border:1px solid rgba(20,30,45,.07)!important;box-shadow:0 8px 20px rgba(20,30,45,.08)!important}'
+    + '.mc-wrap.mc-present .mc-live-en,.mc-wrap.mc-present .mc-live-ar{display:block!important;width:100%!important;position:static!important;overflow:visible!important;-webkit-line-clamp:unset!important;-webkit-box-orient:unset!important;max-height:none!important;white-space:normal!important;text-align:center!important;margin:0!important}'
+    + '.mc-wrap.mc-present .mc-live-en{font-size:22px!important;line-height:1.35!important;font-weight:700!important}'
+    + '.mc-wrap.mc-present .mc-live-ar{font-size:19px!important;line-height:1.4!important;margin-top:4px!important}'
+    + '.mc-wrap.mc-present .mc-live-ar:empty{display:none!important}'
+    + '.mc-wrap.mc-present .mc-strip{flex:0 0 auto!important;width:100%!important;max-width:820px!important;margin:6px auto 0!important}'
+    + '.mc-wrap.mc-present .mc-toolbar{flex:0 0 auto!important;width:100%!important;max-width:820px!important;margin:6px auto 0!important;justify-content:space-evenly!important;flex-wrap:nowrap!important;gap:8px!important}'
+    + '.mc-wrap.mc-present .mc-qwrap,.mc-wrap.mc-present .mc-syncwrap,.mc-wrap.mc-present .mc-spdtoast{display:none!important}'
+    + 'body.mc-present-on #sqTop{display:none!important}'
+    + '.mc-wrap.mc-present ~ *{display:none!important}'
+    + '@media (orientation:portrait){.mc-wrap.mc-present .mc-player{height:38vh!important;max-height:38vh!important}.mc-wrap.mc-present .mc-live{max-height:26vh!important;padding:14px 18px!important}.mc-wrap.mc-present .mc-live-en{font-size:20px!important}.mc-wrap.mc-present .mc-live-ar{font-size:17px!important}}'
     + '#sqTop{display:none!important}'
     + '}'
 
@@ -271,11 +278,12 @@
       + '<button type="button" class="mc-cbtn" id="mcExp" aria-label="تكبير"><i class="fa-solid fa-expand"></i></button></div>'
       + '<div class="mc-live" id="mcLive"><div class="mc-live-en" id="mcLiveEn"></div><div class="mc-live-ar" id="mcLiveAr"></div></div>'
       + '<div class="mc-toolbar">'
+      + '<button type="button" class="mc-ic mc-pres" id="mcPresent" title="وضع العرض" aria-label="وضع العرض" aria-pressed="false"><i class="fa-solid fa-tv"></i></button>'
       + '<button type="button" class="mc-ic mc-spdbtn" id="mcSpd" title="سرعة التشغيل" aria-label="سرعة التشغيل"><i class="fa-solid fa-gauge-high"></i><span class="mc-dots" id="mcDots"><b></b><b></b><b></b><b></b><b></b></span></button>'
       + '<button type="button" class="mc-ic mc-nav" id="mcPrevLine" title="السطر السابق" aria-label="السطر السابق"><i class="fa-solid fa-backward-step"></i></button>'
       + '<button type="button" class="mc-ic mc-rep" id="mcRepeat" title="كرّر السطر الحالي" aria-label="كرّر السطر الحالي"><i class="fa-solid fa-rotate-right"></i></button>'
       + '<button type="button" class="mc-ic mc-pause mc-tgl" id="mcAutoPause" title="تشغيل / إيقاف (اضغط مطوّل: وقوف عند آخر السطر)" aria-label="تشغيل / إيقاف"><i class="fa-solid fa-play" id="mcPlayIco"></i></button>'
-      + '<button type="button" class="mc-ic mc-loop mc-tgl" id="mcLoopLine" title="تكرار السطر" aria-label="تكرار السطر"><i class="fa-solid fa-repeat"></i></button>'
+      + '<button type="button" class="mc-ic mc-loop mc-tgl" id="mcLoopLine" title="تكرار السطر" aria-label="تكرار السطر"><i class="fa-solid fa-infinity"></i></button>'
       + '<button type="button" class="mc-ic mc-nav" id="mcNextLine" title="السطر التالي" aria-label="السطر التالي"><i class="fa-solid fa-forward-step"></i></button>'
       + '<button type="button" class="mc-ic mc-tr" id="mcTr" title="الترجمة العربية" aria-label="الترجمة العربية"><i class="fa-solid fa-language"></i></button>'
       + '</div>'
@@ -911,6 +919,7 @@
       }
       if(hit === _liveIdx) return;
       _liveIdx = hit;
+      setTimeout(function(){ try{ if(window.__mcFitCap) window.__mcFitCap(); }catch(e){} }, 0);
       window.__mcLineIdx = hit;
       window.__mcLinesRef = lines;
       var txt = hit >= 0 ? lines[hit].text : '';
@@ -1016,6 +1025,29 @@
     };
     window.__mcAutoPause = localStorage.getItem('mc_apause') === '1';
     window.__mcLoop = localStorage.getItem('mc_loop') === '1';
+    /* وضع العرض: بيقلب الدرس لعرض مناسب للفصل (فيديو متوسط + ترجمة كبيرة) ويرجع تاني */
+    var presBtn = document.getElementById('mcPresent');
+    var paintPresent = function(){
+      var w = document.querySelector('.mc-wrap');
+      var on = !!(w && w.classList.contains('mc-present'));
+      if(presBtn){ presBtn.classList.toggle('on', on); presBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    };
+    window.__mcPresent = localStorage.getItem('mc_present') === '1';
+    (function(){
+      var w = document.querySelector('.mc-wrap');
+      if(w && window.__mcPresent){ w.classList.add('mc-present'); document.body.classList.add('mc-present-on'); }
+    })();
+    if(presBtn) presBtn.onclick = function(){
+      var w = document.querySelector('.mc-wrap');
+      if(!w) return;
+      var on = w.classList.toggle('mc-present');
+      document.body.classList.toggle('mc-present-on', on);
+      window.__mcPresent = on;
+      try{ localStorage.setItem('mc_present', on ? '1' : '0'); }catch(e){}
+      paintPresent();
+      setTimeout(function(){ try{ if(window.__mcFitCap) window.__mcFitCap(); }catch(e){} }, 60);
+    };
+    paintPresent();
     paintToggles();
     /* ٢٤ ديسمبر (تصحيح المستر): الزرار الأصفر في النص = تشغيل/إيقاف حقيقي.
        الضغط المطوّل (٠.٦ ث) بيأرم/بيلغي «الوقوف عند آخر السطر» وبيظهر نقطة كهرمانية. */
@@ -1033,6 +1065,24 @@
         if(si && si.className !== cls) si.className = cls;
       }
     };
+    /* الترجمة: لو النص مش داخل في المساحة، نصغّر الخط لحد ما يدخل — مفيش قص أبدًا */
+    var fitCap = function(){
+      var box = document.getElementById('mcLive');
+      var en = document.getElementById('mcLiveEn');
+      var ar = document.getElementById('mcLiveAr');
+      if(!box || !en) return;
+      var base = box.closest('.mc-present') ? 22 : 0;
+      if(!base) return;
+      var floor = 12, guard = 0;
+      en.style.fontSize = base + 'px';
+      if(ar) ar.style.fontSize = (base - 3) + 'px';
+      while(box.scrollHeight > box.clientHeight + 1 && base > floor && guard < 24){
+        base -= 1; guard++;
+        en.style.fontSize = base + 'px';
+        if(ar) ar.style.fontSize = (base - 3) + 'px';
+      }
+    };
+    window.__mcFitCap = fitCap;
     window.__mcPaintPlayIco = paintPlayIco;
     var mcTogglePlay = function(){
       var p = mcPlayerRef();
