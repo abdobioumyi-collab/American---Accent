@@ -80,7 +80,10 @@
     + '.mc-sub{font-size:.72rem;font-weight:700;color:var(--text-light);margin-top:3px}'
     + '.mc-toggle{border:1px solid color-mix(in srgb,var(--primary) 30%,transparent);background:color-mix(in srgb,var(--primary) 8%,transparent);color:var(--primary);font-weight:900;font-size:.8rem;padding:9px 14px;border-radius:14px;cursor:pointer;font-family:inherit;white-space:nowrap}'
     + '.mc-toggle.off{background:transparent;color:var(--text-light);border-color:color-mix(in srgb,var(--text-light) 26%,transparent)}'
-    + '.mc-player{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000}'
+    + '.mc-player{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;margin:0 -6px;width:calc(100% + 12px)}'
+    + '.mc-fs{position:absolute;top:8px;left:8px;z-index:5;width:38px;height:38px;border-radius:12px;border:none;cursor:pointer;background:rgba(0,0,0,.55);color:#fff;font-size:.95rem;display:flex;align-items:center;justify-content:center}'
+    + '.mc-locked{opacity:.55;pointer-events:none}'
+    + '.mc-lockmsg{margin-top:10px;padding:11px 13px;border-radius:14px;background:color-mix(in srgb,var(--accent) 12%,transparent);font-weight:800;font-size:.8rem;color:var(--text-dark);text-align:center}'
     + '.mc-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}'
     + '.mc-caps{margin-top:14px;display:flex;flex-direction:column;gap:8px}'
     + '.mc-cap{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--accent) 7%,transparent)}'
@@ -116,13 +119,14 @@
   }
 
   function movieView(lesson){
-    var on = localStorage.getItem('mc_caps') !== '0';
+    var on = false;   /* الترجمة الموقوتة لسه: مفيش قائمة ترجمة تحت الفيديو */
     var h = '<div class="mc-wrap"><div class="mc-card">'
       + '<div class="mc-head"><div><div class="mc-title" dir="ltr" style="unicode-bidi:isolate">' + (lesson.num ? lesson.num + '. ' : '') + lesson.name + '</div>'
       + '<div class="mc-sub">فيديو بترجمة — المدة ' + lesson.dur + '</div></div>'
-      + '<button type="button" class="mc-toggle' + (on ? '' : ' off') + '" id="mcToggle">' + (on ? 'إخفاء الترجمة' : 'إظهار الترجمة') + '</button></div>'
-      + '<div class="mc-player"><iframe src="https://www.youtube-nocookie.com/embed/' + lesson.videoId + '?rel=0&modestbranding=1&playsinline=1" title="' + lesson.name + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>'
-      + '<div class="mc-caps" id="mcCaps"' + (on ? '' : ' style="display:none"') + '>'
+      + '</div>'
+      + '<div class="mc-player" id="mcPlayer"><iframe id="mcFrame" src="https://www.youtube-nocookie.com/embed/' + lesson.videoId + '?rel=0&modestbranding=1&playsinline=1&enablejsapi=1" title="' + lesson.name + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
+      + '<button type="button" class="mc-fs" id="mcFs" aria-label="تكبير الفيديو"><i class="fa-solid fa-expand"></i></button></div>'
+      + '<div class="mc-caps" id="mcCaps" style="display:none">'
       + lesson.lines.map(function(l, i){
           return '<div class="mc-cap"><span class="mc-n">' + (i + 1) + '</span><div style="flex:1;min-width:0">'
             + '<div class="mc-en">' + l.en.replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</div>'
@@ -132,12 +136,45 @@
       + '<div class="mc-card" style="margin-top:14px"><div class="mc-title" style="margin-bottom:4px">أسئلة الدرس</div>'
       + '<div class="mc-sub" style="margin-bottom:12px">خمسة أسئلة من اللي اتقال في الفيديو</div>'
       + lesson.questions.map(function(q, qi){
-          return '<div class="mc-q" data-q="' + qi + '"><h4>' + (qi + 1) + '. ' + q.q + '</h4>'
+          return '<div class="mc-q mc-locked" data-q="' + qi + '"><h4>' + (qi + 1) + '. ' + q.q + '</h4>'
             + q.options.map(function(o, oi){ return '<button type="button" class="mc-opt" data-q="' + qi + '" data-o="' + oi + '">' + o + '</button>'; }).join('')
             + '<div class="mc-why" id="mcWhy' + qi + '" style="display:none">' + q.why + '</div></div>';
         }).join('')
+      + '<div class="mc-lockmsg" id="mcLockMsg">🔒 خلّص الفيديو الأول، وبعدها الأسئلة هتفتح لوحدها</div>'
       + '</div></div>';
     return h;
+  }
+
+  function unlockQuiz(){
+    var box = document.getElementById('wordsContainer'); if(!box) return;
+    box.querySelectorAll('.mc-q').forEach(function(q){ q.classList.remove('mc-locked'); });
+    var m = document.getElementById('mcLockMsg'); if(m) m.textContent = '✅ الفيديو خلص — الأسئلة مفتوحة دلوقتي';
+  }
+  var _ytQueue = [];
+  function loadYT(cb){
+    if(window.YT && window.YT.Player) return cb();
+    _ytQueue.push(cb);
+    if(!window.__mcYtLoading){
+      window.__mcYtLoading = true;
+      window.onYouTubeIframeAPIReady = function(){
+        (window.__mcYtQueue || []).forEach(function(f){ try{ f(); }catch(e){} });
+        window.__mcYtQueue = [];
+      };
+      window.__mcYtQueue = _ytQueue;
+      var sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(sc);
+    }
+  }
+  function hookEnd(lesson){
+    loadYT(function(){
+      try{
+        var frame = document.getElementById('mcFrame'); if(!frame) return;
+        var pl = new window.YT.Player(frame, { events: { onStateChange: function(ev){
+          if(ev && ev.data === 0) unlockQuiz();     /* 0 = ENDED */
+        } } });
+        window.__mcPlayer = pl;
+      }catch(e){}
+    });
   }
 
   function renderMovie(lesson){
@@ -145,6 +182,15 @@
     var box = document.getElementById('wordsContainer');
     if(!box) return;
     box.innerHTML = movieView(lesson);
+    var fs = document.getElementById('mcFs');
+    if(fs) fs.onclick = function(){
+      var box = document.getElementById('mcPlayer');
+      try{
+        if(document.fullscreenElement) document.exitFullscreen();
+        else if(box && box.requestFullscreen) box.requestFullscreen();
+      }catch(e){}
+    };
+    hookEnd(lesson);
     var t = document.getElementById('mcToggle');
     if(t) t.onclick = function(){
       var caps = document.getElementById('mcCaps'); if(!caps) return;
