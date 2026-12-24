@@ -134,7 +134,9 @@
     + '.mc-ic.mc-tr{background:#e8f7ee;color:#1f9254}'
     + '.mc-ic.mc-spdbtn{background:#eef0ff;color:#3b45c9;position:relative;padding-bottom:9px}'
     + '.mc-ic.mc-tgl.on,.mc-ic.mc-tr.on{background:#f5b942;border-color:#f5b942;color:#3b2a00}'
-    + '.mc-ic.mc-pause.on{background:#f59e0b;border-color:#f59e0b;color:#fff;box-shadow:0 0 0 3px rgba(245,158,11,.28)}'
+    + '.mc-ic.mc-pause{position:relative}'
+    + '.mc-ic.mc-pause.on{box-shadow:0 0 0 3px rgba(245,158,11,.45)}'
+    + '.mc-ic.mc-pause.on::after{content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#f59e0b;box-shadow:0 0 0 2px #fff3e0}'
     + '.mc-ic.mc-loop.on{background:#6a45d6;border-color:#6a45d6;color:#fff;box-shadow:0 0 0 3px rgba(106,69,214,.24)}'
     + '.mc-ic.flash{animation:mcFlash .5s ease}'
     + '@keyframes mcFlash{0%{transform:scale(1)}40%{transform:scale(.86)}100%{transform:scale(1)}}'
@@ -255,7 +257,7 @@
       + '<button type="button" class="mc-ic mc-spdbtn" id="mcSpd" title="سرعة التشغيل" aria-label="سرعة التشغيل"><i class="fa-solid fa-gauge-high"></i><span class="mc-dots" id="mcDots"><b></b><b></b><b></b><b></b><b></b></span></button>'
       + '<button type="button" class="mc-ic mc-nav" id="mcPrevLine" title="السطر السابق" aria-label="السطر السابق"><i class="fa-solid fa-backward-step"></i></button>'
       + '<button type="button" class="mc-ic mc-rep" id="mcRepeat" title="كرّر السطر الحالي" aria-label="كرّر السطر الحالي"><i class="fa-solid fa-rotate-right"></i></button>'
-      + '<button type="button" class="mc-ic mc-pause mc-tgl" id="mcAutoPause" title="توقّف عند آخر السطر" aria-label="توقّف عند آخر السطر"><i class="fa-solid fa-circle-pause"></i></button>'
+      + '<button type="button" class="mc-ic mc-pause mc-tgl" id="mcAutoPause" title="تشغيل / إيقاف (اضغط مطوّل: وقوف عند آخر السطر)" aria-label="تشغيل / إيقاف"><i class="fa-solid fa-play" id="mcPlayIco"></i></button>'
       + '<button type="button" class="mc-ic mc-loop mc-tgl" id="mcLoopLine" title="تكرار السطر" aria-label="تكرار السطر"><i class="fa-solid fa-repeat"></i></button>'
       + '<button type="button" class="mc-ic mc-nav" id="mcNextLine" title="السطر التالي" aria-label="السطر التالي"><i class="fa-solid fa-forward-step"></i></button>'
       + '<button type="button" class="mc-ic mc-tr" id="mcTr" title="الترجمة العربية" aria-label="الترجمة العربية"><i class="fa-solid fa-language"></i></button>'
@@ -871,6 +873,8 @@
           }
         }
       }
+      /* أيقونة التشغيل/الإيقاف بتتبع حالة المشغّل الحقيقية */
+      if(window.__mcPaintPlayIco) window.__mcPaintPlayIco();
       /* الكاريوكي: مؤشر الكلمة من نفس توقيت السطر (وزن الحروف + مسافة) */
       if(hit >= 0 && hit === _liveIdx && lines[hit] && lines[hit]._w && lines[hit]._w.length){
         var ln = lines[hit];
@@ -989,12 +993,67 @@
     window.__mcAutoPause = localStorage.getItem('mc_apause') === '1';
     window.__mcLoop = localStorage.getItem('mc_loop') === '1';
     paintToggles();
-    if(apBtn) apBtn.onclick = function(){
+    /* ٢٤ ديسمبر (تصحيح المستر): الزرار الأصفر في النص = تشغيل/إيقاف حقيقي.
+       الضغط المطوّل (٠.٦ ث) بيأرم/بيلغي «الوقوف عند آخر السطر» وبيظهر نقطة كهرمانية. */
+    var apLong = false, apTimer = null;
+    var paintPlayIco = function(){
+      var ico = document.getElementById('mcPlayIco');
+      if(!ico) return;
+      var st = -1, p = mcPlayerRef();
+      if(p){ try{ st = p.getPlayerState ? p.getPlayerState() : -1; }catch(e){} }
+      var cls = (st === 1) ? 'fa-solid fa-pause' : 'fa-solid fa-play';
+      if(ico.className !== cls) ico.className = cls;
+    };
+    window.__mcPaintPlayIco = paintPlayIco;
+    var mcTogglePlay = function(){
+      var p = mcPlayerRef();
+      if(!p){
+        hookPlayer(lesson);
+        setTimeout(function(){ var q = mcPlayerRef(); if(q){ try{ q.getPlayerState() === 1 ? q.pauseVideo() : q.playVideo(); }catch(e){} paintPlayIco(); } }, 450);
+        return;
+      }
+      var st = -1;
+      try{ st = p.getPlayerState ? p.getPlayerState() : -1; }catch(e){}
+      try{
+        if(st === 1){ p.pauseVideo(); }
+        else {
+          p.playVideo();
+          var po = document.getElementById('mcPoster');
+          if(po) po.classList.add('hide');
+        }
+      }catch(e){}
+      setTimeout(paintPlayIco, 60);
+      setTimeout(paintPlayIco, 400);
+    };
+    var armStopAtEnd = function(){
       window.__mcAutoPause = !window.__mcAutoPause;
       try{ localStorage.setItem('mc_apause', window.__mcAutoPause ? '1' : '0'); }catch(e){}
       _apPrev = -1; _apT = null;
       paintToggles();
+      try{
+        if(typeof toastEl !== 'undefined' && toastEl){
+          toastEl.textContent = window.__mcAutoPause ? 'هيقف عند آخر السطر' : 'إلغاء الوقوف';
+          toastEl.classList.add('on');
+          if(typeof toastTimer !== 'undefined' && toastTimer) clearTimeout(toastTimer);
+          toastTimer = setTimeout(function(){ toastEl.classList.remove('on'); }, 1200);
+        }
+      }catch(e){}
     };
+    if(apBtn){
+      apBtn.addEventListener('pointerdown', function(){
+        apLong = false;
+        if(apTimer) clearTimeout(apTimer);
+        apTimer = setTimeout(function(){ apLong = true; armStopAtEnd(); }, 600);
+      }, { passive: true });
+      ['pointerup','pointerleave','pointercancel'].forEach(function(ev){
+        apBtn.addEventListener(ev, function(){ if(apTimer){ clearTimeout(apTimer); apTimer = null; } }, { passive: true });
+      });
+      apBtn.onclick = function(){
+        if(apLong){ apLong = false; return; }
+        mcTogglePlay();
+      };
+    }
+    paintPlayIco();
     if(lpBtn) lpBtn.onclick = function(){
       window.__mcLoop = !window.__mcLoop;
       try{ localStorage.setItem('mc_loop', window.__mcLoop ? '1' : '0'); }catch(e){}
