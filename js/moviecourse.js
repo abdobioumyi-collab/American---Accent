@@ -161,7 +161,7 @@
     + '.mc-w.cur{opacity:1}'
     + '.mc-hl{position:absolute;left:0;top:0;width:0;height:0;border-radius:9px;background:rgba(245,185,66,.26);z-index:0;pointer-events:none;opacity:0;transition:transform .11s linear,width .11s linear,height .11s linear,opacity .15s ease}'
     + '.mc-hl.on{opacity:1}'
-    + '.mc-pop{position:absolute;z-index:9;display:none;min-width:132px;max-width:240px;background:#fff;border:1px solid #e8ebef;border-radius:14px;box-shadow:0 10px 26px rgba(20,30,45,.16);padding:9px 11px;text-align:center}'
+    + '.mc-pop{position:fixed;z-index:2147483000;display:none;min-width:148px;max-width:250px;background:#fff;border:1px solid #e8ebef;border-radius:14px;box-shadow:0 12px 30px rgba(20,30,45,.20);padding:10px 12px;text-align:center;direction:rtl}'
     + '.mc-pop.on{display:block}'
     + '.mc-pop-w{font:800 12.5px inherit;color:#2f3740;margin-bottom:2px;direction:ltr}'
     + '.mc-pop-a{font:700 13px inherit;color:#2e9e63;margin-bottom:6px}'
@@ -764,8 +764,7 @@
     var pop = null;
     function closePop(){ if(pop) pop.classList.remove('on'); }
     function openPop(span){
-      var host = document.getElementById('mcLiveEn'); if(!host) return;
-      if(!pop){ pop = document.createElement('div'); pop.className = 'mc-pop'; host.appendChild(pop); }
+      if(!pop){ pop = document.createElement('div'); pop.className = 'mc-pop'; document.body.appendChild(pop); }
       var w = String(span.textContent || '');
       var k = span.getAttribute('data-k') || mcWordKey(w);
       pop.innerHTML = '<div class="mc-pop-w">' + w.replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</div>'
@@ -773,11 +772,18 @@
         + '<button type="button" class="mc-pop-b">🔊 اسمعها</button>'
         + '<div class="mc-pop-s"></div>';
       pop.classList.add('on');
-      var r = span.offsetLeft, t = span.offsetTop, hh = span.offsetHeight;
-      var pw = pop.offsetWidth || 150;
-      var left = Math.max(0, Math.min(host.clientWidth - pw, r + span.offsetWidth / 2 - pw / 2));
+      /* ٢٤ ديسمبر: البالونة كانت جوه سطر الكابشن اللي عنده overflow مخفي وارتفاع ثابت،
+         فكانت بتتقصّ وتظهر بشكل مكسور. بقت على body بموضع ثابت فوق الكلمة. */
+      pop.style.left = '0px'; pop.style.top = '0px'; pop.style.visibility = 'hidden';
+      var box = span.getBoundingClientRect();
+      var pw = pop.offsetWidth || 160, ph = pop.offsetHeight || 80;
+      var left = box.left + box.width / 2 - pw / 2;
+      left = Math.max(8, Math.min(window.innerWidth - pw - 8, left));
+      var top = box.top - ph - 8;
+      if(top < 8) top = Math.min(window.innerHeight - ph - 8, box.bottom + 8);
       pop.style.left = left + 'px';
-      pop.style.top = Math.max(0, t - pop.offsetHeight - 6) + 'px';
+      pop.style.top = top + 'px';
+      pop.style.visibility = '';
       var arEl = pop.querySelector('.mc-pop-a'), noteEl = pop.querySelector('.mc-pop-s');
       var known = mcArFor(k);
       if(known){ arEl.textContent = known; }
@@ -805,6 +811,8 @@
       });
     }
     document.addEventListener('click', function(){ closePop(); });
+    window.addEventListener('scroll', function(){ closePop(); }, { passive: true });
+    window.addEventListener('resize', function(){ closePop(); });
     function tick(){
       var t = window.__mcT;
       if(t == null) return;
@@ -1229,5 +1237,33 @@
 
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(boot, 900); });
   else setTimeout(boot, 900);
+  /* ٢٤ ديسمبر: القوائم الكاملة من Listening Time (A1/A2/B1) — الدروس القديمة بتفضل زي ما هي
+     بقصّتها وأسئلتها، والجديد بيتضاف بعدها. */
+  (function(){
+    var V = window.MC_VIDEOS || {};
+    function mk(prefix, list, existing){
+      var out = (existing || []).slice(), have = {};
+      out.forEach(function(l){ if(l && l.videoId) have[l.videoId] = 1; });
+      var n = out.length;
+      (list || []).forEach(function(v){
+        if(!v || !v.videoId || have[v.videoId]) return;
+        have[v.videoId] = 1; n++;
+        out.push({ id: prefix + '-' + n, num: n, name: v.name || ('Lesson ' + n), dur: v.dur || '',
+                   videoId: v.videoId, lines: [], cues: null, questions: [] });
+      });
+      out.forEach(function(l, i){ if(!l.num) l.num = i + 1; });
+      return out;
+    }
+    var l1 = COURSES.filter(function(c){ return c.id === 'mc-l1'; })[0];
+    if(l1){
+      l1.lessons = mk('mc-l1', V.a1, l1.lessons);
+      l1.name = 'فيديوهات';
+    }
+    if(V.a2 && !COURSES.some(function(c){ return c.id === 'mc-l2'; }))
+      COURSES.push({ id: 'mc-l2', name: 'فيديوهات', level: 2, lessons: mk('mc-l2', V.a2, []) });
+    if(V.b1 && !COURSES.some(function(c){ return c.id === 'mc-l3'; }))
+      COURSES.push({ id: 'mc-l3', name: 'فيديوهات', level: 3, lessons: mk('mc-l3', V.b1, []) });
+  })();
+
   window.__movieCourse = { courses: COURSES, boot: boot, lesson1: L1 };
 })();

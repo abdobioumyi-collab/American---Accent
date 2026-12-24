@@ -1,4 +1,4 @@
-const SHELL = 'acc-shell-v195';   /* ⬅️ زوّد الرقم ده في كل نشرة: كده النسخة القديمة بتتمسح والجديدة بتتحمّل */
+const SHELL = 'acc-shell-v196';   /* ⬅️ زوّد الرقم ده في كل نشرة: كده النسخة القديمة بتتمسح والجديدة بتتحمّل */
 const AUDIO = 'accent-audio-v1';
 
 /* كل ملفات البرنامج: الصفحة، الخطوط، الأيقونات، صور الحيوانات، السكربتات والاستايلات.
@@ -8,6 +8,7 @@ const SHELL_FILES = [
   './assets/teacher.jpg',
   './assets/fa/all.min.css',
   './js/moviecourse.js',
+  './js/mc-videos.js',
   './assets/fa/webfonts/fa-solid-900.woff2',
   './assets/fa/webfonts/fa-regular-400.woff2',
   './assets/fa/webfonts/fa-brands-400.woff2',
