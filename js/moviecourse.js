@@ -181,7 +181,7 @@
       + '<div class="mc-head"><div><div class="mc-title" dir="ltr" style="unicode-bidi:isolate">' + (lesson.num ? lesson.num + '. ' : '') + lesson.name + '</div>'
       + '<div class="mc-sub">فيديو بترجمة — المدة ' + lesson.dur + '</div></div>'
       + '</div>'
-      + '<div class="mc-player" id="mcPlayer"><iframe id="mcFrame" src="https://www.youtube-nocookie.com/embed/' + lesson.videoId + '?rel=0&modestbranding=1&playsinline=1&enablejsapi=1&cc_load_policy=0&cc=0" title="' + lesson.name + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
+      + '<div class="mc-player" id="mcPlayer"><iframe id="mcFrame" src="https://www.youtube.com/embed/' + lesson.videoId + '?rel=0&modestbranding=1&playsinline=1&enablejsapi=1&cc_load_policy=0&cc=0&origin=' + encodeURIComponent(location.origin) + '" title="' + lesson.name + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
       + '<div class="mc-poster" id="mcPoster" style="background-image:url(https://i.ytimg.com/vi/' + lesson.videoId + '/hqdefault.jpg)"><i class="fa-solid fa-play"></i></div></div>'
       + '<div class="mc-strip"><button type="button" class="mc-cbtn" id="mcPlay" aria-label="تشغيل/إيقاف"><i class="fa-solid fa-play"></i></button>'
       + '<div class="mc-prog" id="mcProg"><i id="mcProgFill"></i></div>'
@@ -235,25 +235,84 @@
       document.head.appendChild(sc);
     }
   }
-  function hookEnd(lesson){
+  var _mcHooks = 0, _mcLastHookTry = 0;
+  function hookPlayer(lesson){
+    _mcLastHookTry = Date.now();
     loadYT(function(){
+      var f = document.getElementById('mcFrame');
+      if(!f) return;
+      var cur = window.__mcPlayer;
+      try{ if(cur && cur.getIframe && cur.getIframe() === f) return; }catch(e){}
+      if(_mcHooks > 8) return;
+      _mcHooks++;
+      try{ if(cur && cur.destroy) cur.destroy(); }catch(e){}
+      window.__mcPlayer = null;
       try{
-        var frame = document.getElementById('mcFrame'); if(!frame) return;
-        var pl = new window.YT.Player(frame, { events: { onReady: function(ev){
-          try{
-            var box = document.getElementById('mcPlayer');
-            if(box && ev && ev.target && ev.target.setSize){
-              var w = Math.round(box.clientWidth), h = Math.round(box.clientHeight);
-              if(w > 40 && h > 40) ev.target.setSize(w, h);
-            }
-          }catch(e){}
-        }, onStateChange: function(ev){
-          if(ev && (ev.data === 1 || ev.data === 3)){ var po = document.getElementById('mcPoster'); if(po) po.classList.add('hide'); }
-          if(ev && ev.data === 0) unlockQuiz();     /* 0 = ENDED */
-        } } });
-        window.__mcPlayer = pl;
+        window.__mcPlayer = new window.YT.Player(f, { events: {
+          onReady: function(ev){
+            try{
+              var box = document.getElementById('mcPlayer');
+              if(box && ev && ev.target && ev.target.setSize){
+                var w = Math.round(box.clientWidth), h = Math.round(box.clientHeight);
+                if(w > 40 && h > 40) ev.target.setSize(w, h);
+              }
+            }catch(e){}
+          },
+          onStateChange: function(ev){
+            if(ev && (ev.data === 1 || ev.data === 3)){ var po = document.getElementById('mcPoster'); if(po) po.classList.add('hide'); }
+            if(ev && ev.data === 0) unlockQuiz();     /* 0 = ENDED */
+          }
+        } });
       }catch(e){}
     });
+  }
+  /* المشغّل اللي بنكلّمه لازم يكون هو نفسه اللي في الصفحة دلوقتي.
+     لو الدرس اترسم تاني الإطار بيتغيّر، والكائن القديم بيفضل يقول ٠ — ده كان سبب توقّف الساعة. */
+  function mcPlayerRef(){
+    var f = document.getElementById('mcFrame');
+    var p = window.__mcPlayer;
+    if(!f || !p) return null;
+    try{ if(!p.getIframe || p.getIframe() !== f) return null; }catch(e){ return null; }
+    return p;
+  }
+  /* مصدر تاني للوقت: رسايل infoDelivery اللي الإطار نفسه بيبعتها، مستقلة عن كائن المشغّل */
+  var _mcInfo = { t: null, at: 0, state: null };
+  var _mcMsgHooked = false;
+  function mcHookMessages(){
+    if(_mcMsgHooked) return;
+    _mcMsgHooked = true;
+    window.addEventListener('message', function(ev){
+      try{
+        if(!ev || !ev.origin || ev.origin.indexOf('youtube') < 0) return;
+        var d = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data;
+        if(!d || d.event !== 'infoDelivery' || !d.info) return;
+        var inf = d.info;
+        if(typeof inf.currentTime === 'number' && isFinite(inf.currentTime)){ _mcInfo.t = inf.currentTime; _mcInfo.at = Date.now(); }
+        if(typeof inf.playerState === 'number'){
+          _mcInfo.state = inf.playerState;
+          if(inf.playerState === 1 || inf.playerState === 3){ var po = document.getElementById('mcPoster'); if(po) po.classList.add('hide'); }
+          if(inf.playerState === 0) unlockQuiz();
+        }
+      }catch(e){}
+    });
+  }
+  /* أحدث وقت من أي مصدر. null معناها «مش عارفين» — مش صفر. */
+  function mcNow(){
+    var t = null;
+    if(_mcInfo.t != null && (Date.now() - _mcInfo.at) < 3000) t = _mcInfo.t;
+    var p = mcPlayerRef();
+    if(p){
+      try{
+        var pt = p.getCurrentTime();
+        if(typeof pt === 'number' && isFinite(pt) && (t == null || pt > 0)) t = pt;
+      }catch(e){}
+    }
+    return (typeof t === 'number' && isFinite(t)) ? t : null;
+  }
+  function mcDuration(){
+    var d = 0, p = mcPlayerRef();
+    if(p){ try{ d = p.getDuration() || 0; }catch(e){} }
+    return d;
   }
 
   /* ===== شريط تحكم بتاعنا + شريط تقدّم + cross-fade للترجمة ===== */
@@ -274,7 +333,7 @@
       var box = document.getElementById('mcPlayer');
       try{ document.fullscreenElement ? document.exitFullscreen() : (box && box.requestFullscreen && box.requestFullscreen()); }catch(e){}
     };
-    function pl(){ try{ return window.__mcPlayer; }catch(e){ return null; } }
+    function pl(){ try{ return mcPlayerRef(); }catch(e){ return null; } }
     if(play) play.onclick = function(){
       var p = pl(); if(!p) return;
       try{
@@ -290,17 +349,24 @@
       x = Math.max(0, Math.min(1, x));
       try{ p.seekTo(x * p.getDuration(), true); }catch(e){}
     };
+    /* ٢٤ ديسمبر: ساعة واحدة شغالة على طول — مش مربوطة بحالة التشغيل بتاعتنا.
+       بتقرأ من كائن المشغّل ومن رسايل الإطار، وبتصلّح الربط لو الإطار اتغيّر.
+       لو مفيش وقت معروف بنكتب «—:—» ومش بنكتب ٠:٠٠ كأنه حقيقي. */
     mcEvery(function(){
-      var p = pl(); if(!p || !p.getCurrentTime) return;
-      var t = 0, d = 0;
-      try{ t = p.getCurrentTime() || 0; d = p.getDuration() || 0; }catch(e){ return; }
+      if(!mcPlayerRef() && document.getElementById('mcFrame') && (Date.now() - _mcLastHookTry) > 1500) hookPlayer(lesson);
+      var t = mcNow(), d = mcDuration();
+      window.__mcT = t;
+      if(t == null){
+        if(time && time.textContent !== '—:—') time.textContent = '—:—';
+        return;
+      }
+      if(time && time.textContent !== fmt(t)) time.textContent = fmt(t);
       if(fill && d) fill.style.width = Math.min(100, (t / d) * 100) + '%';
-      if(time) time.textContent = fmt(t);
       if(lfill && d) lfill.style.width = Math.min(100, (t / d) * 100) + '%';
       if(lpct && d) lpct.textContent = Math.round(Math.min(100, (t / d) * 100)) + '%';
       /* الاختبار بيفتح عند ٧٥٪ من الفيديو، مش بس عند النهاية */
       if(d && (t / d) >= 0.75){ var qb = document.getElementById('mcQuizBtn'); if(qb && qb.classList.contains('locked')) unlockQuiz(); }
-    }, 500);
+    }, 120);
   }
 
   /* ===== الترجمة الحيّة: سطر واحد بس، بيتغيّر مع وقت الفيديو ===== */
@@ -414,8 +480,7 @@
       showAr(txt);
     };
     function tick(){
-      var t = null;
-      try{ if(window.__mcPlayer && window.__mcPlayer.getCurrentTime) t = window.__mcPlayer.getCurrentTime(); }catch(e){}
+      var t = window.__mcT;
       if(t == null) return;
       var lo = 0, hi = lines.length - 1, hit = -1;
       while(lo <= hi){
@@ -445,6 +510,10 @@
   function renderMovie(lesson){
     mcClearTimers();
     injectCSS();
+    _mcInfo = { t: null, at: 0, state: null };
+    window.__mcT = null;
+    _mcHooks = 0; _mcLastHookTry = 0;
+    mcHookMessages();
     var box = document.getElementById('wordsContainer');
     if(!box) return;
     box.innerHTML = movieView(lesson);
@@ -452,7 +521,7 @@
     var poster = document.getElementById('mcPoster');
     if(poster) poster.onclick = function(){
       poster.classList.add('hide');
-      try{ if(window.__mcPlayer && window.__mcPlayer.playVideo) window.__mcPlayer.playVideo(); }catch(e){}
+      try{ var pp = mcPlayerRef(); if(pp && pp.playVideo) pp.playVideo(); }catch(e){}
     };
     startLive(lesson);
     /* خيارات الطالب: الترجمة + عرض الفيديو — بتتفتكر للدرس اللي بعده */
@@ -481,7 +550,7 @@
         else if(box && box.requestFullscreen) box.requestFullscreen();
       }catch(e){}
     };
-    hookEnd(lesson);
+    hookPlayer(lesson);
     var t = document.getElementById('mcToggle');
     if(t) t.onclick = function(){
       var caps = document.getElementById('mcCaps'); if(!caps) return;
