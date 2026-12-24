@@ -123,11 +123,22 @@
     + '.mc-live{margin-top:14px;height:132px;min-height:132px;max-height:132px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 16px;border-radius:18px;text-align:center;background:rgba(255,255,255,.92);border:1px solid rgba(51,43,36,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 10px 26px -22px rgba(51,43,36,.5);transition:opacity .18s ease,transform .18s ease}'
     + '.mc-live.fade{opacity:0}'
     + '.mc-live-ctrls{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:10px}'
-    + '.mc-toolbar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:12px;flex-wrap:nowrap}'
-    + '.mc-ic{width:33px;height:33px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid #e6eaee;background:#fbfcfd;color:#4b5560;font-size:12px;padding:0;cursor:pointer;flex:0 0 auto}'
-    + '.mc-ic:active{background:#eef1f4}'
-    + '.mc-ic.on{background:#f5b942;border-color:#f5b942;color:#3b2a00}'
-    + '.mc-ic i{font-size:12px;line-height:1}'
+    + '.mc-toolbar{position:relative;display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:14px;flex-wrap:nowrap}'
+    + '.mc-ic{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:15px;border:1px solid rgba(20,30,45,.06);background:#f7f9fb;color:#41505f;font-size:16px;padding:0;cursor:pointer;flex:0 0 auto;transition:transform .12s ease,background .15s ease,color .15s ease;box-shadow:0 1px 2px rgba(20,30,45,.05)}'
+    + '.mc-ic:active{transform:scale(.94)}'
+    + '.mc-ic i{font-size:16px;line-height:1}'
+    + '.mc-ic.mc-nav{background:#eef3f8;color:#33506b}'
+    + '.mc-ic.mc-rep{background:#e9f1fe;color:#1f6feb}'
+    + '.mc-ic.mc-pause{background:#fff3e0;color:#c47a00}'
+    + '.mc-ic.mc-loop{background:#f1ecfe;color:#6a45d6}'
+    + '.mc-ic.mc-tr{background:#e8f7ee;color:#1f9254}'
+    + '.mc-ic.mc-spdbtn{background:#eef0ff;color:#3b45c9;position:relative;padding-bottom:9px}'
+    + '.mc-ic.mc-tgl.on,.mc-ic.mc-tr.on{background:#f5b942;border-color:#f5b942;color:#3b2a00}'
+    + '.mc-dots{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);display:flex;gap:3px}'
+    + '.mc-dots b{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.22}'
+    + '.mc-dots b.on{opacity:1}'
+    + '.mc-spdtoast{position:absolute;left:50%;transform:translateX(-50%) translateY(4px);bottom:calc(100% + 6px);background:rgba(28,36,48,.92);color:#fff;font:800 12px inherit;padding:5px 10px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:8}'
+    + '.mc-spdtoast.on{opacity:1;transform:translateX(-50%) translateY(0)}'
     + '.mc-speedgroup{position:relative;display:flex;align-items:center;background:#f6f7f9;border:1px solid #e8ebef;border-radius:14px;padding:2px;flex:0 0 auto}'
     + '.mc-sbtn{border:0;background:none;color:#5a636d;width:26px;height:28px;border-radius:10px;font:700 12px inherit;cursor:pointer;line-height:1;padding:0}'
     + '.mc-sbtn:active{background:#e9edf2}'
@@ -237,24 +248,15 @@
       + '<button type="button" class="mc-cbtn" id="mcExp" aria-label="تكبير"><i class="fa-solid fa-expand"></i></button></div>'
       + '<div class="mc-live" id="mcLive"><div class="mc-live-en" id="mcLiveEn"></div><div class="mc-live-ar" id="mcLiveAr"></div></div>'
       + '<div class="mc-toolbar">'
-      + '<div class="mc-speedgroup">'
-      + '<button type="button" class="mc-sbtn" id="mcSpdMinus" aria-label="أبطأ"><i class="fa-solid fa-minus"></i></button>'
-      + '<button type="button" class="mc-speedval" id="mcSpdVal">1.00×</button>'
-      + '<button type="button" class="mc-sbtn" id="mcSpdPlus" aria-label="أسرع"><i class="fa-solid fa-plus"></i></button>'
-      + '<div class="mc-speedmenu" id="mcSpdMenu">'
-      + '<button type="button" class="mc-pchip" data-rate="0.5">0.5×</button>'
-      + '<button type="button" class="mc-pchip" data-rate="0.75">0.75×</button>'
-      + '<button type="button" class="mc-pchip" data-rate="1">1×</button>'
-      + '<button type="button" class="mc-pchip" data-rate="1.25">1.25×</button>'
-      + '<button type="button" class="mc-pchip" data-rate="1.5">1.5×</button></div></div>'
-      + '<div class="mc-actions">'
-      + '<button type="button" class="mc-ic" id="mcPrevLine" title="السطر السابق" aria-label="السطر السابق"><i class="fa-solid fa-chevron-right"></i></button>'
-      + '<button type="button" class="mc-ic" id="mcNextLine" title="السطر التالي" aria-label="السطر التالي"><i class="fa-solid fa-chevron-left"></i></button>'
-      + '<button type="button" class="mc-ic" id="mcRepeat" title="كرّر السطر الحالي" aria-label="كرّر السطر الحالي"><i class="fa-solid fa-rotate-right"></i></button>'
-      + '<button type="button" class="mc-ic mc-tgl" id="mcAutoPause" title="توقّف عند آخر السطر" aria-label="توقّف عند آخر السطر"><i class="fa-solid fa-circle-pause"></i></button>'
-      + '<button type="button" class="mc-ic mc-tgl" id="mcLoopLine" title="تكرار السطر" aria-label="تكرار السطر"><i class="fa-solid fa-repeat"></i></button>'
-      + '<button type="button" class="mc-ic" id="mcTr" title="الترجمة العربية" aria-label="الترجمة العربية"><i class="fa-solid fa-language"></i></button>'
-      + '</div></div>'
+      + '<button type="button" class="mc-ic mc-spdbtn" id="mcSpd" title="سرعة التشغيل" aria-label="سرعة التشغيل"><i class="fa-solid fa-gauge-high"></i><span class="mc-dots" id="mcDots"><b></b><b></b><b></b><b></b><b></b></span></button>'
+      + '<button type="button" class="mc-ic mc-nav" id="mcPrevLine" title="السطر السابق" aria-label="السطر السابق"><i class="fa-solid fa-backward-step"></i></button>'
+      + '<button type="button" class="mc-ic mc-rep" id="mcRepeat" title="كرّر السطر الحالي" aria-label="كرّر السطر الحالي"><i class="fa-solid fa-rotate-right"></i></button>'
+      + '<button type="button" class="mc-ic mc-pause mc-tgl" id="mcAutoPause" title="توقّف عند آخر السطر" aria-label="توقّف عند آخر السطر"><i class="fa-solid fa-circle-pause"></i></button>'
+      + '<button type="button" class="mc-ic mc-loop mc-tgl" id="mcLoopLine" title="تكرار السطر" aria-label="تكرار السطر"><i class="fa-solid fa-repeat"></i></button>'
+      + '<button type="button" class="mc-ic mc-nav" id="mcNextLine" title="السطر التالي" aria-label="السطر التالي"><i class="fa-solid fa-forward-step"></i></button>'
+      + '<button type="button" class="mc-ic mc-tr" id="mcTr" title="الترجمة العربية" aria-label="الترجمة العربية"><i class="fa-solid fa-language"></i></button>'
+      + '</div>'
+      + '<div class="mc-spdtoast" id="mcSpdToast"></div>'
       + (mcIsAdmin() ? ('<div class="mc-syncwrap"><button type="button" class="mc-synctoggle" id="mcSyncToggle">⚙ ضبط توقيت الترجمة (للمعلم)</button>'
           + '<div class="mc-sync" id="mcSync"><button type="button" class="mc-syncbtn" id="mcLeadEarly">أبدر</button>'
           + '<span class="mc-syncval" id="mcLeadVal">الترجمة قبل الصوت بـ ٥٠٠ مللي</span>'
@@ -889,43 +891,55 @@
     var setWide = function(){ try{ if(wrapEl) wrapEl.classList.add('mc-wide'); }catch(e){} };
     setWide(true);   /* العرض الكامل بقى دايم — مفيش زرار */
     /* ===== شريط التعلم: سرعة الفيديو + تكرار السطر الحالي ===== */
-    var spdVal = document.getElementById('mcSpdVal');
-    var spdMenu = document.getElementById('mcSpdMenu');
-    var pchips = document.querySelectorAll('.mc-pchip');
-    var fmtRate = function(r){ return (Math.round(r * 100) / 100).toFixed(2) + '×'; };
-    var paintRate = function(r){
-      if(spdVal) spdVal.textContent = fmtRate(r);
-      for(var i = 0; i < pchips.length; i++){
-        var v = parseFloat(pchips[i].getAttribute('data-rate'));
-        pchips[i].classList.toggle('on', Math.abs(v - r) < 0.001);
+    /* ===== السرعة: زرار واحد بيلفّ 0.5 → 1.5 ويرجع، من غير رقم ثابت ===== */
+    var SPEEDS = [0.5, 0.75, 1, 1.25, 1.5];
+    var spdBtn = document.getElementById('mcSpd');
+    var dotsEl = document.getElementById('mcDots');
+    var toastEl = document.getElementById('mcSpdToast');
+    var toastTimer = null;
+    var rateIdx = 2, rateDir = 1;
+    var nearestIdx = function(r){
+      var best = 2, bd = 99;
+      for(var i = 0; i < SPEEDS.length; i++){ var d = Math.abs(SPEEDS[i] - r); if(d < bd){ bd = d; best = i; } }
+      return best;
+    };
+    var paintSpeed = function(r){
+      rateIdx = nearestIdx(r);
+      if(dotsEl){
+        var bs = dotsEl.querySelectorAll('b');
+        for(var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', i <= rateIdx);
       }
+    };
+    var showToast = function(r){
+      if(!toastEl) return;
+      toastEl.textContent = (Math.round(r * 100) / 100).toFixed(2).replace(/\.00$/, '') + '×';
+      toastEl.classList.add('on');
+      if(toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function(){ toastEl.classList.remove('on'); }, 900);
     };
     var setRate = function(r){
       if(!isFinite(r) || r <= 0) r = 1;
-      r = Math.max(0.25, Math.min(2, Math.round(r * 100) / 100));
+      r = Math.max(0.5, Math.min(1.5, Math.round(r * 100) / 100));
       window.__mcRate = r;
       try{ localStorage.setItem('mc_speed', String(r)); }catch(e){}
       var p = mcPlayerRef();
       if(p && p.setPlaybackRate){ try{ p.setPlaybackRate(r); }catch(e){} }
-      paintRate(r);
-      try{ if(window.__mcRetune) window.__mcRetune(); }catch(e){}   /* الليد بالوقت الحقيقي بيتغيّر مع السرعة */
+      paintSpeed(r);
+      try{ if(window.__mcRetune) window.__mcRetune(); }catch(e){}
+      return r;
     };
     window.__mcSetRate = setRate;
     var savedRate = parseFloat(localStorage.getItem('mc_speed') || '1');
     if(!isFinite(savedRate) || savedRate <= 0) savedRate = 1;
     window.__mcRate = savedRate;
     setRate(savedRate);
-    var sm = document.getElementById('mcSpdMinus'), sp = document.getElementById('mcSpdPlus');
-    if(sm) sm.onclick = function(){ setRate((window.__mcRate || 1) - 0.05); };
-    if(sp) sp.onclick = function(){ setRate((window.__mcRate || 1) + 0.05); };
-    if(spdVal && spdMenu) spdVal.onclick = function(ev){ ev.stopPropagation(); spdMenu.classList.toggle('on'); };
-    for(var pi = 0; pi < pchips.length; pi++){
-      pchips[pi].onclick = function(){
-        setRate(parseFloat(this.getAttribute('data-rate')));
-        if(spdMenu) spdMenu.classList.remove('on');
-      };
-    }
-    document.addEventListener('click', function(){ if(spdMenu) spdMenu.classList.remove('on'); }, { once: true });
+    if(spdBtn) spdBtn.onclick = function(){
+      rateIdx += rateDir;
+      if(rateIdx > SPEEDS.length - 1){ rateIdx = SPEEDS.length - 2; rateDir = -1; }
+      if(rateIdx < 0){ rateIdx = 1; rateDir = 1; }
+      var r = setRate(SPEEDS[rateIdx]);
+      showToast(r);
+    };
     /* توقّف عند آخر السطر + تكرار السطر: من مقاطعنا المحسوبة (بنفس التقفيل) */
     var apBtn = document.getElementById('mcAutoPause'), lpBtn = document.getElementById('mcLoopLine');
     var paintToggles = function(){
