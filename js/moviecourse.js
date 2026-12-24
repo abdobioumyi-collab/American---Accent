@@ -114,7 +114,7 @@
     + '.mc-card{transition:box-shadow .2s ease,transform .2s ease}'
     + '.mc-lockmsg{margin-top:10px;font-weight:700;font-size:.78rem;color:var(--text-light);text-align:center;letter-spacing:.1px}'
     + '.mc-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}'
-    + '.mc-live{margin-top:14px;height:132px;min-height:132px;max-height:132px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 16px;border-radius:18px;text-align:center;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);border:1px solid rgba(51,43,36,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 10px 26px -22px rgba(51,43,36,.5);transition:opacity .18s ease,transform .18s ease}'
+    + '.mc-live{margin-top:14px;height:132px;min-height:132px;max-height:132px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 16px;border-radius:18px;text-align:center;background:rgba(255,255,255,.92);border:1px solid rgba(51,43,36,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 10px 26px -22px rgba(51,43,36,.5);transition:opacity .18s ease,transform .18s ease}'
     + '.mc-live.fade{opacity:0}'
     + '.mc-live-ctrls{display:flex;justify-content:center;gap:8px;margin-top:10px}'
     + '.mc-lc{font:inherit;font-size:.74rem;font-weight:800;border:1px solid color-mix(in srgb,var(--text-light) 22%,transparent);background:transparent;color:var(--text-light);border-radius:999px;padding:6px 14px;cursor:pointer;transition:background .15s,color .15s}'
@@ -290,7 +290,7 @@
       x = Math.max(0, Math.min(1, x));
       try{ p.seekTo(x * p.getDuration(), true); }catch(e){}
     };
-    setInterval(function(){
+    mcEvery(function(){
       var p = pl(); if(!p || !p.getCurrentTime) return;
       var t = 0, d = 0;
       try{ t = p.getCurrentTime() || 0; d = p.getDuration() || 0; }catch(e){ return; }
@@ -359,6 +359,15 @@
     }
     return lines;
   }
+  /* ===== سجل المؤقتات: كل درس بيفتح بيعيد الرسم، فلازم نقفل مؤقتات الدرس اللي قبله ===== */
+  var _mcTimers = [];
+  function mcEvery(fn, ms){ var id = setInterval(fn, ms); _mcTimers.push(id); return id; }
+  function mcClearTimers(){
+    for(var i = 0; i < _mcTimers.length; i++){ try{ clearInterval(_mcTimers[i]); }catch(e){} }
+    _mcTimers = [];
+    if(_liveTimer){ try{ clearInterval(_liveTimer); }catch(e){} _liveTimer = null; }
+  }
+
   function startLive(lesson){
     if(_liveTimer){ clearInterval(_liveTimer); _liveTimer = null; }
     _liveLesson = lesson; _liveIdx = -1;
@@ -429,11 +438,12 @@
         apply(txt);
       }
     }
-    _liveTimer = setInterval(tick, 60);
+    _liveTimer = mcEvery(tick, 60);
     tick();
   }
 
   function renderMovie(lesson){
+    mcClearTimers();
     injectCSS();
     var box = document.getElementById('wordsContainer');
     if(!box) return;
