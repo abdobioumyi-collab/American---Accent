@@ -115,7 +115,7 @@
     + '.mc-live-ctrls{display:flex;justify-content:center;gap:8px;margin-top:10px}'
     + '.mc-lc{font:inherit;font-size:.74rem;font-weight:800;border:1px solid color-mix(in srgb,var(--text-light) 22%,transparent);background:transparent;color:var(--text-light);border-radius:999px;padding:6px 14px;cursor:pointer;transition:background .15s,color .15s}'
     + '.mc-lc.on{background:var(--accent);border-color:var(--accent);color:#fff}'
-    + '.mc-live-en{direction:ltr;unicode-bidi:isolate;text-align:center;font-weight:900;font-size:1.16rem;line-height:1.5;color:var(--text-dark);letter-spacing:-.2px;max-width:44ch;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}'
+    + '.mc-live-en{direction:ltr;unicode-bidi:isolate;text-align:center;font-weight:900;font-size:1.16rem;line-height:1.5;color:var(--text-dark);letter-spacing:-.2px;max-width:44ch;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:3em;min-height:3em}'
     + '.mc-live-ar{font-weight:700;font-size:.84rem;line-height:1.7;color:color-mix(in srgb,var(--text-light) 92%,var(--text-dark));text-align:center;max-width:44ch;height:2.9em;min-height:2.9em;overflow:hidden;display:block;visibility:hidden}'
     + '.mc-live-ar.on{visibility:visible}'
     + '.mc-live-empty{color:var(--text-light);font-weight:800;font-size:.8rem}'
@@ -321,27 +321,32 @@
     return a + ' ' + b;
   }
   function buildLiveLines(cues){
-    /* يوتيوب بيبعت الترجمة كنافذة متحركة: كل cue فيه السطر اللي قبله + زيادة.
-       فبنجمع كل نافذة في سطر واحد بأطول نص ظهر فيها، والسطر بيفضل ظاهر لحد ما
-       اللي بعده يبدأ — مفيش فراغ ولا خفقان، والنص مش متكرر ولا مقطوع. */
-    var lines = [], cur = null, prevText = '';
+    /* يوتيوب بيبعت النص التراكمي (كل cue فيه اللي قبله + زيادة).
+       فبنحسب الجزء الجديد بس (كلمات)، وبنجمعه في سطرين بالكتير، وبعدها بنبدأ سطر جديد.
+       مفيش تكرار ومفيش تراكم: كل سطر بيظهر مرة واحدة وبيتستبدل. */
+    var lines = [], buf = '', startT = null, endT = null, prev = [], endRe = /[.!?]["')\]]?$/;
     for(var i = 0; i < cues.length; i++){
       var c = cues[i], txt = String(c[2] || '').trim();
       if(!txt) continue;
-      var extendsPrev = cur && prevText && (txt.indexOf(prevText) === 0);
-      if(cur && extendsPrev){
-        if(txt.length > cur.text.length) cur.text = txt;
-        cur.end = c[1];
-      } else {
-        if(cur) lines.push(cur);
-        cur = { start: c[0], end: c[1], text: txt };
+      var cur = txt.split(/\s+/);
+      var k = 0, max = Math.min(prev.length, cur.length);
+      for(var n = max; n > 0; n--){
+        if(prev.slice(prev.length - n).join(' ') === cur.slice(0, n).join(' ')){ k = n; break; }
       }
-      prevText = txt;
+      var delta = cur.slice(k);
+      prev = cur;
+      if(!delta.length){ if(endT !== null) endT = c[1]; continue; }
+      if(startT === null) startT = c[0];
+      buf = (buf ? buf + ' ' : '') + delta.join(' ');
+      endT = c[1];
+      if(endRe.test(txt) || buf.length >= 88){
+        lines.push({ start: startT, end: endT, text: buf });
+        buf = ''; startT = null;
+      }
     }
-    if(cur) lines.push(cur);
-    for(var k = 0; k < lines.length; k++){
-      if(k + 1 < lines.length) lines[k].end = lines[k + 1].start;
-      else lines[k].end = Math.max(lines[k].end, lines[k].start + 4);
+    if(buf && startT !== null) lines.push({ start: startT, end: endT, text: buf });
+    for(var j = 0; j < lines.length; j++){
+      lines[j].end = (j + 1 < lines.length) ? lines[j + 1].start : Math.max(lines[j].end, lines[j].start + 4);
     }
     return lines;
   }
@@ -465,72 +470,86 @@
   }
 
   /* ===== الاختبار: زرار مقفول لحد آخر الفيديو، وبيفتح كشاشة لوحدها سؤال ورا سؤال ===== */
+  var _quiz = { lesson: null, idx: 0, right: 0, answers: {} };
+  function quizRender(){
+    var lesson = _quiz.lesson, qs = (lesson && lesson.questions) || [];
+    var body = document.getElementById('mcQBody'), next = document.getElementById('mcQNext'), count = document.getElementById('mcQCount');
+    var q = qs[_quiz.idx];
+    if(!body || !q) return;
+    if(count) count.textContent = 'سؤال ' + (_quiz.idx + 1) + ' من ' + qs.length;
+    var html = '<div class="mc-q"><h4>' + (_quiz.idx + 1) + '. ' + q.q + '</h4>';
+    for(var oi = 0; oi < q.options.length; oi++){
+      html += '<button type="button" class="mc-opt" data-o="' + oi + '">' + q.options[oi] + '</button>';
+    }
+    html += '<div class="mc-why" id="mcWhyQ" style="display:none">' + q.why + '</div></div>';
+    body.innerHTML = html;
+    var picked = _quiz.answers[_quiz.idx];
+    var opts = body.querySelectorAll('.mc-opt');
+    for(var b = 0; b < opts.length; b++){
+      (function(btn){
+        var oi = +btn.getAttribute('data-o');
+        if(picked != null){
+          if(oi === q.answer) btn.classList.add('ok');
+          else if(oi === picked) btn.classList.add('no');
+        }
+        btn.onclick = function(){
+          if(_quiz.answers[_quiz.idx] != null) return;
+          _quiz.answers[_quiz.idx] = oi;
+          if(oi === q.answer) _quiz.right++;
+          var all = body.querySelectorAll('.mc-opt');
+          for(var x = 0; x < all.length; x++){
+            var xi = +all[x].getAttribute('data-o');
+            if(xi === q.answer) all[x].classList.add('ok');
+            else if(xi === oi) all[x].classList.add('no');
+          }
+          var why = document.getElementById('mcWhyQ'); if(why) why.style.display = 'block';
+          if(next){ next.setAttribute('data-ready', '1'); next.textContent = (_quiz.idx + 1 === qs.length) ? 'خلص الاختبار' : 'التالي'; }
+        };
+      })(opts[b]);
+    }
+    if(picked != null){ var why2 = document.getElementById('mcWhyQ'); if(why2) why2.style.display = 'block'; }
+    if(next){
+      next.setAttribute('data-ready', picked != null ? '1' : '0');
+      next.textContent = (_quiz.idx + 1 === qs.length) ? 'خلص الاختبار' : 'التالي';
+    }
+  }
+  function quizStep(){
+    var qs = (_quiz.lesson && _quiz.lesson.questions) || [];
+    var next = document.getElementById('mcQNext'), body = document.getElementById('mcQBody'), count = document.getElementById('mcQCount');
+    if(!next || next.getAttribute('data-ready') !== '1') return;
+    if(_quiz.idx + 1 < qs.length){ _quiz.idx++; quizRender(); return; }
+    if(body){
+      body.innerHTML = '<div class="mc-q" style="text-align:center"><h4 style="text-align:center">خلصت الاختبار</h4>'
+        + '<div style="font-weight:900;font-size:1.5rem;color:var(--accent);margin:8px 0">' + _quiz.right + ' / ' + qs.length + '</div>'
+        + '<div class="mc-sub">تقدر ترجع للفيديو أو تعيد الاختبار</div></div>';
+    }
+    if(count) count.textContent = '';
+    if(next){ next.textContent = 'إعادة الاختبار'; next.setAttribute('data-ready', '1'); next.onclick = quizRestart; }
+  }
+  function quizRestart(){
+    var next = document.getElementById('mcQNext');
+    _quiz.idx = 0; _quiz.right = 0; _quiz.answers = {};
+    if(next) next.onclick = quizStep;
+    quizRender();
+  }
   function wireQuiz(lesson){
     var btn = document.getElementById('mcQuizBtn');
     var view = document.getElementById('mcQuizView');
-    var body = document.getElementById('mcQBody');
     var next = document.getElementById('mcQNext');
     var back = document.getElementById('mcQuizBack');
-    var count = document.getElementById('mcQCount');
     var movie = document.querySelector('.mc-wrap .mc-card');
-    var qs = lesson.questions || [];
-    var idx = 0, right = 0, answered = {};
-    if(!btn || !view || !body) return;
     var meta = document.getElementById('mcQuizMeta');
-    if(meta) meta.textContent = qs.length + ' أسئلة';
-    function render(){
-      var q = qs[idx]; if(!q) return;
-      if(count) count.textContent = 'سؤال ' + (idx + 1) + ' من ' + qs.length;
-      body.innerHTML = '<div class="mc-q"><h4>' + (idx + 1) + '. ' + q.q + '</h4>'
-        + q.options.map(function(o, oi){ return '<button type="button" class="mc-opt" data-o="' + oi + '">' + o + '</button>'; }).join('')
-        + '<div class="mc-why" id="mcWhyQ" style="display:none">' + q.why + '</div></div>';
-      var done = answered[idx] != null;
-      if(next) next.setAttribute('data-ready', done ? '1' : '0');
-      if(done){
-        body.querySelectorAll('.mc-opt').forEach(function(b){
-          var oi = +b.getAttribute('data-o');
-          b.classList.add(oi === q.answer ? 'ok' : (oi === answered[idx] ? 'no' : 'x'));
-          if(b.classList.contains('x')) b.classList.remove('x');
-        });
-        var why = document.getElementById('mcWhyQ'); if(why) why.style.display = 'block';
-      }
-      body.querySelectorAll('.mc-opt').forEach(function(b){
-        b.onclick = function(){
-          if(answered[idx] != null) return;
-          var oi = +b.getAttribute('data-o');
-          answered[idx] = oi;
-          if(oi === q.answer) right++;
-          body.querySelectorAll('.mc-opt').forEach(function(x){
-            var xi = +x.getAttribute('data-o');
-            if(xi === q.answer) x.classList.add('ok');
-            else if(xi === oi) x.classList.add('no');
-          });
-          var why = document.getElementById('mcWhyQ'); if(why) why.style.display = 'block';
-          if(next) next.setAttribute('data-ready', '1');
-        };
-      });
-      if(next) next.textContent = (idx + 1 === qs.length) ? 'خلص الاختبار' : 'التالي';
-    }
-    if(btn) btn.onclick = function(){
+    if(!btn || !view) return;
+    _quiz = { lesson: lesson, idx: 0, right: 0, answers: {} };
+    if(meta) meta.textContent = ((lesson.questions || []).length) + ' أسئلة';
+    btn.onclick = function(){
       if(btn.disabled) return;
-      idx = 0; right = 0; answered = {};
+      quizRestart();
       if(movie) movie.style.display = 'none';
       view.style.display = '';
       try{ view.scrollIntoView({ block: 'start' }); }catch(e){}
-      render();
     };
-    function step(){
-      if(next.getAttribute('data-ready') !== '1') return;
-      if(idx + 1 < qs.length){ idx++; render(); return; }
-      body.innerHTML = '<div class="mc-q" style="text-align:center"><h4 style="text-align:center">خلصت الاختبار</h4>'
-        + '<div style="font-weight:900;font-size:1.4rem;color:var(--accent);margin:8px 0">' + right + ' / ' + qs.length + '</div>'
-        + '<div class="mc-sub">تقدر ترجع للفيديو أو تعيد الاختبار</div></div>';
-      if(count) count.textContent = '';
-      if(next) next.textContent = 'إعادة الاختبار';
-      next.setAttribute('data-ready', '1');
-      next.onclick = function(){ idx = 0; right = 0; answered = {}; render(); next.onclick = step; };
-    }
-    if(next) next.onclick = step;
+    if(next) next.onclick = quizStep;
     if(back) back.onclick = function(){
       view.style.display = 'none';
       if(movie) movie.style.display = '';
