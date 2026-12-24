@@ -350,13 +350,13 @@
         arMap[ln.text] = bs >= 0.55 ? best : '';
       });
     }
-    if(ar) ar.style.display = wantAr ? '' : 'none';
+    if(ar) ar.style.display = wantAr ? 'block' : 'none';
     if(trBtn) trBtn.style.display = '';
     var showAr = function(txt){
       var a = document.getElementById('mcLiveAr');
       if(!a) return;
       if(!wantAr){ a.style.display = 'none'; return; }
-      a.style.display = '';
+      a.style.display = 'block';
       a.textContent = arMap[txt] || '';
     };
     var apply = function(txt){
