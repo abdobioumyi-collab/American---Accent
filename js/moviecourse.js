@@ -80,11 +80,15 @@
     + '.mc-sub{font-size:.72rem;font-weight:700;color:var(--text-light);margin-top:3px}'
     + '.mc-toggle{border:1px solid color-mix(in srgb,var(--primary) 30%,transparent);background:color-mix(in srgb,var(--primary) 8%,transparent);color:var(--primary);font-weight:900;font-size:.8rem;padding:9px 14px;border-radius:14px;cursor:pointer;font-family:inherit;white-space:nowrap}'
     + '.mc-toggle.off{background:transparent;color:var(--text-light);border-color:color-mix(in srgb,var(--text-light) 26%,transparent)}'
-    + '.mc-player{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;margin:0 -6px;width:calc(100% + 12px)}'
+    + '.mc-player{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}'
     + '.mc-fs{position:absolute;top:8px;left:8px;z-index:5;width:38px;height:38px;border-radius:12px;border:none;cursor:pointer;background:rgba(0,0,0,.55);color:#fff;font-size:.95rem;display:flex;align-items:center;justify-content:center}'
     + '.mc-locked{opacity:.55;pointer-events:none}'
     + '.mc-lockmsg{margin-top:10px;padding:11px 13px;border-radius:14px;background:color-mix(in srgb,var(--accent) 12%,transparent);font-weight:800;font-size:.8rem;color:var(--text-dark);text-align:center}'
-    + '.mc-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}'
+    + '.mc-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}'
+    + '.mc-live{margin-top:12px;min-height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--accent) 9%,transparent);text-align:center}'
+    + '.mc-live-en{direction:ltr;unicode-bidi:isolate;text-align:center;font-weight:900;font-size:1.06rem;line-height:1.5;color:var(--text-dark);letter-spacing:0}'
+    + '.mc-live-ar{font-weight:800;font-size:.86rem;line-height:1.7;color:var(--text-light);text-align:center}'
+    + '.mc-live-empty{color:var(--text-light);font-weight:800;font-size:.8rem}'
     + '.mc-caps{margin-top:14px;display:flex;flex-direction:column;gap:8px}'
     + '.mc-cap{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--accent) 7%,transparent)}'
     + '.mc-n{flex:0 0 22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--accent) 30%,transparent);color:var(--text-dark);font-size:.68rem;font-weight:900;display:flex;align-items:center;justify-content:center;margin-top:2px}'
@@ -126,6 +130,7 @@
       + '</div>'
       + '<div class="mc-player" id="mcPlayer"><iframe id="mcFrame" src="https://www.youtube-nocookie.com/embed/' + lesson.videoId + '?rel=0&modestbranding=1&playsinline=1&enablejsapi=1" title="' + lesson.name + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
       + '<button type="button" class="mc-fs" id="mcFs" aria-label="تكبير الفيديو"><i class="fa-solid fa-expand"></i></button></div>'
+      + '<div class="mc-live" id="mcLive"><div class="mc-live-en" id="mcLiveEn"></div><div class="mc-live-ar" id="mcLiveAr"></div></div>'
       + '<div class="mc-caps" id="mcCaps" style="display:none">'
       + lesson.lines.map(function(l, i){
           return '<div class="mc-cap"><span class="mc-n">' + (i + 1) + '</span><div style="flex:1;min-width:0">'
@@ -177,11 +182,63 @@
     });
   }
 
+  /* ===== الترجمة الحيّة: سطر واحد بس، بيتغيّر مع وقت الفيديو ===== */
+  var _liveTimer = null, _liveIdx = -1, _liveLesson = null;
+  function startLive(lesson){
+    _liveLesson = lesson; _liveIdx = -1;
+    if(_liveTimer){ clearInterval(_liveTimer); _liveTimer = null; }
+    var en = document.getElementById('mcLiveEn'), ar = document.getElementById('mcLiveAr');
+    var timed = (lesson.lines || []).some(function(l){ return typeof l.s === 'number'; });
+    if(!timed){
+      if(en) en.textContent = '';
+      if(ar) ar.textContent = '';
+      var box = document.getElementById('mcLive');
+      if(box) box.innerHTML = '<div class="mc-live-empty">الترجمة الموقوتة للدرس ده لسه مش جاهزة</div>';
+      var tg = document.getElementById('mcToggle'); if(tg) tg.style.display = 'none';
+      return;
+    }
+    var showAr = localStorage.getItem('mc_caps') !== '0';
+    function paintAr(){ if(ar) ar.style.display = showAr ? '' : 'none'; }
+    paintAr();
+    var tg = document.getElementById('mcToggle');
+    if(tg){
+      tg.textContent = showAr ? 'إخفاء الترجمة' : 'إظهار الترجمة';
+      tg.classList.toggle('off', !showAr);
+      tg.onclick = function(){
+        showAr = !showAr;
+        localStorage.setItem('mc_caps', showAr ? '1' : '0');
+        tg.textContent = showAr ? 'إخفاء الترجمة' : 'إظهار الترجمة';
+        tg.classList.toggle('off', !showAr);
+        paintAr();
+      };
+    }
+    function tick(){
+      var t = null;
+      try{ if(window.__mcPlayer && window.__mcPlayer.getCurrentTime) t = window.__mcPlayer.getCurrentTime(); }catch(e){}
+      if(t == null) return;
+      var idx = -1;
+      for(var i = 0; i < lesson.lines.length; i++){
+        var l = lesson.lines[i];
+        if(typeof l.s !== 'number') continue;
+        if(t >= l.s && t < (l.e || l.s + 6)){ idx = i; break; }
+      }
+      if(idx === _liveIdx) return;
+      _liveIdx = idx;
+      var en2 = document.getElementById('mcLiveEn'), ar2 = document.getElementById('mcLiveAr');
+      if(idx < 0){ if(en2) en2.textContent = ''; if(ar2) ar2.textContent = ''; return; }
+      if(en2) en2.textContent = lesson.lines[idx].en;
+      if(ar2) ar2.textContent = lesson.lines[idx].ar;
+    }
+    _liveTimer = setInterval(tick, 200);
+    tick();
+  }
+
   function renderMovie(lesson){
     injectCSS();
     var box = document.getElementById('wordsContainer');
     if(!box) return;
     box.innerHTML = movieView(lesson);
+    startLive(lesson);
     var fs = document.getElementById('mcFs');
     if(fs) fs.onclick = function(){
       var box = document.getElementById('mcPlayer');
