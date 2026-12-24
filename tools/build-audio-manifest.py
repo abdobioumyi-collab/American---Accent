@@ -165,7 +165,10 @@ def main():
                 k = key(text)
                 if not k or not path:
                     continue
-                src = path if path.startswith('http') else '%s/%s' % (BUCKET, path.lstrip('/'))
+                if path.startswith('http') or path.startswith('/'):
+                    src = path
+                else:
+                    src = '%s/%s' % (BUCKET, path.lstrip('/'))
                 items[k] = {'src': src, 'type': 'word' if len(str(text).split()) == 1 else 'sentence'}
                 cnt += 1
             print('extra clips: %d' % cnt)
