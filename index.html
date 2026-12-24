@@ -11195,7 +11195,7 @@ function closeBookPreview(){
           schedule();
           /* ٢٤ ديسمبر: نحمّل أصوات أول كلمات الدرس قبل ما إيده تلمسها */
           try{
-            var ws = [].slice.call(document.querySelectorAll('.word-card .word-en')).slice(0,16)
+            var ws = [].slice.call(document.querySelectorAll('.word-card .word-en'))
               .map(function(e){ return (e.textContent || '').trim(); }).filter(Boolean);
             if(window.accPrefetchWords) window.accPrefetchWords(ws);
           }catch(e){}

@@ -1,7 +1,7 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2026-12-24t';   /* 22 Dec: every card has its own recorded clip */
+  window.__accBuild = '2026-12-24u';   /* 22 Dec: every card has its own recorded clip */
   window.__accNo = 48;
   /* ٢٤ ديسمبر: صوت الجهاز (speechSynthesis) ممنوع تمامًا في التطبيق.
      أي كلمة ملهاش تسجيل عندنا بتفضل ساكتة بدل ما تتقال بصوت الموبايل. */
@@ -562,7 +562,7 @@
   };
   /* ٢٤ ديسمبر: قبل ما إيده تلمس الكارت، أول كلمات الدرس بتتحمّل في الخلفية بأولوية عالية */
   window.accPrefetchWords = function(list){
-    (list || []).slice(0, 16).forEach(function(txt){
+    (list || []).slice(0, 80).forEach(function(txt){   /* الدرس كله، مش أول ١٦ كلمة */
       try{
         if(!txt) return;
         var key = norm(txt);
