@@ -79,7 +79,11 @@ def main():
             if ext.lower() not in ('.wav', '.mp3'):
                 continue
             src = '/audio/words/' + fn
-            for k in {key(base), key(base.replace('-', ' ')), key(base.replace('-', "'"))}:
+            variants = {key(base), key(base.replace('-', ' ')), key(base.replace('-', "'"))}
+            if base.isdigit() and len(base) == 4:
+                # كروت الوقت: الملف 1200.wav والنص 12:00 -> 12 00
+                variants.add(key(base[:2] + ':' + base[2:]))
+            for k in variants:
                 if k:
                     cur = items.get(k)
                     if cur is None or (cur['src'].endswith('.mp3') and ext.lower() == '.wav'):
