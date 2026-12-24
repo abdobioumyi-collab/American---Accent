@@ -145,6 +145,14 @@
     + '.mc-qnav{margin-top:14px;display:flex;justify-content:flex-end}'
     + '.mc-qnext{border:none;border-radius:12px;padding:12px 22px;font:inherit;font-weight:900;color:#fff;background:var(--accent);cursor:pointer;opacity:.5}'
     + '.mc-qnext[data-ready="1"]{opacity:1}'
+    + '.mc-syncwrap{width:100%;display:flex;flex-direction:column;align-items:center;margin-top:4px}'
+    + '.mc-synctoggle{background:none;border:0;color:#9aa3ad;font:600 11px inherit;padding:5px 8px;cursor:pointer;opacity:.85}'
+    + '.mc-synctoggle:hover{opacity:1}'
+    + '.mc-sync{display:none;align-items:center;gap:8px;margin-top:2px}'
+    + '.mc-sync.on{display:flex}'
+    + '.mc-syncbtn{background:#f2f4f7;border:1px solid #e3e7ec;border-radius:10px;color:#4a5560;font:700 11px inherit;padding:6px 10px;cursor:pointer}'
+    + '.mc-syncbtn:active{transform:scale(.97)}'
+    + '.mc-syncval{color:#7b858f;font:600 11px inherit;min-width:120px;text-align:center}'
     + '.mc-opt.ok{background:color-mix(in srgb,#2e9e63 18%,transparent);border-color:#2e9e63}'
     + '.mc-opt.no{background:color-mix(in srgb,#d24b3e 16%,transparent);border-color:#d24b3e}'
     + '.mc-q{margin-top:16px;padding:14px;border-radius:16px;border:1px solid color-mix(in srgb,var(--text-light) 14%,transparent)}'
@@ -189,6 +197,10 @@
       + '<button type="button" class="mc-cbtn" id="mcExp" aria-label="تكبير"><i class="fa-solid fa-expand"></i></button></div>'
       + '<div class="mc-live" id="mcLive"><div class="mc-live-en" id="mcLiveEn"></div><div class="mc-live-ar" id="mcLiveAr"></div></div>'
       + '<div class="mc-live-ctrls"><button type="button" class="mc-lc" id="mcTr">الترجمة</button><button type="button" class="mc-lc" id="mcWide">عرض كامل</button></div>'
+      + '<div class="mc-syncwrap"><button type="button" class="mc-synctoggle" id="mcSyncToggle">⚙ ضبط الترجمة</button>'
+      + '<div class="mc-sync" id="mcSync"><button type="button" class="mc-syncbtn" id="mcLeadEarly">أبدر</button>'
+      + '<span class="mc-syncval" id="mcLeadVal">الترجمة قبل الصوت بـ ٥٠٠ مللي</span>'
+      + '<button type="button" class="mc-syncbtn" id="mcLeadLate">أأخر</button></div></div>'
       + '<div class="mc-caps" id="mcCaps" style="display:none">'
       + lesson.lines.map(function(l, i){
           return '<div class="mc-cap"><span class="mc-n">' + (i + 1) + '</span><div style="flex:1;min-width:0">'
@@ -436,6 +448,30 @@
     if(_liveTimer){ try{ clearInterval(_liveTimer); }catch(e){} _liveTimer = null; }
   }
 
+  /* ليد الترجمة: افتراضي ٥٠٠ مللي، محفوظ على الجهاز، من ٠ لـ ١٥٠٠ */
+  function mcGetLead(){
+    var v = parseInt(localStorage.getItem('mc_lead') || '500', 10);
+    if(!isFinite(v)) v = 500;
+    return Math.max(0, Math.min(1500, v));
+  }
+  function mcSetLead(ms){
+    var v = Math.max(0, Math.min(1500, Math.round(ms/50)*50));
+    try{ localStorage.setItem('mc_lead', String(v)); }catch(e){}
+    return v;
+  }
+  /* تقديم كل سطر بالليد + ضمان الترتيب: مفيش مقطع < ٤٠٠ مللي، مفيش تداخل، مفيش فراغ */
+  function mcApplyLead(base, lead){
+    var out = [], prevEnd = 0, sec = Math.max(0, lead) / 1000;
+    for(var i = 0; i < base.length; i++){
+      var s = Math.max(prevEnd, Math.max(0, base[i].start - sec));
+      var e = (i + 1 < base.length) ? Math.max(s, Math.max(0, base[i + 1].start - sec)) : Math.max(s + 0.4, base[i].end);
+      if(e - s < 0.4) e = s + 0.4;
+      out.push({ start: s, end: e, text: base[i].text });
+      prevEnd = e;
+    }
+    return out;
+  }
+
   function startLive(lesson){
     if(_liveTimer){ clearInterval(_liveTimer); _liveTimer = null; }
     _liveLesson = lesson; _liveIdx = -1;
@@ -450,18 +486,32 @@
     }
     var lines = buildLiveLines(cues);
     /* ٢٤ ديسمبر: تعويض تأخير التسجيل (كل cue اتسجل بعد ظهوره بفاصل polling) + تأخير الرسم */
-    /* ٢٤ ديسمبر: السطر الجديد يظهر قبل ما آخر كلمة في السطر القديم تخلص بـ ٣٠٠ مللي.
-       بنقدّم بداية كل سطر ٣٠٠ مللي، وبعدها بنخلي نهاية كل سطر = بداية اللي بعده بالظبط:
-       مفيش فراغ ومفيش تراكم، والسطر القديم بيفضل ظاهر لحد لحظة التبديل. */
-    var LEAD = 0.30;
-    for(var li = 0; li < lines.length; li++){
-      lines[li].start = Math.max(0, lines[li].start - LEAD);
-    }
-    for(var lj = 0; lj < lines.length; lj++){
-      if(lj + 1 < lines.length) lines[lj].end = lines[lj + 1].start;
-      if(lines[lj].end <= lines[lj].start) lines[lj].end = lines[lj].start + 0.4;   /* مقطع أقصر من الليد: ما نلغبطش الترتيب */
-    }
-    try{ window.__mcLead = LEAD; window.__mcLines = lines; }catch(e){}
+    /* ٢٤ ديسمبر: السطر الجديد يظهر قبل ما آخر كلمة في القديم تخلص. الليد بقى قابل للضبط
+       من جوه الدرس (افتراضي ٥٠٠ مللي، خطوة ٥٠) ومحفوظ على الجهاز.
+       الترتيب مضمون: مفيش مقطع أقصر من ٤٠٠ مللي، ومفيش تداخل، ومفيش فراغ. */
+    var base = lines;
+    var lines2 = mcApplyLead(base, mcGetLead());
+    lines = lines2;
+    try{ window.__mcLead = mcGetLead()/1000; window.__mcLines = lines; }catch(e){}
+    (function(){
+      var tg = document.getElementById('mcSyncToggle'), box = document.getElementById('mcSync');
+      var val = document.getElementById('mcLeadVal');
+      var early = document.getElementById('mcLeadEarly'), late = document.getElementById('mcLeadLate');
+      function label(){
+        var ms = mcGetLead();
+        if(val) val.textContent = ms === 0 ? 'الترجمة في نفس وقت الصوت' : ('الترجمة قبل الصوت بـ ' + ms + ' مللي');
+      }
+      function retune(){
+        lines = mcApplyLead(base, mcGetLead());
+        _liveIdx = -1;                        /* التطبيق فوري على الفيديو الشغال */
+        try{ window.__mcLead = mcGetLead()/1000; window.__mcLines = lines; }catch(e){}
+        label();
+      }
+      if(tg && box) tg.onclick = function(){ box.classList.toggle('on'); };
+      if(early) early.onclick = function(){ mcSetLead(mcGetLead() + 50); retune(); };
+      if(late) late.onclick = function(){ mcSetLead(mcGetLead() - 50); retune(); };
+      label();
+    })();
     /* العربي: أقرب كارت في الدرس لنفس الجملة، ولو التشابه ضعيف ما بنحطش حاجة */
     var arMap = {};
     var wantAr = (localStorage.getItem('mc_tr') === '1');
