@@ -181,9 +181,14 @@
       + '<div class="mc-head"><div><div class="mc-title" dir="ltr" style="unicode-bidi:isolate">' + (lesson.num ? lesson.num + '. ' : '') + lesson.name + '</div>'
       + '<div class="mc-sub">فيديو بترجمة — المدة ' + lesson.dur + '</div></div>'
       + '</div>'
-      + '<div class="mc-player" id="mcPlayer"><iframe id="mcFrame" src="https://www.youtube.com/embed/' + lesson.videoId + '?rel=0&modestbranding=1&playsinline=1&enablejsapi=1&cc_load_policy=1&cc_lang_pref=en&hl=en&origin=' + encodeURIComponent(location.origin) + '" title="' + lesson.name + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
+      + '<div class="mc-player" id="mcPlayer"><iframe id="mcFrame" src="https://www.youtube.com/embed/' + lesson.videoId + '?rel=0&modestbranding=1&playsinline=1&enablejsapi=1&cc_load_policy=0&cc=0&origin=' + encodeURIComponent(location.origin) + '" title="' + lesson.name + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
       + '<div class="mc-poster" id="mcPoster" style="background-image:url(https://i.ytimg.com/vi/' + lesson.videoId + '/hqdefault.jpg)"><i class="fa-solid fa-play"></i></div></div>'
-      + '<div class="mc-live-ctrls"><button type="button" class="mc-lc" id="mcWide">عرض كامل</button></div>'
+      + '<div class="mc-strip"><button type="button" class="mc-cbtn" id="mcPlay" aria-label="تشغيل/إيقاف"><i class="fa-solid fa-play"></i></button>'
+      + '<div class="mc-prog" id="mcProg"><i id="mcProgFill"></i></div>'
+      + '<span class="mc-time" id="mcTime">0:00</span>'
+      + '<button type="button" class="mc-cbtn" id="mcExp" aria-label="تكبير"><i class="fa-solid fa-expand"></i></button></div>'
+      + '<div class="mc-live" id="mcLive"><div class="mc-live-en" id="mcLiveEn"></div><div class="mc-live-ar" id="mcLiveAr"></div></div>'
+      + '<div class="mc-live-ctrls"><button type="button" class="mc-lc" id="mcTr">الترجمة</button><button type="button" class="mc-lc" id="mcWide">عرض كامل</button></div>'
       + '<div class="mc-caps" id="mcCaps" style="display:none">'
       + lesson.lines.map(function(l, i){
           return '<div class="mc-cap"><span class="mc-n">' + (i + 1) + '</span><div style="flex:1;min-width:0">'
@@ -433,7 +438,6 @@
 
   function startLive(lesson){
     if(_liveTimer){ clearInterval(_liveTimer); _liveTimer = null; }
-    if(!document.getElementById('mcLive')) return;   /* الترجمة بقت بتاعة يوتيوب نفسه */
     _liveLesson = lesson; _liveIdx = -1;
     var en = document.getElementById('mcLiveEn'), ar = document.getElementById('mcLiveAr');
     var cues = lesson.cues || null;
