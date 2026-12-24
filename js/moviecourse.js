@@ -166,6 +166,22 @@
     + '#sqTop{display:none!important}'
     + '}'
 
+    /* ٢٥ ديسمبر: العرض رقم ٦ — إصلاحين: (١) الشريط الكريمي اللي كان بيفضل فوق في اللاندسكيب
+       كان خلفية الصفحة (الكريمي) باينة من حوالين الكارت. (٢) الكابشن كان بيتقطع تحت صف الأزرار
+       لأن الكارت مكانش flex، فالمساحة كانت بتطلع بره الشاشة. */
+    + 'html.mc-present-on,body.mc-present-on{background:#fff!important}'
+    + '.mc-wrap.mc-present .mc-card{display:flex!important;flex-direction:column!important;height:100%!important;max-height:100%!important;min-height:0!important;overflow:hidden!important}'
+    + '.mc-wrap.mc-present .mc-player{background:#0b0b0d!important;padding:0!important;border-radius:14px!important;overflow:hidden!important;box-shadow:0 10px 26px -18px rgba(16,24,40,.45)!important}'
+    + '.mc-wrap.mc-present .mc-strip{flex:0 0 auto!important}'
+    + '.mc-wrap.mc-present .mc-live{flex:1 1 auto!important;min-height:0!important;max-height:none!important;overflow:hidden!important}'
+    + '.mc-wrap.mc-present .mc-toolbar{flex:0 0 auto!important;margin-top:8px!important}'
+    + '@media (orientation:portrait){.mc-wrap.mc-present .mc-player{height:auto!important;max-height:34vh!important;width:100%!important}.mc-wrap.mc-present .mc-live{max-height:none!important;padding:14px 16px!important;margin-bottom:4px!important}}'
+    /* ٢٥ ديسمبر: الشريط الكريمي اللي كان بيفضل فوق في اللاندسكيب = شريط الهايلايت .mc-hl
+       (خلفية كهرمانية شفافة) كان بيتحسب من غير الكارت فيقع في ركن الشاشة. بنخفيه في وضع العرض. */
+    + '.mc-wrap.mc-present{position:fixed!important;inset:0!important;z-index:2147483000!important;background:#fff!important}'
+    + '.mc-wrap.mc-present .mc-hl{display:none!important}'
+    + 'body.mc-present-on #sqBtn{display:none!important}'
+
     + '.mc-dots{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);display:flex;gap:3px}'
     + '.mc-dots b{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.22}'
     + '.mc-dots b.on{opacity:1}'
@@ -1052,7 +1068,7 @@
     window.__mcPresent = localStorage.getItem('mc_present') === '1';
     (function(){
       var w = document.querySelector('.mc-wrap');
-      if(w && window.__mcPresent){ w.classList.add('mc-present'); document.body.classList.add('mc-present-on'); }
+      if(w && window.__mcPresent){ w.classList.add('mc-present'); document.body.classList.add('mc-present-on'); try{ document.documentElement.classList.add('mc-present-on'); }catch(e){} }
     })();
     if(presBtn) presBtn.onclick = function(){
       var w = document.querySelector('.mc-wrap');
@@ -1073,6 +1089,7 @@
       }catch(e){}
       var on = w.classList.toggle('mc-present');
       document.body.classList.toggle('mc-present-on', on);
+      try{ document.documentElement.classList.toggle('mc-present-on', on); }catch(e){}
       window.__mcPresent = on;
       try{ localStorage.setItem('mc_present', on ? '1' : '0'); }catch(e){}
       paintPresent();
