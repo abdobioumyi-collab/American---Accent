@@ -3,6 +3,8 @@
 set -u
 fail=0
 chk(){ f=$1; min=$2; s=$(stat -c%s "$f" 2>/dev/null || echo 0); if [ "$s" -lt "$min" ]; then echo "FAIL $f size=$s (min $min)"; fail=1; else echo "ok   $f $s bytes"; fi; }
+python3 tools/build-audio-manifest.py || fail=1
+chk data/audio-manifest.json 1000
 chk index.html 200000
 chk js/voice.js 20000
 chk sw.js 1000

@@ -1,8 +1,8 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2026-12-26z';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 74;
+  window.__accBuild = '2026-12-27a';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 75;
   /* ٢٤ ديسمبر: صوت الجهاز (speechSynthesis) ممنوع تمامًا في التطبيق.
      أي كلمة ملهاش تسجيل عندنا بتفضل ساكتة بدل ما تتقال بصوت الموبايل. */
   try{
@@ -76,6 +76,17 @@
   ];
   var MAP_KEY = 'accGradeByLevel';
   var DEFAULT_MAP = { '1':'g2', '2':'g3', '3':'g4' };
+  /* ٢٤ ديسمبر: مانيفست الصوت — بيتحمّل مع الفتحة، فبنعرف مين عنده ملف ومين لأ قبل أي لمسة */
+  var AUDIO_MAN = null;
+  (function(){
+    try{
+      fetch('/data/audio-manifest.json', { cache: 'default' })
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(d){ if(d && d.words) AUDIO_MAN = d.words; })
+        .catch(function(){});
+    }catch(e){}
+  })();
+  window.__audioMan = function(){ return AUDIO_MAN; };
   var CACHE_NAME = 'accent-audio-v1';
   var HAVE_CACHE = (function(){ try{ return ('caches' in window); }catch(e){ return false; } })();
 
@@ -606,6 +617,13 @@
     /* كلمة ليها ملفها المستقل في البكت (words/<key>.wav) تتشغل منه بدل صوت الجهاز */
     var useWordClip = !!(wkey && (isSingleWord || WORDNEW.has(wkey) || (!pos && WORDKEYS.has(wkey))));
     var tclip = (!isSingleWord && !pos && !useWordClip && !hpath) ? textClipURL(text) : '';
+    /* المانيفست: لو النص معروف ومفيش له ملف، صوت الجهاز فورًا بدون أي طلب شبكة */
+    var manHit = (AUDIO_MAN && AUDIO_MAN[key]) ? AUDIO_MAN[key] : null;
+    if(AUDIO_MAN && !manHit && !hpath && !tclip && !(wkey && WORDNEW.has(wkey))){
+      sayDevice(text);
+      if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
+      return undefined;
+    }
     /* الكلمة اللي ملهاش أي تسجيل عندنا هي الوحيدة اللي تتقال بصوت الجهاز */
     if(!pos && !useWordClip && !hpath && !tclip){
       /* جسر مؤقت: مفيش تسجيل للكلمة دي — صوت الجهاز بدل السكوت */
@@ -618,7 +636,7 @@
     var token = ++tapToken;
     if(cardEl) cardEl.classList.add('playing');
     var get = function(){
-      return tclip ? getHostedClip(tclip, true) : hpath ? getHostedClip(hpath, true) : (useWordClip ? getAnyClip(wordClipURLs(text), true) : getClip(pos, grade, true));
+      return manHit ? getHostedClip(manHit.src, true) : tclip ? getHostedClip(tclip, true) : hpath ? getHostedClip(hpath, true) : (useWordClip ? getAnyClip(wordClipURLs(text), true) : getClip(pos, grade, true));
     };
     /* ٢٤ ديسمبر: مفيش مهلة بتحوّل لصوت الجهاز. التسجيل اللي ليه ملف بيستنى لحد ما يوصل. */
     get().then(function(uri){
