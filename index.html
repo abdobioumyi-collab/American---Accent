@@ -115,7 +115,23 @@ header,section,nav,main,.admin-modal,.toast{position:relative;z-index:1;}
 .btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(51,43,36,0.14);}
 .btn:active{transform:translateY(0);}
 .btn-play-all{background:var(--secondary);color:#fff;box-shadow:0 5px 16px color-mix(in srgb, var(--secondary) 32%, transparent);}
-.btn-pause{background:var(--primary);color:#fff;box-shadow:0 5px 16px color-mix(in srgb, var(--primary) 32%, transparent);}
+/* ٢٤ ديسمبر: التحكم في التسميع رجع لشكله القديم (تسميع الكل + إيقاف) بشكل أنضف،
+   وزرار التنزيل بقى أيقونة هادية: التنزيل نفسه بيحصل في الخلفية لوحده */
+.play-controls{display:flex;gap:10px;align-items:stretch}
+.play-controls .btn{border-radius:16px;padding:15px 12px;font-size:.9rem;letter-spacing:0}
+.btn-play-all{background:linear-gradient(135deg,var(--secondary),color-mix(in srgb,var(--secondary) 82%, #000));box-shadow:0 8px 20px color-mix(in srgb, var(--secondary) 26%, transparent)}
+.btn-pause{background:color-mix(in srgb, var(--primary) 9%, var(--card-bg));color:var(--primary);border:1px solid color-mix(in srgb, var(--primary) 28%, transparent);box-shadow:none}
+.btn-dl-quiet{flex:0 0 48px;display:flex;align-items:center;justify-content:center;border-radius:16px;
+  border:1px solid color-mix(in srgb, var(--text-light) 18%, transparent);background:transparent;color:var(--text-light);font-size:.92rem;cursor:pointer;transition:var(--transition)}
+.btn-dl-quiet:hover{color:var(--secondary);border-color:color-mix(in srgb, var(--secondary) 38%, transparent)}
+.example-lines{display:flex;flex-direction:column;gap:6px}
+.example-line{display:flex;align-items:flex-start;gap:8px}
+.example-line .ex-play{flex:0 0 24px;width:24px;height:24px;margin-top:1px;border-radius:50%;border:none;cursor:pointer;
+  background:color-mix(in srgb, var(--secondary) 14%, transparent);color:var(--secondary);font-size:.55rem;
+  display:flex;align-items:center;justify-content:center;transition:var(--transition)}
+.example-line .ex-play:hover{background:var(--secondary);color:#fff}
+.example-line .ex-play i{margin:0}
+.example-line .ex-tx{flex:1;min-width:0}
 .btn-admin{background:var(--purple);color:#fff;box-shadow:0 5px 16px color-mix(in srgb, var(--purple) 32%, transparent);}
 .slider-container{display:flex;align-items:center;gap:15px;}
 input[type=range]{flex:1;height:6px;background:color-mix(in srgb, var(--text-light) 18%, transparent);border-radius:4px;accent-color:var(--primary);cursor:pointer;}
@@ -1245,6 +1261,7 @@ body.is-king .honor-card .hp:active,body.is-king .honor-card .honor-row:active{t
   background:color-mix(in srgb,var(--accent) 10%,#fff);border:1px solid color-mix(in srgb,var(--accent) 42%,transparent);transition:.25s}
 .honor-toggle:hover{background:color-mix(in srgb,var(--accent) 18%,#fff)}
 .honor-toggle i{transition:transform .3s;font-size:.75rem}
+.honor-card .honor-toggle{color:var(--text-dark);background:color-mix(in srgb, var(--accent) 13%, #fff);border:1px solid color-mix(in srgb, var(--accent) 34%, transparent);font-weight:800}
 .honor-toggle.open i{transform:rotate(180deg)}
 .honor-more{position:relative;z-index:1;display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s ease}
 .honor-more.open{grid-template-rows:1fr}
@@ -1589,14 +1606,13 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
     <div class="social-links" id="socialLinks"></div>
   </div>
 </header>
-<div class="king-ribbon" id="kingRibbon"><div class="king-ribbon-in"><span class="k">👑</span> أهلاً بالكينج مستر عبد الرحمن بيومي — المنصة منصتك <span class="k">👑</span></div></div>
 
 <section class="honor-wrap"><div class="honor-card">
   <div class="honor-h"><i class="fa-solid fa-crown" style="color:#F2CB84;margin-inline-end:6px;font-size:.95em"></i>لوحة الشرف</div>
   <div class="honor-sub">نجوم المذاكرة — أكتر الطلاب التزامًا</div>
   <div class="honor-king-hint">👑 اضغط على أي طالب لفتح ملفه في الإدارة</div>
   <div id="honorList"><div class="honor-empty">⏳ جاري التحميل...</div></div>
-  <button type="button" class="honor-toggle" id="honorToggle" onclick="toggleHonorMore()" style="display:none"><span id="honorToggleTxt">عرض أفضل ١٠</span> <i class="fa-solid fa-chevron-down"></i></button>
+  <button type="button" class="honor-toggle" id="honorToggle" onclick="toggleHonorMore()" style="display:none"><span id="honorToggleTxt">عرض أفضل عشرة</span> <i class="fa-solid fa-chevron-down"></i></button>
   <div class="honor-more" id="honorMore"><div><div class="honor-more-in">
     <div id="honorMoreList"></div>
     <div class="howto-card" id="pointsHowtoCard">
@@ -1669,8 +1685,8 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
       <div class="control-label"><i class="fa-solid fa-volume-high"></i> التحكم في التسميع</div>
       <div class="play-controls">
         <button class="btn btn-play-all" onclick="playAllWords()"><i class="fa-solid fa-play"></i> تسميع الكل 🎧</button>
-        <button class="btn btn-pause" onclick="pauseSpeaking()"><i class="fa-solid fa-pause"></i> إيقاف ⏸️</button>
-        <button class="btn" onclick="if(window.__accOffline&&window.__accOffline.openSheet)window.__accOffline.openSheet()" style="background:color-mix(in srgb,var(--secondary) 14%,var(--card-bg));color:var(--text-dark)"><i class="fa-solid fa-download"></i> تنزيل أصوات الدرس</button>
+        <button class="btn btn-pause" onclick="pauseSpeaking()"><i class="fa-solid fa-pause"></i> إيقاف</button>
+        <button type="button" class="btn-dl-quiet" title="تنزيل أصوات الدرس" aria-label="تنزيل أصوات الدرس" onclick="if(window.__accOffline&&window.__accOffline.openSheet)window.__accOffline.openSheet()"><i class="fa-solid fa-download"></i></button>
       </div>
     </div>
     <div class="control-group">
@@ -2066,14 +2082,26 @@ function renderWordsGrid(){
       if(parts.length > 1){
         exampleEn.className = 'example-lines';
         /* كل مثال لوحده: الدوسة على السطر بتشغّل المثال ده بس من أوله، ومفيش تشغيل للمجموعة كلها */
+        /* ٢٤ ديسمبر: الدوسة على أي سطر بتشغّل الأمثلة كلها ورا بعض بوقفة قصيرة،
+           والعلامة الصغيرة جنب السطر بتشغّل السطر ده لوحده */
         exampleBlock.onclick = null;
-        parts.forEach(part => {
+        const cleanParts = parts.map(x => exClean(x));
+        parts.forEach((part, pi) => {
           const line = document.createElement('div');
           line.className = 'example-line';
-          if(part.indexOf('[[') > -1) line.innerHTML = exColoredHTML(part);
-          else line.textContent = part;
+          const mark = document.createElement('button');
+          mark.type = 'button';
+          mark.className = 'ex-play';
+          mark.setAttribute('aria-label', 'تشغيل المثال ده لوحده');
+          mark.innerHTML = '<i class="fa-solid fa-play"></i>';
+          mark.onclick = (ev) => { if(ev){ ev.stopPropagation(); ev.preventDefault(); } window.accPlaySentences([cleanParts[pi]], card); };
+          const tx = document.createElement('span');
+          tx.className = 'ex-tx';
+          if(part.indexOf('[[') > -1) tx.innerHTML = exColoredHTML(part);
+          else tx.textContent = part;
+          line.appendChild(mark); line.appendChild(tx);
           line.style.cursor = 'pointer';
-          line.onclick = (ev) => { if(ev) ev.stopPropagation(); speakWord(null, exClean(part), card, 'sentence'); };
+          line.onclick = (ev) => { if(ev) ev.stopPropagation(); window.accPlaySentences(cleanParts, card); };
           exampleEn.appendChild(line);
         });
       } else {
@@ -2595,13 +2623,13 @@ const DC = {
    فأول رسم بعد فتح البرنامج بيلاقي كل حاجة جاهزة من غير ما يستنى الشبكة، والتحديث بيحصل في الخلفية */
 function dcSave(){
   try{
-    localStorage.setItem('bayomyiDC1', JSON.stringify({v:'2026-12-24p', t:Date.now(), cats:DC.cats, lessonsByCat:DC.lessonsByCat, wordsByLesson:DC.wordsByLesson, videosByLesson:DC.videosByLesson}));
+    localStorage.setItem('bayomyiDC1', JSON.stringify({v:'2026-12-24q', t:Date.now(), cats:DC.cats, lessonsByCat:DC.lessonsByCat, wordsByLesson:DC.wordsByLesson, videosByLesson:DC.videosByLesson}));
   }catch(e){ try{ localStorage.removeItem('bayomyiDC1'); }catch(_){} }
 }
 (function dcHydrate(){
   try{
     var raw = localStorage.getItem('bayomyiDC1'); if(!raw) return;
-    var o = JSON.parse(raw); if(!o || !o.cats || !o.cats.length) return; if(o.v!=='2026-12-24p'){ try{ localStorage.removeItem('bayomyiDC1'); }catch(_){} return; }
+    var o = JSON.parse(raw); if(!o || !o.cats || !o.cats.length) return; if(o.v!=='2026-12-24q'){ try{ localStorage.removeItem('bayomyiDC1'); }catch(_){} return; }
     DC.cats = o.cats;
     DC.lessonsByCat = o.lessonsByCat || {};
     DC.wordsByLesson = o.wordsByLesson || {};
@@ -4095,7 +4123,8 @@ function speakText(text, cardEl, currentRepeat = 1, onFinish = null){
   utterance.rate = speechRate;
 
   utterance.onend = () => {
-    if(currentRepeat < repeatCount){
+    const want = window.__accSeqOnce ? 1 : repeatCount;
+    if(currentRepeat < want){
       setTimeout(() => speakText(text, cardEl, currentRepeat + 1, onFinish), 400);
     } else {
       if(cardEl) cardEl.classList.remove('playing');
@@ -4121,6 +4150,27 @@ window.speakArabic = function(t){
     u.lang = 'ar-EG'; u.rate = 0.95;
     window.speechSynthesis.speak(u);
   }catch(e){}
+};
+
+/* ===== ٢٤ ديسمبر: الأمثلة بتتقال ورا بعض بوقفة قصيرة، وكل مثال وحدة لوحده ===== */
+window.accPlaySentences = function(list, cardEl){
+  list = (list || []).filter(function(x){ return !!x; });
+  if(!list.length) return;
+  try{ window.__accStopAll && window.__accStopAll(); }catch(e){}
+  var i = 0, guard = null;
+  function clear(){ if(guard){ clearTimeout(guard); guard = null; } }
+  function step(){
+    clear();
+    if(i >= list.length){ window.__accSeqOnce = false; if(cardEl) cardEl.classList.remove('playing'); return; }
+    var t = list[i++];
+    window.__accSeqOnce = true;
+    var advanced = false;
+    var next = function(){ if(advanced) return; advanced = true; clear(); setTimeout(step, 280); };
+    /* لو الصوت وقف من غير ما يبلّغ، كمّل بعد ١٢ ثانية بدل ما السلسلة تقف */
+    guard = setTimeout(next, 12000);
+    speakText(t, cardEl, 1, next);
+  }
+  step();
 };
 
 function speakWord(event, text, cardEl, kind){
@@ -4896,18 +4946,9 @@ function honorRender(data, extra, createdByName){
             '<div class="hp-rank">' + (rankTxt[r.pos] || r.pos) + '</div>' +
             '<div class="hp-name">' + escapeHtml(nm) + '</div>' +
             '<div class="hp-pts">' + fmtPts(r.points) + '<small>نقطة</small></div></div>';
-        }).join('') + '</div></div>' +
-      '<div class="honor-rows">' + rows.slice(3, 7).map((r, i) => {
-        const nm = String(r.full_name || '').trim(); const pos = i + 4;
-        return '<div class="hrow' + mine(r) + '" data-name="' + escapeHtml(nm) + '">' +
-          '<div class="hrow-rank">' + pos + '</div>' +
-          '<div class="hrow-tx"><div class="hrow-name">' + escapeHtml(nm) + '</div>' +
-          '<div class="hrow-meta">🔁 ' + r.opens + ' دخول · 🔤 ' + r.words + ' كلمة · 💬 ' + r.sentences + ' جملة</div></div>' +
-          '<div class="hrow-emblem"><img src="assets/animals/noto/' + anFor(pos) + '.svg" alt="" loading="lazy"></div>' +
-          '<div class="hrow-pts">' + fmtPts(r.points) + '</div></div>';
-      }).join('') + '</div>';
-    if(more) more.innerHTML = rows.slice(7).map((r, i) => {
-      const nm = String(r.full_name || '').trim(); const pos = i + 8;
+        }).join('') + '</div></div>';
+    if(more) more.innerHTML = rows.slice(3).map((r, i) => {
+      const nm = String(r.full_name || '').trim(); const pos = i + 4;
       return '<div class="hrow' + mine(r) + '" data-name="' + escapeHtml(nm) + '">' +
         '<div class="hrow-rank">' + pos + '</div>' +
         '<div class="hrow-tx"><div class="hrow-name">' + escapeHtml(nm) + '</div>' +
@@ -4957,7 +4998,7 @@ function toggleHonorMore(){
   if(!more || !btn) return;
   const open = more.classList.toggle('open');
   btn.classList.toggle('open', open);
-  if(txt) txt.textContent = open ? 'إخفاء' : 'عرض أفضل ١٠';
+  if(txt) txt.textContent = open ? 'إخفاء' : 'عرض أفضل عشرة';
 }
 
 // ---------------------------------------------------------
@@ -9254,9 +9295,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-24p';
+  window.__accBuild = '2026-12-24q';
   window.__accCode = 'e06efbb';
-  window.__accNo = 47;
+  window.__accNo = 48;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';

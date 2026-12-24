@@ -1,8 +1,8 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2026-12-24p';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 47;
+  window.__accBuild = '2026-12-24q';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 48;
   /* ---- offline boot: never let a network call hang the app while the device is offline ---- */
   try{
     if(navigator.onLine === false){
@@ -253,12 +253,21 @@
   }
   window.__wordClipURL = wordClipURL;
   window.__hostedPath = hostedPath;
+  /* ٢٤ ديسمبر: طلب واحد لكل ملف — دوسة تانية على نفس الكلمة بتركب على نفس التحميل بدل ما تبدأ واحد جديد */
+  var pend = {};
+  function track(url, p){
+    pend[url] = p;
+    var done = function(){ delete pend[url]; };
+    p.then(done, done);
+    return p;
+  }
   function getWordClip(w, prio){
     var url = wordClipURL(w);
     if(!url) return Promise.reject(new Error('no-key'));
     if(wmem[url]) return Promise.resolve(wmem[url]);
     if(wgone[url]) return Promise.reject(new Error('http 404'));
-    return getStored(url).then(function(stored){
+    if(pend[url]) return pend[url];
+    return track(url, getStored(url).then(function(stored){
       if(stored) return stored;
       return acquire(prio).then(function(){
         return fetchRetry(url).then(function(res){ return res.blob(); }).then(function(blob){
@@ -267,13 +276,14 @@
           saveStored(url, blob); return blob;
         }, function(err){ release(); if(String((err && err.message) || '').indexOf('404') >= 0) wgone[url] = 1; throw err; });
       });
-    }).then(function(blob){ var obj = URL.createObjectURL(blob); wmem[url] = obj; return obj; });
+    }).then(function(blob){ var obj = URL.createObjectURL(blob); wmem[url] = obj; return obj; }));
   }
   function getHostedClip(path, prio){
     var url = /^https?:/i.test(path) ? path : (location.origin || '') + path;
     if(hmem[url]) return Promise.resolve(hmem[url]);
     if(hgone[url]) return Promise.reject(new Error('http 404'));
-    return getStored(url).then(function(stored){
+    if(pend[url]) return pend[url];
+    return track(url, getStored(url).then(function(stored){
       if(stored) return stored;
       return acquire(prio).then(function(){
         return fetchRetry(url).then(function(res){ return res.blob(); }).then(function(blob){
@@ -282,7 +292,7 @@
           saveStored(url, blob); return blob;
         }, function(err){ release(); if(String((err && err.message) || '').indexOf('404') >= 0) hgone[url] = 1; throw err; });
       });
-    }).then(function(blob){ var obj = URL.createObjectURL(blob); hmem[url] = obj; return obj; });
+    }).then(function(blob){ var obj = URL.createObjectURL(blob); hmem[url] = obj; return obj; }));
   }
   /* بترجّع true لو الكلمة اتشغلت من ملفاتنا، وfalse لو مفيش لها ملف (من غير صوت موبايل) */
   window.__sayStoryWord = function(word, cardEl, onDone){
@@ -415,12 +425,13 @@
     });
   }
   var gone = {};
-  var lastTap = 0, tapToken = 0;   /* a tap is being served: background work steps aside for a moment */
+  var lastTap = 0, tapToken = 0, lastText = '', retried = {};   /* a tap is being served: background work steps aside for a moment */
   function oneClip(pos, grade, prio){
     var url = clipURL(pos, grade);
     if(mem[url]) return Promise.resolve(mem[url]);
     if(gone[url]) return Promise.reject(new Error('http 404'));
-    return getStored(url).then(function(stored){
+    if(pend[url]) return pend[url];
+    return track(url, getStored(url).then(function(stored){
       if(stored) return stored;
       return acquire(prio).then(function(){
         return fetchRetry(url).then(function(res){ return res.blob(); }).then(function(blob){
@@ -434,7 +445,7 @@
       var obj = URL.createObjectURL(blob);
       mem[url] = obj;
       return obj;
-    });
+    }));
   }
 
   /* ---- player ---- */
@@ -460,7 +471,8 @@
     var base = (typeof speechRate === 'number' && speechRate > 0) ? speechRate : 0.8;
     au.playbackRate = Math.max(0.5, Math.min(1.6, base / 0.8));
     au.onended = function(){
-      if(rep < (typeof repeatCount === 'number' ? repeatCount : 1)){
+      var want = window.__accSeqOnce ? 1 : (typeof repeatCount === 'number' ? repeatCount : 1);
+      if(rep < want){
         setTimeout(function(){ playURI(uri, cardEl, rep + 1, onFinish, fallbackText); }, 400);
       } else {
         if(cardEl) cardEl.classList.remove('playing');
@@ -469,8 +481,11 @@
     };
     var pr = au.play();
     if(pr && pr.catch) pr.catch(function(){
-      /* the clip could not be decoded or playback was blocked: never leave him in silence */
-      if(fallbackText) fallback(fallbackText, cardEl, rep, onFinish);
+      /* ٢٤ ديسمبر: لو التشغيل اترفض، نجرب تاني قبل ما نفكر في صوت الجهاز */
+      setTimeout(function(){
+        var p2 = au.play();
+        if(p2 && p2.catch) p2.catch(function(){ if(fallbackText) fallback(fallbackText, cardEl, rep, onFinish); });
+      }, 150);
     });
   }
   function fallback(text, cardEl, rep, onFinish){
@@ -485,33 +500,44 @@
     if(text && /[\u0600-\u06FF]/.test(text) && !/[A-Za-z]/.test(text)){
       try{ if(window.speakArabic) return window.speakArabic(text); }catch(e){}
     }
+    var key = norm(text);
     var pos = seqForText(text);
-    if(!pos) pos = POSALIAS[norm(text)] || 0;
+    if(!pos) pos = POSALIAS[key] || 0;
     var wkey = wordKey(text);
     var hpath = hostedPath(text);
     /* كلمة ليها ملفها المستقل في البكت (words/<key>.wav) تتشغل منه بدل صوت الجهاز */
     var useWordClip = !!(wkey && (WORDNEW.has(wkey) || (!pos && WORDKEYS.has(wkey))));
     var tclip = (!pos && !useWordClip && !hpath) ? textClipURL(text) : '';
+    /* الكلمة اللي ملهاش أي تسجيل عندنا هي الوحيدة اللي تتقال بصوت الجهاز */
     if(!pos && !useWordClip && !hpath && !tclip) return origSpeak ? origSpeak(text, cardEl, rep, onFinish) : undefined;
-    lastTap = Date.now();
+    lastTap = Date.now(); lastText = key;
     var grade = currentGrade();
     var token = ++tapToken;
-    var spoken = false;
-    var timer = setTimeout(function(){
-      if(token !== tapToken || spoken) return;
-      spoken = true;
-      fallback(text, cardEl, rep, onFinish);   /* 1.2 s and still nothing: use the device voice */
-    }, 1200);
-    (tclip ? getHostedClip(tclip, true) : hpath ? getHostedClip(hpath, true) : (useWordClip ? getWordClip(text, true) : getClip(pos, grade, true))).then(function(uri){
-      clearTimeout(timer);
-      if(token !== tapToken || spoken) return;
-      spoken = true;
+    if(cardEl) cardEl.classList.add('playing');
+    var get = function(){
+      return tclip ? getHostedClip(tclip, true) : hpath ? getHostedClip(hpath, true) : (useWordClip ? getWordClip(text, true) : getClip(pos, grade, true));
+    };
+    /* ٢٤ ديسمبر: مفيش مهلة بتحوّل لصوت الجهاز. التسجيل اللي ليه ملف بيستنى لحد ما يوصل. */
+    get().then(function(uri){
+      if(token !== tapToken && lastText !== key) return;   /* كلمة تانية اتلمست: سيب دي */
       playURI(uri, cardEl, rep, onFinish, text);
-    }, function(){
-      clearTimeout(timer);
-      if(token !== tapToken || spoken) return;
-      spoken = true;
-      fallback(text, cardEl, rep, onFinish);
+    }, function(err){
+      if(token !== tapToken && lastText !== key) return;
+      var m = String((err && err.message) || '');
+      /* مفيش ملف للتسجيل ده أصلًا (404): صوت الجهاز هو البديل الوحيد */
+      if(m.indexOf('404') >= 0 || m.indexOf('no-key') >= 0){ fallback(text, cardEl, rep, onFinish); return; }
+      /* الملف موجود بس الشبكة وقعت: نجرب تاني، ومش بنقولها بصوت الجهاز */
+      if(!retried[key]){
+        retried[key] = 1;
+        setTimeout(function(){
+          if(lastText === key) window.speakText(text, cardEl, rep, onFinish);
+          else if(cardEl) cardEl.classList.remove('playing');
+        }, 700);
+        return;
+      }
+      delete retried[key];
+      if(cardEl) cardEl.classList.remove('playing');
+      try{ if(window.showToast) window.showToast('الصوت مش راضي يجي دلوقتي — جرّب تاني'); }catch(e){}
     });
   };
   window.pauseSpeaking = function(){
