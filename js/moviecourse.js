@@ -82,7 +82,9 @@
     + '.mc-sub{font-size:.72rem;font-weight:700;color:var(--text-light);margin-top:4px;letter-spacing:.1px}'
     + '.mc-toggle{border:1px solid color-mix(in srgb,var(--primary) 30%,transparent);background:color-mix(in srgb,var(--primary) 8%,transparent);color:var(--primary);font-weight:900;font-size:.8rem;padding:9px 14px;border-radius:14px;cursor:pointer;font-family:inherit;white-space:nowrap}'
     + '.mc-toggle.off{background:transparent;color:var(--text-light);border-color:color-mix(in srgb,var(--text-light) 26%,transparent)}'
-    + '.mc-player{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#0b0b0d;box-shadow:0 18px 40px -26px rgba(0,0,0,.75),inset 0 0 0 1px rgba(255,255,255,.05)}'
+    + '.mc-player{position:relative;width:100%;aspect-ratio:16/9;height:auto;max-height:none;border-radius:16px;overflow:hidden;background:#0b0b0d;box-shadow:0 18px 40px -26px rgba(0,0,0,.75),inset 0 0 0 1px rgba(255,255,255,.05)}'
+    + '.mc-wrap.mc-wide{max-width:none;padding:0}'
+    + '.mc-wrap.mc-wide .mc-card{border-radius:0}'
     + '.mc-strip{display:flex;align-items:center;gap:12px;margin-top:10px;padding:0 2px}'
     + '.mc-cbtn{flex:0 0 auto;width:38px;height:38px;border-radius:12px;border:1px solid color-mix(in srgb,var(--text-light) 16%,transparent);background:var(--card-bg);color:var(--text-dark);display:flex;align-items:center;justify-content:center;font-size:.85rem;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}'
     + '.mc-cbtn:hover{transform:translateY(-1px);box-shadow:0 8px 18px -12px rgba(51,43,36,.5);border-color:color-mix(in srgb,var(--primary) 35%,transparent)}'
@@ -106,10 +108,13 @@
     + '.mc-card{transition:box-shadow .2s ease,transform .2s ease}'
     + '.mc-lockmsg{margin-top:10px;font-weight:700;font-size:.78rem;color:var(--text-light);text-align:center;letter-spacing:.1px}'
     + '.mc-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}'
-    + '.mc-live{margin-top:14px;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px 18px;border-radius:18px;text-align:center;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);border:1px solid rgba(51,43,36,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 10px 26px -22px rgba(51,43,36,.5);transition:opacity .18s ease,transform .18s ease}'
-    + '.mc-live.fade{opacity:0;transform:translateY(2px)}'
-    + '.mc-live-en{direction:ltr;unicode-bidi:isolate;text-align:center;font-weight:900;font-size:1.16rem;line-height:1.45;color:var(--text-dark);letter-spacing:-.2px}'
-    + '.mc-live-ar{font-weight:700;font-size:.84rem;line-height:1.85;color:color-mix(in srgb,var(--text-light) 92%,var(--text-dark));text-align:center;max-width:46ch}'
+    + '.mc-live{margin-top:14px;height:132px;min-height:132px;max-height:132px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 16px;border-radius:18px;text-align:center;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);border:1px solid rgba(51,43,36,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 10px 26px -22px rgba(51,43,36,.5);transition:opacity .18s ease,transform .18s ease}'
+    + '.mc-live.fade{opacity:0}'
+    + '.mc-live-ctrls{display:flex;justify-content:center;gap:8px;margin-top:10px}'
+    + '.mc-lc{font:inherit;font-size:.74rem;font-weight:800;border:1px solid color-mix(in srgb,var(--text-light) 22%,transparent);background:transparent;color:var(--text-light);border-radius:999px;padding:6px 14px;cursor:pointer;transition:background .15s,color .15s}'
+    + '.mc-lc.on{background:var(--accent);border-color:var(--accent);color:#fff}'
+    + '.mc-live-en{direction:ltr;unicode-bidi:isolate;text-align:center;font-weight:900;font-size:1.16rem;line-height:1.5;color:var(--text-dark);letter-spacing:-.2px;max-width:44ch;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}'
+    + '.mc-live-ar{font-weight:700;font-size:.84rem;line-height:1.8;color:color-mix(in srgb,var(--text-light) 92%,var(--text-dark));text-align:center;max-width:44ch;display:none}'
     + '.mc-live-empty{color:var(--text-light);font-weight:800;font-size:.8rem}'
     + '.mc-caps{margin-top:14px;display:flex;flex-direction:column;gap:8px}'
     + '.mc-cap{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--accent) 7%,transparent)}'
@@ -151,12 +156,13 @@
       + '<div class="mc-sub">فيديو بترجمة — المدة ' + lesson.dur + '</div></div>'
       + '</div>'
       + '<div class="mc-player" id="mcPlayer"><iframe id="mcFrame" src="https://www.youtube-nocookie.com/embed/' + lesson.videoId + '?rel=0&modestbranding=1&playsinline=1&enablejsapi=1&cc_load_policy=0&cc=0" title="' + lesson.name + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
-      + '<div class="mc-poster" id="mcPoster" style="background-image:url(https://i.ytimg.com/vi/' + lesson.videoId + '/maxresdefault.jpg)"><i class="fa-solid fa-play"></i></div></div>'
+      + '<div class="mc-poster" id="mcPoster" style="background-image:url(https://i.ytimg.com/vi/' + lesson.videoId + '/hqdefault.jpg)"><i class="fa-solid fa-play"></i></div></div>'
       + '<div class="mc-strip"><button type="button" class="mc-cbtn" id="mcPlay" aria-label="تشغيل/إيقاف"><i class="fa-solid fa-play"></i></button>'
       + '<div class="mc-prog" id="mcProg"><i id="mcProgFill"></i></div>'
       + '<span class="mc-time" id="mcTime">0:00</span>'
       + '<button type="button" class="mc-cbtn" id="mcExp" aria-label="تكبير"><i class="fa-solid fa-expand"></i></button></div>'
       + '<div class="mc-live" id="mcLive"><div class="mc-live-en" id="mcLiveEn"></div><div class="mc-live-ar" id="mcLiveAr"></div></div>'
+      + '<div class="mc-live-ctrls"><button type="button" class="mc-lc" id="mcTr">الترجمة</button><button type="button" class="mc-lc" id="mcWide">عرض كامل</button></div>'
       + '<div class="mc-caps" id="mcCaps" style="display:none">'
       + lesson.lines.map(function(l, i){
           return '<div class="mc-cap"><span class="mc-n">' + (i + 1) + '</span><div style="flex:1;min-width:0">'
@@ -269,40 +275,109 @@
 
   /* ===== الترجمة الحيّة: سطر واحد بس، بيتغيّر مع وقت الفيديو ===== */
   var _liveTimer = null, _liveIdx = -1, _liveLesson = null;
+  /* ===== الترجمة الحيّة: بنجمّع المقاطع لجُمل، وبنسيب كل سطر لحد ما اللي بعده يبدأ ===== */
+  function mcNorm(t){
+    return String(t||'').toLowerCase().replace(/[^a-z0-9\s']/g,' ').replace(/\s+/g,' ').trim();
+  }
+  function mcJaccard(a, b){
+    var A = mcNorm(a).split(' ').filter(Boolean), B = mcNorm(b).split(' ').filter(Boolean);
+    if(!A.length || !B.length) return 0;
+    var m = {}, hit = 0;
+    A.forEach(function(w){ m[w] = 1; });
+    B.forEach(function(w){ if(m[w]) hit++; });
+    return hit / Math.max(A.length, B.length);
+  }
+  function buildLiveLines(cues){
+    var groups = [], i, c, prev;
+    for(i = 0; i < cues.length; i++){
+      c = cues[i];
+      prev = groups[groups.length - 1];
+      if(prev && c[2].indexOf(prev.text) === 0 && (c[0] - prev.end) < 1.5){
+        prev.text = c[2]; prev.end = c[1];
+      } else {
+        groups.push({ start: c[0], end: c[1], text: c[2] });
+      }
+    }
+    var lines = [], cur = null, endRe = /[.!?]["')\]]?\s*$/;
+    for(i = 0; i < groups.length; i++){
+      var g = groups[i];
+      if(!cur) cur = { start: g.start, end: g.end, text: g.text };
+      else if(g.text.indexOf(cur.text) === 0) { cur.text = g.text; cur.end = g.end; }
+      else { cur.text = (cur.text + ' ' + g.text).replace(/\s+/g, ' '); cur.end = g.end; }
+      if(endRe.test(g.text)){ lines.push(cur); cur = null; }
+    }
+    if(cur) lines.push(cur);
+    /* السطر بيفضل ظاهر لحد ما اللي بعده يبدأ — مفيش فراغ ولا خفقان */
+    for(i = 0; i < lines.length; i++){
+      if(i + 1 < lines.length) lines[i].end = lines[i + 1].start;
+      else lines[i].end = Math.max(lines[i].end, lines[i].start + 4);
+    }
+    return lines;
+  }
   function startLive(lesson){
     if(_liveTimer){ clearInterval(_liveTimer); _liveTimer = null; }
     _liveLesson = lesson; _liveIdx = -1;
     var en = document.getElementById('mcLiveEn'), ar = document.getElementById('mcLiveAr');
     var cues = lesson.cues || null;
+    var trBtn = document.getElementById('mcTr');
     if(!cues || !cues.length){
-      if(en) en.textContent = '';
-      if(ar) ar.textContent = '';
       var box0 = document.getElementById('mcLive');
       if(box0) box0.innerHTML = '<div class="mc-live-empty">الترجمة الموقوتة للدرس ده لسه مش جاهزة</div>';
-      var tg0 = document.getElementById('mcToggle'); if(tg0) tg0.style.display = 'none';
+      if(trBtn) trBtn.style.display = 'none';
       return;
     }
-    if(ar) ar.style.display = 'none';                 /* الترجمة الحيّة إنجليزي؛ العربي في نص الدرس تحت */
-    var tg = document.getElementById('mcToggle'); if(tg) tg.style.display = 'none';
+    var lines = buildLiveLines(cues);
+    /* العربي: أقرب كارت في الدرس لنفس الجملة، ولو التشابه ضعيف ما بنحطش حاجة */
+    var arMap = {};
+    var wantAr = (localStorage.getItem('mc_tr') === '1');
+    if(wantAr){
+      lines.forEach(function(ln){
+        var best = '', bs = 0;
+        (lesson.lines || []).forEach(function(cd){
+          var sc = mcJaccard(ln.text, cd.en);
+          if(sc > bs){ bs = sc; best = cd.ar; }
+        });
+        arMap[ln.text] = bs >= 0.55 ? best : '';
+      });
+    }
+    if(ar) ar.style.display = wantAr ? '' : 'none';
+    if(trBtn) trBtn.style.display = '';
+    var showAr = function(txt){
+      var a = document.getElementById('mcLiveAr');
+      if(!a) return;
+      if(!wantAr){ a.style.display = 'none'; return; }
+      a.style.display = '';
+      a.textContent = arMap[txt] || '';
+    };
+    var apply = function(txt){
+      var e = document.getElementById('mcLiveEn');
+      if(e) e.textContent = txt;
+      showAr(txt);
+    };
     function tick(){
       var t = null;
       try{ if(window.__mcPlayer && window.__mcPlayer.getCurrentTime) t = window.__mcPlayer.getCurrentTime(); }catch(e){}
       if(t == null) return;
-      var lo = 0, hi = cues.length - 1, hit = -1;
+      var lo = 0, hi = lines.length - 1, hit = -1;
       while(lo <= hi){
         var mid = (lo + hi) >> 1;
-        if(t < cues[mid][0]) hi = mid - 1;
-        else if(t >= cues[mid][1]) lo = mid + 1;
+        if(t < lines[mid].start) hi = mid - 1;
+        else if(t >= lines[mid].end) lo = mid + 1;
         else { hit = mid; break; }
       }
+      if(hit < 0 && t < lines[0].start) hit = 0;
       if(hit === _liveIdx) return;
       _liveIdx = hit;
+      var txt = hit >= 0 ? lines[hit].text : '';
+      if(!txt) return;
       var bar = document.getElementById('mcLive');
       var en2 = document.getElementById('mcLiveEn');
-      var txt = hit >= 0 ? cues[hit][2] : '';
-      var apply = function(){ if(en2) en2.textContent = txt; };
-      if(bar && en2 && en2.textContent && txt){ bar.classList.add('fade'); setTimeout(function(){ apply(); bar.classList.remove('fade'); }, 150); }
-      else apply();
+      if(bar && en2 && en2.textContent && en2.textContent !== txt){
+        bar.classList.add('fade');
+        setTimeout(function(){ apply(txt); bar.classList.remove('fade'); }, 120);
+      } else {
+        apply(txt);
+      }
     }
     _liveTimer = setInterval(tick, 120);
     tick();
@@ -320,6 +395,24 @@
       try{ if(window.__mcPlayer && window.__mcPlayer.playVideo) window.__mcPlayer.playVideo(); }catch(e){}
     };
     startLive(lesson);
+    /* خيارات الطالب: الترجمة + عرض الفيديو — بتتفتكر للدرس اللي بعده */
+    var trBtn = document.getElementById('mcTr');
+    var wideBtn = document.getElementById('mcWide');
+    var wrapEl = box.querySelector('.mc-wrap');
+    var setWide = function(on){ try{ if(wrapEl) wrapEl.classList.toggle('mc-wide', !!on); }catch(e){} if(wideBtn) wideBtn.classList.toggle('on', !!on); };
+    setWide(localStorage.getItem('mc_wide') === '1');
+    if(wideBtn) wideBtn.onclick = function(){
+      var on = !(wrapEl && wrapEl.classList.contains('mc-wide'));
+      setWide(on);
+      try{ localStorage.setItem('mc_wide', on ? '1' : '0'); }catch(e){}
+    };
+    if(trBtn) trBtn.classList.toggle('on', localStorage.getItem('mc_tr') === '1');
+    if(trBtn) trBtn.onclick = function(){
+      var on = localStorage.getItem('mc_tr') !== '1';
+      try{ localStorage.setItem('mc_tr', on ? '1' : '0'); }catch(e){}
+      trBtn.classList.toggle('on', on);
+      startLive(lesson);
+    };
     var fs = document.getElementById('mcFs');
     if(fs) fs.onclick = function(){
       var box = document.getElementById('mcPlayer');
