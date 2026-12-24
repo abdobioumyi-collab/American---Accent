@@ -450,11 +450,18 @@
     }
     var lines = buildLiveLines(cues);
     /* ٢٤ ديسمبر: تعويض تأخير التسجيل (كل cue اتسجل بعد ظهوره بفاصل polling) + تأخير الرسم */
-    var LEAD = 0.25;
+    /* ٢٤ ديسمبر: السطر الجديد يظهر قبل ما آخر كلمة في السطر القديم تخلص بـ ٣٠٠ مللي.
+       بنقدّم بداية كل سطر ٣٠٠ مللي، وبعدها بنخلي نهاية كل سطر = بداية اللي بعده بالظبط:
+       مفيش فراغ ومفيش تراكم، والسطر القديم بيفضل ظاهر لحد لحظة التبديل. */
+    var LEAD = 0.30;
     for(var li = 0; li < lines.length; li++){
       lines[li].start = Math.max(0, lines[li].start - LEAD);
-      if(li > 0 && lines[li].end <= lines[li].start) lines[li].end = lines[li].start + 0.4;
     }
+    for(var lj = 0; lj < lines.length; lj++){
+      if(lj + 1 < lines.length) lines[lj].end = lines[lj + 1].start;
+      if(lines[lj].end <= lines[lj].start) lines[lj].end = lines[lj].start + 0.4;   /* مقطع أقصر من الليد: ما نلغبطش الترتيب */
+    }
+    try{ window.__mcLead = LEAD; window.__mcLines = lines; }catch(e){}
     /* العربي: أقرب كارت في الدرس لنفس الجملة، ولو التشابه ضعيف ما بنحطش حاجة */
     var arMap = {};
     var wantAr = (localStorage.getItem('mc_tr') === '1');
