@@ -74,7 +74,10 @@
   ];
 
   var CSS = ''
-    + '.mc-wrap{max-width:850px;margin:0 auto 26px;padding:0 15px}'
+    + '.mc-wrap{width:100%;max-width:100%;margin:0 auto 26px;padding:0 15px;box-sizing:border-box;display:block;justify-self:stretch}'
+    + '.mc-wrap .mc-card{width:100%;max-width:100%;min-width:0;box-sizing:border-box}'
+    + '.mc-wrap .mc-player,.mc-wrap .mc-live,.mc-wrap .mc-strip,.mc-wrap .mc-live-ctrls,.mc-wrap .mc-qwrap,.mc-wrap .mc-qview{width:100%;max-width:100%;box-sizing:border-box}'
+    + '.mc-wrap .mc-quizbtn{width:100%;max-width:none}'
     + '.mc-card{position:relative;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 4%,var(--card-bg)),var(--card-bg) 42%);border:1px solid color-mix(in srgb,var(--text-light) 12%,transparent);border-radius:24px;padding:20px;box-shadow:0 24px 48px -30px rgba(51,43,36,.38),0 2px 8px rgba(51,43,36,.04)}'
     + '.mc-card::before{content:"";position:absolute;inset:0;border-radius:24px;pointer-events:none;background:radial-gradient(120% 60% at 50% -10%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 60%)}'
     + '.mc-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}'
@@ -85,7 +88,8 @@
     + '.mc-player{position:relative;width:100%;aspect-ratio:16/9;height:auto;max-height:none;border-radius:16px;overflow:hidden;background:#0b0b0d;box-shadow:0 18px 40px -26px rgba(0,0,0,.75),inset 0 0 0 1px rgba(255,255,255,.05)}'
     + '.mc-wrap{display:block}'
     + '.mc-wrap .mc-card{width:100%;flex:1 1 100%;box-sizing:border-box}'
-    + '.mc-wrap.mc-wide{max-width:none;padding:0}'
+    + '.mc-wrap.mc-wide{padding:0}'
+    + '.mc-wrap.mc-wide .mc-card{border-radius:0}'
     + '.mc-wrap.mc-wide .mc-card{border-radius:0}'
     + '.mc-strip{display:flex;align-items:center;gap:12px;margin-top:10px;padding:0 2px}'
     + '.mc-cbtn{flex:0 0 auto;width:38px;height:38px;border-radius:12px;border:1px solid color-mix(in srgb,var(--text-light) 16%,transparent);background:var(--card-bg);color:var(--text-dark);display:flex;align-items:center;justify-content:center;font-size:.85rem;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}'
