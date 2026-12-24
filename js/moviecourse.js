@@ -123,16 +123,20 @@
     + '.mc-live{margin-top:14px;height:132px;min-height:132px;max-height:132px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 16px;border-radius:18px;text-align:center;background:rgba(255,255,255,.92);border:1px solid rgba(51,43,36,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 10px 26px -22px rgba(51,43,36,.5);transition:opacity .18s ease,transform .18s ease}'
     + '.mc-live.fade{opacity:0}'
     + '.mc-live-ctrls{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:10px}'
-    + '.mc-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}'
+    + '.mc-toolbar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:12px;flex-wrap:nowrap}'
+    + '.mc-ic{width:33px;height:33px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid #e6eaee;background:#fbfcfd;color:#4b5560;font-size:12px;padding:0;cursor:pointer;flex:0 0 auto}'
+    + '.mc-ic:active{background:#eef1f4}'
+    + '.mc-ic.on{background:#f5b942;border-color:#f5b942;color:#3b2a00}'
+    + '.mc-ic i{font-size:12px;line-height:1}'
     + '.mc-speedgroup{position:relative;display:flex;align-items:center;background:#f6f7f9;border:1px solid #e8ebef;border-radius:14px;padding:2px;flex:0 0 auto}'
-    + '.mc-sbtn{border:0;background:none;color:#5a636d;width:29px;height:29px;border-radius:11px;font:700 15px inherit;cursor:pointer;line-height:1;padding:0}'
+    + '.mc-sbtn{border:0;background:none;color:#5a636d;width:26px;height:28px;border-radius:10px;font:700 12px inherit;cursor:pointer;line-height:1;padding:0}'
     + '.mc-sbtn:active{background:#e9edf2}'
-    + '.mc-speedval{border:0;background:none;color:#2f3740;font:800 12.5px inherit;min-width:54px;padding:6px 2px;cursor:pointer;letter-spacing:.2px}'
+    + '.mc-speedval{border:0;background:none;color:#2f3740;font:800 12px inherit;min-width:48px;padding:6px 1px;cursor:pointer;letter-spacing:.2px}'
     + '.mc-speedmenu{position:absolute;bottom:calc(100% + 6px);right:0;display:none;gap:5px;background:#fff;border:1px solid #e8ebef;border-radius:14px;padding:6px;box-shadow:0 8px 22px rgba(20,30,45,.12);z-index:7}'
     + '.mc-speedmenu.on{display:flex}'
     + '.mc-pchip{border:1px solid #e8ebef;background:#fff;color:#5a636d;font:700 11px inherit;padding:6px 7px;border-radius:10px;cursor:pointer;min-width:38px}'
     + '.mc-pchip.on{background:#f5b942;border-color:#f5b942;color:#3b2a00}'
-    + '.mc-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}'
+    + '.mc-actions{display:flex;align-items:center;gap:5px;flex:0 0 auto}'
     + '.mc-actions .mc-lc{padding:7px 9px;font-size:11.5px}'
     + '.mc-toolbar2{margin-top:7px}'
     + '.mc-lc.mc-nav{padding:6px 11px;font-size:15px;font-weight:800;line-height:1}'
@@ -234,9 +238,9 @@
       + '<div class="mc-live" id="mcLive"><div class="mc-live-en" id="mcLiveEn"></div><div class="mc-live-ar" id="mcLiveAr"></div></div>'
       + '<div class="mc-toolbar">'
       + '<div class="mc-speedgroup">'
-      + '<button type="button" class="mc-sbtn" id="mcSpdMinus" aria-label="أبطأ">−</button>'
+      + '<button type="button" class="mc-sbtn" id="mcSpdMinus" aria-label="أبطأ"><i class="fa-solid fa-minus"></i></button>'
       + '<button type="button" class="mc-speedval" id="mcSpdVal">1.00×</button>'
-      + '<button type="button" class="mc-sbtn" id="mcSpdPlus" aria-label="أسرع">+</button>'
+      + '<button type="button" class="mc-sbtn" id="mcSpdPlus" aria-label="أسرع"><i class="fa-solid fa-plus"></i></button>'
       + '<div class="mc-speedmenu" id="mcSpdMenu">'
       + '<button type="button" class="mc-pchip" data-rate="0.5">0.5×</button>'
       + '<button type="button" class="mc-pchip" data-rate="0.75">0.75×</button>'
@@ -244,15 +248,13 @@
       + '<button type="button" class="mc-pchip" data-rate="1.25">1.25×</button>'
       + '<button type="button" class="mc-pchip" data-rate="1.5">1.5×</button></div></div>'
       + '<div class="mc-actions">'
-      + '<button type="button" class="mc-lc mc-nav" id="mcPrevLine" aria-label="السطر السابق">‹</button>'
-      + '<button type="button" class="mc-lc mc-nav" id="mcNextLine" aria-label="السطر التالي">›</button>'
-      + '<button type="button" class="mc-lc" id="mcRepeat">🔁 كرّر</button></div></div>'
-      + '<div class="mc-toolbar mc-toolbar2">'
-      + '<div class="mc-actions">'
-      + '<button type="button" class="mc-lc mc-tgl" id="mcAutoPause" title="توقّف عند آخر السطر" aria-label="توقّف عند آخر السطر">⏸</button>'
-      + '<button type="button" class="mc-lc mc-tgl" id="mcLoopLine" title="تكرار السطر" aria-label="تكرار السطر">🔁</button></div>'
-      + '<div class="mc-actions">'
-      + '<button type="button" class="mc-lc mc-ico" id="mcTr" title="الترجمة العربية" aria-label="الترجمة العربية">ع</button></div></div>'
+      + '<button type="button" class="mc-ic" id="mcPrevLine" title="السطر السابق" aria-label="السطر السابق"><i class="fa-solid fa-chevron-right"></i></button>'
+      + '<button type="button" class="mc-ic" id="mcNextLine" title="السطر التالي" aria-label="السطر التالي"><i class="fa-solid fa-chevron-left"></i></button>'
+      + '<button type="button" class="mc-ic" id="mcRepeat" title="كرّر السطر الحالي" aria-label="كرّر السطر الحالي"><i class="fa-solid fa-rotate-right"></i></button>'
+      + '<button type="button" class="mc-ic mc-tgl" id="mcAutoPause" title="توقّف عند آخر السطر" aria-label="توقّف عند آخر السطر"><i class="fa-solid fa-circle-pause"></i></button>'
+      + '<button type="button" class="mc-ic mc-tgl" id="mcLoopLine" title="تكرار السطر" aria-label="تكرار السطر"><i class="fa-solid fa-repeat"></i></button>'
+      + '<button type="button" class="mc-ic" id="mcTr" title="الترجمة العربية" aria-label="الترجمة العربية"><i class="fa-solid fa-language"></i></button>'
+      + '</div></div>'
       + (mcIsAdmin() ? ('<div class="mc-syncwrap"><button type="button" class="mc-synctoggle" id="mcSyncToggle">⚙ ضبط توقيت الترجمة (للمعلم)</button>'
           + '<div class="mc-sync" id="mcSync"><button type="button" class="mc-syncbtn" id="mcLeadEarly">أبدر</button>'
           + '<span class="mc-syncval" id="mcLeadVal">الترجمة قبل الصوت بـ ٥٠٠ مللي</span>'
@@ -582,8 +584,8 @@
   window.__mcLeadMs = (typeof window.__mcLeadMs === 'number') ? window.__mcLeadMs : 500;
   /* السرعة الافتراضية ١.٥ لكل فيديو، وبتتقرأ قبل رسم الدرس عشان الليد يتحسب بالوقت الحقيقي */
   if(typeof window.__mcRate !== 'number' || !(window.__mcRate > 0)){
-    var _sr = parseFloat(localStorage.getItem('mc_speed') || '1.5');
-    window.__mcRate = (isFinite(_sr) && _sr > 0) ? _sr : 1.5;
+    var _sr = parseFloat(localStorage.getItem('mc_speed') || '1');
+    window.__mcRate = (isFinite(_sr) && _sr > 0) ? _sr : 1;
   }
   function mcIsAdmin(){
     try{ if(typeof window.adminVerifiedNow === 'function') return !!window.adminVerifiedNow(); }catch(e){}
@@ -839,6 +841,8 @@
       }
       if(hit === _liveIdx) return;
       _liveIdx = hit;
+      window.__mcLineIdx = hit;
+      window.__mcLinesRef = lines;
       var txt = hit >= 0 ? lines[hit].text : '';
       if(!txt) return;
       var bar = document.getElementById('mcLive');
@@ -907,8 +911,8 @@
       try{ if(window.__mcRetune) window.__mcRetune(); }catch(e){}   /* الليد بالوقت الحقيقي بيتغيّر مع السرعة */
     };
     window.__mcSetRate = setRate;
-    var savedRate = parseFloat(localStorage.getItem('mc_speed') || '1.5');
-    if(!isFinite(savedRate) || savedRate <= 0) savedRate = 1.5;
+    var savedRate = parseFloat(localStorage.getItem('mc_speed') || '1');
+    if(!isFinite(savedRate) || savedRate <= 0) savedRate = 1;
     window.__mcRate = savedRate;
     setRate(savedRate);
     var sm = document.getElementById('mcSpdMinus'), sp = document.getElementById('mcSpdPlus');
@@ -941,28 +945,43 @@
       try{ localStorage.setItem('mc_loop', window.__mcLoop ? '1' : '0'); }catch(e){}
       paintToggles();
     };
+    /* السطر الحالي بيتحدد من نفس المصدر بتاع الهايلايت (السطر اللي معروض فعلاً)،
+       فكرّر والسابق والتالي والتوقّف كلهم بيتكلموا عن نفس السطر. */
+    var curLineIdx = function(){
+      var L = window.__mcLines || window.__mcLinesRef || [];
+      if(!L.length) return -1;
+      var idx = (typeof window.__mcLineIdx === 'number') ? window.__mcLineIdx : -1;
+      if(idx >= 0 && idx < L.length) return idx;
+      var t = window.__mcT;
+      if(t == null) return -1;
+      for(var i = 0; i < L.length; i++){ if(t >= L[i].start && t < L[i].end) return i; }
+      return (t < L[0].start) ? 0 : -1;
+    };
+    var seekToLine = function(idx, tries){
+      var L = window.__mcLines || window.__mcLinesRef || [];
+      if(idx < 0 || idx >= L.length) return false;
+      var p = mcPlayerRef();
+      if(!p || !p.seekTo){
+        /* المشغّل مش مربوط دلوقتي: نربطه ونحاول تاني بدل ما الضغطة تضيع */
+        if((tries || 0) < 1){ hookPlayer(lesson); setTimeout(function(){ seekToLine(idx, (tries || 0) + 1); }, 450); }
+        return false;
+      }
+      try{ p.seekTo(L[idx].start, true); if(p.playVideo) p.playVideo(); return true; }catch(e){ return false; }
+    };
     var jump = function(dir){
-      var t = window.__mcT, L = window.__mcLines || [];
-      if(t == null || !L.length) return;
-      var idx = -1;
-      for(var i = 0; i < L.length; i++){ if(t >= L[i].start && t < L[i].end){ idx = i; break; } }
+      var idx = curLineIdx();
       if(idx < 0) return;
-      var tgt = L[Math.max(0, Math.min(L.length - 1, idx + dir))];
-      var p = mcPlayerRef(); if(!p || !p.seekTo) return;
-      try{ p.seekTo(tgt.start, true); if(p.playVideo) p.playVideo(); }catch(e){}
+      var L = window.__mcLines || window.__mcLinesRef || [];
+      seekToLine(Math.max(0, Math.min(L.length - 1, idx + dir)));
     };
     var pv = document.getElementById('mcPrevLine'), nx = document.getElementById('mcNextLine');
     if(pv) pv.onclick = function(){ jump(-1); };
     if(nx) nx.onclick = function(){ jump(1); };
     var repBtn = document.getElementById('mcRepeat');
     if(repBtn) repBtn.onclick = function(){
-      var t = window.__mcT, L = window.__mcLines || [];
-      if(t == null || !L.length) return;
-      var lead = mcGetLead() / 1000, hit = null;
-      for(var i = 0; i < L.length; i++){ if(t >= L[i].start && t < L[i].end){ hit = L[i]; break; } }
-      if(!hit) return;
-      var p = mcPlayerRef(); if(!p || !p.seekTo) return;
-      try{ p.seekTo(hit.start + lead, true); if(p.playVideo) p.playVideo(); }catch(e){}
+      var idx = curLineIdx();
+      if(idx < 0) return;
+      seekToLine(idx);           /* نفس السطر اللي معروض دلوقتي، من بدايته بالظبط */
     };
     if(wideBtn) wideBtn.onclick = function(){
       var on = !(wrapEl && wrapEl.classList.contains('mc-wide'));
