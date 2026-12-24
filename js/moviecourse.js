@@ -854,7 +854,6 @@
             while(_apPrev + 1 < lines.length && t >= lines[_apPrev + 1].end){ _apPrev++; ended = _apPrev; }
           }
           _apT = t;
-          window.__mcApDbg = {prev:_apPrev, t:Math.round(t*100)/100, ended:ended, jumped:jumped, armed:!!window.__mcAutoPause, loop:!!window.__mcLoop};
           if(ended >= 0){
             var stopAt = Math.max(0, lines[ended].end - 0.04);
             try{ if(p3.pauseVideo) p3.pauseVideo(); }catch(e){}
