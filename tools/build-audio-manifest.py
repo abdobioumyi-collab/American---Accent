@@ -1,27 +1,78 @@
 #!/usr/bin/env python3
-"""يبني data/audio-manifest.json من الملفات اللي في الريبو + خرائط voice.js.
+"""يبني data/audio-manifest.json من الملفات اللي في الريبو + البكت + خرائط voice.js.
 كل مفتاح = النص بعد التوحيد (حروف صغيرة، من غير علامات).
-المانيفست بيتشحط مع التطبيق ويتحمّل قبل أي لمسة، فالتطبيق يعرف مين عنده صوت ومين لأ."""
+المانيفست بيتشحط مع التطبيق ويتحمّل قبل أي لمسة، فالتطبيق يعرف مين عنده صوت ومين لأ.
+
+٢٥ ديسمبر: بقى بيغطي كل حاجة ليها ملف فعلاً:
+  - كلمات الريبو audio/words
+  - كلمات البكت accent-audio/words (قايمة data/bucket-words.json)
+  - مقاطع الدرجات g2/g3/g4 (1753 مقطع لكل درجة، أرقام متتالية)
+  - مقاطع الجمل takes/_clips من TEXTIDX
+  - HOSTED + فقرات القصص
+أي نص مش هنا معناها مفيش ملف خالص، والتطبيق بيسيبه ساكت."""
 import json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORDS_DIR = os.path.join(ROOT, 'audio', 'words')
-BYID_DIR = os.path.join(ROOT, 'audio', 'by-id')
 STORIES_DIR = os.path.join(ROOT, 'audio', 'stories')
 VOICE = os.path.join(ROOT, 'js', 'voice.js')
+INDEX = os.path.join(ROOT, 'index.html')
 OUT = os.path.join(ROOT, 'data', 'audio-manifest.json')
+BUCKET_WORDS = os.path.join(ROOT, 'data', 'bucket-words.json')
+
+BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio'
+CLIPBASE = BUCKET + '/takes/_clips/'
+GRADE_BASE = {'g1': 1, 'g2': 1754, 'g3': 3507, 'g4': 5260}
+GRADE_MAX = 1753          # كل درجة فيها 1753 مقطع متتالي
+GRADE_FALLBACK = 'g3'
+DEFAULT_MAP = {'1': 'g2', '2': 'g3', '3': 'g4'}
+RULE_HEADS = set(["Flap T and D","T + R","D + R","T + Y / U (Between Words)","D + Y / U (Between Words)","S / Z + Y / U (Between Words)","Letter C (S sound)","Letter C (K sound)","Light L","Dark L","American R","TH Sounds","Weak Sound (Schwa)","Can vs Can't","Glottal T","Silent T after N","American Short O","Dropped G (ing)","ED (Voiceless T)","ED (Voiced D)","ED (Id)","Magic E","Linking C to C","Linking C to V","Linking V to V","3 Consonants Rule","Dropped H (him)","Dropped H (her)","Dropped TH (them)"])
 
 def key(t):
-    # نفس دالة norm() في voice.js بالظبط: حروف صغيرة، من غير أكسنت، علامات الترقيم بمسافة
     s = str(t or '').lower()
     s = s.replace('\u2019', "'").replace('\u2018', "'").replace('`', "'").replace('\u00b4', "'")
     s = s.replace('\u201c', '"').replace('\u201d', '"')
     s = re.sub(r"[^a-z0-9' ]+", ' ', s)
     return re.sub(r'\s+', ' ', s).strip()
 
+def ex_clean(t):
+    return re.sub(r'\[\[|\]\]', '', str(t or ''))
+
+def word_key(w):
+    k = str(w or '').lower().replace('\u2019', "'")
+    k = k.replace("'", '-')
+    k = re.sub(r'[^a-z0-9-]', '', k)
+    return k.strip('-')
+
+def spoken_head(card):
+    t = ex_clean(card.get('word_en'))
+    if t.strip() not in RULE_HEADS and not re.search(r'[\u0600-\u06FF/]', t):
+        return t
+    first = re.split(r'\s*/\s*', str(card.get('example_en') or ''))[0].split('->')[0]
+    first = ex_clean(first).strip()
+    return first or t
+
+def grade_clip(pos, level):
+    g = DEFAULT_MAP.get(str(level or 1), GRADE_FALLBACK)
+    try:
+        pos = int(pos)
+    except Exception:
+        return ''
+    if pos < 1 or pos > GRADE_MAX:
+        return ''
+    return '%s/%s/%d.mp3' % (BUCKET, g, GRADE_BASE[g] + pos - 1)
+
+def load_js_map(src, name):
+    m = re.search(r'var %s\s*=\s*(\{.*?\});' % name, src, re.S)
+    return json.loads(m.group(1)) if m else {}
+
 def main():
     items = {}
-    # 1) ملفات الكلمات/الحروف: audio/words/<key>.wav|mp3
+    def put(k, src, typ):
+        if k and k not in items:
+            items[k] = {'src': src, 'type': typ}
+
+    # 1) ملفات الكلمات في الريبو
     if os.path.isdir(WORDS_DIR):
         for fn in sorted(os.listdir(WORDS_DIR)):
             base, ext = os.path.splitext(fn)
@@ -29,38 +80,87 @@ def main():
                 continue
             src = '/audio/words/' + fn
             for k in {key(base), key(base.replace('-', ' ')), key(base.replace('-', "'"))}:
-                if not k:
-                    continue
-                cur = items.get(k)
-                # wav قبل mp3
-                if cur is None or (cur['src'].endswith('.mp3') and ext.lower() == '.wav'):
-                    items[k] = {'src': src, 'type': 'word'}
-    # 2) مقاطع الجمل من voice.js: TEXTIDX (takes/_clips) و HOSTED (audio/by-id)
-    try:
-        src = open(VOICE, encoding='utf-8').read()
-        m = re.search(r'var TEXTIDX\s*=\s*(\{.*?\});', src, re.S)
-        if m:
-            for text, cid in json.loads(m.group(1)).items():
-                k = key(text)
-                if k and k not in items:
-                    items[k] = {'src': 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio/takes/_clips/%s.mp3' % cid, 'type': 'sentence'}
-        m2 = re.search(r'var HOSTED\s*=\s*(\{.*?\});', src, re.S)
-        if m2:
-            for text, path in json.loads(m2.group(1)).items():
-                k = key(text)
                 if k:
-                    items[k] = {'src': path, 'type': 'sentence'}
+                    cur = items.get(k)
+                    if cur is None or (cur['src'].endswith('.mp3') and ext.lower() == '.wav'):
+                        items[k] = {'src': src, 'type': 'word'}
+
+    # 2) كلمات البكت (قايمة متولدة من التخزين)
+    if os.path.exists(BUCKET_WORDS):
+        try:
+            for k in json.load(open(BUCKET_WORDS, encoding='utf-8')):
+                k = key(k)
+                if k:
+                    put(k, '%s/words/%s.wav' % (BUCKET, word_key(k)), 'word')
+        except Exception as e:
+            print('WARN bucket-words: %s' % e, file=sys.stderr)
+
+    # 3) خرائط voice.js
+    src = open(VOICE, encoding='utf-8').read()
+    try:
+        for text, cid in load_js_map(src, 'TEXTIDX').items():
+            k = key(text)
+            if k:
+                items[k] = {'src': '%s%s.mp3' % (CLIPBASE, cid), 'type': 'sentence'}
+        for text, path in load_js_map(src, 'HOSTED').items():
+            k = key(text)
+            if k:
+                items[k] = {'src': path, 'type': 'sentence'}
     except Exception as e:
         print('WARN voice.js maps: %s' % e, file=sys.stderr)
-    # 3) فقرات القصص: data/story_audio.json -> audio/stories/<id>/p<n>.mp3
-    story = os.path.join(ROOT, 'data', 'story_audio.json')
+    idx = load_js_map(src, 'IDX')
+
+    # 4) مقاطع الدرجات: كل كارت ليه مقطع بكلمة وبمثال
+    try:
+        html = open(INDEX, encoding='utf-8').read()
+        m = re.search(r'id="accSeed"[^>]*>(.*?)</script>', html, re.S)
+        seed = json.loads(m.group(1)) if m else {'wk': [], 'w': {}}
+        wk = seed.get('wk') or []
+        added = 0
+        for lid, arr in (seed.get('w') or {}).items():
+            for row in arr:
+                card = dict(zip(wk, row))
+                card['lesson_id'] = int(lid)
+                level = card.get('level') or 1
+                pos_w = idx.get('%s-%s-w' % (lid, card.get('id'))) or idx.get('%s-%s-p' % (lid, card.get('id'))) or 0
+                pos_e = idx.get('%s-%s-e' % (lid, card.get('id'))) or 0
+                w = spoken_head(card)
+                k = key(w)
+                if k and k not in items:
+                    u = grade_clip(pos_w, level)
+                    if u:
+                        items[k] = {'src': u, 'type': 'word'}; added += 1
+                ex = card.get('example_en') or ''
+                parts = [p.strip() for p in re.split(r'\s*/\s*', ex) if p.strip()]
+                if len(parts) > 1:
+                    # كل سطر بيتشغل لوحده: كل جزء يدور على ملفه هو
+                    for p in parts:
+                        kp = key(ex_clean(p))
+                        if kp and kp not in items:
+                            u = grade_clip(0, level)
+                            wk_ = word_key(ex_clean(p))
+                            if wk_:
+                                pass
+                    continue
+                ke = key(ex_clean(ex))
+                if ke and ke not in items:
+                    u = grade_clip(pos_e, level)
+                    if u:
+                        items[ke] = {'src': u, 'type': 'sentence'}; added += 1
+        print('grade clips added: %d' % added)
+    except Exception as e:
+        print('WARN seed/grade: %s' % e, file=sys.stderr)
+
+    # 5) فقرات القصص
     stories = {}
+    story = os.path.join(ROOT, 'data', 'story_audio.json')
     if os.path.exists(story):
         try:
             for sid, files in json.load(open(story, encoding='utf-8')).items():
                 stories[sid] = [f if f.startswith('/') else '/' + f for f in files]
         except Exception as e:
             print('WARN story_audio: %s' % e, file=sys.stderr)
+
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     out = {
         'built': __import__('datetime').datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ'),

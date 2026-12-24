@@ -1,8 +1,8 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2026-12-29m';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 139;
+  window.__accBuild = '2026-12-29n';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 140;
   /* ٢٤ ديسمبر: صوت الجهاز (speechSynthesis) ممنوع تمامًا في التطبيق.
      أي كلمة ملهاش تسجيل عندنا بتفضل ساكتة بدل ما تتقال بصوت الموبايل. */
   try{
@@ -619,14 +619,10 @@
     var tclip = (!isSingleWord && !pos && !useWordClip && !hpath) ? textClipURL(text) : '';
     /* المانيفست: لو النص معروف ومفيش له ملف، صوت الجهاز فورًا بدون أي طلب شبكة */
     var manHit = (AUDIO_MAN && AUDIO_MAN[key]) ? AUDIO_MAN[key] : null;
-    if(AUDIO_MAN && !manHit && !hpath && !tclip && !(wkey && WORDNEW.has(wkey))){
-      sayDevice(text);
-      if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
-      return undefined;
-    }
-    /* الكلمة اللي ملهاش أي تسجيل عندنا هي الوحيدة اللي تتقال بصوت الجهاز */
-    if(!pos && !useWordClip && !hpath && !tclip){
-      /* جسر مؤقت: مفيش تسجيل للكلمة دي — صوت الجهاز بدل السكوت */
+    /* ٢٥ ديسمبر: بنجرّب الملف الحقيقي الأول (ريبو، بكت، مقطع درجة، أو مقطع جملة).
+       صوت الجهاز ما بيتنطقش غير لما يكون مفيش أي مصدر خالص. */
+    var hasSource = !!(manHit || hpath || tclip || wkey || pos);
+    if(!hasSource){
       sayDevice(text);
       if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
       return undefined;
@@ -646,7 +642,7 @@
       if(token !== tapToken && lastText !== key) return;
       var m = String((err && err.message) || '');
       /* ٢٤ ديسمبر: لو مقطع النص مش موجود، بنجرب مقطع الدرجة قبل أي بديل تاني */
-      if((m.indexOf('404') >= 0 || m.indexOf('no-key') >= 0) && tclip && pos && !triedGrade[key]){
+      if((m.indexOf('404') >= 0 || m.indexOf('no-key') >= 0) && (tclip || useWordClip) && pos && !triedGrade[key]){
         triedGrade[key] = 1;
         return getClip(pos, grade, true).then(function(uri){
           if(token !== tapToken && lastText !== key) return;
