@@ -31,9 +31,7 @@
  },
  "1627": {
   "a": "assets/accent-video/1627/a.mp4",
-  "pa": "assets/accent-video/1627/a.jpg",
-  "b": "assets/accent-video/1627/b.mp4",
-  "pb": "assets/accent-video/1627/b.jpg"
+  "pa": "assets/accent-video/1627/a.jpg"
  },
  "1632": {
   "b": "assets/accent-video/1632/b.mp4",
@@ -63,9 +61,7 @@
  },
  "2017": {
   "a": "assets/accent-video/2017/a.mp4",
-  "pa": "assets/accent-video/2017/a.jpg",
-  "b": "assets/accent-video/2017/b.mp4",
-  "pb": "assets/accent-video/2017/b.jpg"
+  "pa": "assets/accent-video/2017/a.jpg"
  },
  "2018": {
   "a": "assets/accent-video/2018/a.mp4",
