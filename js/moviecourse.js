@@ -82,6 +82,10 @@
     + '.mc-toggle.off{background:transparent;color:var(--text-light);border-color:color-mix(in srgb,var(--text-light) 26%,transparent)}'
     + '.mc-player{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}'
     + '.mc-fs{position:absolute;top:8px;left:8px;z-index:5;width:38px;height:38px;border-radius:12px;border:none;cursor:pointer;background:rgba(0,0,0,.55);color:#fff;font-size:.95rem;display:flex;align-items:center;justify-content:center}'
+    + '.mc-poster{position:absolute;inset:0;z-index:4;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;cursor:pointer}'
+    + '.mc-poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.12),rgba(0,0,0,.34))}'
+    + '.mc-poster i{position:relative;z-index:2;width:64px;height:64px;border-radius:50%;background:rgba(226,86,63,.95);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.4rem;box-shadow:0 10px 26px rgba(0,0,0,.45)}'
+    + '.mc-poster.hide{display:none}'
     + '.mc-locked{opacity:.55;pointer-events:none}'
     + '.mc-lockmsg{margin-top:10px;padding:11px 13px;border-radius:14px;background:color-mix(in srgb,var(--accent) 12%,transparent);font-weight:800;font-size:.8rem;color:var(--text-dark);text-align:center}'
     + '.mc-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}'
@@ -129,7 +133,8 @@
       + '<div class="mc-sub">فيديو بترجمة — المدة ' + lesson.dur + '</div></div>'
       + '</div>'
       + '<div class="mc-player" id="mcPlayer"><iframe id="mcFrame" src="https://www.youtube-nocookie.com/embed/' + lesson.videoId + '?rel=0&modestbranding=1&playsinline=1&enablejsapi=1" title="' + lesson.name + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
-      + '<button type="button" class="mc-fs" id="mcFs" aria-label="تكبير الفيديو"><i class="fa-solid fa-expand"></i></button></div>'
+      + '<button type="button" class="mc-fs" id="mcFs" aria-label="تكبير الفيديو"><i class="fa-solid fa-expand"></i></button>'
+      + '<div class="mc-poster" id="mcPoster" style="background-image:url(https://i.ytimg.com/vi/' + lesson.videoId + '/maxresdefault.jpg)"><i class="fa-solid fa-play"></i></div></div>'
       + '<div class="mc-live" id="mcLive"><div class="mc-live-en" id="mcLiveEn"></div><div class="mc-live-ar" id="mcLiveAr"></div></div>'
       + '<div class="mc-caps" id="mcCaps" style="display:none">'
       + lesson.lines.map(function(l, i){
@@ -183,6 +188,7 @@
             }
           }catch(e){}
         }, onStateChange: function(ev){
+          if(ev && (ev.data === 1 || ev.data === 3)){ var po = document.getElementById('mcPoster'); if(po) po.classList.add('hide'); }
           if(ev && ev.data === 0) unlockQuiz();     /* 0 = ENDED */
         } } });
         window.__mcPlayer = pl;
@@ -246,6 +252,11 @@
     var box = document.getElementById('wordsContainer');
     if(!box) return;
     box.innerHTML = movieView(lesson);
+    var poster = document.getElementById('mcPoster');
+    if(poster) poster.onclick = function(){
+      poster.classList.add('hide');
+      try{ if(window.__mcPlayer && window.__mcPlayer.playVideo) window.__mcPlayer.playVideo(); }catch(e){}
+    };
     startLive(lesson);
     var fs = document.getElementById('mcFs');
     if(fs) fs.onclick = function(){
