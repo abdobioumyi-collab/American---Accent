@@ -135,6 +135,19 @@
     + '.mc-lc.mc-nav{padding:6px 11px;font-size:15px;font-weight:800;line-height:1}'
     + '.mc-lc.mc-tgl{font-size:11px;padding:7px 10px}'
     + '.mc-lc.mc-tgl.on{background:#f5b942;border-color:#f5b942;color:#3b2a00}'
+    + '.mc-live-en{position:relative}'
+    + '.mc-w{position:relative;z-index:1;cursor:pointer;transition:opacity .16s ease;opacity:.62}'
+    + '.mc-w.done{opacity:.9}'
+    + '.mc-w.cur{opacity:1}'
+    + '.mc-hl{position:absolute;left:0;top:0;width:0;height:0;border-radius:9px;background:rgba(245,185,66,.26);z-index:0;pointer-events:none;opacity:0;transition:transform .11s linear,width .11s linear,height .11s linear,opacity .15s ease}'
+    + '.mc-hl.on{opacity:1}'
+    + '.mc-pop{position:absolute;z-index:9;display:none;min-width:132px;max-width:240px;background:#fff;border:1px solid #e8ebef;border-radius:14px;box-shadow:0 10px 26px rgba(20,30,45,.16);padding:9px 11px;text-align:center}'
+    + '.mc-pop.on{display:block}'
+    + '.mc-pop-w{font:800 12.5px inherit;color:#2f3740;margin-bottom:2px;direction:ltr}'
+    + '.mc-pop-a{font:700 13px inherit;color:#2e9e63;margin-bottom:6px}'
+    + '.mc-pop-b{border:1px solid #e8ebef;background:#f7f8fa;border-radius:10px;color:#4a5560;font:700 11px inherit;padding:6px 10px;cursor:pointer}'
+    + '.mc-pop-b:active{background:#eef1f4}'
+    + '.mc-pop-s{font:600 10.5px inherit;color:#98a1aa;margin-top:4px}'
     + '.mc-lc{font:inherit;font-size:.74rem;font-weight:800;border:1px solid color-mix(in srgb,var(--text-light) 22%,transparent);background:transparent;color:var(--text-light);border-radius:999px;padding:6px 14px;cursor:pointer;transition:background .15s,color .15s}'
     + '.mc-lc.on{background:var(--accent);border-color:var(--accent);color:#fff}'
     + '.mc-live-en{direction:ltr;unicode-bidi:isolate;text-align:center;font-weight:900;font-size:1.16rem;line-height:1.5;color:var(--text-dark);letter-spacing:-.2px;max-width:44ch;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:3em;min-height:3em}'
@@ -323,6 +336,66 @@
   }
   /* المشغّل اللي بنكلّمه لازم يكون هو نفسه اللي في الصفحة دلوقتي.
      لو الدرس اترسم تاني الإطار بيتغيّر، والكائن القديم بيفضل يقول ٠ — ده كان سبب توقّف الساعة. */
+  /* ===== قاموس الكلمات: من بنك الكلمات اللي عندنا، بيتبني وقت النشر ===== */
+  function mcLoadDict(){
+    if(window.__mcDictLoading || window.__mcDict) return;
+    window.__mcDictLoading = true;
+    fetch('./data/dict.json', { cache: 'force-cache' })
+      .then(function(r){ return r.json(); })
+      .then(function(d){ window.__mcDict = d || {}; })
+      .catch(function(){ window.__mcDict = {}; });
+  }
+  function mcLoadWordAudio(){
+    if(window.__mcWordsLoading || window.__mcWords) return;
+    window.__mcWordsLoading = true;
+    fetch('./data/audio-manifest.json', { cache: 'force-cache' })
+      .then(function(r){ return r.json(); })
+      .then(function(m){ window.__mcWords = (m && m.words) || {}; })
+      .catch(function(){ window.__mcWords = {}; });
+  }
+  function mcWordKey(w){ return String(w || '').toLowerCase().replace(/[^a-z0-9']/g, ''); }
+  function mcCachedAr(k){ try{ return localStorage.getItem('mc_ar_' + k) || ''; }catch(e){ return ''; } }
+  function mcSetCachedAr(k, v){ try{ localStorage.setItem('mc_ar_' + k, v); }catch(e){} }
+  function mcArFor(k){
+    var d = window.__mcDict || {};
+    if(d[k]) return d[k];
+    var c = mcCachedAr(k);
+    if(c) return c;
+    return '';
+  }
+  /* مش موجود في القاموس: نسأل ترجمة، وبنحفظ النتيجة عشان الضغطة التانية فورية */
+  function mcFetchAr(k, cb){
+    if(!k) return cb('');
+    var cached = mcCachedAr(k);
+    if(cached) return cb(cached);
+    try{
+      fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(k) + '&langpair=en|ar')
+        .then(function(r){ return r.json(); })
+        .then(function(j){
+          var t = j && j.responseData && j.responseData.translatedText;
+          if(t && t.length < 60 && !/^MYMEMORY/i.test(t)){ mcSetCachedAr(k, t); cb(t); }
+          else cb('');
+        }).catch(function(){ cb(''); });
+    }catch(e){ cb(''); }
+  }
+  function mcSpeakWord(w){
+    var k = mcWordKey(w);
+    var man = window.__mcWords || {};
+    var hit = man[k];
+    if(hit && hit.src){
+      try{ var a = new Audio(hit.src); a.play(); return 'file'; }catch(e){}
+    }
+    try{
+      if(window.speechSynthesis){
+        var u = new SpeechSynthesisUtterance(String(w));
+        u.lang = 'en-US'; u.rate = 0.9;
+        speechSynthesis.cancel(); speechSynthesis.speak(u);
+        return 'device';
+      }
+    }catch(e){}
+    return 'none';
+  }
+
   /* ٢٤ ديسمبر: يوتيوب بيفتكر اختيار الترجمة بتاع الجهاز، فبنطفيها من الـ API كمان
      مش بس من الباراميتر — عشان مايبقاش فيه سطرين ترجمة مع بعض. */
   function mcKillCaps(p){
@@ -543,7 +616,10 @@
       var s = Math.max(prevEnd, Math.max(0, base[i].start - sec));
       var e = (i + 1 < base.length) ? Math.max(s, Math.max(0, base[i + 1].start - sec)) : Math.max(s + 0.4, base[i].end);
       if(e - s < 0.4) e = s + 0.4;
-      out.push({ start: s, end: e, text: base[i].text });
+      var ws = String(base[i].text || '').split(/\s+/).filter(Boolean);
+      var wts = [];
+      for(var q = 0; q < ws.length; q++) wts.push(ws[q].length + 1);
+      out.push({ start: s, end: e, text: base[i].text, _w: wts });
       prevEnd = e;
     }
     return out;
@@ -612,11 +688,95 @@
       a.classList.toggle('on', !!wantAr && !!arMap[txt]);
       a.textContent = wantAr ? (arMap[txt] || '') : '';
     };
+    /* ===== كلمات قابلة للضغط + صندوق الكاريوكي ===== */
+    var _wordRects = [], _hlIdx = -1, _hostEl = null;
+    function measureWords(host){
+      _wordRects = [];
+      _hostEl = host;
+      var spans = host.querySelectorAll('.mc-w');
+      for(var i = 0; i < spans.length; i++){
+        _wordRects.push({ x: spans[i].offsetLeft, y: spans[i].offsetTop, w: spans[i].offsetWidth, h: spans[i].offsetHeight });
+      }
+      var hl = host.querySelector('.mc-hl');
+      if(!hl){ hl = document.createElement('i'); hl.className = 'mc-hl'; host.appendChild(hl); }
+      hl.classList.remove('on');
+      _hlIdx = -1;
+    }
     var apply = function(txt){
       var e = document.getElementById('mcLiveEn');
-      if(e) e.textContent = txt;
+      if(!e) return;
+      var words = String(txt || '').split(/\s+/).filter(Boolean);
+      var html = '';
+      for(var i = 0; i < words.length; i++){
+        var w = words[i];
+        var esc = w.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        html += '<span class="mc-w" data-k="' + mcWordKey(w) + '">' + esc + '</span>' + (i + 1 < words.length ? ' ' : '');
+      }
+      e.innerHTML = html;
       showAr(txt);
+      measureWords(e);            /* بنقيس مرة واحدة لكل سطر، مش كل فريم */
     };
+    var moveHL = function(idx){
+      if(!_hostEl || idx === _hlIdx) return;
+      var r = _wordRects[idx];
+      var hl = _hostEl.querySelector('.mc-hl');
+      if(!r || !hl) return;
+      hl.style.width = r.w + 'px';
+      hl.style.height = r.h + 'px';
+      hl.style.transform = 'translate(' + r.x + 'px,' + r.y + 'px)';
+      hl.classList.add('on');
+      var spans = _hostEl.querySelectorAll('.mc-w');
+      for(var i = 0; i < spans.length; i++){
+        spans[i].classList.toggle('cur', i === idx);
+        spans[i].classList.toggle('done', i < idx);
+      }
+      _hlIdx = idx;
+    };
+    /* الضغط على كلمة: معناها العربي + سماعها. مش بيوقف الفيديو. */
+    var pop = null;
+    function closePop(){ if(pop) pop.classList.remove('on'); }
+    function openPop(span){
+      var host = document.getElementById('mcLiveEn'); if(!host) return;
+      if(!pop){ pop = document.createElement('div'); pop.className = 'mc-pop'; host.appendChild(pop); }
+      var w = String(span.textContent || '');
+      var k = span.getAttribute('data-k') || mcWordKey(w);
+      pop.innerHTML = '<div class="mc-pop-w">' + w.replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</div>'
+        + '<div class="mc-pop-a">…</div>'
+        + '<button type="button" class="mc-pop-b">🔊 اسمعها</button>'
+        + '<div class="mc-pop-s"></div>';
+      pop.classList.add('on');
+      var r = span.offsetLeft, t = span.offsetTop, hh = span.offsetHeight;
+      var pw = pop.offsetWidth || 150;
+      var left = Math.max(0, Math.min(host.clientWidth - pw, r + span.offsetWidth / 2 - pw / 2));
+      pop.style.left = left + 'px';
+      pop.style.top = Math.max(0, t - pop.offsetHeight - 6) + 'px';
+      var arEl = pop.querySelector('.mc-pop-a'), noteEl = pop.querySelector('.mc-pop-s');
+      var known = mcArFor(k);
+      if(known){ arEl.textContent = known; }
+      else {
+        arEl.textContent = '…';
+        noteEl.textContent = 'بندوّر على المعنى';
+        mcFetchAr(k, function(ar){
+          if(!pop || !pop.classList.contains('on')) return;
+          if(ar){ arEl.textContent = ar; noteEl.textContent = ''; }
+          else { arEl.textContent = '—'; noteEl.textContent = 'مش في القاموس'; }
+        });
+      }
+      var btn = pop.querySelector('.mc-pop-b');
+      btn.onclick = function(ev){ ev.stopPropagation(); mcSpeakWord(w); };
+      pop.onclick = function(ev){ ev.stopPropagation(); };
+    }
+    var hostForTap = document.getElementById('mcLiveEn');
+    if(hostForTap && !hostForTap.__mcTap){
+      hostForTap.__mcTap = true;
+      hostForTap.addEventListener('click', function(ev){
+        var t = ev.target;
+        if(t && t.classList && t.classList.contains('mc-w')){ ev.stopPropagation(); openPop(t); }
+        else if(t && t.classList && (t.classList.contains('mc-pop') || t.classList.contains('mc-pop-b'))){ ev.stopPropagation(); }
+        else closePop();
+      });
+    }
+    document.addEventListener('click', function(){ closePop(); });
     function tick(){
       var t = window.__mcT;
       if(t == null) return;
@@ -642,6 +802,17 @@
             try{ if(p2.pauseVideo) p2.pauseVideo(); }catch(e){}
           }
         }
+      }
+      /* الكاريوكي: مؤشر الكلمة من نفس توقيت السطر (وزن الحروف + مسافة) */
+      if(hit >= 0 && hit === _liveIdx && lines[hit] && lines[hit]._w && lines[hit]._w.length){
+        var ln = lines[hit];
+        var dur = Math.max(0.2, ln.end - ln.start);
+        var prog = Math.max(0, Math.min(0.999, (t - ln.start) / dur));
+        var wts = ln._w, total = 0, acc = 0, widx = 0;
+        for(var q = 0; q < wts.length; q++) total += wts[q];
+        for(var q2 = 0; q2 < wts.length; q2++){ acc += wts[q2]; if(prog < acc / total){ widx = q2; break; } widx = q2; }
+        if(hit !== _liveIdx){ /* السطر اتغيّر: نعيد القياس بعد الرسم */ }
+        moveHL(widx);
       }
       if(hit === _liveIdx) return;
       _liveIdx = hit;
@@ -941,6 +1112,8 @@
   function boot(){
     injectCSS();
     mcLoadGlobalLead();
+    mcLoadDict();
+    mcLoadWordAudio();
     ensureInCategories();
     try{
       var og = window.getVisibleCategories;
