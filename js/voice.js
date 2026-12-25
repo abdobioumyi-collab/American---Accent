@@ -845,15 +845,8 @@
       var k;
       for(k in AUDIO_MAN){ var e = AUDIO_MAN[k]; if(!e || !e.src || e.type !== 'word') continue; add(absURL(e.src)); }
       for(k in AUDIO_MAN){ var e2 = AUDIO_MAN[k]; if(!e2 || !e2.src || e2.type === 'word') continue; add(absURL(e2.src)); }
-      if(!saver && !slow){
-        try{
-          var texts = accAuditTexts();
-          for(var ti = 0; ti < texts.length; ti++){
-            var cs = accCandsFor(texts[ti]);
-            for(var ci = 0; ci < cs.length; ci++) add(cs[ci]);
-          }
-        }catch(e){}
-      }
+      /* المرحلة التانية (ملفات الكروت اللي مش في المانيفست) بتتحسب بعد ما المانيفست يخلص،
+         على دفعات، عشان ما نعملش أي توقف في أول فتحة. */
       if(!list.length) return;
       var cursor = 0;
       try{ cursor = parseInt(localStorage.getItem(PRELOADED_KEY) || '0', 10) || 0; }catch(e){ cursor = 0; }
@@ -863,8 +856,30 @@
       var MAXC = saver || slow ? 2 : 3;
       var inFlight = 0, i = cursor, saved = 0;
       function persist(){ try{ localStorage.setItem(PRELOADED_KEY, String(i)); }catch(e){} }
+      var extraDone = false;
+      function buildExtra(){
+        try{
+          var texts = accAuditTexts(); var ti = 0;
+          (function step(){
+            var stop = Math.min(texts.length, ti + 80);
+            for(; ti < stop; ti++){
+              try{
+                var cs = accCandsFor(texts[ti]);
+                for(var ci = 0; ci < cs.length; ci++) add(cs[ci]);
+              }catch(e){}
+            }
+            end = list.length;
+            if(ti < texts.length) setTimeout(step, 30);
+            else pump();
+          })();
+        }catch(e){ pump(); }
+      }
       function pump(){
-        if(i >= end){ persist(); window.__accPreloadState = { done: saved, total: end - cursor, finished: true }; return; }
+        if(i >= end){
+          persist();
+          if(!extraDone && !saver && !slow){ extraDone = true; setTimeout(buildExtra, 250); return; }
+          window.__accPreloadState = { done: saved, total: end - cursor, finished: true }; return;
+        }
         if(inFlight >= MAXC) return;
         var u = list[i++];
         inFlight++;
