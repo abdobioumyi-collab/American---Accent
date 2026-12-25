@@ -205,6 +205,15 @@
     + '.mc-lc.mc-tgl.on{background:#f5b942;border-color:#f5b942;color:#3b2a00}'
     + '.mc-live-en{position:relative}'
     /* ٢٥ ديسمبر (طلب المستر): شكل التظليل بيتحكم فيه من إعداداته — أسود/رمادي أو ظل بلونه */
+    + '.mc-hlpop{position:absolute;z-index:60;background:#fff;border:1px solid rgba(20,30,45,.1);border-radius:16px;box-shadow:0 12px 30px rgba(20,30,45,.18);padding:12px;display:none;min-width:230px;direction:rtl}'
+    + '.mc-hlpop.on{display:block}'
+    + '.mc-hlpop .mc-hlp-t{font-weight:900;font-size:.82rem;color:#2b3440;margin-bottom:8px;text-align:center}'
+    + '.mc-hlpop .mc-hlp-row{display:flex;gap:8px}'
+    + '.mc-hlpop .mc-hlp-b{flex:1;border:1px solid rgba(20,30,45,.1);background:#f7f9fb;color:#41505f;border-radius:12px;padding:9px 6px;font:800 .78rem inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}'
+    + '.mc-hlpop .mc-hlp-b.on{background:#2b4a86;border-color:#2b4a86;color:#fff}'
+    + '.mc-hlpop .mc-hlp-c{display:none;align-items:center;justify-content:center;gap:8px;margin-top:10px;font:800 .78rem inherit;color:#41505f}'
+    + '.mc-hlpop .mc-hlp-c.on{display:flex}'
+    + '.mc-hlpop input[type=color]{width:44px;height:30px;border:0;background:none;padding:0;cursor:pointer}'
     + 'html[data-hl="bw"] .mc-hl{display:none!important}'
     + 'html[data-hl="bw"] .mc-w{color:#9aa3ad;opacity:1!important}'
     + 'html[data-hl="bw"] .mc-w.done{color:#b9c0c8}'
@@ -311,6 +320,7 @@
       + '<button type="button" class="mc-ic mc-spdbtn" id="mcSpd" title="سرعة التشغيل" aria-label="سرعة التشغيل"><i class="fa-solid fa-gauge-high"></i><span class="mc-dots" id="mcDots"><b></b><b></b><b></b><b></b><b></b></span></button>'
       + '<button type="button" class="mc-ic mc-nav" id="mcPrevLine" title="السطر السابق" aria-label="السطر السابق"><i class="fa-solid fa-backward-step"></i></button>'
       + '<button type="button" class="mc-ic mc-rep" id="mcRepeat" title="كرّر السطر الحالي" aria-label="كرّر السطر الحالي"><i class="fa-solid fa-rotate-right"></i></button>'
+      + '<button type="button" class="mc-ic mc-hlbtn" id="mcHL" title="شكل تظليل الكلمات" aria-label="شكل تظليل الكلمات"><i class="fa-solid fa-highlighter"></i></button>'
       + '<button type="button" class="mc-ic mc-pause mc-tgl" id="mcAutoPause" title="تشغيل / إيقاف (اضغط مطوّل: وقوف عند آخر السطر)" aria-label="تشغيل / إيقاف"><i class="fa-solid fa-play" id="mcPlayIco"></i></button>'
       + '<button type="button" class="mc-ic mc-loop mc-tgl" id="mcLoopLine" title="تكرار السطر" aria-label="تكرار السطر"><i class="fa-solid fa-infinity"></i></button>'
       + '<button type="button" class="mc-ic mc-nav" id="mcNextLine" title="السطر التالي" aria-label="السطر التالي"><i class="fa-solid fa-forward-step"></i></button>'
@@ -1124,6 +1134,61 @@
         }, 220);
       }catch(e){}
     };
+    /* ٢٥ ديسمبر (توجيه المستر): شكل التظليل بقى أيقونة في صف الأدوات جنب زر التوقّف والتكرار */
+    var hlBtn = document.getElementById('mcHL');
+    var hlPop = null;
+    function paintHL(){
+      if(!hlBtn) return;
+      var st = (window.accHL ? window.accHL.style() : 'bw');
+      hlBtn.classList.toggle('on', st === 'shadow');
+      if(!hlPop) return;
+      var bs = hlPop.querySelectorAll('.mc-hlp-b');
+      for(var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-hlm') === st);
+      var crow = hlPop.querySelector('.mc-hlp-c');
+      if(crow) crow.classList.toggle('on', st === 'shadow');
+      var cin = hlPop.querySelector('input[type=color]');
+      if(cin && window.accHL) cin.value = window.accHL.color();
+    }
+    window.__mcPaintHL = paintHL;
+    function buildHL(){
+      hlPop = document.createElement('div');
+      hlPop.className = 'mc-hlpop';
+      hlPop.innerHTML = '<div class="mc-hlp-t">شكل تظليل الكلمات</div>'
+        + '<div class="mc-hlp-row">'
+        + '<button type="button" class="mc-hlp-b" data-hlm="bw"><i class="fa-solid fa-font"></i>أسود ورمادي</button>'
+        + '<button type="button" class="mc-hlp-b" data-hlm="shadow"><i class="fa-solid fa-paintbrush"></i>ظل ملوّن</button>'
+        + '</div>'
+        + '<div class="mc-hlp-c"><span>لون الظل</span><input type="color" value="#2E9C93" aria-label="لون الظل"></div>';
+      document.body.appendChild(hlPop);
+      hlPop.addEventListener('click', function(e){
+        var b = e.target.closest ? e.target.closest('.mc-hlp-b') : null;
+        if(!b) return;
+        if(window.accHL) window.accHL.setStyle(b.getAttribute('data-hlm'));
+        paintHL();
+      });
+      hlPop.addEventListener('input', function(e){
+        if(e.target && e.target.type === 'color' && window.accHL){ window.accHL.setColor(e.target.value); paintHL(); }
+      });
+      document.addEventListener('click', function(e){
+        if(!hlPop || !hlPop.classList.contains('on')) return;
+        if(hlPop.contains(e.target) || (hlBtn && hlBtn.contains(e.target))) return;
+        hlPop.classList.remove('on');
+      });
+    }
+    if(hlBtn) hlBtn.onclick = function(e){
+      e.stopPropagation();
+      if(!hlPop) buildHL();
+      var on = !hlPop.classList.contains('on');
+      if(on){
+        var r = hlBtn.getBoundingClientRect();
+        hlPop.style.left = Math.max(8, Math.min(window.innerWidth - 250, r.left + r.width / 2 - 115)) + 'px';
+        hlPop.style.top = (r.top + window.scrollY - 8) + 'px';
+        hlPop.style.transform = 'translateY(-100%)';
+      }
+      hlPop.classList.toggle('on', on);
+      paintHL();
+    };
+    paintHL();
     paintPresent();
     paintToggles();
     /* ٢٤ ديسمبر (تصحيح المستر): الزرار الأصفر في النص = تشغيل/إيقاف حقيقي.

@@ -1669,19 +1669,6 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
       <div class="lvl-name-sub" id="lvlNameSub">للمبتدئين</div>
       <div class="level-switch-row" id="levelSwitchRow" style="display:none"></div>
     </div>
-    <div class="control-group acc-hl-group" id="accHLGroup">
-      <div class="lvl-head">
-        <div class="lvl-head-tx"><div class="lvl-head-t">تظليل الكلمات</div><div class="lvl-head-s">شكل الكلمة اللي بتتنطق دلوقتي 🖍️</div></div>
-      </div>
-      <div class="voice-seg" id="accHLSeg" role="tablist">
-        <button type="button" class="voice-opt on" data-hlmode="bw" role="tab"><i class="fa-solid fa-font"></i><span>أسود ورمادي</span></button>
-        <button type="button" class="voice-opt" data-hlmode="shadow" role="tab"><i class="fa-solid fa-paintbrush"></i><span>ظل ملوّن</span></button>
-      </div>
-      <div id="accHLColorRow" style="display:none;align-items:center;gap:10px;margin-top:10px;justify-content:center">
-        <span style="font-weight:800;font-size:.85rem">لون الظل</span>
-        <input type="color" id="accHLColor" value="#2E9C93" aria-label="لون الظل" style="width:46px;height:32px;border:0;background:none;padding:0;cursor:pointer">
-      </div>
-    </div>
     <div class="control-group acc-voice-group" id="accVoiceGroup">
       <div class="lvl-head">
         <div class="lvl-head-tx"><div class="lvl-head-t">الصوت</div><div class="lvl-head-s">اختار الصوت اللي تسمعه في الكلمات والجمل 🎧</div></div>
@@ -1693,37 +1680,25 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     </div>
     <script>
     (function(){
-      /* ٢٥ ديسمبر (طلب المستر): شكل التظليل ولونه، محفوظين على الجهاز زي اختيار الصوت */
+      /* ٢٥ ديسمبر (طلب المستر): شكل التظليل ولونه، محفوظين على الجهاز زي اختيار الصوت.
+         الإعداد نفسه هنا، وزرار الاختيار بقى في شريط أدوات المشغّل (أيقونة في صف الأيقونات). */
       var KS='accHLStyle', KC='accHLColor';
       function style(){ try{ var v=localStorage.getItem(KS); return v==='shadow'?'shadow':'bw'; }catch(e){ return 'bw'; } }
       function color(){ try{ var v=localStorage.getItem(KC); return /^#[0-9a-f]{6}$/i.test(v||'')?v:'#2E9C93'; }catch(e){ return '#2E9C93'; } }
       function apply(){
-        var st=style(), c=color();
         try{
-          document.documentElement.setAttribute('data-hl', st);
-          document.documentElement.style.setProperty('--hl-color', c);
+          document.documentElement.setAttribute('data-hl', style());
+          document.documentElement.style.setProperty('--hl-color', color());
         }catch(e){}
-        var bs=document.querySelectorAll('#accHLSeg .voice-opt');
-        for(var i=0;i<bs.length;i++){ bs[i].classList.toggle('on', bs[i].getAttribute('data-hlmode')===st); }
-        var row=document.getElementById('accHLColorRow');
-        if(row) row.style.display = (st==='shadow') ? 'flex' : 'none';
-        var inp=document.getElementById('accHLColor');
-        if(inp && inp.value.toLowerCase()!==c.toLowerCase()) inp.value=c;
+        try{ if(window.__mcPaintHL) window.__mcPaintHL(); }catch(e){}
       }
-      window.__accHLApply = apply;
+      window.accHL = {
+        style: style, color: color, apply: apply,
+        setStyle: function(v){ try{ localStorage.setItem(KS, v==='shadow'?'shadow':'bw'); }catch(e){} apply(); },
+        setColor: function(c){ try{ if(/^#[0-9a-f]{6}$/i.test(c||'')) localStorage.setItem(KC, c); }catch(e){} apply(); }
+      };
       try{ apply(); }catch(e){}
       document.addEventListener('DOMContentLoaded', apply);
-      document.addEventListener('click', function(e){
-        var b=e.target && e.target.closest ? e.target.closest('#accHLSeg .voice-opt') : null;
-        if(!b) return;
-        try{ localStorage.setItem(KS, b.getAttribute('data-hlmode')==='shadow'?'shadow':'bw'); }catch(err){}
-        apply();
-      });
-      document.addEventListener('input', function(e){
-        if(!e.target || e.target.id!=='accHLColor') return;
-        try{ localStorage.setItem(KC, e.target.value); }catch(err){}
-        apply();
-      });
     })();
     </script>
     <script>
@@ -9479,9 +9454,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-30g';
+  window.__accBuild = '2026-12-30h';
   window.__accCode = 'e06efbb';
-  window.__accNo = 159;
+  window.__accNo = 160;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
