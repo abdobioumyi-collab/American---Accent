@@ -68,7 +68,7 @@ function renderCategoryNav(){
     btn.innerHTML = (window.__accCatCard ? window.__accCatCard(cat.id, cat.name) : `<span class="acc-cat-name">${cat.name}</span>`) + (isLocked ? `<i class="fa-solid fa-lock"></i>` : (cat.badge ? `<div class="cat-badge-student">${cat.badge}</div>` : ''));
     btn.onclick = () => {
       currentCategoryId = cat.id;
-      document.querySelectorAll('.unit-tab').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('#unitsNav .unit-tab').forEach(el => el.classList.remove('active'));
       btn.classList.add('active');
       pauseSpeaking();
       hideViewNav();
