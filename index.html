@@ -6290,6 +6290,14 @@ function populateCategorySelects(){
 /* آخر درس كان فيه: عشان فتح التطبيق تاني ما يرجّعوش لكورس الحروف */
 function rememberLesson(id){ try{ if(id != null) localStorage.setItem('acc_last_lesson', String(id)); }catch(e){} }
 
+/* ٢٥ ديسمبر: أي طلب شبكة جوه رسم الدروس بيتحدد بمهلة، عشان نت بطيء أو واقف
+   ما يمنعش تغيير المحتوى. لو المهلة عدّت بنكمل باللي على الجهاز. */
+function accWithTimeout(p, ms, fallback){
+  return Promise.race([
+    Promise.resolve(p).catch(function(){ return fallback; }),
+    new Promise(function(res){ setTimeout(function(){ res(fallback); }, ms || 2500); })
+  ]);
+}
 async function loadLessonsForCategory(categoryId){
   let allLessons = [];
   let hadLessons = false;
@@ -6318,10 +6326,10 @@ async function loadLessonsForCategory(categoryId){
     try{
       const ids = allLessons.map(l => l.id);
       const _dcRows = (DC.ready && DC.levelRows(ids).length) ? DC.levelRows(ids) : null;
-      const { data: wordsData, error: wErr } = _dcRows ? { data: _dcRows, error: null } : await _supabase
+      const { data: wordsData, error: wErr } = _dcRows ? { data: _dcRows, error: null } : await accWithTimeout(_supabase
         .from('course')
         .select('lesson_id, level')
-        .in('lesson_id', ids);
+        .in('lesson_id', ids), 2500, { data: null, error: null });
       if(wErr) throw wErr;
       const lessonsWithLevelContent = new Set();
       (wordsData || []).forEach(w => {
@@ -9470,9 +9478,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2027-01-01y';
+  window.__accBuild = '2027-01-01z';
   window.__accCode = 'e06efbb';
-  window.__accNo = 207;
+  window.__accNo = 208;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
