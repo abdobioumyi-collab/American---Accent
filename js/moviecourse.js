@@ -954,6 +954,7 @@
       _liveIdx = hit;
       setTimeout(function(){ try{ if(window.__mcFitCap) window.__mcFitCap(); }catch(e){} }, 0);
       window.__mcLineIdx = hit;
+      if(hit >= 0) window.__mcLastShown = hit;   /* ٢٥ ديسمبر: آخر سطر ظهر فعلاً — مرجع زرار التكرار */
       window.__mcLinesRef = lines;
       var txt = hit >= 0 ? lines[hit].text : '';
       if(!txt) return;
@@ -1207,15 +1208,25 @@
     };
     /* السطر الحالي بيتحدد من نفس المصدر بتاع الهايلايت (السطر اللي معروض فعلاً)،
        فكرّر والسابق والتالي والتوقّف كلهم بيتكلموا عن نفس السطر. */
+    /* ٢٥ ديسمبر (شكوى المستر: التكرار ساعات ميعملش حاجة):
+       السبب إن الدالة كانت بترجّع -1 لما المؤشر يكون في فراغ بين سطرين أو بعد آخر سطر،
+       والزرار كان بيقف عند -1. دلوقتي ليها سلسلة احتياطية، فمفيش ضغطة بتضيع. */
     var curLineIdx = function(){
       var L = window.__mcLines || window.__mcLinesRef || [];
       if(!L.length) return -1;
+      var t = (typeof window.__mcT === 'number') ? window.__mcT : null;
       var idx = (typeof window.__mcLineIdx === 'number') ? window.__mcLineIdx : -1;
       if(idx >= 0 && idx < L.length) return idx;
-      var t = window.__mcT;
-      if(t == null) return -1;
-      for(var i = 0; i < L.length; i++){ if(t >= L[i].start && t < L[i].end) return i; }
-      return (t < L[0].start) ? 0 : -1;
+      if(t != null){
+        for(var i = 0; i < L.length; i++){ if(t >= L[i].start && t < L[i].end) return i; }
+        if(t < L[0].start) return 0;
+        var prev = -1;
+        for(var j = 0; j < L.length; j++){ if(t >= L[j].start) prev = j; else break; }
+        if(prev >= 0) return prev;      /* فراغ بين سطرين أو بعد الآخر: آخر سطر بدأ */
+      }
+      var last = (typeof window.__mcLastShown === 'number') ? window.__mcLastShown : -1;
+      if(last >= 0 && last < L.length) return last;
+      return 0;
     };
     var seekToLine = function(idx, tries){
       var L = window.__mcLines || window.__mcLinesRef || [];
@@ -1223,10 +1234,21 @@
       var p = mcPlayerRef();
       if(!p || !p.seekTo){
         /* المشغّل مش مربوط دلوقتي: نربطه ونحاول تاني بدل ما الضغطة تضيع */
-        if((tries || 0) < 1){ hookPlayer(lesson); setTimeout(function(){ seekToLine(idx, (tries || 0) + 1); }, 450); }
+        tries = tries || 0;
+        if(tries < 3){
+          hookPlayer(lesson);
+          setTimeout(function(){ seekToLine(idx, tries + 1); }, 300 + tries * 350);
+        }
         return false;
       }
-      try{ p.seekTo(L[idx].start, true); if(p.playVideo) p.playVideo(); return true; }catch(e){ return false; }
+      try{
+        p.seekTo(L[idx].start, true);
+        if(p.playVideo) p.playVideo();
+        window.__mcLineIdx = idx;
+        window.__mcLastShown = idx;
+        _liveIdx = -1;            /* خلي الترجمة تتحدث فورًا على السطر الجديد */
+        return true;
+      }catch(e){ return false; }
     };
     var jump = function(dir){
       var idx = curLineIdx();
