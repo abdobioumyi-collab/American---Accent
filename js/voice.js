@@ -1,8 +1,8 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2026-12-29u';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 147;
+  window.__accBuild = '2026-12-29v';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 148;
   /* ٢٤ ديسمبر: صوت الجهاز (speechSynthesis) ممنوع تمامًا في التطبيق.
      أي كلمة ملهاش تسجيل عندنا بتفضل ساكتة بدل ما تتقال بصوت الموبايل. */
   /* ٢٥ ديسمبر: صوت الجهاز بقى خيار الطالب (Classic Voice) وبديل فوري لما الملف مش جاهز.
@@ -712,81 +712,83 @@
     if(!pos) pos = POSALIAS[key] || 0;
     var wkey = wordKey(text);
     var hpath = hostedPath(text);
-    /* كلمة ليها ملفها المستقل في البكت (words/<key>.wav) تتشغل منه بدل صوت الجهاز */
     var useWordClip = !!(wkey && (isSingleWord || WORDNEW.has(wkey) || (!pos && WORDKEYS.has(wkey))));
     var tclip = (!isSingleWord && !pos && !useWordClip && !hpath) ? textClipURL(text) : '';
-    /* المانيفست: لو النص معروف ومفيش له ملف، صوت الجهاز فورًا بدون أي طلب شبكة */
     var manHit = (AUDIO_MAN && AUDIO_MAN[key]) ? AUDIO_MAN[key] : null;
-    /* ٢٥ ديسمبر: بنجرّب الملف الحقيقي الأول (ريبو، بكت، مقطع درجة، أو مقطع جملة).
-       صوت الجهاز ما بيتنطقش غير لما يكون مفيش أي مصدر خالص. */
-    var hasSource = !!(manHit || hpath || tclip || useWordClip || pos);
-    if(!hasSource){
-      sayDevice(text);
-      if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
-      return undefined;
-    }
+
+    /* ٢٥ ديسمبر (طلب المستر — إعادة بناء مسار اللمسة):
+       كل العناوين معروفة من الذاكرة، من غير أي await. بعد كده بنشغّل في نفس التاسك
+       اللي جوه اللمسة: src + play() على طول، والتحميل بيحصل جوه التشغيل نفسه.
+       صوت الجهاز بقى آخر حل بس (مفيش ملف خالص، أو الملف فشل بعد المحاولة المتزامنة). */
+    var cands = [];
+    function addC(u){ if(u && cands.indexOf(u) < 0) cands.push(u); }
+    if(manHit) addC(absURL(manHit.src));
+    if(hpath) addC(absURL(hpath));
+    if(tclip) addC(tclip);
+    if(useWordClip){ var wl = wordClipURLs(text); for(var wi=0; wi<wl.length; wi++) addC(absURL(wl[wi])); }
+    if(pos){ var gr = currentGrade(); addC(clipURL(pos, gr)); if(gr !== 'g3') addC(clipURL(pos, 'g3')); }
+
     lastTap = Date.now(); lastText = key;
-    var grade = currentGrade();
     var token = ++tapToken;
-    if(cardEl) cardEl.classList.add('playing');
-    var get = function(){
-      return manHit ? getHostedClip(manHit.src, true) : tclip ? getHostedClip(tclip, true) : hpath ? getHostedClip(hpath, true) : (useWordClip ? getAnyClip(wordClipURLs(text), true) : (pos ? getClip(pos, grade, true) : Promise.reject(new Error('http 404'))));
-    };
-    /* لو الملف متحمّل خلاص في الذاكرة: نشغّله فورًا (أسرع من أي حاجة). */
-    var _ready = peekReady(primaryURL(text, pos, manHit, tclip, hpath, useWordClip));
-    if(_ready){
-      playURI(_ready, cardEl, rep, onFinish, text);
-      return undefined;
-    }
-    /* مش جاهز؟ صوت الجهاز يبدأ فورًا، والملف يتحمّل في الخلفية للمرة الجاية بس مش بيتشغّل. */
-    if(__dev){
-      sayDevice(text);
-      if(cardEl) cardEl.classList.add('playing');
+
+    if(!cands.length){
+      /* نقص حقيقي: مفيش أي ملف لهذا النص */
+      try{ window.__accGaps = window.__accGaps || []; if(window.__accGaps.indexOf(text) < 0) window.__accGaps.push(text); }catch(e){}
+      if(__dev) sayDevice(text);
       if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
-      setTimeout(function(){ try{ cardEl && cardEl.classList.remove('playing'); }catch(e){} }, 900);
-      try{ get().then(function(){}, function(){}); }catch(e){}
       return undefined;
     }
-    /* مفيش صوت جهاز إنجليزي: نستنى الملف بدل السكوت. */
-    get().then(function(uri){
-      if(token !== tapToken && lastText !== key) return;   /* كلمة تانية اتلمست: سيب دي */
-      playURI(uri, cardEl, rep, onFinish, text);
-    }, function(err){
-      if(token !== tapToken && lastText !== key) return;
-      var m = String((err && err.message) || '');
-      /* ٢٤ ديسمبر: لو مقطع النص مش موجود، بنجرب مقطع الدرجة قبل أي بديل تاني */
-      if((m.indexOf('404') >= 0 || m.indexOf('no-key') >= 0) && (tclip || useWordClip) && pos && !triedGrade[key]){
-        triedGrade[key] = 1;
-        return getClip(pos, grade, true).then(function(uri){
-          if(token !== tapToken && lastText !== key) return;
-          playURI(uri, cardEl, rep, onFinish, text);
-        }, function(){ fallback(text, cardEl, rep, onFinish); });
-      }
-      /* ٢٤ ديسمبر: الكلمة ملهاش ملف — نشغّل مثال الكارت بدل كلمة غلط أو سكوت */
-      if((m.indexOf('404') >= 0 || m.indexOf('no-key') >= 0) && isSingleWord && cardEl && !cardEl.__mcExTried){
-        var exEl = cardEl.querySelector ? cardEl.querySelector('.example-en, .ex-tx .example-en, .example-line .ex-tx') : null;
-        var exTxt = exEl ? String(exEl.textContent || '').trim() : '';
-        if(exTxt && norm(exTxt) !== key){
-          cardEl.__mcExTried = 1;
-          setTimeout(function(){ cardEl.__mcExTried = 0; }, 4000);
-          try{ return window.speakText(exTxt, cardEl, rep, onFinish); }catch(e){}
-        }
-      }
-      if(m.indexOf('404') >= 0 || m.indexOf('no-key') >= 0){ fallback(text, cardEl, rep, onFinish); return; }
-      /* الملف موجود بس الشبكة وقعت: نجرب تاني، ومش بنقولها بصوت الجهاز */
-      if(!retried[key]){
-        retried[key] = 1;
-        setTimeout(function(){
-          if(lastText === key) window.speakText(text, cardEl, rep, onFinish);
-          else if(cardEl) cardEl.classList.remove('playing');
-        }, 700);
-        return;
-      }
-      delete retried[key];
-      if(cardEl) cardEl.classList.remove('playing');
-      try{ if(window.showToast) window.showToast('الصوت مش راضي يجي دلوقتي — جرّب تاني'); }catch(e){}
-    });
+
+    if(cardEl) cardEl.classList.add('playing');
+
+    /* تحسين فقط: لو فيه بلوب متحمّل خلاص نستخدمه — مش شرط للتشغيل */
+    var pre = '';
+    for(var pi=0; pi<cands.length; pi++){ var pv = peekReady(cands[pi]); if(pv){ pre = pv; break; } }
+    if(pre){
+      playURI(pre, cardEl, rep, onFinish, text);
+      return undefined;
+    }
+    /* ← هنا التشغيل المتزامن: مفيش أي await قبله */
+    playDirect(cands, 0, text, cardEl, rep, onFinish);
+    return undefined;
   };
+
+  var directGen = 0;
+  /* تشغيل مباشر من العنوان في نفس تاسك اللمسة. لو الملف فشل/اترفض، بنجرّب العنوان
+     اللي بعده، وآخر حل صوت الجهاز. */
+  function playDirect(cands, idx, text, cardEl, rep, onFinish){
+    var myGen = ++directGen;
+    var url = cands[idx];
+    if(!url){ deviceLast(); return; }
+    try{ halt(); }catch(e){}
+    var base = (typeof speechRate === 'number' && speechRate > 0) ? speechRate : 0.8;
+    au.playbackRate = Math.max(0.5, Math.min(1.6, base / 0.8));
+    au.onended = function(){
+      if(myGen !== directGen) return;
+      var want = window.__accSeqOnce ? 1 : (typeof repeatCount === 'number' ? repeatCount : 1);
+      if(rep < want){ setTimeout(function(){ if(myGen === directGen) playDirect(cands, idx, text, cardEl, rep + 1, onFinish); }, 380); }
+      else { if(cardEl) cardEl.classList.remove('playing'); if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} } }
+    };
+    au.onerror = function(){ if(myGen === directGen) next(); };
+    au.src = url;
+    var pr;
+    try{ pr = au.play(); }catch(e){ next(); return; }
+    if(pr && pr.catch) pr.catch(function(err){
+      if(myGen !== directGen) return;
+      next();
+    });
+    function next(){
+      if(myGen !== directGen) return;
+      if(idx + 1 < cands.length){ playDirect(cands, idx + 1, text, cardEl, rep, onFinish); return; }
+      deviceLast();
+    }
+    function deviceLast(){
+      if(myGen !== directGen) return;
+      if(cardEl) cardEl.classList.remove('playing');
+      if(hasDeviceVoice()) sayDevice(text);
+      if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
+    }
+  }
   /* ٢٤ ديسمبر: قبل ما إيده تلمس الكارت، أول كلمات الدرس بتتحمّل في الخلفية بأولوية عالية */
   window.accPrefetchWords = function(list){
     (list || []).slice(0, 80).forEach(function(txt){   /* الدرس كله، مش أول ١٦ كلمة */
