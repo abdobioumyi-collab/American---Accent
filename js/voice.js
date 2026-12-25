@@ -1,13 +1,23 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2026-12-29t';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 146;
+  window.__accBuild = '2026-12-29u';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 147;
   /* ٢٤ ديسمبر: صوت الجهاز (speechSynthesis) ممنوع تمامًا في التطبيق.
      أي كلمة ملهاش تسجيل عندنا بتفضل ساكتة بدل ما تتقال بصوت الموبايل. */
+  /* ٢٥ ديسمبر: صوت الجهاز بقى خيار الطالب (Classic Voice) وبديل فوري لما الملف مش جاهز.
+     بنحتفظ بالدوال الأصلية قبل ما نقفلها، وأي حد بره الصوت بيتكلم معانا مايقدرش يشغلها
+     من نفسه — التطبيق بس هو اللي بينادي __accNativeSpeak. */
+  var NATIVE = null;
   try{
     var _ss = window.speechSynthesis;
     if(_ss){
+      NATIVE = {
+        speak: _ss.speak.bind(_ss),
+        cancel: _ss.cancel.bind(_ss),
+        pause: _ss.pause.bind(_ss),
+        resume: _ss.resume.bind(_ss)
+      };
       _ss.speak = function(){ return undefined; };
       _ss.cancel = function(){ return undefined; };
       _ss.pause = function(){ return undefined; };
@@ -15,6 +25,29 @@
       window.__accTTSBlocked = true;
     }
   }catch(e){}
+  window.__accNativeSpeak = function(u){ try{ if(NATIVE){ NATIVE.speak(u); return true; } }catch(e){} return false; };
+
+  /* ---- وضع الصوت: natural = ملفاتنا المسجلة · classic = صوت الجهاز ---- */
+  var VMODE_KEY = 'accVoiceMode';
+  function voiceMode(){
+    try{ return (localStorage.getItem(VMODE_KEY) === 'classic') ? 'classic' : 'natural'; }catch(e){ return 'natural'; }
+  }
+  window.__accVoiceMode = voiceMode;
+  var _voices = [];
+  function refreshVoices(){ try{ _voices = (window.speechSynthesis && speechSynthesis.getVoices && speechSynthesis.getVoices()) || []; }catch(e){ _voices = []; } }
+  try{
+    refreshVoices();
+    if(window.speechSynthesis && speechSynthesis.addEventListener){ speechSynthesis.addEventListener('voiceschanged', refreshVoices); }
+    else if(window.speechSynthesis){ speechSynthesis.onvoiceschanged = refreshVoices; }
+  }catch(e){}
+  function deviceVoice(lang){
+    refreshVoices();
+    var re = lang === 'ar' ? /^ar/i : /^en/i;
+    for(var i=0;i<_voices.length;i++){ if(re.test(String(_voices[i].lang||''))) return _voices[i]; }
+    return null;
+  }
+  function hasDeviceVoice(){ return !!deviceVoice('en'); }
+  window.__accHasDeviceVoice = hasDeviceVoice;
 
   /* ---- offline boot: never let a network call hang the app while the device is offline ---- */
   try{
@@ -310,6 +343,23 @@
     p.then(done, done);
     return p;
   }
+  /* أي عنوان هنشغّله فعليًا لهذا النص (نفس ترتيب get) — عشان نعرف هو متحمّل ولا لأ */
+  function primaryURL(text, pos, manHit, tclip, hpath, useWordClip){
+    try{
+      if(manHit) return manHit.src;
+      if(tclip) return tclip;
+      if(hpath) return hpath;
+      if(useWordClip){ var l = wordClipURLs(text); return l && l[0] || ''; }
+      if(pos) return clipURL(pos, currentGrade());
+    }catch(e){}
+    return '';
+  }
+  function absURL(u){ return /^https?:/i.test(u) ? u : ((location.origin || '') + u); }
+  function peekReady(u){
+    if(!u) return '';
+    var a = absURL(u);
+    return mem[a] || hmem[a] || wmem[a] || '';
+  }
   function getWordClip(w, prio){
     var url = wordClipURL(w);
     if(!url) return Promise.reject(new Error('no-key'));
@@ -545,7 +595,7 @@
     try{ au.pause(); }catch(e){}
   }
   /* تشغيل تسجيل القصة مباشرة من ملفه (streaming) — مفيش بلوب ولا صوت جهاز */
-  function playStoryFile(path, cardEl, onFinish){
+  function playStoryFile(path, cardEl, onFinish, sayText){
     halt();
     document.querySelectorAll('.word-card').forEach(function(c){ c.classList.remove('playing'); });
     if(cardEl) cardEl.classList.add('playing');
@@ -554,7 +604,8 @@
     au.src = path;
     var pr = au.play();
     if(pr && pr.catch) pr.catch(function(){
-      /* الملف مش موجود: نسيبها ساكتة، مش صوت جهاز */
+      /* الملف مش موجود: لو الجهاز عنده صوت إنجليزي ننطقها، وإلا نسيبها ساكتة */
+      if(sayText && hasDeviceVoice()) sayDevice(sayText);
       if(cardEl) cardEl.classList.remove('playing');
       if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
     });
@@ -597,15 +648,10 @@
       var u = new SpeechSynthesisUtterance(t);
       u.lang = ar ? 'ar-EG' : 'en-US';
       u.rate = ar ? 0.95 : 0.92; u.pitch = 1; u.volume = 1;
-      var vs = (speechSynthesis.getVoices && speechSynthesis.getVoices()) || [];
-      var pick = null;
-      for(var i=0;i<vs.length;i++){
-        var l = String(vs[i].lang||'');
-        if(ar ? /^ar/i.test(l) : /^en/i.test(l)){ pick = vs[i]; break; }
-      }
+      var pick = deviceVoice(ar ? 'ar' : 'en');
       if(pick) u.voice = pick;
-      try{ speechSynthesis.cancel(); }catch(e){}
-      speechSynthesis.speak(u);
+      try{ if(NATIVE) NATIVE.cancel(); }catch(e){}
+      if(!window.__accNativeSpeak(u)) return false;
       return true;
     }catch(e){ return false; }
   }
@@ -639,12 +685,27 @@
     var rep = currentRepeat || 1;
     /* القصة: تسجيل الفقرة نفسه، مش كلمة كلمة */
     var _sf = storyFileFor(text);
-    if(_sf){ playStoryFile(_sf, cardEl, onFinish); return undefined; }
+    if(_sf){ playStoryFile(_sf, cardEl, onFinish, text); return undefined; }
     /* سطر عربي (ترجمة القصة أو كارت تمهيدي): يتقال بالصوت العربي، مش بصوت إنجليزي بيقرا عربي */
     if(text && /[\u0600-\u06FF]/.test(text) && !/[A-Za-z]/.test(text)){
       try{ if(window.speakArabic) return window.speakArabic(text); }catch(e){}
     }
     var key = norm(text);
+    /* ٢٥ ديسمبر (طلب المستر): مفيش لمسة ساكتة في أي وضع.
+       - classic: صوت الجهاز على طول (ولو مفيش صوت إنجليزي على الجهاز نروح للملف).
+       - natural: لو الملف متحمّل خلاص نشغّله، ولو مش جاهز في لحظة اللمسة ننطق بصوت الجهاز
+         فورًا من غير انتظار، والملف ما بيشتغلش بعدها خالص (مفيش صوتين ورا بعض).
+         ولو الجهاز مفيهوش صوت إنجليزي، نستنى الملف بدل السكوت. */
+    var __mode = voiceMode();
+    var __dev = hasDeviceVoice();
+    if(__mode === 'classic' && __dev){
+      try{ if(window.__accStopAll) window.__accStopAll(); }catch(e){}
+      if(cardEl) cardEl.classList.add('playing');
+      sayDevice(text);
+      if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
+      if(cardEl) setTimeout(function(){ try{ cardEl.classList.remove('playing'); }catch(e){} }, 900);
+      return undefined;
+    }
     /* ٢٤ ديسمبر: كلمة واحدة = ملفها بالظبط بس. ممنوع مقطع موضعي أو كلمة جارة. */
     var isSingleWord = /^[A-Za-z][A-Za-z'\u2019\-]*$/.test(String(text || '').trim());
     var pos = isSingleWord ? 0 : seqForText(text);
@@ -671,7 +732,22 @@
     var get = function(){
       return manHit ? getHostedClip(manHit.src, true) : tclip ? getHostedClip(tclip, true) : hpath ? getHostedClip(hpath, true) : (useWordClip ? getAnyClip(wordClipURLs(text), true) : (pos ? getClip(pos, grade, true) : Promise.reject(new Error('http 404'))));
     };
-    /* ٢٤ ديسمبر: مفيش مهلة بتحوّل لصوت الجهاز. التسجيل اللي ليه ملف بيستنى لحد ما يوصل. */
+    /* لو الملف متحمّل خلاص في الذاكرة: نشغّله فورًا (أسرع من أي حاجة). */
+    var _ready = peekReady(primaryURL(text, pos, manHit, tclip, hpath, useWordClip));
+    if(_ready){
+      playURI(_ready, cardEl, rep, onFinish, text);
+      return undefined;
+    }
+    /* مش جاهز؟ صوت الجهاز يبدأ فورًا، والملف يتحمّل في الخلفية للمرة الجاية بس مش بيتشغّل. */
+    if(__dev){
+      sayDevice(text);
+      if(cardEl) cardEl.classList.add('playing');
+      if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
+      setTimeout(function(){ try{ cardEl && cardEl.classList.remove('playing'); }catch(e){} }, 900);
+      try{ get().then(function(){}, function(){}); }catch(e){}
+      return undefined;
+    }
+    /* مفيش صوت جهاز إنجليزي: نستنى الملف بدل السكوت. */
     get().then(function(uri){
       if(token !== tapToken && lastText !== key) return;   /* كلمة تانية اتلمست: سيب دي */
       playURI(uri, cardEl, rep, onFinish, text);

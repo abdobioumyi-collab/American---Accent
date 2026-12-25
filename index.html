@@ -1412,6 +1412,18 @@ body.is-king .honor-card .hp:active,body.is-king .honor-card .honor-row:active{t
 .level-chip.active::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:lcShine 2.8s ease-in-out infinite}
 @keyframes lcShine{0%,55%{left:-60%}100%{left:130%}}
 .level-chip.active .lc-ico{animation:lcBob 2.2s ease-in-out infinite}
+/* ===== ٢٥ ديسمبر: اختيار الصوت (طبيعي / صوت الجهاز) ===== */
+.acc-voice-group{margin-top:12px}
+.voice-seg{display:flex;gap:8px;margin-top:10px}
+.voice-opt{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  padding:11px 8px;border-radius:16px;border:1.5px solid #eceff3;background:#fff;color:#5a636d;
+  font:800 13px/1.2 inherit;cursor:pointer;touch-action:manipulation;transition:background .18s,border-color .18s,transform .12s}
+.voice-opt i{font-size:17px;opacity:.8;line-height:1}
+.voice-opt small{font-weight:700;font-size:10px;opacity:.55}
+.voice-opt:active{transform:scale(.97)}
+.voice-opt.on{background:linear-gradient(160deg,#fff3ee,#ffe1d6);border-color:#E1654B;color:#8a3520}
+.voice-opt.on i{opacity:1}
+.voice-opt.on small{opacity:.75}
 @keyframes lcBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px) scale(1.08)}}
 @media (prefers-reduced-motion:reduce){.level-chip.active::after,.level-chip.active .lc-ico{animation:none}}
 /* مداخل لوحة الإدارة مخفية: الدخول بـ ٥ ضغطات في مكان فاضي */
@@ -1648,6 +1660,42 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
       <div class="lvl-name" id="lvlName">المستوى الأول</div>
       <div class="lvl-name-sub" id="lvlNameSub">للمبتدئين</div>
       <div class="level-switch-row" id="levelSwitchRow" style="display:none"></div>
+    </div>
+    <div class="control-group acc-voice-group" id="accVoiceGroup">
+      <div class="lvl-head">
+        <div class="lvl-head-tx"><div class="lvl-head-t">الصوت</div><div class="lvl-head-s">اختار الصوت اللي تسمعه في الكلمات والجمل 🎧</div></div>
+      </div>
+      <div class="voice-seg" id="accVoiceSeg" role="tablist">
+        <button type="button" class="voice-opt on" data-vmode="natural" role="tab"><i class="fa-solid fa-volume-high"></i><span>صوت طبيعي</span><small>تسجيلاتنا</small></button>
+        <button type="button" class="voice-opt" data-vmode="classic" role="tab"><i class="fa-solid fa-mobile-screen-button"></i><span>صوت الجهاز</span><small>كلاسيك</small></button>
+      </div>
+    </div>
+    <script>
+    (function(){
+      var KEY='accVoiceMode';
+      function cur(){ try{ return localStorage.getItem(KEY)==='classic'?'classic':'natural'; }catch(e){ return 'natural'; } }
+      function paint(){
+        var m=cur();
+        var bs=document.querySelectorAll('#accVoiceSeg .voice-opt');
+        for(var i=0;i<bs.length;i++){
+          var on=(bs[i].getAttribute('data-vmode')===m);
+          bs[i].classList.toggle('on', on);
+          bs[i].setAttribute('aria-selected', on?'true':'false');
+        }
+      }
+      window.__accSetVoiceMode=function(m){ try{ localStorage.setItem(KEY, m==='classic'?'classic':'natural'); }catch(e){} paint(); };
+      window.__accVoiceModeNow=cur;
+      document.addEventListener('click', function(e){
+        var b=e.target && e.target.closest ? e.target.closest('#accVoiceSeg .voice-opt') : null;
+        if(!b) return;
+        e.preventDefault(); e.stopPropagation();
+        window.__accSetVoiceMode(b.getAttribute('data-vmode'));
+      }, true);
+      paint();
+      document.addEventListener('DOMContentLoaded', paint);
+    })();
+    </script>
+    <div class="control-group" style="display:none">
       <script id="acc-levels-page">
       (function(){
         var NAMES={1:'المستوى الأول',2:'المستوى الثاني',3:'المستوى الثالث'};
@@ -4183,11 +4231,13 @@ window.__accStopAll = function(except){
 /* نطق العربي: مفيش تسجيل عربي، فصوت الجهاز هو المتاح */
 window.speakArabic = function(t){
   if(!t) return;
-  window.__accStopAll();
+  try{ window.__accStopAll && window.__accStopAll(); }catch(e){}
   try{
     var u = new SpeechSynthesisUtterance(String(t));
     u.lang = 'ar-EG'; u.rate = 0.95;
-    window.speechSynthesis.speak(u);
+    /* ٢٥ ديسمبر: speechSynthesis مقفول عامةً — بننادي النسخة الأصلية من طبقة الصوت */
+    if(window.__accNativeSpeak) window.__accNativeSpeak(u);
+    else window.speechSynthesis.speak(u);
   }catch(e){}
 };
 
@@ -9373,9 +9423,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-29t';
+  window.__accBuild = '2026-12-29u';
   window.__accCode = 'e06efbb';
-  window.__accNo = 146;
+  window.__accNo = 147;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
