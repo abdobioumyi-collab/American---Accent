@@ -123,7 +123,7 @@
       var MV = (window.__accBuild || '0');
       fetch('/data/audio-manifest.json?v=' + encodeURIComponent(MV), { cache: 'no-store' })
         .then(function(r){ return r.ok ? r.json() : null; })
-        .then(function(d){ if(d && d.words) AUDIO_MAN = d.words; })
+        .then(function(d){ if(d && d.words){ AUDIO_MAN = d.words; try{ if(typeof startPreloadOnce === 'function') startPreloadOnce(400); }catch(e){} } })
         .catch(function(){});
     }catch(e){}
   })();
@@ -885,7 +885,19 @@
     }catch(e){}
   }
   window.__accPreload = preloadQueue;
-  try{ window.addEventListener('load', function(){ setTimeout(preloadQueue, 3000); }); }catch(e){}
+  /* ٢٥ ديسمبر: التحميل لازم يبدأ من أول ما البرنامج يفتح، مهما كان وقت تحميل الملف ده.
+     لو المانيفست لسه مجاش، بنستنى إشارته، ولو الصفحة خلصت تحميل قبل كده بنبدأ فورًا. */
+  var _preloadStarted = false;
+  function startPreloadOnce(delay){
+    if(_preloadStarted) return;
+    _preloadStarted = true;
+    setTimeout(function(){ try{ preloadQueue(); }catch(e){} }, delay || 0);
+  }
+  window.__accStartPreload = startPreloadOnce;
+  try{
+    if(document.readyState === 'complete') startPreloadOnce(1500);
+    else window.addEventListener('load', function(){ startPreloadOnce(1500); });
+  }catch(e){}
 
   window.accPrefetchWords = function(list){
     (list || []).slice(0, 80).forEach(function(txt){   /* الدرس كله، مش أول ١٦ كلمة */
