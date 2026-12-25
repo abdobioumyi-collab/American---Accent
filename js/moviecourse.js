@@ -435,6 +435,8 @@
       .then(function(m){ window.__mcWords = (m && m.words) || {}; })
       .catch(function(){ window.__mcWords = {}; });
   }
+  /* العربي ظاهر افتراضيًا؛ الإخفاء لازم يكون اختيار صريح */
+  function mcWantAr(){ try{ var v = localStorage.getItem('mc_tr'); return v === null ? true : v === '1'; }catch(e){ return true; } }
   function mcWordKey(w){ return String(w || '').toLowerCase().replace(/[^a-z0-9']/g, ''); }
   function mcCachedAr(k){ try{ return localStorage.getItem('mc_ar_' + k) || ''; }catch(e){ return ''; } }
   function mcSetCachedAr(k, v){ try{ localStorage.setItem('mc_ar_' + k, v); }catch(e){} }
@@ -616,7 +618,7 @@
     }
     return a + ' ' + b;
   }
-  function buildLiveLines(cues){
+  function buildLiveLines(cues, arList){
     /* يوتيوب بيبعت النص التراكمي (كل cue فيه اللي قبله + زيادة).
        فبنحسب الجزء الجديد بس (كلمات)، وبنجمعه في سطرين بالكتير، وبعدها بنبدأ سطر جديد.
        مفيش تكرار ومفيش تراكم: كل سطر بيظهر مرة واحدة وبيتستبدل. */
@@ -631,7 +633,7 @@
       }
       cumulative = cmpN > 0 && (hit / cmpN) >= 0.5;
     }catch(e){ cumulative = true; }
-    var lines = [], buf = '', startT = null, endT = null, prev = [], endRe = /[.!?]["')\]]?$/;
+    var lines = [], buf = '', arBuf = '', startT = null, endT = null, prev = [], endRe = /[.!?]["')\]]?$/;
     for(var i = 0; i < cues.length; i++){
       var c = cues[i], txt = String(c[2] || '').trim();
       if(!txt) continue;
@@ -649,12 +651,15 @@
       if(startT === null) startT = c[0];
       buf = (buf ? buf + ' ' : '') + delta.join(' ');
       endT = c[1];
+      /* العربي بيتاخد من نفس الـ cue بنفس الترتيب */
+      var arTxt = String(c[3] || (arList && arList[i]) || '').trim();
+      if(arTxt) arBuf = arBuf ? (arBuf + ' ' + arTxt) : arTxt;
       if(endRe.test(txt) || buf.length >= 88){
-        lines.push({ start: startT, end: endT, text: buf });
-        buf = ''; startT = null;
+        lines.push({ start: startT, end: endT, text: buf, ar: arBuf });
+        buf = ''; arBuf = ''; startT = null;
       }
     }
-    if(buf && startT !== null) lines.push({ start: startT, end: endT, text: buf });
+    if(buf && startT !== null) lines.push({ start: startT, end: endT, text: buf, ar: arBuf });
     for(var j = 0; j < lines.length; j++){
       lines[j].end = (j + 1 < lines.length) ? lines[j + 1].start : Math.max(lines[j].end, lines[j].start + 4);
     }
@@ -721,7 +726,7 @@
       var ws = String(base[i].text || '').split(/\s+/).filter(Boolean);
       var wts = [];
       for(var q = 0; q < ws.length; q++) wts.push(ws[q].length + 1);
-      out.push({ start: s, end: e, text: base[i].text, _w: wts });
+      out.push({ start: s, end: e, text: base[i].text, ar: base[i].ar, _w: wts });
       prevEnd = e;
     }
     return out;
@@ -745,7 +750,8 @@
       if(trBtn) trBtn.style.display = 'none';
       return;
     }
-    var lines = buildLiveLines(cues);
+    var _arList = (window.MC_CAPTIONS_AR && lesson.videoId && window.MC_CAPTIONS_AR[lesson.videoId]) || null;
+    var lines = buildLiveLines(cues, _arList);
     /* ٢٤ ديسمبر: تعويض تأخير التسجيل (كل cue اتسجل بعد ظهوره بفاصل polling) + تأخير الرسم */
     /* ٢٤ ديسمبر: السطر الجديد يظهر قبل ما آخر كلمة في القديم تخلص. الليد بقى قابل للضبط
        من جوه الدرس (افتراضي ٥٠٠ مللي، خطوة ٥٠) ومحفوظ على الجهاز.
@@ -777,17 +783,18 @@
     })();
     /* العربي: أقرب كارت في الدرس لنفس الجملة، ولو التشابه ضعيف ما بنحطش حاجة */
     var arMap = {};
-    var wantAr = (localStorage.getItem('mc_tr') === '1');
-    if(wantAr){
-      lines.forEach(function(ln){
-        var best = '', bs = 0;
-        (lesson.lines || []).forEach(function(cd){
-          var sc = mcJaccard(ln.text, cd.en);
-          if(sc > bs){ bs = sc; best = cd.ar; }
-        });
-        arMap[ln.text] = bs >= 0.55 ? best : '';
+    var wantAr = mcWantAr();
+    /* العربي مربوط بالـ cue نفسه بالترتيب بدل تخمين التشابه */
+    lines.forEach(function(ln){
+      if(ln.ar){ arMap[ln.text] = ln.ar; return; }
+      if(_arList){ arMap[ln.text] = ''; return; }
+      var best = '', bs = 0;
+      (lesson.lines || []).forEach(function(cd){
+        var sc = mcJaccard(ln.text, cd.en);
+        if(sc > bs){ bs = sc; best = cd.ar; }
       });
-    }
+      arMap[ln.text] = bs >= 0.55 ? best : '';
+    });
     if(ar) ar.classList.toggle('on', wantAr);
     if(trBtn) trBtn.style.display = '';
     var showAr = function(txt){
@@ -1366,9 +1373,9 @@
       setWide(on);
       try{ localStorage.setItem('mc_wide', on ? '1' : '0'); }catch(e){}
     };
-    if(trBtn) trBtn.classList.toggle('on', localStorage.getItem('mc_tr') === '1');
+    if(trBtn) trBtn.classList.toggle('on', mcWantAr());
     if(trBtn) trBtn.onclick = function(){
-      var on = localStorage.getItem('mc_tr') !== '1';
+      var on = !mcWantAr();
       try{ localStorage.setItem('mc_tr', on ? '1' : '0'); }catch(e){}
       trBtn.classList.toggle('on', on);
       startLive(lesson);
