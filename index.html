@@ -9478,9 +9478,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2027-01-02a';
+  window.__accBuild = '2027-01-02b';
   window.__accCode = 'e06efbb';
-  window.__accNo = 209;
+  window.__accNo = 210;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -10287,38 +10287,46 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   /* اختيار مستوى مقفول: رسالة واضحة، والمستوى يفضل زي ما هو */
   if(typeof window.chooseLevel === 'function'){
     var origChooseLevel = window.chooseLevel;
-    window.chooseLevel = async function(n){
-      try{
-        if(!exempt()){
-          await loadLevelGate(true);            /* فحص جديد من السيرفر قبل أي قرار قفل */
-          if(levelLocked(n)){
-            try{ closeLevelOverlay(); }catch(e){}
-            var cont = document.getElementById('wordsContainer');
-            var tgt = nextActionLevel(n);
-            var btn = '';
-            try{
-              var perm = await fetchExamPermissions();
-              var left = (perm.allowed[tgt] || 0) - (perm.used[tgt] || 0);
-              if(left > 0){
-                btn = '<button class="qz-go" onclick="startExam(' + tgt + ')">🎯 ادخل امتحان المستوى ' + (NM[tgt] || tgt) + '</button><br>';
-              } else {
-                btn = '<div style="margin:8px 0 10px;font-size:.92rem;line-height:1.7">امتحان المستوى ' + (NM[tgt] || tgt) + ' بيفتحه مستر عبد الرحمن بنفسه لما يشوفك جاهز.<br>كلّمه وهو هيفتحلك المحاولة، وبعدها المستوى هيفتح على طول.</div>'
-                    + '<button class="qz-go" onclick="__goMyLevel()">🎯 كمّل في دروسي</button><br>';
-              }
-            }catch(e){
-              btn = '<button class="qz-go" onclick="startExam(' + tgt + ')">🎯 امتحان المستوى ' + (NM[tgt] || tgt) + '</button><br>';
-            }
-            if(cont) renderLockedView(cont, 'level', levelLockText(n), btn);
-            showToast('🔒 المستوى ' + (NM[n] || n) + ' لسه مقفول');
-            return;
-          }
-        }
-      }catch(e){ console.error(e); }
+    /* ٢٥ ديسمبر (طلب المستر): التبديل بقى فوري. قبل كده كان بيستنى فحص القفل
+       من السيرفر (await loadLevelGate) قبل أي تغيير، فلو النت بطيء أو واقف
+       الزر بيتحرك والمحتوى ما بيتغيّرش خالص. دلوقتي بنبدّل على طول من بيانات
+       الجهاز، وفحص القفل بييجي في الخلفية بعدها. */
+    window.chooseLevel = function(n){
       var out;
       skipRebuild = true;
       try{ out = origChooseLevel.apply(this, arguments); }
       finally{ skipRebuild = false; }
       try{ paintActiveChip(); }catch(e){}
+      try{
+        if(!exempt()){
+          var gate = Promise.race([
+            Promise.resolve(loadLevelGate(true)).then(function(){ return true; }).catch(function(){ return false; }),
+            new Promise(function(res){ setTimeout(function(){ res(false); }, 4000); })
+          ]);
+          gate.then(function(ok){
+            if(!ok) return;                       /* الشبكة ما ردّتش: منقفلش على الطالب بالغلط */
+            if(!levelLocked(n)) return;
+            try{ closeLevelOverlay(); }catch(e){}
+            var cont = document.getElementById('wordsContainer');
+            var tgt = nextActionLevel(n);
+            var btn = '';
+            try{
+              fetchExamPermissions().then(function(perm){
+                var left = (perm.allowed[tgt] || 0) - (perm.used[tgt] || 0);
+                var b = '';
+                if(left > 0){
+                  b = '<button class="qz-go" onclick="startExam(' + tgt + ')">🎯 ادخل امتحان المستوى ' + (NM[tgt] || tgt) + '</button><br>';
+                } else {
+                  b = '<div style="margin:8px 0 10px;font-size:.92rem;line-height:1.7">امتحان المستوى ' + (NM[tgt] || tgt) + ' بيفتحه مستر عبد الرحمن بنفسه</div>'
+                      + '<button class="qz-go" onclick="__goMyLevel()">🎯 كمّل في دروسي</button><br>';
+                }
+                if(cont) renderLockedView(cont, 'level', levelLockText(n), b);
+                showToast('🔒 المستوى ' + (NM[n] || n) + ' لسه مقفول');
+              }).catch(function(){});
+            }catch(e){}
+          }).catch(function(){});
+        }
+      }catch(e){ console.error(e); }
       return out;
     };
   }
