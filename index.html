@@ -11292,7 +11292,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   var mcStarted = false;
   function startMovieCourse(){
     if(mcStarted) return; mcStarted = true;
-    S('js/mc-videos.js').then(function(){ return S('js/moviecourse.js'); });
+    S('js/mc-ipa.js').then(function(){ return S('js/mc-videos.js'); }).then(function(){ return S('js/moviecourse.js'); });
   }
   var i=0;
   function C(u){ return new Promise(function(res){ var l=document.createElement('link'); l.rel='stylesheet'; l.href=u; l.onload=res; l.onerror=res; document.head.appendChild(l); }); }

@@ -251,6 +251,17 @@
     + '.mc-n{flex:0 0 22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--accent) 30%,transparent);color:var(--text-dark);font-size:.68rem;font-weight:900;display:flex;align-items:center;justify-content:center;margin-top:2px}'
     + '.mc-en{direction:ltr;unicode-bidi:isolate;text-align:left;font-weight:800;font-size:.86rem;color:var(--text-dark);line-height:1.5}'
     + '.mc-ar{font-weight:700;font-size:.8rem;color:var(--text-light);line-height:1.6;margin-top:3px;text-align:right}'
+    + '.mc-ipa{font-size:.62rem;font-weight:900;letter-spacing:.3px;color:#6f57a8;background:rgba(142,114,196,.12);border-color:rgba(142,114,196,.35)}'
+    + '.mc-ipa.on{background:rgba(142,114,196,.24);border-color:rgba(142,114,196,.6)}'
+    + '.mc-ipabox{margin-top:10px;background:#FBF8FF;border:1px solid #E8E1F6;border-radius:14px;padding:10px 11px;display:none}'
+    + '.mc-ipabox.on{display:block}'
+    + '.mc-ipah{display:flex;align-items:center;justify-content:space-between;font-size:.68rem;font-weight:900;color:#6f57a8;margin-bottom:8px}'
+    + '.mc-ipax{width:24px;height:24px;border-radius:8px;background:#fff;border:1px solid #E3DAF4;color:#8b7bb5;display:flex;align-items:center;justify-content:center;font-size:.75rem}'
+    + '.mc-ipaw{display:flex;flex-wrap:wrap;gap:6px;direction:ltr}'
+    + '.mc-ipaw span{background:#fff;border:1px solid #EDE7F8;border-radius:10px;padding:5px 8px;text-align:center;min-width:48px}'
+    + '.mc-ipaw b{display:block;font-size:.72rem;font-weight:900;color:var(--text-dark)}'
+    + '.mc-ipaw i{display:block;font-style:normal;font-size:.72rem;font-weight:700;color:#7a63b3;margin-top:2px}'
+    + '.mc-ipaw span.unk i{color:#b08a2e}'
     + '.mc-qwrap{text-align:center}'
     + '.mc-quizhead{font-weight:900;color:var(--text-dark);font-size:1rem;margin-bottom:12px}'
     + '.mc-quizbtn{width:100%;max-width:340px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:10px;border:none;border-radius:16px;padding:16px 18px;font:inherit;font-weight:900;font-size:1rem;color:#fff;background:var(--accent);cursor:pointer;box-shadow:0 14px 28px -18px rgba(226,86,63,.9);transition:transform .12s ease,opacity .2s ease}'
@@ -325,6 +336,7 @@
       + '<button type="button" class="mc-ic mc-spdbtn" id="mcSpd" title="سرعة التشغيل" aria-label="سرعة التشغيل"><i class="fa-solid fa-gauge-high"></i><span class="mc-dots" id="mcDots"><b></b><b></b><b></b><b></b><b></b></span></button>'
       + '<button type="button" class="mc-ic mc-nav" id="mcPrevLine" title="السطر السابق" aria-label="السطر السابق"><i class="fa-solid fa-backward-step"></i></button>'
       + '<button type="button" class="mc-ic mc-rep" id="mcRepeat" title="كرّر السطر الحالي" aria-label="كرّر السطر الحالي"><i class="fa-solid fa-rotate-right"></i></button>'
+      + '<button type="button" class="mc-ic mc-ipa" id="mcIpaBtn" title="نطق السطر بالـ IPA" aria-label="IPA">IPA /ə/</button>'
       + '<button type="button" class="mc-ic mc-hlbtn" id="mcHL" title="شكل تظليل الكلمات" aria-label="شكل تظليل الكلمات"><i class="fa-solid fa-highlighter"></i></button>'
       + '<button type="button" class="mc-ic mc-pause mc-tgl" id="mcAutoPause" title="تشغيل / إيقاف (اضغط مطوّل: وقوف عند آخر السطر)" aria-label="تشغيل / إيقاف"><i class="fa-solid fa-play" id="mcPlayIco"></i></button>'
       + '<button type="button" class="mc-ic mc-nav" id="mcNextLine" title="السطر التالي" aria-label="السطر التالي"><i class="fa-solid fa-forward-step"></i></button>'
@@ -343,6 +355,7 @@
         }).join('')
       + '</div></div>'
       + '</div>'
+      + '<div class="mc-ipabox" id="mcIpaBox"><div class="mc-ipah"><b>نطق السطر — كلمة كلمة</b><div class="mc-ipax" id="mcIpaX">✕</div></div><div class="mc-ipaw" id="mcIpaW"></div></div>'
       + '<div class="mc-card mc-qwrap"><div class="mc-quizhead">اختبار الدرس</div>'
       + '<button type="button" class="mc-quizbtn locked" id="mcQuizBtn" aria-disabled="true"><i class="fa-solid fa-lock"></i> اختبار الدرس</button>'
       + '<div class="mc-quizlock" id="mcQuizLock">خلّص ٧٥٪ من الفيديو، وبعدها الاختبار يفتح</div>'
@@ -1378,6 +1391,34 @@
       if(idx < 0) return;
       seekToLine(idx);           /* نفس السطر اللي معروض دلوقتي، من بدايته بالظبط */
     };
+    /* ٢٦ ديسمبر: نطق IPA من CMUdict المحوّل وقت البناء، والكلمة اللي مش في القاموس بتطلع شرطة. */
+    var ipaBtn = document.getElementById('mcIpaBtn'), ipaBox = document.getElementById('mcIpaBox');
+    function ipaFill(){
+      var host = document.getElementById('mcLiveEn');
+      var wrap = document.getElementById('mcIpaW');
+      if(!host || !wrap) return;
+      var spans = host.querySelectorAll('.mc-w');
+      var html = '';
+      for(var q = 0; q < spans.length; q++){
+        var w = spans[q].textContent || '';
+        var k = String(spans[q].getAttribute('data-k') || '').toLowerCase();
+        var ipa = (window.MC_IPA && k && window.MC_IPA[k]) || '';
+        html += '<span class="' + (ipa ? '' : 'unk') + '"><b>' + w.replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</b><i>' + (ipa || '—') + '</i></span>';
+      }
+      wrap.innerHTML = html || '<span class="unk"><b>—</b><i>—</i></span>';
+    }
+    function ipaOpen(on){
+      if(!ipaBox) return;
+      ipaBox.classList.toggle('on', !!on);
+      if(ipaBtn) ipaBtn.classList.toggle('on', !!on);
+      try{ localStorage.setItem('mc_ipa', on ? '1' : '0'); }catch(e){}
+      if(on) ipaFill();
+    }
+    if(ipaBtn) ipaBtn.onclick = function(){ ipaOpen(!(ipaBox && ipaBox.classList.contains('on'))); };
+    var ipaX = document.getElementById('mcIpaX');
+    if(ipaX) ipaX.onclick = function(){ ipaOpen(false); };
+    try{ if(localStorage.getItem('mc_ipa') === '1') ipaOpen(true); }catch(e){}
+    mcEvery(function(){ if(ipaBox && ipaBox.classList.contains('on')) ipaFill(); }, 900);
     if(wideBtn) wideBtn.onclick = function(){
       var on = !(wrapEl && wrapEl.classList.contains('mc-wide'));
       setWide(on);
