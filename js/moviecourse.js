@@ -756,9 +756,10 @@
     /* دروس قديمة ملهاش قائمة عربي منفصلة، لكن عندها العربي جوه lesson.lines.
        بنطابق بالنص الإنجليزي بالظبط — مفيش تخمين ومفيش إزاحة. */
     if(!_arList && lesson.lines && lesson.lines.length){
+      var _nk = function(t){ return String(t || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); };
       var _byEn = {};
-      lesson.lines.forEach(function(l){ var k = String(l.en || '').trim(); if(k && !_byEn[k]) _byEn[k] = String(l.ar || ''); });
-      _arList = cues.map(function(c){ return _byEn[String(c[2] || '').trim()] || ''; });
+      lesson.lines.forEach(function(l){ var k = _nk(l.en); if(k && !_byEn[k]) _byEn[k] = String(l.ar || ''); });
+      _arList = cues.map(function(c){ return _byEn[_nk(c[2])] || ''; });
     }
     var lines = buildLiveLines(cues, _arList);
     /* ٢٤ ديسمبر: تعويض تأخير التسجيل (كل cue اتسجل بعد ظهوره بفاصل polling) + تأخير الرسم */
