@@ -6695,6 +6695,13 @@ async function fetchWordsFromSupabase(){
     return;
   }
   if(DC.ready && DC.wordsFor(currentLessonId).length){ currentWordsList = DC.wordsFor(currentLessonId); renderWordsGrid(); return; }
+  /* دروس الفيديو معرّفها نصّي (mc-l3-3) وعمود course.lesson_id نوعه bigint:
+     السؤال بيرجع 400 (22P02). مفيش كلمات لدرس فيديو، فبنرسم المشغّل على الطول. */
+  if(!/^[0-9]+$/.test(String(currentLessonId))){
+    currentWordsList = [];
+    try{ renderWordsGrid(); }catch(e){}
+    return;
+  }
   container.innerHTML = '<div class="spinner"></div><div class="status-message">جاري تحميل كلمات هذا الدرس... ⏳</div>';
   const _lid = currentLessonId;
   try{
@@ -6710,6 +6717,12 @@ async function fetchWordsFromSupabase(){
   }catch(err){
     if(_lid !== currentLessonId) return;
     console.error(err);
+    var _msg = String((err && (err.message || err.details || err.hint)) || '');
+    if(/22P02|invalid input syntax/i.test(_msg)){
+      /* معرّف مش رقمي: مفيش صفوف لكلمات الدرس، وده مش خطأ في الجدول */
+      currentWordsList = [];
+      try{ renderWordsGrid(); return; }catch(e){}
+    }
     container.innerHTML = `<div class="status-message" style="color:#FF6B6B;">حدث خطأ أثناء تحميل البيانات.<br>تأكد إن جدول "course" مظبوط في Supabase.</div>`;
   }
 }
@@ -9720,9 +9733,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2027-01-03b';
+  window.__accBuild = '2027-01-03c';
   window.__accCode = 'e06efbb';
-  window.__accNo = 236;
+  window.__accNo = 237;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
