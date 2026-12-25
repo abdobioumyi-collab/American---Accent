@@ -2827,12 +2827,49 @@ function dcGroup(rows, key){
   Object.keys(m).forEach(k => m[k].sort((a,b)=>(a.order_index||0)-(b.order_index||0)));
   return m;
 }
+/* ٢٥ ديسمبر (v222): شريط الكورسات كان بيترسم من نسخة قديمة (seed/كاش الجهاز)
+   ولما البيانات الحية توصل في الخلفية محدش كان بيعيد رسم الشريط، فأي كورس
+   جديد/متغيّر في Supabase ما يظهرش غير بعد ريفريش. الدالة دي بتزامن الشريط
+   بس (رسم خفيف لعدد كورسات صغير) لو القائمة اتغيّرت فعلًا، وبتحافظ على
+   الكورس اللي الطالب واقف عليه من غير ما تعيد رسم الدروس أو الكروت. */
+function accCatsSig(list){
+  return (list || []).map(c => [c.id, c.name, c.level, c.order_index, c.is_active, c.badge || ''].join('|')).join('~');
+}
+function accSyncCategoriesFromDC(){
+  try{
+    if(!DC.cats || !DC.cats.length) return false;
+    if(typeof categories === 'undefined') return false;
+    if(accCatsSig(categories) === accCatsSig(DC.cats)) return false;
+    categories = DC.cats.slice();
+    if(typeof renderCategoryNav !== 'function' || !currentCategoryId) return true;
+    const vis = (typeof getVisibleCategories === 'function') ? getVisibleCategories() : categories;
+    if(vis.some(c => c.id === currentCategoryId)){
+      renderCategoryNav();
+      return true;
+    }
+    const pick = vis.find(c => c.is_active !== false) || vis[0];
+    if(!pick){ renderCategoryNav(); return true; }
+    currentCategoryId = pick.id;
+    renderCategoryNav();
+    if(typeof loadLessonsForCategory === 'function') loadLessonsForCategory(pick.id);
+    return true;
+  }catch(e){ console.warn('accSyncCategoriesFromDC', e); return false; }
+}
 async function dcPreload(){
   if(DC.loading) return;
   DC.loading = true; const myGen = DC.gen;
   try{
+    /* الكورسات لوحدها أول ما توصل (جدول صغير) بنزامن الشريط فورًا،
+       من غير ما نستنى تحميل الكلمات والدروس كلها في الخلفية. */
+    const catsP = dcPage('course_categories','id');
+    catsP.then(cats => {
+      if(myGen !== DC.gen || !cats || !cats.length) return;
+      cats.sort((a,b)=>(a.order_index||0)-(b.order_index||0));
+      DC.cats = cats;
+      accSyncCategoriesFromDC();
+    }).catch(()=>{});
     const [cats, lessons, words, videos] = await Promise.all([
-      dcPage('course_categories','id'), dcPage('lessons','id'), dcPage('course','id'), dcPage('lesson_videos','id')
+      catsP, dcPage('lessons','id'), dcPage('course','id'), dcPage('lesson_videos','id')
     ]);
     if(myGen !== DC.gen){ DC.loading=false; return dcPreload(); } // حصل تعديل أثناء التحميل → نعيد
     cats.sort((a,b)=>(a.order_index||0)-(b.order_index||0));
@@ -2841,7 +2878,9 @@ async function dcPreload(){
     DC.wordsByLesson = dcGroup(words,'lesson_id');
     DC.videosByLesson = dcGroup(videos,'lesson_id');
     DC.ready = true;
+    DC.lastPreloadAt = Date.now();
     dcSave();
+    accSyncCategoriesFromDC();
   }catch(e){
     console.warn('preload failed, using network', e);
     /* لو عندنا بيانات محفوظة (نسخة الجهاز أو البيانات المدمجة) منضيّعهاش
@@ -5482,6 +5521,10 @@ function accSavedLessonCat(visibleCats){
 async function loadCategories(){
   if(DC.ready){
     categories = DC.cats.slice();
+    /* v222: الكاش المحلي ممكن يكون قديم (كورس جديد مش فيه). نرسم منه فورًا
+       للسرعة، ونحدّث في الخلفية مرة كل ٩٠ ثانية على الأكثر؛ ولما البيانات
+       الحية توصل accSyncCategoriesFromDC بيظهر الكورس الجديد من غير ريفريش. */
+    if(!DC.loading && Date.now() - (DC.lastPreloadAt || 0) > 90000) dcPreload();
   } else {
     try{
       const { data, error } = await _supabase.from('course_categories').select('*').order('order_index', { ascending: true });
@@ -9569,9 +9612,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2027-01-02m';
+  window.__accBuild = '2027-01-02n';
   window.__accCode = 'e06efbb';
-  window.__accNo = 221;
+  window.__accNo = 222;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -9699,7 +9742,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
          وقت الفتح عشان الرسم يبقى سريع، فلو الاتنين مختلفين نكمّل بالأحدث ونعيد الرسم */
       if(s && (s.t || 0) >= (lsS ? (lsS.t || 0) : 0)){
         var did = applySnapshot(s, !!DC.ready);
-        if(did && DC.ready) refreshCourseView();
+        if(did && DC.ready){ refreshCourseView(); if(typeof accSyncCategoriesFromDC === 'function') accSyncCategoriesFromDC(); }
         return did ? 'idb' : false;
       }
       return applySnapshot(lsS) ? 'localStorage' : false;
