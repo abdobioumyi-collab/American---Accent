@@ -1190,6 +1190,7 @@
         hlPop.classList.remove('on');
       });
     }
+    window.__mcHLBuild = function(){ if(!hlPop) buildHL(); return hlPop; };   /* للفحص والاختبار */
     if(hlBtn) hlBtn.onclick = function(e){
       e.stopPropagation();
       if(!hlPop) buildHL();
