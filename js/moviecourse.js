@@ -753,6 +753,13 @@
       return;
     }
     var _arList = (window.MC_CAPTIONS_AR && lesson.videoId && window.MC_CAPTIONS_AR[lesson.videoId]) || null;
+    /* دروس قديمة ملهاش قائمة عربي منفصلة، لكن عندها العربي جوه lesson.lines.
+       بنطابق بالنص الإنجليزي بالظبط — مفيش تخمين ومفيش إزاحة. */
+    if(!_arList && lesson.lines && lesson.lines.length){
+      var _byEn = {};
+      lesson.lines.forEach(function(l){ var k = String(l.en || '').trim(); if(k && !_byEn[k]) _byEn[k] = String(l.ar || ''); });
+      _arList = cues.map(function(c){ return _byEn[String(c[2] || '').trim()] || ''; });
+    }
     var lines = buildLiveLines(cues, _arList);
     /* ٢٤ ديسمبر: تعويض تأخير التسجيل (كل cue اتسجل بعد ظهوره بفاصل polling) + تأخير الرسم */
     /* ٢٤ ديسمبر: السطر الجديد يظهر قبل ما آخر كلمة في القديم تخلص. الليد بقى قابل للضبط
@@ -1659,5 +1666,19 @@
       COURSES.push({ id: 'mc-l3', name: 'فيديوهات', level: 3, lessons: mk('mc-l3', V.b1, []) });
   })();
 
+  /* ٢٦ ديسمبر: المستر عايز ١٥ درس في كل مستوى، وكلهم إنجليزي + عربي في صندوق الفيديو.
+     بنسيب الدروس اللي عندها كابشن وعربي بس، وبنقصّ على ١٥ بترتيب المستر. */
+  try{
+    ['mc-l1','mc-l2','mc-l3'].forEach(function(id){
+      var c = COURSES.filter(function(x){ return x.id === id; })[0];
+      if(!c) return;
+      var ok = c.lessons.filter(function(l){
+        return l && l.cues && l.cues.length && (l.lines || []).some(function(x){ return x && x.ar; });
+      });
+      if(ok.length >= 15) c.lessons = ok.slice(0, 15);
+      else c.lessons = ok;   /* أقل من ١٥: منخترعش دروس، بنسيب اللي موجود */
+      c.lessons.forEach(function(l, i){ l.num = i + 1; });
+    });
+  }catch(e){}
   window.__movieCourse = { courses: COURSES, boot: boot, lesson1: L1 };
 })();
