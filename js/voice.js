@@ -1,8 +1,8 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2026-12-29z';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 152;
+  window.__accBuild = '2026-12-30a';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 153;
   /* ٢٤ ديسمبر: صوت الجهاز (speechSynthesis) ممنوع تمامًا في التطبيق.
      أي كلمة ملهاش تسجيل عندنا بتفضل ساكتة بدل ما تتقال بصوت الموبايل. */
   /* ٢٥ ديسمبر: صوت الجهاز بقى خيار الطالب (Classic Voice) وبديل فوري لما الملف مش جاهز.
@@ -838,20 +838,33 @@
       var conn = navigator.connection || {};
       var saver = !!conn.saveData;
       var slow = /(^|-)2g$/.test(String(conn.effectiveType || ''));
-      var words = [], sents = [];
-      for(var k in AUDIO_MAN){
-        var e = AUDIO_MAN[k]; if(!e || !e.src) continue;
-        var u = absURL(e.src);
-        if(e.type === 'word') words.push(u); else sents.push(u);
+      /* ٢٥ ديسمبر (طلب المستر): من أول ما البرنامج يفتح، كل ملف يقدر يتشغّل بيتحمّل في الخلفية
+         بالترتيب: كلمات المنهج، بعدها الجمل، بعدها أي ملف تاني ممكن الكارت يشغّله. */
+      var seen = {}, list = [];
+      function add(u){ if(!u) return; if(seen[u]) return; seen[u] = 1; list.push(u); }
+      var k;
+      for(k in AUDIO_MAN){ var e = AUDIO_MAN[k]; if(!e || !e.src || e.type !== 'word') continue; add(absURL(e.src)); }
+      for(k in AUDIO_MAN){ var e2 = AUDIO_MAN[k]; if(!e2 || !e2.src || e2.type === 'word') continue; add(absURL(e2.src)); }
+      if(!saver && !slow){
+        try{
+          var texts = accAuditTexts();
+          for(var ti = 0; ti < texts.length; ti++){
+            var cs = accCandsFor(texts[ti]);
+            for(var ci = 0; ci < cs.length; ci++) add(cs[ci]);
+          }
+        }catch(e){}
       }
-      var list = words.concat(sents);
-      var cap = saver || slow ? 220 : list.length;   /* موفّر البيانات: الدرس + شوية بس */
+      if(!list.length) return;
       var cursor = 0;
       try{ cursor = parseInt(localStorage.getItem(PRELOADED_KEY) || '0', 10) || 0; }catch(e){ cursor = 0; }
       if(cursor >= list.length) cursor = 0;
-      var inFlight = 0, MAXC = 2, i = cursor, done = 0, total = Math.min(list.length, cursor + cap);
+      var cap = saver || slow ? 220 : list.length;   /* موفّر البيانات: الدرس + شوية بس */
+      var end = Math.min(list.length, cursor + cap);
+      var MAXC = saver || slow ? 2 : 3;
+      var inFlight = 0, i = cursor, saved = 0;
+      function persist(){ try{ localStorage.setItem(PRELOADED_KEY, String(i)); }catch(e){} }
       function pump(){
-        if(i >= total || done >= 900) { try{ localStorage.setItem(PRELOADED_KEY, String(i)); }catch(e){} return; }
+        if(i >= end){ persist(); window.__accPreloadState = { done: saved, total: end - cursor, finished: true }; return; }
         if(inFlight >= MAXC) return;
         var u = list[i++];
         inFlight++;
@@ -859,11 +872,16 @@
           .then(function(r){ return r && r.ok ? r.blob() : null; })
           .then(function(b){ if(b && b.size > 800){ try{ saveStored(u, b); }catch(e){} } })
           .catch(function(){})
-          .then(function(){ inFlight--; done++; setTimeout(pump, 60); });
+          .then(function(){
+            inFlight--; saved++;
+            if(saved % 50 === 0) persist();
+            window.__accPreloadState = { done: saved, total: end - cursor, listSize: list.length, finished: false };
+            setTimeout(pump, 40);
+          });
       }
-      var start = function(){ for(var j=0;j<MAXC;j++) pump(); };
-      if(window.requestIdleCallback) requestIdleCallback(start, { timeout: 4000 });
-      else setTimeout(start, 2500);
+      var start = function(){ for(var j = 0; j < MAXC; j++) pump(); };
+      if(window.requestIdleCallback) requestIdleCallback(start, { timeout: 3000 });
+      else setTimeout(start, 1500);
     }catch(e){}
   }
   window.__accPreload = preloadQueue;

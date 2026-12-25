@@ -297,6 +297,7 @@
       + '<div class="mc-live" id="mcLive"><div class="mc-live-en" id="mcLiveEn"></div><div class="mc-live-ar" id="mcLiveAr"></div></div>'
       + '<div class="mc-toolbar">'
       + '<button type="button" class="mc-ic mc-pres" id="mcPresent" title="وضع العرض" aria-label="وضع العرض" aria-pressed="false"><i class="fa-solid fa-tv"></i></button>'
+      + '<button type="button" class="mc-ic mc-rot" id="mcRot" title="تدوير الشاشة" aria-label="تدوير الشاشة"><i class="fa-solid fa-mobile-screen-button"></i></button>'
       + '<button type="button" class="mc-ic mc-spdbtn" id="mcSpd" title="سرعة التشغيل" aria-label="سرعة التشغيل"><i class="fa-solid fa-gauge-high"></i><span class="mc-dots" id="mcDots"><b></b><b></b><b></b><b></b><b></b></span></button>'
       + '<button type="button" class="mc-ic mc-nav" id="mcPrevLine" title="السطر السابق" aria-label="السطر السابق"><i class="fa-solid fa-backward-step"></i></button>'
       + '<button type="button" class="mc-ic mc-rep" id="mcRepeat" title="كرّر السطر الحالي" aria-label="كرّر السطر الحالي"><i class="fa-solid fa-rotate-right"></i></button>'
@@ -1094,6 +1095,23 @@
       try{ localStorage.setItem('mc_present', on ? '1' : '0'); }catch(e){}
       paintPresent();
       setTimeout(function(){ try{ if(window.__mcFitCap) window.__mcFitCap(); }catch(e){} }, 60);
+    };
+    /* ٢٥ ديسمبر (طلب المستر): زرار تدوير — يلفّ الشاشة نفسها بالعرض ويرجعها طولي */
+    var rotBtn = document.getElementById('mcRot');
+    if(rotBtn) rotBtn.onclick = function(){
+      try{
+        var de2 = document.documentElement;
+        if(!document.fullscreenElement && de2.requestFullscreen){ var p2 = de2.requestFullscreen(); if(p2 && p2.catch) p2.catch(function(){}); }
+        setTimeout(function(){
+          try{
+            if(screen.orientation && screen.orientation.lock){
+              var cur = String(screen.orientation.type || '');
+              var want = cur.indexOf('landscape') === 0 ? 'portrait' : 'landscape';
+              var lk = screen.orientation.lock(want); if(lk && lk.catch) lk.catch(function(){});
+            }
+          }catch(e){}
+        }, 220);
+      }catch(e){}
     };
     paintPresent();
     paintToggles();
