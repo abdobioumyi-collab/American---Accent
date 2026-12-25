@@ -166,8 +166,9 @@ input:checked + .slider-toggle{background:linear-gradient(135deg,var(--secondary
 input:checked + .slider-toggle:before{transform:translateX(24px);}
 
 /* Category Nav */
-.units-nav{display:flex;overflow-x:auto;gap:10px;padding:10px 15px 20px;margin-bottom:8px;scrollbar-width:none;}
+.units-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:10px 12px 14px;margin-bottom:8px;overflow:visible;align-content:start;}
 .units-nav::-webkit-scrollbar{display:none;}
+.units-nav .unit-tab{white-space:normal;word-break:break-word;font-size:.76rem;line-height:1.22;padding:9px 5px;min-width:0;display:flex;align-items:center;justify-content:center;min-height:46px;text-align:center;}
 .unit-tab{padding:12px 24px;background:var(--card-bg);border:1px solid color-mix(in srgb, var(--text-light) 15%, transparent);
   border-bottom:3px solid transparent;
   border-radius:14px;font-weight:800;font-size:.88rem;color:var(--text-light);cursor:pointer;
@@ -9612,9 +9613,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2027-01-02n';
+  window.__accBuild = '2027-01-02o';
   window.__accCode = 'e06efbb';
-  window.__accNo = 222;
+  window.__accNo = 223;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
