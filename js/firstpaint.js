@@ -65,7 +65,7 @@ function renderCategoryNav(){
     const isLocked = cat.is_active === false;
     const btn = document.createElement('div');
     btn.className = `unit-tab ${cat.id === currentCategoryId ? 'active' : ''} ${isLocked ? 'locked' : ''}`;
-    btn.innerHTML = `<span>${cat.name}</span>` + (isLocked ? `<i class="fa-solid fa-lock" style="margin-right:6px;"></i>` : (cat.badge ? `<div class="cat-badge-student">${cat.badge}</div>` : ''));
+    btn.innerHTML = (window.__accCatCard ? window.__accCatCard(cat.id, cat.name) : `<span class="acc-cat-name">${cat.name}</span>`) + (isLocked ? `<i class="fa-solid fa-lock"></i>` : (cat.badge ? `<div class="cat-badge-student">${cat.badge}</div>` : ''));
     btn.onclick = () => {
       currentCategoryId = cat.id;
       document.querySelectorAll('.unit-tab').forEach(el => el.classList.remove('active'));
