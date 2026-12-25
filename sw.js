@@ -1,5 +1,7 @@
-const SHELL = 'acc-shell-v231';   /* ⬅️ زوّد الرقم ده في كل نشرة: كده النسخة القديمة بتتمسح والجديدة بتتحمّل */
-const AUDIO = 'accent-audio-v1';
+const SHELL = 'acc-shell-v232';   /* ⬅️ زوّد الرقم ده في كل نشرة: كده النسخة القديمة بتتمسح والجديدة بتتحمّل */
+/* ٢٥ ديسمبر: v2 — الكاش القديم كان بيحفظ ردود 404 كمان، فالكلمة اللي كانت ناقصة
+   وقتها تفضل ساكتة للأبد حتى بعد ما الملف يتحط. النسخة الجديدة بتحفظ الردود الناجحة بس. */
+const AUDIO = 'accent-audio-v2';
 
 /* كل ملفات البرنامج: الصفحة، الخطوط، الأيقونات، صور الحيوانات، السكربتات والاستايلات.
    بتتحفظ مرة واحدة على الجهاز أول ما البرنامج يفتح، وبعد كده البرنامج بيفتح من غير نت خالص. */
@@ -170,7 +172,8 @@ self.addEventListener('fetch', (e) => {
   if (url.pathname.indexOf('/accent-audio/') >= 0) {
     e.respondWith(caches.open(AUDIO).then((c) =>
       c.match(req).then((hit) => hit || fetch(req).then((r) => {
-        try { c.put(req, r.clone()); } catch (err) {}
+        /* ممنوع نحفظ 404 أو أي رد مش ناجح — كان بيقفل الكلمة للأبد */
+        if (r && r.ok && r.status === 200) { try { c.put(req, r.clone()); } catch (err) {} }
         return r;
       }))
     ));
@@ -206,6 +209,25 @@ self.addEventListener('fetch', (e) => {
         return hit;
       }
       return net.catch(() => hit || Response.error());
+    })());
+    return;
+  }
+
+  /* ٢٥ ديسمبر: السكربتات والبيانات (js/css/json و data/) بقت network-first.
+     قبل كده كانت cache-first، فالصفحة الجديدة كانت بتشتغل بكود قديم محفوظ
+     (voice.js القديم = البوابة القديمة = سكوت) من غير ما حد يحس. */
+  const dyn = /\.(?:js|css|json)$/i.test(url.pathname) || url.pathname.indexOf('/data/') >= 0;
+  if (dyn) {
+    e.respondWith((async () => {
+      const c = await caches.open(SHELL);
+      const hit = await c.match(req);
+      try {
+        const r = await fetch(req);
+        if (r && r.ok) { try { c.put(req, r.clone()); } catch (err) {} }
+        return r;
+      } catch (err) {
+        return hit || Response.error();
+      }
     })());
     return;
   }

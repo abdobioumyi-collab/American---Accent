@@ -1,8 +1,8 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2026-12-29s';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 145;
+  window.__accBuild = '2026-12-29t';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 146;
   /* ٢٤ ديسمبر: صوت الجهاز (speechSynthesis) ممنوع تمامًا في التطبيق.
      أي كلمة ملهاش تسجيل عندنا بتفضل ساكتة بدل ما تتقال بصوت الموبايل. */
   try{
@@ -80,7 +80,11 @@
   var AUDIO_MAN = null;
   (function(){
     try{
-      fetch('/data/audio-manifest.json', { cache: 'default' })
+      /* ٢٥ ديسمبر: المانيفست بيتطلب بنسخة البيلد، ومن غير كاش خالص.
+         قبل كده كان بيتطلب بنفس العنوان، والسيرفس وركر كان بيرجّع النسخة القديمة
+         (٧٧٦ نص) فيفضل التطبيق فاكر إن مفيش صوت لحاجات موجودة. */
+      var MV = (window.__accBuild || '0');
+      fetch('/data/audio-manifest.json?v=' + encodeURIComponent(MV), { cache: 'no-store' })
         .then(function(r){ return r.ok ? r.json() : null; })
         .then(function(d){ if(d && d.words) AUDIO_MAN = d.words; })
         .catch(function(){});
@@ -499,6 +503,29 @@
   au.id = 'accAu';
   au.setAttribute('playsinline', '');
   document.body.appendChild(au);
+
+  /* ٢٥ ديسمبر: فتح قناة الصوت على iOS. سفاري ما بيسمحش بتشغيل صوت بعد انتظار شبكة
+     إلا لو حصل تشغيل واحد جوه لمسة المستخدم. بنشغّل ملف سكوت ٨٠ مللي في أول لمسة،
+     فكل التشغيلات اللي بعدها (بعد التحميل) بتعدي. */
+  var SILENT = 'data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYyLjEyLjEwMwAAAAAAAAAAAAAA//OEwAAAAAAAAAAAAEluZm8AAAAPAAAABgAAAwAAYGBgYGBgYGBgYGBgYGBgYICAgICAgICAgICAgICAgICAoKCgoKCgoKCgoKCgoKCgoMDAwMDAwMDAwMDAwMDAwMDA4ODg4ODg4ODg4ODg4ODg4OD/////////////////////AAAAAExhdmM2Mi4yOAAAAAAAAAAAAAAAACQDwAAAAAAAAAMArPoVsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//NExAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExFMAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKYAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
+  var _unlockEl = null, _unlocked = false;
+  function unlockAudio(){
+    if(_unlocked) return; _unlocked = true;
+    try{
+      _unlockEl = _unlockEl || new Audio();
+      _unlockEl.setAttribute('playsinline', '');
+      _unlockEl.src = SILENT;
+      var p = _unlockEl.play();
+      if(p && p.catch) p.catch(function(){});
+      setTimeout(function(){ try{ _unlockEl.pause(); }catch(e){} }, 120);
+    }catch(e){}
+  }
+  try{
+    ['pointerdown','touchstart','click','keydown'].forEach(function(t){
+      document.addEventListener(t, unlockAudio, { once:true, capture:true, passive:true });
+    });
+  }catch(e){}
+  window.__accUnlockAudio = unlockAudio;
 
   var origSpeak = window.speakText;
   var origPause = window.pauseSpeaking;
