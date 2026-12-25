@@ -550,7 +550,8 @@
     bar.querySelector('#sqSentBtn').onclick = function(){
       /* ٢٥ ديسمبر: تمرين الجُمل بيفتح على أول فقرة في القصة، بنفس محرّك تقييم الاختبار */
       try{
-        var ps = st.paragraphs || st.paras || [];
+        /* stories.json بيسمّي الفقرات chapter_paragraphs، ومن غيرها كانت الجمل بتفتح فاضية */
+        var ps = st.chapter_paragraphs || st.paragraphs || st.paras || [];
         var txt = (ps[0] && (ps[0].en || ps[0].text || ps[0])) || '';
         if(typeof window.openSentenceExercise === 'function' && window.openSentenceExercise(String(txt))) return;
       }catch(e){}
