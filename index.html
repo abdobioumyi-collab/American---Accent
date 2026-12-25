@@ -1110,7 +1110,8 @@ input:checked + .slider-toggle:before{transform:translateX(24px);}
 html.dark-theme .hero,html.s-night .hero{--text-dark:#332B24;--text-light:#8B8073;--card-bg:#FFFDF8;--bg-1:#FBF5E9;--bg-2:#EEF6F3;--bg-3:#FBEEF0;color:#332B24}
 .hero-eyebrow{display:inline-flex;margin:0 0 10px;padding:6px 18px;border:1px solid color-mix(in srgb,var(--primary) 25%,transparent);border-radius:999px;background:color-mix(in srgb,var(--primary) 9%,transparent);font:700 .78rem 'Cairo',sans-serif;color:var(--primary);animation:zFade .7s ease both}
 :root{--hero-h:clamp(460px,128vw,780px)}
-.hero-photo-wrap{width:min(100%,760px);height:var(--hero-h);display:flex;align-items:flex-end;justify-content:center;position:relative;z-index:2}
+html,body{overflow-x:clip;max-width:100%}
+.hero-photo-wrap{width:100%;max-width:760px;margin-inline:auto;height:var(--hero-h);display:flex;align-items:flex-end;justify-content:center;position:relative;z-index:2}
 .hero-photo{width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;font-size:5rem;color:color-mix(in srgb,var(--primary) 30%,transparent)}
 .hero-photo>i{align-self:center}
 .hero-photo img{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:bottom;mix-blend-mode:multiply;-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent 99%);mask-image:linear-gradient(180deg,#000 82%,transparent 99%);animation:none!important;clip-path:none!important;transition:none!important}
@@ -1809,6 +1810,38 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
 </div>
 
 <nav class="units-nav" id="unitsNav"></nav>
+<script id="acc-catnav-boot">
+/* شريط الكورسات ثابت في الصفحة: بنرسمه فورًا من لستة صغيرة مدمجة هنا،
+   قبل ملف البيانات الكبير وقبل أي طلب شبكة. التطبيق بعدين بيرسم نفس الشريط
+   بنفس الكلاسات، فمفيش أي فرق على الشاشة. */
+(function(){
+  var CATS=[{"i":9,"n":"بداية الكورس ( التمهيدي )","l":1,"a":true,"b":null},{"i":1,"n":"كورس تأسيس كلمات وترجمه","l":0,"a":true,"b":null},{"i":3,"n":"كورس الاستماع والقصص","l":0,"a":true,"b":null},{"i":4,"n":"كورس القواعد","l":1,"a":true,"b":null},{"i":5,"n":"كورس المحادثه","l":0,"a":true,"b":null},{"i":6,"n":"النطق بـ اللهجه الامريكيه","l":2,"a":true,"b":null},{"i":7,"n":"IDIOMS","l":3,"a":true,"b":null},{"i":8,"n":"كورس الصوتيات","l":2,"a":true,"b":null},{"i":10,"n":"Movie Course","l":3,"a":true,"b":null},{"i":11,"n":"Artificial Intelligence 🤖","l":3,"a":true,"b":"2026"},{"i":12,"n":"Chat 💬","l":3,"a":true,"b":"اختصارات الشات"}];
+  var lvl=parseInt(localStorage.getItem("bayomyiSelectedLevel"),10)||1;
+  var nav=document.getElementById("unitsNav"); if(!nav) return;
+  var saved=null; try{ saved=parseInt(localStorage.getItem("acc_last_lesson"),10)||null; }catch(e){}
+  var vis=CATS.filter(function(c){ if(c.l===0) return true; var e=(c.l===1||c.l===2||c.l===3)?c.l:1; return e===lvl; });
+  if(!vis.length) return;
+  var activeId=(window.__accCatId!=null)?window.__accCatId:(vis.filter(function(c){return c.a!==false;})[0]||vis[0]).i;
+  nav.innerHTML="";
+  vis.forEach(function(c){
+    var b=document.createElement("div");
+    b.className="unit-tab"+(c.i===activeId?" active":"")+(c.a===false?" locked":"");
+    b.setAttribute("data-cat",c.i);
+    b.innerHTML="<span>"+c.n+"</span>"+(c.a===false?"<i class=\"fa-solid fa-lock\" style=\"margin-right:6px;\"></i>":(c.b?"<div class=\"cat-badge-student\">"+c.b+"</div>":""));
+    b.onclick=function(){
+      try{ window.__accUserPickedCat=true; window.__accCatId=c.i; }catch(e){}
+      var tabs=document.querySelectorAll("#unitsNav .unit-tab");
+      for(var k=0;k<tabs.length;k++) tabs[k].classList.remove("active");
+      b.classList.add("active");
+      if(typeof window.__accPickCat==="function"){ try{ window.__accPickCat(c.i); return; }catch(e){} }
+      window.__accPendingCat=c.i;
+    };
+    nav.appendChild(b);
+  });
+  window.__accEarlyCatNav=true;
+})();
+</script>
+
 <nav class="view-nav" id="viewNav"></nav>
 <nav class="lessons-nav" id="lessonsNav"></nav>
 
@@ -1879,21 +1912,36 @@ function getVisibleCategories(){
   });
 }
 
+/* الشريط المبكر بينده الدالة دي بدل ما ينتظر كود التطبيق */
+window.__accPickCat = function(id){
+  const nav = document.getElementById('unitsNav'); if(!nav) return;
+  const tabs = nav.querySelectorAll('.unit-tab');
+  for(let i=0;i<tabs.length;i++){
+    if(String(tabs[i].getAttribute('data-cat')) === String(id) && typeof tabs[i].onclick === 'function'){ tabs[i].onclick(); return; }
+  }
+  currentCategoryId = id;
+  try{ loadLessonsForCategory(id); }catch(e){}
+};
+
 function renderCategoryNav(){
   const nav = document.getElementById('unitsNav');
+  if(!nav) return;
   nav.innerHTML = '';
 
   getVisibleCategories().forEach(cat => {
     const isLocked = cat.is_active === false;
     const btn = document.createElement('div');
     btn.className = `unit-tab ${cat.id === currentCategoryId ? 'active' : ''} ${isLocked ? 'locked' : ''}`;
+    btn.setAttribute('data-cat', cat.id);
     btn.innerHTML = `<span>${cat.name}</span>` + (isLocked ? `<i class="fa-solid fa-lock" style="margin-right:6px;"></i>` : (cat.badge ? `<div class="cat-badge-student">${cat.badge}</div>` : ''));
     btn.onclick = () => {
+      /* المستخدم اختار كورس بنفسه: مفيش أي تحميل شبكة يجي بعد كده ويقلب الاختيار */
+      try{ window.__accUserPickedCat = true; }catch(e){}
       currentCategoryId = cat.id;
       document.querySelectorAll('.unit-tab').forEach(el => el.classList.remove('active'));
       btn.classList.add('active');
-      pauseSpeaking();
-      hideViewNav();
+      try{ pauseSpeaking(); }catch(e){}
+      try{ hideViewNav(); }catch(e){}
       if(isLevelLocked(selectedLevel || 1)){
         document.getElementById('lessonsNav').innerHTML = '';
         renderLockedView(document.getElementById('wordsContainer'), 'level', getLevelLockMessage(selectedLevel || 1),
@@ -1911,6 +1959,11 @@ function renderCategoryNav(){
   });
 
   populateCategorySelects();
+  /* لو المستر ضغط كورس قبل ما كود التطبيق يوصل، ننفّذ اختياره هنا */
+  if(window.__accPendingCat != null){
+    const _p = window.__accPendingCat; window.__accPendingCat = null;
+    try{ window.__accPickCat(_p); }catch(e){}
+  }
 }
 
 function renderLessonsNav(){
@@ -2290,8 +2343,13 @@ function renderWordsGrid(){
   }
 
   window.__accFirstPaintRun = boot;
-  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-  else boot();
+  /* نرسم فورًا وقت ما السكربت ده بيتقرأ (العناصر اللي فوقه موجودة خلاص)،
+     مش مستنيين DOMContentLoaded — عشان على نت بطيء الشريط يفضل فاضي ثواني */
+  try{ boot(); }catch(e){}
+  if(!window.__accFirstPaint){
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+  }
 })();
 
 </script>
@@ -5415,8 +5473,13 @@ async function loadCategories(){
   if(visibleCats.length > 0){
     const firstActive = visibleCats.find(c => c.is_active !== false);
     const savedCat = accSavedLessonCat(visibleCats);
-    currentCategoryId = savedCat || (firstActive || visibleCats[0]).id;
+    const userPickStillThere = window.__accUserPickedCat && visibleCats.some(c => c.id === currentCategoryId);
+    if(!userPickStillThere){
+      currentCategoryId = savedCat || (firstActive || visibleCats[0]).id;
+    }
     renderCategoryNav();
+    /* لو المستخدم اختار كورس بنفسه، التحميل المتأخر ما يعيدش رسم محتوى كورس تاني */
+    if(userPickStillThere){ return; }
     if(isLevelLocked(selectedLevel || 1)){
       document.getElementById('lessonsNav').innerHTML = '';
       renderLockedView(document.getElementById('wordsContainer'), 'level', getLevelLockMessage(selectedLevel || 1),
@@ -5446,13 +5509,16 @@ function renderCategoryNav(){
     const isLocked = cat.is_active === false;
     const btn = document.createElement('div');
     btn.className = `unit-tab ${cat.id === currentCategoryId ? 'active' : ''} ${isLocked ? 'locked' : ''}`;
+    btn.setAttribute('data-cat', cat.id);
     btn.innerHTML = `<span>${cat.name}</span>` + (isLocked ? `<i class="fa-solid fa-lock" style="margin-right:6px;"></i>` : (cat.badge ? `<div class="cat-badge-student">${cat.badge}</div>` : ''));
     btn.onclick = () => {
+      /* المستخدم اختار كورس بنفسه: مفيش أي تحميل شبكة يجي بعد كده ويقلب الاختيار */
+      try{ window.__accUserPickedCat = true; }catch(e){}
       currentCategoryId = cat.id;
       document.querySelectorAll('.unit-tab').forEach(el => el.classList.remove('active'));
       btn.classList.add('active');
-      pauseSpeaking();
-      hideViewNav();
+      try{ pauseSpeaking(); }catch(e){}
+      try{ hideViewNav(); }catch(e){}
       if(isLevelLocked(selectedLevel || 1)){
         document.getElementById('lessonsNav').innerHTML = '';
         renderLockedView(document.getElementById('wordsContainer'), 'level', getLevelLockMessage(selectedLevel || 1),
@@ -9478,9 +9544,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2027-01-02j';
+  window.__accBuild = '2027-01-02k';
   window.__accCode = 'e06efbb';
-  window.__accNo = 218;
+  window.__accNo = 219;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
