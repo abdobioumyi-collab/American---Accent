@@ -1,8 +1,8 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2027-01-02q';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 225;
+  window.__accBuild = '2027-01-02r';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 226;
   /* ٢٤ ديسمبر: صوت الجهاز (speechSynthesis) ممنوع تمامًا في التطبيق.
      أي كلمة ملهاش تسجيل عندنا بتفضل ساكتة بدل ما تتقال بصوت الموبايل. */
   /* ٢٥ ديسمبر: صوت الجهاز بقى خيار الطالب (Classic Voice) وبديل فوري لما الملف مش جاهز.
@@ -174,6 +174,18 @@
       });
     });
   }
+  function idbKeys(){
+    return idbOpen().then(function(db){
+      if(!db || !db.transaction) return [];
+      return new Promise(function(res){
+        try{
+          var rq = db.transaction('clips', 'readonly').objectStore('clips').getAllKeys();
+          rq.onsuccess = function(){ res(rq.result || []); };
+          rq.onerror = function(){ res([]); };
+        }catch(e){ res([]); }
+      });
+    }).catch(function(){ return []; });
+  }
   function idbPut(url, blob){
     return idbOpen().then(function(db){
       if(!db) return;
@@ -202,6 +214,7 @@
      page saved by mistake, and playing it would only fall back to the device voice */
   function realClip(b){ return !!(b && b.size >= 1024); }
   function getStored(url){
+    url = absURL(url);
     return cacheMatch(url).then(function(b){ return realClip(b) ? b : idbGet(url); })
       .then(function(b){ return realClip(b) ? b : null; });
   }
@@ -209,6 +222,7 @@
      the cache the service worker reads), IndexedDB only catches the case where the
      cache refuses the write, so a 103 MB course does not cost 206 MB on a phone */
   function saveStored(url, blob){
+    url = absURL(url);
     var p = null;
     try{ p = cacheSave(url, blob); }catch(e){ p = null; }
     if(p && p.then) return p.then(null, function(){ return idbPut(url, blob); });
@@ -379,7 +393,12 @@
     }catch(e){}
     return '';
   }
-  function absURL(u){ return /^https?:/i.test(u) ? u : ((location.origin || '') + u); }
+  /* v226: مفتاح واحد للرابط في كل المخازن — من غير query/hash، فالملف المحفوظ
+     ما يبانش ناقص لمجرد اختلاف شكل الرابط ويتعاد تحميله */
+  function absURL(u){
+    try{ var x = new URL(u, location.href); if(x.protocol !== 'http:' && x.protocol !== 'https:') return u; return x.origin + x.pathname; }
+    catch(e){ return /^https?:/i.test(u) ? String(u).split(/[?#]/)[0] : ((location.origin || '') + u); }
+  }
   function peekReady(u){
     if(!u) return '';
     var a = absURL(u);
@@ -860,6 +879,11 @@
   var PRELOAD_DONE_KEY = 'accAudioOfflineDone';
   var _preloadRunning = false;
   var _preloadRetryTimer = null;
+  var _preloadComplete = false;   /* v226: اكتمل واتحقق في الجلسة دي — مفيش إعادة مسح ولا رسالة */
+  var _preloadLastPhase = '';
+  function preloadDoneMarker(){
+    try{ return JSON.parse(localStorage.getItem(PRELOAD_DONE_KEY) || 'null'); }catch(e){ return null; }
+  }
   function preloadUI(state){
     window.__accPreloadState = state;
     try{ if(typeof window.__accOfflineUI === 'function') window.__accOfflineUI(state); }catch(e){}
@@ -887,23 +911,26 @@
     return list;
   }
   function cachedAudioURLs(){
-    if(!HAVE_CACHE) return Promise.resolve({});
     function keysOf(name){
+      if(!HAVE_CACHE) return Promise.resolve({});
       return caches.open(name).then(function(c){ return c.keys(); })
         .then(function(reqs){
           var out = {};
-          reqs.forEach(function(r){ out[r.url] = 1; });
+          reqs.forEach(function(r){ out[absURL(r.url)] = 1; });
           return out;
         }).catch(function(){ return {}; });
     }
-    return Promise.all([keysOf(CACHE_NAME), keysOf(LEGACY_CACHE_NAME)]).then(function(parts){
+    return Promise.all([keysOf(CACHE_NAME), keysOf(LEGACY_CACHE_NAME), idbKeys()]).then(function(parts){
       var out = {};
-      parts.forEach(function(part){ for(var u in part) out[u] = 1; });
+      parts.forEach(function(part){
+        if(Array.isArray(part)) part.forEach(function(u){ out[absURL(u)] = 1; });
+        else for(var u in part) out[u] = 1;
+      });
       return out;
     });
   }
   function preloadOne(url){
-    return idbGet(url).then(function(stored){
+    return getStored(url).then(function(stored){
       if(realClip(stored)) return 'had';
       return fetch(url, { cache:'no-store' }).then(function(r){
         if(!r || !r.ok) throw new Error('http ' + (r ? r.status : 0));
@@ -920,7 +947,8 @@
     });
   }
   function preloadQueue(){
-    if(_preloadRunning || !AUDIO_MAN) return;
+    if(_preloadRunning || _preloadComplete || !AUDIO_MAN) return;
+    if(_preloadLastPhase === 'waiting-network' && typeof navigator !== 'undefined' && navigator.onLine === false) return;
     _preloadRunning = true;
     var list;
     try{ list = preloadList(); }catch(e){ list = []; }
@@ -935,6 +963,7 @@
       var total = list.length;
       var done = total - queue.length;
       var failed = 0;
+      var downloadedAny = false;
       var storeFails = 0;
       var inFlight = 0;
       var stopped = false;
@@ -947,7 +976,10 @@
       }
       function finish(phase){
         _preloadRunning = false;
-        preloadUI(state(phase));
+        _preloadLastPhase = phase;
+        if(phase === 'done' && failed === 0) _preloadComplete = true;
+        /* اكتمال متحقق منه من غير تحميل جديد = صمت، مش رسالة «جاهز» كل فتحة */
+        preloadUI(state(phase === 'done' && done === total && !downloadedAny ? 'done-quiet' : phase));
         if(phase === 'done' && failed === 0){
           try{
             localStorage.setItem(PRELOAD_DONE_KEY, JSON.stringify({
@@ -969,6 +1001,7 @@
         if(typeof navigator !== 'undefined' && navigator.onLine === false){
           stopped = true;
           _preloadRunning = false;
+          _preloadLastPhase = 'waiting-network';
           preloadUI(state('waiting-network'));
           return;
         }
@@ -981,7 +1014,7 @@
             inFlight++;
             preloadUI(state('downloading'));
             preloadOne(url).then(function(){
-              done++;
+              done++; downloadedAny = true;
               storeFails = 0;
             }, function(err){
               var msg = String((err && err.message) || err || '');
@@ -1016,8 +1049,17 @@
           })(queue.shift());
         }
       }
-      preloadUI(state(queue.length ? 'downloading' : 'done'));
+      /* v226: علامة الاكتمال بتتقرأ — لو التحميل كان كامل والكاش لسه كامل،
+         مفيش رسالة ومفيش إعادة. لو فيه نقص حقيقي بنستكمل الناقص بس. */
+      var marker = preloadDoneMarker();
+      var markerOk = !!(marker && marker.total === total &&
+        String(marker.built || '') === String((AUDIO_MANIFEST && AUDIO_MANIFEST.built) || ''));
       if(!queue.length){ finish('done'); return; }
+      if(markerOk && typeof navigator !== 'undefined' && navigator.onLine === false){
+        _preloadRunning = false; _preloadLastPhase = 'waiting-network';
+        preloadUI(state('waiting-network')); scheduleRetry(30000); return;
+      }
+      preloadUI(state('downloading'));
       if(window.requestIdleCallback) requestIdleCallback(pump, { timeout:3000 });
       else setTimeout(pump, 800);
     }).catch(function(){
@@ -1027,9 +1069,10 @@
   }
   window.__accPreload = preloadQueue;
   try{
-    window.addEventListener('online', function(){ setTimeout(preloadQueue, 800); });
+    window.addEventListener('online', function(){ if(!_preloadComplete) setTimeout(preloadQueue, 800); });
     document.addEventListener('visibilitychange', function(){
-      if(!document.hidden) setTimeout(preloadQueue, 800);
+      /* v226: الرجوع للواجهة ما يعيدش المسح؛ نكمل بس لو كنا واقفين على النت */
+      if(!document.hidden && !_preloadComplete && _preloadLastPhase === 'waiting-network') setTimeout(preloadQueue, 800);
     });
   }catch(e){}
   /* ٢٥ ديسمبر: التحميل لازم يبدأ من أول ما البرنامج يفتح، مهما كان وقت تحميل الملف ده.

@@ -2799,7 +2799,7 @@ const DC = {
 function dcSave(){
   try{
     localStorage.setItem('bayomyiDC1', JSON.stringify({v:'2026-12-24s', t:Date.now(), cats:DC.cats, lessonsByCat:DC.lessonsByCat, wordsByLesson:DC.wordsByLesson, videosByLesson:DC.videosByLesson}));
-  }catch(e){ try{ localStorage.removeItem('bayomyiDC1'); }catch(_){} }
+  }catch(e){ /* v226: فشل الحفظ (مساحة) ما يمسحش النسخة القديمة الشغالة */ }
 }
 (function dcHydrate(){
   try{
@@ -2858,6 +2858,7 @@ function accSyncCategoriesFromDC(){
 }
 async function dcPreload(){
   if(DC.loading) return;
+  if(DC.ready && typeof navigator !== 'undefined' && navigator.onLine === false) return; /* v226: أوفلاين بنشتغل من البيانات المحلية */
   DC.loading = true; const myGen = DC.gen;
   try{
     /* الكورسات لوحدها أول ما توصل (جدول صغير) بنزامن الشريط فورًا،
@@ -5654,7 +5655,8 @@ async function qgLoadProgress(force){
 async function qgWords(ids){
   const need = ids.filter(id => !QG.words[id]);
   if(!need.length) return;
-  if(DC.ready && need.every(id => DC.wordsFor(id).length)){ need.forEach(id => { QG.words[id] = DC.wordsFor(id); }); return; }
+  if(DC.ready){ const rest = []; need.forEach(id => { const w = DC.wordsFor(id); if(w.length) QG.words[id] = w; else rest.push(id); }); if(!rest.length) return; need.length = 0; rest.forEach(id => need.push(id)); }
+  if(typeof navigator !== 'undefined' && navigator.onLine === false){ need.forEach(id => { QG.words[id] = null; }); return; }
   try{
     const { data, error } = await _supabase.from('course').select('lesson_id,word_en,word_ar,example_en,example_ar,level,video_url').in('lesson_id', need);
     if(error) throw error;
@@ -5681,10 +5683,10 @@ function qgChain(){ return lessons.filter(l => l.is_active !== false); }
 async function qgPrepare(){
   QG.locked = new Set();
   if(!qgOn()) return;
-  await qgLoadProgress();
+  await accWithTimeout(qgLoadProgress(), 2500, null);
   if(!qgEnforce()) return;
   const chain = qgChain();
-  await qgWords(chain.map(l => l.id));
+  await accWithTimeout(qgWords(chain.map(l => l.id)), 2500, null);
   /* اللي بيعدّي حاجة، كل اللي قبلها بيتفتح. بنحسب أبعد نقطة وصلها الطالب والباقي بعدها مقفول. */
   let frontier = 0;
   for(let i = 0; i < chain.length; i++){
@@ -6445,7 +6447,7 @@ async function loadLessonsForCategory(categoryId){
       .from('lessons')
       .select('*')
       .eq('category_id', categoryId)
-      .order('order_index', { ascending: true }), 2500, { data: null, error: null });
+      .order('order_index', { ascending: true }), (typeof navigator !== 'undefined' && navigator.onLine === false) ? 300 : 2500, { data: null, error: null });
     if(error) throw error;
     allLessons = data || [];
     hadLessons = allLessons.length > 0;
@@ -6464,7 +6466,7 @@ async function loadLessonsForCategory(categoryId){
       const { data: wordsData, error: wErr } = _dcRows ? { data: _dcRows, error: null } : await accWithTimeout(_supabase
         .from('course')
         .select('lesson_id, level')
-        .in('lesson_id', ids), 2500, { data: null, error: null });
+        .in('lesson_id', ids), (typeof navigator !== 'undefined' && navigator.onLine === false) ? 300 : 2500, { data: null, error: null });
       if(wErr) throw wErr;
       const lessonsWithLevelContent = new Set();
       (wordsData || []).forEach(w => {
@@ -6489,11 +6491,11 @@ async function loadLessonsForCategory(categoryId){
   if(allLessons.length > 0){
     try{
       const _dcVid = (DC.ready && DC.videosFor(allLessons.map(l => l.id)).length) ? DC.videosFor(allLessons.map(l => l.id)) : null;
-      const { data: vdata, error: vErr } = _dcVid ? { data: _dcVid, error: null } : await _supabase
+      const { data: vdata, error: vErr } = _dcVid ? { data: _dcVid, error: null } : await accWithTimeout(_supabase
         .from('lesson_videos')
         .select('*')
         .in('lesson_id', allLessons.map(l => l.id))
-        .order('order_index', { ascending: true });
+        .order('order_index', { ascending: true }), (typeof navigator !== 'undefined' && navigator.onLine === false) ? 300 : 2500, { data: null, error: null });
       if(vErr) throw vErr;
       courseVideoRows = (vdata || []).filter(v => !v.level || v.level === lvl);
     }catch(e){ console.error(e); }
@@ -6514,7 +6516,9 @@ async function loadLessonsForCategory(categoryId){
   document.getElementById('lessonsNav').style.display = '';
 
   if(lessons.length > 0){
-    await qgPrepare();
+    /* v226: أوفلاين التنقل محلي فورًا من غير انتظار تقدم الاختبارات من الشبكة */
+    if(typeof navigator !== 'undefined' && navigator.onLine === false){ QG.locked = new Set(); }
+    else await accWithTimeout(qgPrepare(), 2500, null);
     const firstActive = lessons.find(l => l.is_active !== false);
     /* بيفضل مكانه: أي إعادة تحميل في الخلفية ما ترجّعوش لأول درس في الكورس (حروف A E I).
        الدرس بيتغيّر بس لو الدرس اللي هو فيه مش موجود في القائمة الجديدة أصلاً. */
@@ -6591,17 +6595,19 @@ async function fetchWordsFromSupabase(){
   }
   if(DC.ready && DC.wordsFor(currentLessonId).length){ currentWordsList = DC.wordsFor(currentLessonId); renderWordsGrid(); return; }
   container.innerHTML = '<div class="spinner"></div><div class="status-message">جاري تحميل كلمات هذا الدرس... ⏳</div>';
-
+  const _lid = currentLessonId;
   try{
-    const { data, error } = await _supabase
+    const { data, error } = await accWithTimeout(_supabase
       .from('course')
       .select('*')
-      .eq('lesson_id', currentLessonId)
-      .order('order_index', { ascending: true });
+      .eq('lesson_id', _lid)
+      .order('order_index', { ascending: true }), (typeof navigator !== 'undefined' && navigator.onLine === false) ? 300 : 2500, { data: null, error: new Error('offline/timeout') });
+    if(_lid !== currentLessonId) return; /* الطالب اتنقل خلاص، ما نرسمش درس قديم */
     if(error) throw error;
     currentWordsList = data || [];
     renderWordsGrid();
   }catch(err){
+    if(_lid !== currentLessonId) return;
     console.error(err);
     container.innerHTML = `<div class="status-message" style="color:#FF6B6B;">حدث خطأ أثناء تحميل البيانات.<br>تأكد إن جدول "course" مظبوط في Supabase.</div>`;
   }
@@ -9613,9 +9619,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2027-01-02q';
+  window.__accBuild = '2027-01-02r';
   window.__accCode = 'e06efbb';
-  window.__accNo = 225;
+  window.__accNo = 226;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -9682,7 +9688,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       var payload = { t: Date.now(), cats: DC.cats, l: DC.lessonsByCat, w: DC.wordsByLesson, v: DC.videosByLesson };
       kvPut(CK, payload);
       try{ localStorage.setItem('accSnapV2', JSON.stringify(payload)); }
-      catch(e){ try{ localStorage.removeItem('accSnapV2'); }catch(_){} }
+      catch(e){ /* v226: IndexedDB هو الأساس، وفشل localStorage ما يمسحش النسخة القديمة */ }
     }catch(e){}
   }
   var _pre = window.dcPreload;
@@ -10121,6 +10127,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     try{
       var last = parseInt(sessionStorage.getItem('accForcedReload') || '0', 10);
       if(Date.now() - last < 10 * 60 * 1000) return;
+      if(typeof navigator !== 'undefined' && navigator.onLine === false) return; /* v226: أوفلاين مفيش فحص نسخة ولا ريلود */
       fetch('manifest.json?ts=' + Date.now(), { cache: 'no-store' })
         .then(function(r){ return r.ok ? r.json() : null; })
         .then(function(m){
