@@ -121,9 +121,16 @@ header,section,nav,main,.admin-modal,.toast{position:relative;z-index:1;}
 /* ٢٤ ديسمبر: التحكم في التسميع رجع لشكله القديم (تسميع الكل + إيقاف) بشكل أنضف،
    وزرار التنزيل بقى أيقونة هادية: التنزيل نفسه بيحصل في الخلفية لوحده */
 /* ٢٤ ديسمبر: صف التحكم بقى الزرارين بس، بعرض كامل وشكل أرقى */
-.play-controls{display:flex;gap:12px;align-items:stretch}
-.play-controls .btn{flex:1;border-radius:18px;padding:17px 14px;font-size:1rem;font-weight:900;letter-spacing:0;gap:9px;min-height:58px}
+.play-controls{display:flex;gap:12px;align-items:center}
+.play-controls .btn{font-family:inherit;font-weight:900;letter-spacing:0;gap:9px}
+.play-controls .btn-play-all{flex:1;border-radius:999px;padding:17px 14px;font-size:1rem;min-height:58px}
 .play-controls .btn i{font-size:.95rem;opacity:.95}
+.play-controls .btn-pause{flex:1;border-radius:999px;padding:17px 14px;font-size:1rem;min-height:58px;background:#fff;
+  color:var(--primary);border:1.5px solid color-mix(in srgb, var(--primary) 22%, transparent);
+  box-shadow:0 10px 22px -10px rgba(51,43,36,.28), inset 0 1px 0 #fff}
+.play-controls .btn-pause i{font-size:1.05rem}
+.play-controls .btn-pause:hover{background:#fff;border-color:color-mix(in srgb, var(--primary) 42%, transparent)}
+.play-controls .btn-pause:active{transform:scale(.94)}
 .btn-play-all{background:linear-gradient(135deg, color-mix(in srgb,var(--secondary) 88%, #fff), color-mix(in srgb,var(--secondary) 80%, #000));
   color:#fff;box-shadow:0 14px 28px -8px color-mix(in srgb, var(--secondary) 55%, transparent), inset 0 1px 0 rgba(255,255,255,.28)}
 .btn-play-all:hover{box-shadow:0 18px 34px -8px color-mix(in srgb, var(--secondary) 62%, transparent);transform:translateY(-2px)}
@@ -170,11 +177,11 @@ input:checked + .slider-toggle:before{transform:translateX(24px);}
    أداء: ظل خفيف، انتقال transform بس، تمرير native من غير snap. */
 .units-nav{display:flex;overflow-x:auto;gap:14px;padding:16px 16px 20px;margin-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;}
 .units-nav::-webkit-scrollbar{display:none;}
-#unitsNav .unit-tab{flex:0 0 64%;max-width:272px;min-width:218px;min-height:138px;
+#unitsNav .unit-tab{flex:0 0 72%;max-width:300px;min-width:238px;min-height:152px;
   display:flex;flex-direction:column;justify-content:space-between;gap:14px;text-align:right;
   background:color-mix(in srgb, var(--secondary) 6%, var(--card-bg));
   border:1px solid color-mix(in srgb, var(--text-light) 18%, transparent);
-  border-radius:22px;padding:20px 22px 18px;cursor:pointer;white-space:normal;
+  border-radius:24px;padding:22px 24px 20px;cursor:pointer;white-space:normal;
   box-shadow:0 4px 14px rgba(0,0,0,.05);transition:transform .18s ease;-webkit-tap-highlight-color:transparent;}
 @media (hover:hover){#unitsNav .unit-tab:hover{transform:translateY(-2px);border-color:color-mix(in srgb, var(--secondary) 45%, transparent);}}
 #unitsNav .unit-tab:active{transform:scale(.985);}
@@ -185,7 +192,7 @@ input:checked + .slider-toggle:before{transform:translateX(24px);}
 #unitsNav .acc-cat-ic{color:color-mix(in srgb, var(--secondary) 68%, var(--text-dark));display:inline-flex;}
 #unitsNav .acc-cat-ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
 #unitsNav .unit-tab.active .acc-cat-ic{color:var(--secondary);}
-#unitsNav .acc-cat-name{font-size:1.06rem;font-weight:800;line-height:1.55;color:var(--text-dark);}
+#unitsNav .acc-cat-name{font-size:1.14rem;font-weight:800;line-height:1.55;color:var(--text-dark);}
 #unitsNav .unit-tab.active .acc-cat-name{color:var(--card-bg);}
 #unitsNav .acc-cat-bar{display:block;height:3px;border-radius:99px;background:color-mix(in srgb, var(--text-light) 22%, transparent);overflow:hidden;}
 #unitsNav .acc-cat-bar i{display:block;height:100%;width:38%;border-radius:99px;background:var(--secondary);}
@@ -1444,16 +1451,44 @@ body.is-king .honor-card .hp:active,body.is-king .honor-card .honor-row:active{t
 .level-chip.active .lc-ico{animation:lcBob 2.2s ease-in-out infinite}
 /* ===== ٢٥ ديسمبر: اختيار الصوت (طبيعي / صوت الجهاز) ===== */
 .acc-voice-group{margin-top:12px}
-.voice-seg{display:flex;gap:8px;margin-top:10px}
-.voice-opt{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  padding:11px 8px;border-radius:16px;border:1.5px solid #eceff3;background:#fff;color:#5a636d;
-  font:800 13px/1.2 inherit;cursor:pointer;touch-action:manipulation;transition:background .18s,border-color .18s,transform .12s}
-.voice-opt i{font-size:17px;opacity:.8;line-height:1}
-.voice-opt small{font-weight:700;font-size:10px;opacity:.55}
-.voice-opt:active{transform:scale(.97)}
-.voice-opt.on{background:linear-gradient(160deg,#fff3ee,#ffe1d6);border-color:#E1654B;color:#8a3520}
-.voice-opt.on i{opacity:1}
-.voice-opt.on small{opacity:.75}
+.voice-seg{position:relative;display:flex;gap:0;margin-top:10px;padding:4px;border-radius:999px;
+  background:color-mix(in srgb, var(--secondary) 7%, var(--card-bg));
+  border:1.5px solid color-mix(in srgb, var(--secondary) 16%, transparent);
+  box-shadow:inset 0 1px 3px rgba(51,43,36,.06)}
+.voice-seg::before{content:'';position:absolute;top:4px;bottom:4px;inset-inline-start:4px;width:calc(50% - 4px);
+  border-radius:999px;pointer-events:none;will-change:transform;
+  background:linear-gradient(135deg, color-mix(in srgb,var(--secondary) 88%, #fff), color-mix(in srgb,var(--secondary) 82%, #000));
+  box-shadow:0 10px 22px -8px color-mix(in srgb, var(--secondary) 60%, transparent), inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(0,0,0,.08);
+  transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.voice-seg[data-mode="classic"]::before{transform:translateX(-100%)}
+.voice-opt{position:relative;z-index:1;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  padding:10px 8px;border-radius:999px;border:none;background:transparent;color:#5a636d;
+  font-family:inherit;font-weight:800;font-size:14px;line-height:1.25;cursor:pointer;touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;transition:color .3s ease}
+.voice-opt small{font-weight:700;font-size:11px;opacity:.6}
+.voice-opt.on{color:#fff}
+.voice-opt.on small{opacity:.85}
+@media (prefers-reduced-motion: reduce){.voice-seg::before{transition:none}}
+/* v234 polish: نفس الصفحة، أنضف وأريح — دواير مستويات بألوان أحسن والمختار مميز */
+.controls-card{border-radius:26px;padding:28px 24px;gap:20px}
+.control-group{padding-bottom:20px}
+.lvl-circles{gap:12px;margin:20px 0 6px}
+.lvl-circle{font-size:1rem;transition:transform .25s ease,box-shadow .25s ease;cursor:pointer}
+.lvl-circle[data-lv="1"]{background:linear-gradient(150deg,#FDEEE6,#F9DCCB);color:#C05A3C;border:1.5px solid #F2C4AC}
+.lvl-circle[data-lv="2"]{background:linear-gradient(150deg,#E4F4F2,#CBE9E4);color:#1F7A6E;border:1.5px solid #A9D8CF}
+.lvl-circle[data-lv="3"]{background:linear-gradient(150deg,#EFE9FB,#DDD0F5);color:#6B4FA1;border:1.5px solid #C4B0E8}
+.lvl-circle.on{color:#fff;font-size:1.12rem;transform:scale(1.045)}
+.lvl-circle[data-lv="1"].on{background:linear-gradient(140deg,#F58A63,#E2563F);border-color:transparent;box-shadow:0 14px 28px rgba(226,86,63,.38),0 0 0 6px rgba(226,86,63,.13),inset 0 1px 0 rgba(255,255,255,.45)}
+.lvl-circle[data-lv="2"].on{background:linear-gradient(140deg,#2FB3A0,#17897A);border-color:transparent;box-shadow:0 14px 28px rgba(23,137,122,.36),0 0 0 6px rgba(23,137,122,.13),inset 0 1px 0 rgba(255,255,255,.45)}
+.lvl-circle[data-lv="3"].on{background:linear-gradient(140deg,#9678D6,#6B4FA1);border-color:transparent;box-shadow:0 14px 28px rgba(107,79,161,.36),0 0 0 6px rgba(107,79,161,.13),inset 0 1px 0 rgba(255,255,255,.45)}
+.lvl-circle.locked{opacity:.72}
+.slider-container{gap:16px}
+input[type=range]{height:7px;border-radius:99px}
+.speed-value{padding:6px 16px;border-radius:999px;font-size:.9rem}
+.repeat-options{gap:14px}
+.repeat-circle{width:50px;height:50px;font-size:1.02rem}
+.repeat-circle.active{box-shadow:0 8px 20px color-mix(in srgb, var(--secondary) 42%, transparent)}
+@media (prefers-reduced-motion: reduce){.lvl-circle{transition:none}}
 @keyframes lcBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px) scale(1.08)}}
 @media (prefers-reduced-motion:reduce){.level-chip.active::after,.level-chip.active .lc-ico{animation:none}}
 /* مداخل لوحة الإدارة مخفية: الدخول بـ ٥ ضغطات في مكان فاضي */
@@ -1703,9 +1738,9 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
       <div class="lvl-head">
         <div class="lvl-head-tx"><div class="lvl-head-t">الصوت</div><div class="lvl-head-s">اختار الصوت اللي تسمعه في الكلمات والجمل 🎧</div></div>
       </div>
-      <div class="voice-seg" id="accVoiceSeg" role="tablist">
-        <button type="button" class="voice-opt on" data-vmode="natural" role="tab"><i class="fa-solid fa-volume-high"></i><span>Natural Voice</span></button>
-        <button type="button" class="voice-opt" data-vmode="classic" role="tab"><i class="fa-solid fa-mobile-screen-button"></i><span>Classic Voice</span></button>
+      <div class="voice-seg" id="accVoiceSeg" role="tablist" data-mode="natural">
+        <button type="button" class="voice-opt on" data-vmode="natural" role="tab"><span>Natural Voice</span><small>صوت طبيعي</small></button>
+        <button type="button" class="voice-opt" data-vmode="classic" role="tab"><span>Classic Voice</span><small>صوت الجهاز</small></button>
       </div>
       <div id="accOfflineStatus" role="status" aria-live="polite" style="display:none;position:fixed;inset-inline-start:12px;bottom:12px;z-index:9100;max-width:min(340px,calc(100vw - 24px));background:#332B24;color:#FFF6E5;border-radius:999px;padding:8px 13px;font-size:.72rem;font-weight:800;line-height:1.6;box-shadow:0 8px 24px rgba(51,43,36,.25)"></div>
       <script>
@@ -1762,6 +1797,8 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
       function cur(){ try{ var v=localStorage.getItem(KEY); return (v==='natural'||v==='classic')?v:'natural'; }catch(e){ return 'natural'; } }
       function paint(){
         var m=cur();
+        var seg=document.getElementById('accVoiceSeg');
+        if(seg) seg.setAttribute('data-mode', m);
         var bs=document.querySelectorAll('#accVoiceSeg .voice-opt');
         for(var i=0;i<bs.length;i++){
           var on=(bs[i].getAttribute('data-vmode')===m);
@@ -1830,7 +1867,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
       <div class="control-label"><i class="fa-solid fa-volume-high"></i> التحكم في التسميع</div>
       <div class="play-controls">
         <button class="btn btn-play-all" onclick="playAllWords()"><i class="fa-solid fa-play"></i> تسميع الكل</button>
-        <button class="btn btn-pause" onclick="pauseSpeaking()"><i class="fa-solid fa-pause"></i> إيقاف</button>
+        <button class="btn btn-pause" onclick="pauseSpeaking()" aria-label="إيقاف" title="إيقاف"><i class="fa-solid fa-pause"></i> إيقاف</button>
       </div>
     </div>
     <div class="control-group">
@@ -9683,9 +9720,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2027-01-02y';
+  window.__accBuild = '2027-01-02z';
   window.__accCode = 'e06efbb';
-  window.__accNo = 232;
+  window.__accNo = 234;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
