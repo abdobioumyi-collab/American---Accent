@@ -731,6 +731,12 @@
     var en = document.getElementById('mcLiveEn'), ar = document.getElementById('mcLiveAr');
     var cues = lesson.cues || null;
     var trBtn = document.getElementById('mcTr');
+    if(lesson.capOff){
+      var boxOff = document.getElementById('mcLive');
+      if(boxOff){ boxOff.style.display = 'none'; boxOff.innerHTML = ''; }
+      if(trBtn) trBtn.style.display = 'none';
+      return;
+    }
     if(!cues || !cues.length){
       var box0 = document.getElementById('mcLive');
       if(box0) box0.innerHTML = '<div class="mc-live-empty">الترجمة الموقوتة للدرس ده لسه مش جاهزة</div>';
@@ -1596,7 +1602,8 @@
       (list || []).forEach(function(v){
         if(!v || !v.videoId || have[v.videoId]) return;
         have[v.videoId] = 1; n++;
-        var cap = (window.MC_CAPTIONS && window.MC_CAPTIONS[v.videoId]) || null;
+        var capOff = !!(window.MC_CAP_OFF && window.MC_CAP_OFF[v.videoId]);
+        var cap = capOff ? null : ((window.MC_CAPTIONS && window.MC_CAPTIONS[v.videoId]) || null);
         var capAr = (window.MC_CAPTIONS_AR && window.MC_CAPTIONS_AR[v.videoId]) || null;
         /* ٢٥ ديسمبر: لو الكابشن جاي من يوتيوب، بنبني منه سطور الترجمة كمان
            (نص إنجليزي + ترجمة عربية لو موجودة في العنصر الرابع)، عشان السطر العربي
@@ -1609,7 +1616,7 @@
           }
         }
         out.push({ id: prefix + '-' + n, num: n, name: v.name || ('Lesson ' + n), dur: v.dur || '',
-                   videoId: v.videoId, lines: lns, cues: cap, questions: [] });
+                   videoId: v.videoId, lines: lns, cues: cap, capOff: capOff ? 1 : 0, questions: [] });
       });
       out.forEach(function(l, i){ if(!l.num) l.num = i + 1; });
       return out;
