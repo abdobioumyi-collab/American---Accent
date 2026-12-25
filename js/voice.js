@@ -1,8 +1,8 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2026-12-29x';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 150;
+  window.__accBuild = '2026-12-29y';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 151;
   /* ٢٤ ديسمبر: صوت الجهاز (speechSynthesis) ممنوع تمامًا في التطبيق.
      أي كلمة ملهاش تسجيل عندنا بتفضل ساكتة بدل ما تتقال بصوت الموبايل. */
   /* ٢٥ ديسمبر: صوت الجهاز بقى خيار الطالب (Classic Voice) وبديل فوري لما الملف مش جاهز.
@@ -1102,6 +1102,126 @@
     b.onclick = function(){ buildGradeModal(); document.getElementById('accGradeModal').classList.add('show'); };
     tabs.appendChild(b);
   }
+
+  /* ===== ٢٥ ديسمبر (طلب المستر): تدقيق كامل — كل كارت ليه نص لازم يكون له ملف حقيقي =====
+     بيشتغل من غير ما يشغّل أي صوت: بيبني نفس قايمة المرشّحين اللي مسار اللمسة بيبنيها،
+     وبعدين بيتأكد إن الملف بيرد 200. النتيجة بتتطبع في ?audit=1 أو من window.__accAuditRun(). */
+  function accCandsFor(text){
+    var key = norm(text);
+    var isSingleWord = /^[A-Za-z][A-Za-z'\u2019\-]*$/.test(String(text || '').trim());
+    var pos = isSingleWord ? 0 : seqForText(text);
+    if(!pos) pos = POSALIAS[key] || 0;
+    var wkey = wordKey(text);
+    var hpath = hostedPath(text);
+    var useWordClip = !!(wkey && (isSingleWord || WORDNEW.has(wkey) || (!pos && WORDKEYS.has(wkey))));
+    var tclip = (!isSingleWord && !pos && !useWordClip && !hpath) ? textClipURL(text) : '';
+    var manHit = (AUDIO_MAN && AUDIO_MAN[key]) ? AUDIO_MAN[key] : null;
+    var cands = [];
+    function addC(u){ if(u && cands.indexOf(u) < 0) cands.push(u); }
+    if(manHit) addC(absURL(manHit.src));
+    if(hpath) addC(absURL(hpath));
+    if(tclip) addC(tclip);
+    if(useWordClip){ var wl = wordClipURLs(text); for(var wi=0; wi<wl.length; wi++) addC(absURL(wl[wi])); }
+    if(pos){ var gr = currentGrade(); addC(clipURL(pos, gr)); if(gr !== 'g3') addC(clipURL(pos, 'g3')); }
+    return cands;
+  }
+  window.__accCandsFor = accCandsFor;
+
+  function accAuditTexts(){
+    var seen = {}, out = [];
+    function add(t){ t = String(t == null ? '' : t).trim(); if(!t) return; var k = norm(t); if(!k) return; if(seen[k]) return; seen[k] = 1; out.push(t); }
+    var D = window.DC || null;
+    var lessons = (D && D.wordsByLesson) ? D.wordsByLesson : null;
+    if(lessons){
+      for(var lid in lessons){
+        var ws = lessons[lid] || [];
+        for(var i = 0; i < ws.length; i++){
+          var w = ws[i] || {};
+          add(w.en || w.word || w.text || '');
+          var ex = String(w.example_en || '');
+          if(ex){
+            var parts = ex.split(/\s*\/\s*/);
+            for(var j = 0; j < parts.length; j++){
+              var cl = parts[j].replace(/\[\[|\]\]/g, '').trim();
+              if(cl) add(cl);
+            }
+          }
+        }
+      }
+    }
+    return out;
+  }
+  window.__accAuditTexts = accAuditTexts;
+
+  function accProbe(url){
+    return fetch(url, { method: 'GET', headers: { Range: 'bytes=0-1' }, cache: 'force-cache' })
+      .then(function(r){ return r.ok || r.status === 206 ? 'ok' : ('http' + r.status); })
+      .catch(function(){ return 'neterr'; });
+  }
+  window.__accAuditRun = function(){
+    var texts = accAuditTexts();
+    var rows = [], uniq = {}, urls = [];
+    for(var i = 0; i < texts.length; i++){
+      var t = texts[i], cs = accCandsFor(t);
+      rows.push({ text: t, n: cs.length, first: cs[0] || '' });
+      if(!cs.length) continue;
+      for(var j = 0; j < cs.length; j++){ if(!uniq[cs[j]]){ uniq[cs[j]] = 1; urls.push(cs[j]); } }
+    }
+    var res = {}, idx = 0, MAX = 8;
+    return new Promise(function(done){
+      var active = 0, doneN = 0;
+      function pump(){
+        if(doneN >= urls.length && active === 0){ finish(); return; }
+        while(active < MAX && idx < urls.length){
+          (function(u){
+            active++;
+            accProbe(u).then(function(st){ res[u] = st; active--; doneN++; pump(); });
+          })(urls[idx++]);
+        }
+      }
+      function finish(){
+        var noFile = [], broken = [], okCards = 0, okUrl = 0;
+        for(var u in res){ if(res[u] === 'ok') okUrl++; }
+        for(var k = 0; k < rows.length; k++){
+          var r = rows[k];
+          if(!r.n){ noFile.push(r.text); continue; }
+          var any = false;
+          for(var m = 0; m < 1; m++){}
+          var cs = accCandsFor(r.text);
+          for(var q = 0; q < cs.length; q++){ if(res[cs[q]] === 'ok'){ any = true; break; } }
+          if(any) okCards++; else broken.push({ text: r.text, first: r.first, st: res[r.first] || '?' });
+        }
+        done({ build: window.__accBuild, cards: rows.length, uniqueUrls: urls.length, okUrls: okUrl,
+               okCards: okCards, noFile: noFile, broken: broken,
+               noFileCount: noFile.length, brokenCount: broken.length });
+      }
+      if(!urls.length){ finish(); return; }
+      pump();
+    });
+  };
+  try{
+    if(/[?&]audit=1/.test(location.search)){
+      window.addEventListener('load', function(){
+        setTimeout(function(){
+          var box = document.createElement('div');
+          box.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#fff;padding:14px;overflow:auto;direction:ltr';
+          var t = document.createElement('textarea');
+          t.style.cssText = 'width:100%;height:85%;font:12px monospace;direction:ltr';
+          t.value = 'running...';
+          box.appendChild(t); document.body.appendChild(box);
+          window.__accAuditRun().then(function(r){
+            t.value = 'build ' + r.build + '\ncards with text: ' + r.cards + '\ncards with a working file: ' + r.okCards +
+              '\ncards with no file at all: ' + r.noFileCount + '\ncards whose files all failed: ' + r.brokenCount +
+              '\nunique urls: ' + r.uniqueUrls + ' (ok ' + r.okUrls + ')' +
+              '\n\nNO FILE:\n' + r.noFile.slice(0, 400).join('\n') +
+              '\n\nBROKEN:\n' + r.broken.slice(0, 200).map(function(x){ return x.text + ' -> ' + x.st + ' ' + x.first; }).join('\n');
+            window.__accAuditResult = r;
+          });
+        }, 2500);
+      });
+    }
+  }catch(e){}
+
   if(document.readyState === 'loading'){
     document.addEventListener('DOMContentLoaded', addAdminTab);
   } else { addAdminTab(); }
