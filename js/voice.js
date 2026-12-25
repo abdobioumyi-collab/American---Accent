@@ -1,8 +1,8 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2026-12-29w';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 149;
+  window.__accBuild = '2026-12-29x';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 150;
   /* ٢٤ ديسمبر: صوت الجهاز (speechSynthesis) ممنوع تمامًا في التطبيق.
      أي كلمة ملهاش تسجيل عندنا بتفضل ساكتة بدل ما تتقال بصوت الموبايل. */
   /* ٢٥ ديسمبر: صوت الجهاز بقى خيار الطالب (Classic Voice) وبديل فوري لما الملف مش جاهز.
@@ -605,7 +605,8 @@
         au.src = SILENT;
         var pa = au.play();
         if(pa && pa.catch) pa.catch(function(){});
-        setTimeout(function(){ try{ au.pause(); au.currentTime = 0; au.removeAttribute('src'); }catch(e){} }, 90);
+        /* ٢٥ ديسمبر: ما نمسحش مصدر التشغيل لو الكارت بدأ ملفه الحقيقي في نفس اللمسة (كان بيقطع أول كلمة) */
+        setTimeout(function(){ try{ if(au.getAttribute('src') === SILENT){ au.pause(); au.currentTime = 0; au.removeAttribute('src'); } }catch(e){} }, 90);
       }
     }catch(e){}
     try{
