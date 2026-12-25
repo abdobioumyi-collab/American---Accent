@@ -1,8 +1,8 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2026-12-30c';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 155;
+  window.__accBuild = '2026-12-30d';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 156;
   /* ٢٤ ديسمبر: صوت الجهاز (speechSynthesis) ممنوع تمامًا في التطبيق.
      أي كلمة ملهاش تسجيل عندنا بتفضل ساكتة بدل ما تتقال بصوت الموبايل. */
   /* ٢٥ ديسمبر: صوت الجهاز بقى خيار الطالب (Classic Voice) وبديل فوري لما الملف مش جاهز.
@@ -764,7 +764,10 @@
     if(hpath) addC(absURL(hpath));
     if(tclip) addC(tclip);
     if(useWordClip){ var wl = wordClipURLs(text); for(var wi=0; wi<wl.length; wi++) addC(absURL(wl[wi])); }
-    if(pos){ var gr = currentGrade(); addC(clipURL(pos, gr)); if(gr !== 'g3') addC(clipURL(pos, 'g3')); }
+    /* ٢٥ ديسمبر: الكلمة الواحدة مبتشغّلش مقطع موضعي أبدًا — ملفها بالاسم بس.
+       المقاطع الموضعية مرقّمة بترتيب قاعدة البيانات، وأي تغيير في الأرقام بيخليها
+       تقرا كلمة تانية، وده اللي خلّى كارت يطلع بصوت غلط. */
+    if(pos && !isSingleWord){ var gr = currentGrade(); addC(clipURL(pos, gr)); if(gr !== 'g3') addC(clipURL(pos, 'g3')); }
 
     lastTap = Date.now(); lastText = key;
     var token = ++tapToken;
@@ -1167,7 +1170,11 @@
     if(hpath) addC(absURL(hpath));
     if(tclip) addC(tclip);
     if(useWordClip){ var wl = wordClipURLs(text); for(var wi=0; wi<wl.length; wi++) addC(absURL(wl[wi])); }
-    if(pos){ var gr = currentGrade(); addC(clipURL(pos, gr)); if(gr !== 'g3') addC(clipURL(pos, 'g3')); }
+    /* ٢٥ ديسمبر (شكوى المستر: كارت «three» طلع ملف تاني):
+       مقطع الدرجة بيتحدد برقم موضع الكلمة في قاعدة البيانات، فهو الوحيد اللي ممكن
+       يشاور على تسجيل كلمة تانية لو الأرقام اتغيّرت. عشان كده الكلمة الواحدة
+       مسموح لها تشغّل ملفها بالاسم بس، وممنوع تمامًا تشغّل مقطع موضعي. */
+    if(pos && !isSingleWord){ var gr = currentGrade(); addC(clipURL(pos, gr)); if(gr !== 'g3') addC(clipURL(pos, 'g3')); }
     return cands;
   }
   window.__accCandsFor = accCandsFor;
