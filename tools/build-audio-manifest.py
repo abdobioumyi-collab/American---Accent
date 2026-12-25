@@ -35,6 +35,15 @@ def key(t):
     s = re.sub(r"[^a-z0-9' ]+", ' ', s)
     return re.sub(r'\s+', ' ', s).strip()
 
+def fnv1a(t):
+    """بصمة ثابتة للنص اللي مالهوش أي حروف لاتينية (زي الفقرة العربية):
+    التوحيد بيرجّع مفتاح فاضي، ولو حطينا مفتاح فاضي أي نص عربي هياخد نفس الملف."""
+    h = 0x811c9dc5
+    for b in str(t or '').encode('utf-8'):
+        h ^= b
+        h = (h * 0x01000193) & 0xffffffff
+    return '#%08x' % h
+
 def ex_clean(t):
     return re.sub(r'\[\[|\]\]', '', str(t or ''))
 
@@ -162,8 +171,8 @@ def main():
             add = json.load(open(extra, encoding='utf-8'))
             cnt = 0
             for text, path in add.items():
-                k = key(text)
-                if not k or not path:
+                k = key(text) or fnv1a(text)
+                if not path:
                     continue
                 if path.startswith('http') or path.startswith('/'):
                     src = path
