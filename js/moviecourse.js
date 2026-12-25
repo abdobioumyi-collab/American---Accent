@@ -262,6 +262,16 @@
     + '.mc-ipaw b{display:block;font-size:.72rem;font-weight:900;color:var(--text-dark)}'
     + '.mc-ipaw i{display:block;font-style:normal;font-size:.72rem;font-weight:700;color:#7a63b3;margin-top:2px}'
     + '.mc-ipaw span.unk i{color:#b08a2e}'
+    + '.mc-readbtn{font-size:.6rem;font-weight:900;color:#1f7f76;background:rgba(46,156,147,.12);border-color:rgba(46,156,147,.35)}'
+    + '.mc-readbox{margin-top:10px;background:#F4FBF9;border:1px solid #D8EEE9;border-radius:14px;padding:11px 12px;display:none}'
+    + '.mc-readbox.on{display:block}'
+    + '.mc-readen{direction:ltr;text-align:left;font-weight:900;font-size:.92rem;line-height:1.6;color:var(--text-dark)}'
+    + '.mc-readar{font-weight:700;font-size:.8rem;color:var(--text-light);line-height:1.7;margin-top:3px;text-align:right}'
+    + '.mc-readrow{display:flex;gap:7px;margin-top:9px}'
+    + '.mc-readb{flex:1;border:0;border-radius:12px;padding:9px 6px;font-size:.74rem;font-weight:900;background:#E9F6F2;color:#1f7f76}'
+    + '.mc-readb.mic{background:var(--secondary);color:#fff}'
+    + '.mc-readb.ghost{background:transparent;color:var(--text-light)}'
+    + '.mc-readnote{font-size:.68rem;font-weight:800;color:#1f7f76;margin-top:8px;min-height:14px}'
     + '.mc-qwrap{text-align:center}'
     + '.mc-quizhead{font-weight:900;color:var(--text-dark);font-size:1rem;margin-bottom:12px}'
     + '.mc-quizbtn{width:100%;max-width:340px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:10px;border:none;border-radius:16px;padding:16px 18px;font:inherit;font-weight:900;font-size:1rem;color:#fff;background:var(--accent);cursor:pointer;box-shadow:0 14px 28px -18px rgba(226,86,63,.9);transition:transform .12s ease,opacity .2s ease}'
@@ -337,6 +347,7 @@
       + '<button type="button" class="mc-ic mc-nav" id="mcPrevLine" title="السطر السابق" aria-label="السطر السابق"><i class="fa-solid fa-backward-step"></i></button>'
       + '<button type="button" class="mc-ic mc-rep" id="mcRepeat" title="كرّر السطر الحالي" aria-label="كرّر السطر الحالي"><i class="fa-solid fa-rotate-right"></i></button>'
       + '<button type="button" class="mc-ic mc-ipa" id="mcIpaBtn" title="نطق السطر بالـ IPA" aria-label="IPA">IPA /ə/</button>'
+      + '<button type="button" class="mc-ic mc-readbtn" id="mcReadBtn" title="سجّل واقرأ">سجّل واقرأ</button>'
       + '<button type="button" class="mc-ic mc-hlbtn" id="mcHL" title="شكل تظليل الكلمات" aria-label="شكل تظليل الكلمات"><i class="fa-solid fa-highlighter"></i></button>'
       + '<button type="button" class="mc-ic mc-pause mc-tgl" id="mcAutoPause" title="تشغيل / إيقاف (اضغط مطوّل: وقوف عند آخر السطر)" aria-label="تشغيل / إيقاف"><i class="fa-solid fa-play" id="mcPlayIco"></i></button>'
       + '<button type="button" class="mc-ic mc-nav" id="mcNextLine" title="السطر التالي" aria-label="السطر التالي"><i class="fa-solid fa-forward-step"></i></button>'
@@ -355,6 +366,13 @@
         }).join('')
       + '</div></div>'
       + '</div>'
+      + '<div class="mc-readbox" id="mcReadBox"><div class="mc-ipah"><b id="mcReadH">سجّل واقرأ</b><div class="mc-ipax" id="mcReadX">✕</div></div>'
+      + '<div class="mc-readen" id="mcReadEn" dir="ltr"></div><div class="mc-readar" id="mcReadAr"></div>'
+      + '<div class="mc-readrow"><button type="button" class="mc-readb" id="mcReadPlay">اسمع السطر</button>'
+      + '<button type="button" class="mc-readb mic" id="mcReadMic">سجّل</button>'
+      + '<button type="button" class="mc-readb" id="mcReadMine">سمعت نفسي</button></div>'
+      + '<div class="mc-readnote" id="mcReadNote"></div>'
+      + '<div class="mc-readrow"><button type="button" class="mc-readb ghost" id="mcReadSkip">عدِّي السطر</button></div></div>'
       + '<div class="mc-ipabox" id="mcIpaBox"><div class="mc-ipah"><b>نطق السطر — كلمة كلمة</b><div class="mc-ipax" id="mcIpaX">✕</div></div><div class="mc-ipaw" id="mcIpaW"></div></div>'
       + '<div class="mc-card mc-qwrap"><div class="mc-quizhead">اختبار الدرس</div>'
       + '<button type="button" class="mc-quizbtn locked" id="mcQuizBtn" aria-disabled="true"><i class="fa-solid fa-lock"></i> اختبار الدرس</button>'
@@ -1419,6 +1437,94 @@
     if(ipaX) ipaX.onclick = function(){ ipaOpen(false); };
     try{ if(localStorage.getItem('mc_ipa') === '1') ipaOpen(true); }catch(e){}
     mcEvery(function(){ if(ipaBox && ipaBox.classList.contains('on')) ipaFill(); }, 900);
+    /* ===== سجّل واقرأ: سطرين في الدرس، بدون درجة وبدون قفل، والتسجيل بيتحفظ ===== */
+    var readBtn = document.getElementById('mcReadBtn'), readBox = document.getElementById('mcReadBox');
+    var READ_IDX = 0, READ_PICK = [], READ_CHUNKS = [], READ_REC = null, READ_URL = null;
+    function readPick(){
+      var L = window.__mcLines || [];
+      if(!L.length) return [];
+      var scored = L.map(function(l, i){
+        var t = String(l.text || '').trim(), sc = 0;
+        if(/[.!?]$/.test(t)) sc += 3;
+        if(t.length >= 45 && t.length <= 95) sc += 3;
+        if(!/\d|http|www|@/.test(t)) sc += 2;
+        if(String(l.ar || '').trim()) sc += 2;
+        var w = t.split(/\s+/).filter(Boolean).length;
+        if(w >= 8 && w <= 16) sc += 2;
+        return { i: i, l: l, sc: sc };
+      });
+      var half = Math.floor(scored.length / 2);
+      var a = scored.filter(function(x){ return x.i < half; }).sort(function(x, y){ return y.sc - x.sc; })[0];
+      var b = scored.filter(function(x){ return x.i >= half; }).sort(function(x, y){ return y.sc - x.sc; })[0];
+      return [a, b].filter(Boolean);
+    }
+    function readShow(){
+      if(!readBox) return;
+      var p = READ_PICK[READ_IDX];
+      var h = document.getElementById('mcReadH'), en = document.getElementById('mcReadEn'), ar = document.getElementById('mcReadAr'), note = document.getElementById('mcReadNote');
+      if(!p){ if(h) h.textContent = 'سجّل واقرأ'; if(en) en.textContent = 'مفيش سطور جاهزة في الدرس ده'; if(ar) ar.textContent=''; return; }
+      if(h) h.textContent = 'سجّل واقرأ — سطر ' + (READ_IDX + 1) + ' من ' + READ_PICK.length;
+      if(en) en.textContent = p.l.text;
+      if(ar) ar.textContent = p.l.ar || '';
+      if(note) note.textContent = '';
+      if(READ_URL){ try{ URL.revokeObjectURL(READ_URL); }catch(e){} READ_URL = null; }
+    }
+    function readOpen(on){
+      if(!readBox) return;
+      if(on && !READ_PICK.length) READ_PICK = readPick();
+      readBox.classList.toggle('on', !!on);
+      if(readBtn) readBtn.classList.toggle('on', !!on);
+      if(on) readShow();
+    }
+    function readSave(blob){
+      /* بنحفظ التسجيل على الجهاز ومابنرميهوش */
+      try{
+        var req = indexedDB.open('accRec', 1);
+        req.onupgradeneeded = function(){ req.result.createObjectStore('takes'); };
+        req.onsuccess = function(){ try{ req.result.transaction('takes','readwrite').objectStore('takes').put(blob, lesson.id + ':' + READ_IDX); }catch(e){} };
+      }catch(e){}
+    }
+    if(readBtn) readBtn.onclick = function(){ readOpen(!(readBox && readBox.classList.contains('on'))); };
+    var readX = document.getElementById('mcReadX');
+    if(readX) readX.onclick = function(){ readOpen(false); };
+    var readPlay = document.getElementById('mcReadPlay');
+    if(readPlay) readPlay.onclick = function(){ var p = READ_PICK[READ_IDX]; if(!p) return; seekToLine(p.i); };
+    var readSkip = document.getElementById('mcReadSkip');
+    if(readSkip) readSkip.onclick = function(){ if(READ_IDX + 1 < READ_PICK.length){ READ_IDX++; readShow(); } else { readOpen(false); } };
+    var readMine = document.getElementById('mcReadMine');
+    if(readMine) readMine.onclick = function(){
+      if(!READ_URL){ var n = document.getElementById('mcReadNote'); if(n) n.textContent = 'مفيش تسجيل لسّة'; return; }
+      var a = new Audio(READ_URL); a.play();
+    };
+    var readMic = document.getElementById('mcReadMic');
+    if(readMic) readMic.onclick = function(){
+      var note = document.getElementById('mcReadNote');
+      if(READ_REC && READ_REC.state === 'recording'){ READ_REC.stop(); return; }
+      if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){
+        if(note) note.textContent = 'المايك مش متاح على الجهاز ده';
+        return;
+      }
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
+        READ_CHUNKS = [];
+        READ_REC = new MediaRecorder(stream);
+        READ_REC.ondataavailable = function(e){ if(e.data && e.data.size) READ_CHUNKS.push(e.data); };
+        READ_REC.onstop = function(){
+          try{ stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
+          var blob = new Blob(READ_CHUNKS, { type: READ_CHUNKS[0] ? READ_CHUNKS[0].type : 'audio/webm' });
+          if(READ_URL){ try{ URL.revokeObjectURL(READ_URL); }catch(e){} }
+          READ_URL = URL.createObjectURL(blob);
+          readSave(blob);
+          if(readMic) readMic.textContent = 'سجّل تاني';
+          if(note) note.textContent = 'تمام عليك 👏 — السطر اللي بعده';
+          setTimeout(function(){ if(READ_IDX + 1 < READ_PICK.length){ READ_IDX++; readShow(); if(readMic) readMic.textContent = 'سجّل'; } }, 1400);
+        };
+        READ_REC.start();
+        if(readMic) readMic.textContent = 'وقف التسجيل';
+        if(note) note.textContent = 'بنسمعك… اقرأ السطر';
+      }).catch(function(){
+        if(note) note.textContent = 'مش قادر أوصل للمايك';
+      });
+    };
     if(wideBtn) wideBtn.onclick = function(){
       var on = !(wrapEl && wrapEl.classList.contains('mc-wide'));
       setWide(on);
