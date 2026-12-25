@@ -10,7 +10,7 @@
   - مقاطع الجمل takes/_clips من TEXTIDX
   - HOSTED + فقرات القصص
 أي نص مش هنا معناها مفيش ملف خالص، والتطبيق بيسيبه ساكت."""
-import json, os, re, sys
+import json, os, re, sys, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORDS_DIR = os.path.join(ROOT, 'audio', 'words')
@@ -29,7 +29,10 @@ DEFAULT_MAP = {'1': 'g2', '2': 'g3', '3': 'g4'}
 RULE_HEADS = set(["Flap T and D","T + R","D + R","T + Y / U (Between Words)","D + Y / U (Between Words)","S / Z + Y / U (Between Words)","Letter C (S sound)","Letter C (K sound)","Light L","Dark L","American R","TH Sounds","Weak Sound (Schwa)","Can vs Can't","Glottal T","Silent T after N","American Short O","Dropped G (ing)","ED (Voiceless T)","ED (Voiced D)","ED (Id)","Magic E","Linking C to C","Linking C to V","Linking V to V","3 Consonants Rule","Dropped H (him)","Dropped H (her)","Dropped TH (them)"])
 
 def key(t):
-    s = str(t or '').lower()
+    # ٢٥ ديسمبر: نفس توحيد voice.js بالحرف — الحروف المزخرفة (é في fiancé، é في café)
+    # لازم تتشال زي ما الـJS بيعمل (NFD + شيل العلامات)، وإلا المفتاح بيختلف والملف مش بيتلاقى.
+    s = unicodedata.normalize('NFD', str(t or '').lower())
+    s = ''.join(ch for ch in s if not unicodedata.combining(ch))
     s = s.replace('\u2019', "'").replace('\u2018', "'").replace('`', "'").replace('\u00b4', "'")
     s = s.replace('\u201c', '"').replace('\u201d', '"')
     s = re.sub(r"[^a-z0-9' ]+", ' ', s)
