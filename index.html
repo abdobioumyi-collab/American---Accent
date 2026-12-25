@@ -6306,11 +6306,11 @@ async function loadLessonsForCategory(categoryId){
     allLessons = DC.lessonsFor(categoryId);
     hadLessons = true;
   } else try{
-    const { data, error } = await _supabase
+    const { data, error } = await accWithTimeout(_supabase
       .from('lessons')
       .select('*')
       .eq('category_id', categoryId)
-      .order('order_index', { ascending: true });
+      .order('order_index', { ascending: true }), 2500, { data: null, error: null });
     if(error) throw error;
     allLessons = data || [];
     hadLessons = allLessons.length > 0;
@@ -9478,9 +9478,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2027-01-01z';
+  window.__accBuild = '2027-01-02a';
   window.__accCode = 'e06efbb';
-  window.__accNo = 208;
+  window.__accNo = 209;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
