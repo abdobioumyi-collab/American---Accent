@@ -1666,14 +1666,14 @@ body.is-king #sqAdmin,body.is-king #sqStudentView,body.is-king #sqStudentReset{d
         <div class="lvl-head-tx"><div class="lvl-head-t">الصوت</div><div class="lvl-head-s">اختار الصوت اللي تسمعه في الكلمات والجمل 🎧</div></div>
       </div>
       <div class="voice-seg" id="accVoiceSeg" role="tablist">
-        <button type="button" class="voice-opt on" data-vmode="natural" role="tab"><i class="fa-solid fa-volume-high"></i><span>Natural Voice</span></button>
-        <button type="button" class="voice-opt" data-vmode="classic" role="tab"><i class="fa-solid fa-mobile-screen-button"></i><span>Classic Voice</span></button>
+        <button type="button" class="voice-opt" data-vmode="natural" role="tab"><i class="fa-solid fa-volume-high"></i><span>Natural Voice</span></button>
+        <button type="button" class="voice-opt on" data-vmode="classic" role="tab"><i class="fa-solid fa-mobile-screen-button"></i><span>Classic Voice</span></button>
       </div>
     </div>
     <script>
     (function(){
       var KEY='accVoiceMode';
-      function cur(){ try{ return localStorage.getItem(KEY)==='classic'?'classic':'natural'; }catch(e){ return 'natural'; } }
+      function cur(){ try{ var v=localStorage.getItem(KEY); return (v==='natural'||v==='classic')?v:'classic'; }catch(e){ return 'classic'; } }
       function paint(){
         var m=cur();
         var bs=document.querySelectorAll('#accVoiceSeg .voice-opt');
@@ -9423,9 +9423,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-29v';
+  window.__accBuild = '2026-12-29w';
   window.__accCode = 'e06efbb';
-  window.__accNo = 148;
+  window.__accNo = 149;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';

@@ -1,8 +1,8 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2026-12-29v';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 148;
+  window.__accBuild = '2026-12-29w';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 149;
   /* ٢٤ ديسمبر: صوت الجهاز (speechSynthesis) ممنوع تمامًا في التطبيق.
      أي كلمة ملهاش تسجيل عندنا بتفضل ساكتة بدل ما تتقال بصوت الموبايل. */
   /* ٢٥ ديسمبر: صوت الجهاز بقى خيار الطالب (Classic Voice) وبديل فوري لما الملف مش جاهز.
@@ -30,7 +30,11 @@
   /* ---- وضع الصوت: natural = ملفاتنا المسجلة · classic = صوت الجهاز ---- */
   var VMODE_KEY = 'accVoiceMode';
   function voiceMode(){
-    try{ return (localStorage.getItem(VMODE_KEY) === 'classic') ? 'classic' : 'natural'; }catch(e){ return 'natural'; }
+    try{
+      var v = localStorage.getItem(VMODE_KEY);
+      if(v === 'natural' || v === 'classic') return v;
+      return 'classic';   /* الافتراضي: صوت الجهاز — مضمون إنه مسموع */
+    }catch(e){ return 'classic'; }
   }
   window.__accVoiceMode = voiceMode;
   var _voices = [];
@@ -554,6 +558,39 @@
   au.setAttribute('playsinline', '');
   document.body.appendChild(au);
 
+  /* ===== ٢٥ ديسمبر: سجل تشخيص الصوت — بيقرأه المستر من جوّه البرنامج (?diag=1) ===== */
+  var ALOG = [];
+  window.__accAudioLog = ALOG;
+  function alog(o){ try{ o.t = Date.now(); ALOG.push(o); if(ALOG.length > 60) ALOG.shift(); }catch(e){} }
+  window.__accAudioDump = function(){
+    try{ return JSON.stringify(ALOG.slice(-40), null, 1); }catch(e){ return '[]'; }
+  };
+  try{
+    if(/[?&]diag=1/.test(location.search)){
+      window.addEventListener('load', function(){
+        setTimeout(function(){
+          try{
+            var d = document.createElement('div');
+            d.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#fff;padding:14px;overflow:auto;direction:ltr';
+            var t = document.createElement('textarea');
+            t.style.cssText = 'width:100%;height:80%;font:12px monospace;direction:ltr';
+            t.value = window.__accAudioDump();
+            var b = document.createElement('button');
+            b.textContent = 'تحديث / Refresh';
+            b.style.cssText = 'margin:8px 0;padding:10px 16px;font:700 14px inherit;border-radius:10px;border:1px solid #ccc;background:#f4f4f4';
+            b.onclick = function(){ t.value = window.__accAudioDump(); };
+            var x = document.createElement('button');
+            x.textContent = 'إغلاق';
+            x.style.cssText = b.style.cssText + ';margin-inline-start:8px';
+            x.onclick = function(){ d.remove(); };
+            d.appendChild(b); d.appendChild(x); d.appendChild(t);
+            document.body.appendChild(d);
+          }catch(e){}
+        }, 1500);
+      });
+    }
+  }catch(e){}
+
   /* ٢٥ ديسمبر: فتح قناة الصوت على iOS. سفاري ما بيسمحش بتشغيل صوت بعد انتظار شبكة
      إلا لو حصل تشغيل واحد جوه لمسة المستخدم. بنشغّل ملف سكوت ٨٠ مللي في أول لمسة،
      فكل التشغيلات اللي بعدها (بعد التحميل) بتعدي. */
@@ -771,12 +808,11 @@
     };
     au.onerror = function(){ if(myGen === directGen) next(); };
     au.src = url;
+    var rec = {src: url.slice(-46), text: String(text).slice(0, 34), act: (function(){ try{ return navigator.userActivation ? navigator.userActivation.isActive : null; }catch(e){ return null; } })()};
+    alog(rec);
     var pr;
-    try{ pr = au.play(); }catch(e){ next(); return; }
-    if(pr && pr.catch) pr.catch(function(err){
-      if(myGen !== directGen) return;
-      next();
-    });
+    try{ pr = au.play(); }catch(e){ rec.throwName = String(e && e.name); next(); return; }
+    if(pr && pr.then) pr.then(function(){ rec.ok = 1; }, function(err){ rec.err = String(err && err.name); rec.msg = String(err && err.message).slice(0, 70); if(myGen === directGen) next(); });
     function next(){
       if(myGen !== directGen) return;
       if(idx + 1 < cands.length){ playDirect(cands, idx + 1, text, cardEl, rep, onFinish); return; }
@@ -790,6 +826,48 @@
     }
   }
   /* ٢٤ ديسمبر: قبل ما إيده تلمس الكارت، أول كلمات الدرس بتتحمّل في الخلفية بأولوية عالية */
+  /* ===== ٢٥ ديسمبر: تحميل مسبق في الخلفية بطابور أولويات =====
+     P0 كلمات الدرس الحالي (accPrefetchWords) · P1 كل كلمات المنهج · P2 الجمل والقصص.
+     بيشتغل في وقت الخمول، بحد أقصى اتنين في نفس الوقت، وبيحفظ في كاش السيرفس وركر،
+     فالتاني اللي يفتح البرنامج بيلاقي الصوت على الجهاز. ولا حاجة منه بتظهر في الواجهة. */
+  var PRELOADED_KEY = 'accPreloadCursor';
+  function preloadQueue(){
+    try{
+      if(!AUDIO_MAN) return;
+      var conn = navigator.connection || {};
+      var saver = !!conn.saveData;
+      var slow = /(^|-)2g$/.test(String(conn.effectiveType || ''));
+      var words = [], sents = [];
+      for(var k in AUDIO_MAN){
+        var e = AUDIO_MAN[k]; if(!e || !e.src) continue;
+        var u = absURL(e.src);
+        if(e.type === 'word') words.push(u); else sents.push(u);
+      }
+      var list = words.concat(sents);
+      var cap = saver || slow ? 220 : list.length;   /* موفّر البيانات: الدرس + شوية بس */
+      var cursor = 0;
+      try{ cursor = parseInt(localStorage.getItem(PRELOADED_KEY) || '0', 10) || 0; }catch(e){ cursor = 0; }
+      if(cursor >= list.length) cursor = 0;
+      var inFlight = 0, MAXC = 2, i = cursor, done = 0, total = Math.min(list.length, cursor + cap);
+      function pump(){
+        if(i >= total || done >= 900) { try{ localStorage.setItem(PRELOADED_KEY, String(i)); }catch(e){} return; }
+        if(inFlight >= MAXC) return;
+        var u = list[i++];
+        inFlight++;
+        fetch(u, { cache: 'force-cache' })
+          .then(function(r){ return r && r.ok ? r.blob() : null; })
+          .then(function(b){ if(b && b.size > 800){ try{ saveStored(u, b); }catch(e){} } })
+          .catch(function(){})
+          .then(function(){ inFlight--; done++; setTimeout(pump, 60); });
+      }
+      var start = function(){ for(var j=0;j<MAXC;j++) pump(); };
+      if(window.requestIdleCallback) requestIdleCallback(start, { timeout: 4000 });
+      else setTimeout(start, 2500);
+    }catch(e){}
+  }
+  window.__accPreload = preloadQueue;
+  try{ window.addEventListener('load', function(){ setTimeout(preloadQueue, 3000); }); }catch(e){}
+
   window.accPrefetchWords = function(list){
     (list || []).slice(0, 80).forEach(function(txt){   /* الدرس كله، مش أول ١٦ كلمة */
       try{
