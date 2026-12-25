@@ -1,8 +1,8 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2026-12-30a';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 153;
+  window.__accBuild = '2026-12-30b';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 154;
   /* ٢٤ ديسمبر: صوت الجهاز (speechSynthesis) ممنوع تمامًا في التطبيق.
      أي كلمة ملهاش تسجيل عندنا بتفضل ساكتة بدل ما تتقال بصوت الموبايل. */
   /* ٢٥ ديسمبر: صوت الجهاز بقى خيار الطالب (Classic Voice) وبديل فوري لما الملف مش جاهز.
@@ -1219,6 +1219,52 @@
       pump();
     });
   };
+  /* ===== ٢٥ ديسمبر: مقياس الأداء على جهاز المستر نفسه =====
+     ?perf=1 → بيقيس زمن الفريمات (p50/p95/أطول فريم) والمهام الطويلة لمدة ٦ ثواني،
+     ويطبع النتيجة في مربع نص يتنسخ. القياس على جهاز حقيقي ١٢٠/١٤٤ هرتز هو الوحيد المعتبر. */
+  function accPerfStart(ms){
+    ms = ms || 6000;
+    var frames = [], longTasks = [], last = performance.now(), running = true;
+    try{
+      if(window.PerformanceObserver){
+        var po = new PerformanceObserver(function(l){ l.getEntries().forEach(function(e){ longTasks.push(+e.duration.toFixed(1)); }); });
+        po.observe({ entryTypes: ['longtask'] });
+      }
+    }catch(e){}
+    function tick(ts){ frames.push(ts - last); last = ts; if(running) requestAnimationFrame(tick); }
+    requestAnimationFrame(tick);
+    return new Promise(function(done){
+      setTimeout(function(){
+        running = false;
+        var f = frames.slice(2).sort(function(a,b){ return a-b; });
+        function q(p){ return +(f[Math.min(f.length-1, Math.floor(f.length*p))] || 0).toFixed(2); }
+        var over8 = f.filter(function(x){ return x > 8.4; }).length;
+        var over16 = f.filter(function(x){ return x > 16.8; }).length;
+        done({ build: window.__accBuild, frames: f.length, avg: +(f.reduce(function(a,b){ return a+b; },0)/Math.max(1,f.length)).toFixed(2),
+               p50: q(0.5), p95: q(0.95), max: +(f[f.length-1]||0).toFixed(2),
+               over8ms: over8, over16ms: over16,
+               longTasks: longTasks.length, longTasksMs: longTasks.slice(0,20),
+               dpr: window.devicePixelRatio, refreshGuess: f.length ? +(1000/q(0.5)).toFixed(0) : 0 });
+      }, ms);
+    });
+  }
+  window.__accPerf = accPerfStart;
+  try{
+    if(/[?&]perf=1/.test(location.search)){
+      window.addEventListener('load', function(){
+        setTimeout(function(){
+          var box = document.createElement('div');
+          box.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#fff;padding:14px;overflow:auto;direction:ltr';
+          var t = document.createElement('textarea');
+          t.style.cssText = 'width:100%;height:85%;font:12px monospace;direction:ltr';
+          t.value = 'قياس ٦ ثواني… اسكرول في الصفحة عادي أثناء القياس';
+          box.appendChild(t); document.body.appendChild(box);
+          accPerfStart(6000).then(function(r){ t.value = JSON.stringify(r, null, 1); });
+        }, 2000);
+      });
+    }
+  }catch(e){}
+
   try{
     if(/[?&]audit=1/.test(location.search)){
       window.addEventListener('load', function(){
