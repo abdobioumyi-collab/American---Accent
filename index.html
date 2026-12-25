@@ -9454,9 +9454,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-30h';
+  window.__accBuild = '2026-12-31a';
   window.__accCode = 'e06efbb';
-  window.__accNo = 160;
+  window.__accNo = 161;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -10002,6 +10002,22 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   try{
     if('serviceWorker' in navigator && location.protocol !== 'file:'){
       navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).catch(function(){});
+      /* ٢٥ ديسمبر (شكوى المستر: لازم يعمل ريفريش مرتين-تلاتة عشان التابات تظهر):
+         لما نسخة جديدة من السيرفس وركر تاخد التحكم والصفحة اللي مفتوحة بنسخة قديمة،
+         بنعمل ريفريش واحد تلقائي عشان الصفحة والملفات يبقوا نفس النسخة. مرة واحدة بس. */
+      try{
+        if('serviceWorker' in navigator){
+          var hadCtl = !!navigator.serviceWorker.controller;
+          navigator.serviceWorker.addEventListener('controllerchange', function(){
+            try{
+              if(sessionStorage.getItem('accSwReloaded') === '1') return;
+              sessionStorage.setItem('accSwReloaded', '1');
+            }catch(e){}
+            if(!hadCtl){ location.reload(); return; }
+            location.reload();
+          });
+        }
+      }catch(e){}
     }
   }catch(e){}
 

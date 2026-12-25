@@ -405,6 +405,17 @@ function renderWordsGrid(){
   }
 
   window.__accFirstPaintRun = boot;
-  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-  else boot();
+  /* ٢٥ ديسمبر (شكوى المستر: التابات بتظهر متأخرة أو بعد ريفريش):
+     boot ممكن يفشل لو بيانات الفصل/المستوى لسه مش جاهزة، وكان بيستسلم على طول.
+     دلوقتي بيعيد المحاولة بسرعة لحد ما ينجح، فالصف بيرسم من غير ما حد يعمل ريفريش. */
+  var tries = 0;
+  function tryBoot(){
+    var ok = false;
+    try{ ok = boot(); }catch(e){ ok = false; }
+    if(ok) return;
+    if(tries++ < 25) setTimeout(tryBoot, 120);
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tryBoot);
+  else tryBoot();
+  window.addEventListener('load', function(){ if(!window.__accFirstPaint) tryBoot(); });
 })();

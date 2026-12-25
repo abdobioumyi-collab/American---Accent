@@ -213,7 +213,8 @@
     + '.mc-hlpop .mc-hlp-b.on{background:#2b4a86;border-color:#2b4a86;color:#fff}'
     + '.mc-hlpop .mc-hlp-c{display:none;align-items:center;justify-content:center;gap:8px;margin-top:10px;font:800 .78rem inherit;color:#41505f}'
     + '.mc-hlpop .mc-hlp-c.on{display:flex}'
-    + '.mc-hlpop input[type=color]{width:44px;height:30px;border:0;background:none;padding:0;cursor:pointer}'
+    + '.mc-hlpop .mc-hlp-s{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px rgba(20,30,45,.14);cursor:pointer;padding:0}'
+    + '.mc-hlpop .mc-hlp-s.on{box-shadow:0 0 0 3px rgba(20,30,45,.55)}'
     + 'html[data-hl="bw"] .mc-hl{display:none!important}'
     + 'html[data-hl="bw"] .mc-w{color:#9aa3ad;opacity:1!important}'
     + 'html[data-hl="bw"] .mc-w.done{color:#b9c0c8}'
@@ -322,7 +323,6 @@
       + '<button type="button" class="mc-ic mc-rep" id="mcRepeat" title="كرّر السطر الحالي" aria-label="كرّر السطر الحالي"><i class="fa-solid fa-rotate-right"></i></button>'
       + '<button type="button" class="mc-ic mc-hlbtn" id="mcHL" title="شكل تظليل الكلمات" aria-label="شكل تظليل الكلمات"><i class="fa-solid fa-highlighter"></i></button>'
       + '<button type="button" class="mc-ic mc-pause mc-tgl" id="mcAutoPause" title="تشغيل / إيقاف (اضغط مطوّل: وقوف عند آخر السطر)" aria-label="تشغيل / إيقاف"><i class="fa-solid fa-play" id="mcPlayIco"></i></button>'
-      + '<button type="button" class="mc-ic mc-loop mc-tgl" id="mcLoopLine" title="تكرار السطر" aria-label="تكرار السطر"><i class="fa-solid fa-infinity"></i></button>'
       + '<button type="button" class="mc-ic mc-nav" id="mcNextLine" title="السطر التالي" aria-label="السطر التالي"><i class="fa-solid fa-forward-step"></i></button>'
       + '<button type="button" class="mc-ic mc-tr" id="mcTr" title="الترجمة العربية" aria-label="الترجمة العربية"><i class="fa-solid fa-language"></i></button>'
       + '</div>'
@@ -1146,8 +1146,9 @@
       for(var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-hlm') === st);
       var crow = hlPop.querySelector('.mc-hlp-c');
       if(crow) crow.classList.toggle('on', st === 'shadow');
-      var cin = hlPop.querySelector('input[type=color]');
-      if(cin && window.accHL) cin.value = window.accHL.color();
+      var cur = (window.accHL ? String(window.accHL.color()).toLowerCase() : '');
+      var sw = hlPop.querySelectorAll('.mc-hlp-s');
+      for(var j = 0; j < sw.length; j++) sw[j].classList.toggle('on', String(sw[j].getAttribute('data-hlc')).toLowerCase() === cur);
     }
     window.__mcPaintHL = paintHL;
     function buildHL(){
@@ -1158,16 +1159,17 @@
         + '<button type="button" class="mc-hlp-b" data-hlm="bw"><i class="fa-solid fa-font"></i>أسود ورمادي</button>'
         + '<button type="button" class="mc-hlp-b" data-hlm="shadow"><i class="fa-solid fa-paintbrush"></i>ظل ملوّن</button>'
         + '</div>'
-        + '<div class="mc-hlp-c"><span>لون الظل</span><input type="color" value="#2E9C93" aria-label="لون الظل"></div>';
+        + '<div class="mc-hlp-c"><span>لون الظل</span>'
+        + '<button type="button" class="mc-hlp-s" data-hlc="#2E9C93" title="أخضر تيل" aria-label="أخضر تيل" style="background:#2E9C93"></button>'
+        + '<button type="button" class="mc-hlp-s" data-hlc="#2B4A86" title="أزرق ملكي" aria-label="أزرق ملكي" style="background:#2B4A86"></button>'
+        + '<button type="button" class="mc-hlp-s" data-hlc="#D9663F" title="برتقالي دافئ" aria-label="برتقالي دافئ" style="background:#D9663F"></button>'
+        + '</div>';
       document.body.appendChild(hlPop);
       hlPop.addEventListener('click', function(e){
         var b = e.target.closest ? e.target.closest('.mc-hlp-b') : null;
-        if(!b) return;
-        if(window.accHL) window.accHL.setStyle(b.getAttribute('data-hlm'));
-        paintHL();
-      });
-      hlPop.addEventListener('input', function(e){
-        if(e.target && e.target.type === 'color' && window.accHL){ window.accHL.setColor(e.target.value); paintHL(); }
+        if(b){ if(window.accHL) window.accHL.setStyle(b.getAttribute('data-hlm')); paintHL(); return; }
+        var sw = e.target.closest ? e.target.closest('.mc-hlp-s') : null;
+        if(sw){ if(window.accHL) window.accHL.setColor(sw.getAttribute('data-hlc')); paintHL(); }
       });
       document.addEventListener('click', function(e){
         if(!hlPop || !hlPop.classList.contains('on')) return;
@@ -1276,11 +1278,8 @@
       };
     }
     paintPlayIco();
-    if(lpBtn) lpBtn.onclick = function(){
-      window.__mcLoop = !window.__mcLoop;
-      try{ localStorage.setItem('mc_loop', window.__mcLoop ? '1' : '0'); }catch(e){}
-      paintToggles();
-    };
+    /* ٢٥ ديسمبر (طلب المستر): زرار التكرار اللانهائي اتشال خالص — تكرار واحد بس. */
+    window.__mcLoop = false;
     /* السطر الحالي بيتحدد من نفس المصدر بتاع الهايلايت (السطر اللي معروض فعلاً)،
        فكرّر والسابق والتالي والتوقّف كلهم بيتكلموا عن نفس السطر. */
     /* ٢٥ ديسمبر (شكوى المستر: التكرار ساعات ميعملش حاجة):
