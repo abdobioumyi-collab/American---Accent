@@ -1,4 +1,4 @@
-const SHELL = 'acc-shell-v292';   /* ⬅️ زوّد الرقم ده في كل نشرة: كده النسخة القديمة بتتمسح والجديدة بتتحمّل */
+const SHELL = 'acc-shell-v293';   /* ⬅️ زوّد الرقم ده في كل نشرة: كده النسخة القديمة بتتمسح والجديدة بتتحمّل */
 /* ٢٥ ديسمبر: v2 — الكاش القديم كان بيحفظ ردود 404 كمان، فالكلمة اللي كانت ناقصة
    وقتها تفضل ساكتة للأبد حتى بعد ما الملف يتحط. النسخة الجديدة بتحفظ الردود الناجحة بس. */
 const AUDIO = 'accent-audio-v2';
@@ -169,7 +169,10 @@ self.addEventListener('fetch', (e) => {
   let url;
   try { url = new URL(req.url); } catch (err) { return; }
 
-  if (url.pathname.indexOf('/accent-audio/') >= 0) {
+  /* ٢٥ ديسمبر (طلب المستر): مقاطع الصوت نفسها بتتحمّل من مخزن سوبابيز (أوريجين تاني)،
+     وكانت بتعدّي من غير أي كاش — فبمجرد ما النت يقطع كل الأصوات تختفي.
+     دلوقتي بنكاشها في كاش دائم (accent-audio-v2) بنفس أسلوب الملفات المحلية. */
+  if (url.pathname.indexOf('/accent-audio/') >= 0 || /accent-audio/i.test(url.href)) {
     e.respondWith(caches.open(AUDIO).then((c) =>
       c.match(req).then((hit) => hit || fetch(req).then((r) => {
         /* ممنوع نحفظ 404 أو أي رد مش ناجح — كان بيقفل الكلمة للأبد */

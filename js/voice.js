@@ -1,8 +1,8 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2027-01-01x';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 206;
+  window.__accBuild = '2027-01-01y';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 207;
   /* ٢٤ ديسمبر: صوت الجهاز (speechSynthesis) ممنوع تمامًا في التطبيق.
      أي كلمة ملهاش تسجيل عندنا بتفضل ساكتة بدل ما تتقال بصوت الموبايل. */
   /* ٢٥ ديسمبر: صوت الجهاز بقى خيار الطالب (Classic Voice) وبديل فوري لما الملف مش جاهز.
@@ -54,12 +54,11 @@
   window.__accHasDeviceVoice = hasDeviceVoice;
 
   /* ---- offline boot: never let a network call hang the app while the device is offline ---- */
-  try{
-    if(navigator.onLine === false){
-      window.fetch = function(){ return Promise.reject(new Error('offline')); };
-      window.__accOfflineFetch = true;
-    }
-  }catch(e){}
+  /* ٢٥ ديسمبر (طلب المستر): شلنا الطبة اللي كانت بتستبدل fetch وهو أوفلاين.
+     كانت بترجّع رفض فوري لكل طلب، فكل مقاطع الصوت (اللي بتتحمّل بـ fetch من
+     مخزن سوبابيز) كانت تموت مرة واحدة، والدرجة كلها تتقفل. الأوفلاين دلوقتي
+     بيتعامل معاه السيرفس وركر (كاش دائم) + مهلة زمنية، مش برفض شامل. */
+  window.__accOfflineFetch = false;
 
   /* ---- offline boot: settings and the boot chain must never hang or abort with no network ---- */
   try{
@@ -517,9 +516,11 @@
       return uri;
     }).catch(function(err){
       var m = String((err && err.message) || '');
-      if(m.indexOf('404') >= 0 && grade !== FALLBACK_GRADE){
-        /* a grade that never delivered a clip is empty on its first miss;
-           a grade that works gets three misses before we give up on it */
+      /* ٢٥ ديسمبر (طلب المستر): ممنوع درجة كاملة تتقفل بسبب الشبكة.
+         القفل بقى للـ404 الحقيقي بس (الملف نفسه مش موجود)، مش لانقطاع نت
+         ولا مهلة ولا أوفلاين — دي كانت سبب إن كل الأصوات تختفي. */
+      var hard404 = (m.indexOf('404') >= 0) && !/offline|timeout|network|failed to fetch/i.test(m);
+      if(hard404 && grade !== FALLBACK_GRADE){
         missCount[grade] = (missCount[grade] || 0) + 1;
         if(!gradeOk[grade] || missCount[grade] >= 3) markDead(grade);
       }

@@ -2869,8 +2869,13 @@ function chooseLevel(n){
   closeLevelOverlay();
   renderLevelSwitcher();
   renderCertBanner();
+  /* ٢٥ ديسمبر (طلب المستر): التبديل بقى فوري ومحلي. قبل كده كان مستني
+     loadCategories() (طلب شبكة) يخلص الأول، فلو النت بطيء أو واقف الزر بيتحرك
+     والمحتوى ما بيتغيّرش. دلوقتي بنبدّل من بيانات الجهاز على طول، والتحديث
+     يجي بعدين في الخلفية لو رجع النت. */
+  try{ forceLevelCategory(n); }catch(e){}
   var __p = loadCategories();
-  try{ Promise.resolve(__p).then(function(){ forceLevelCategory(n); }); }catch(e){ forceLevelCategory(n); }
+  try{ Promise.resolve(__p).then(function(){ forceLevelCategory(n); }).catch(function(){}); }catch(e){}
   const names = {1:'المستوى الأول 🌱', 2:'المستوى الثاني 📘', 3:'المستوى الثالث 👑'};
   showToast(`✅ تم اختيار ${names[n] || ('المستوى ' + n)}`);
 }
@@ -2882,6 +2887,17 @@ function forceLevelCategory(n){
   try{
     var vis = getVisibleCategories();
     var own = vis.filter(function(c){ return c.level === n && c.is_active !== false; });
+    /* ٢٥ ديسمبر: لو قائمة الكورسات لسه ما وصلتش (شبكة بطيئة/أوفلاين) بناخد
+       كورس المستوى من كاش الجهاز نفسه، بدل ما نرجع من غير أي تغيير. */
+    if(!own.length){
+      try{
+        var dcCats = (typeof DC !== 'undefined' && DC && DC.cats) ? DC.cats : [];
+        own = dcCats.filter(function(c){ return c.level === n && c.is_active !== false; });
+        if(own.length && typeof renderCategoryNav === 'function'){
+          if(!(categories && categories.length)) categories = dcCats.slice();
+        }
+      }catch(e){}
+    }
     if(!own.length) return;                                  /* المستوى ده ملهوش كورسات خاصة: المشترك هو الصح */
     var cur = (categories || []).find(function(c){ return c.id === currentCategoryId; });
     if(cur && cur.level === n) return;                        /* واقف على كورس من نفس المستوى: سيب مكانه */
@@ -9454,9 +9470,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2027-01-01x';
+  window.__accBuild = '2027-01-01y';
   window.__accCode = 'e06efbb';
-  window.__accNo = 206;
+  window.__accNo = 207;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
