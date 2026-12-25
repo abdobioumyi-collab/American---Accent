@@ -543,9 +543,19 @@
     bar.innerHTML =
       '<div class="sq-bar-t"><b>' + esc(st.title_en) + '</b><span>' + esc(st.title_ar) + '</span></div>' +
       '<button type="button" class="sq-btn sq-bar-btn" id="sqQuizBtn">🎯 دخول الاختبار</button>' +
-      '<button type="button" class="sq-btn ghost sq-bar-btn" id="sqReadBtn">📖 اقرأ الشابتر</button>';
+      '<button type="button" class="sq-btn ghost sq-bar-btn" id="sqReadBtn">📖 اقرأ الشابتر</button>' +
+      '<button type="button" class="sq-btn ghost sq-bar-btn" id="sqSentBtn">🗣️ تمرين الجُمل — جملة جملة</button>';
     host.parentNode.insertBefore(bar, host.nextSibling);
     bar.querySelector('#sqReadBtn').onclick = function(){ openReader(); };
+    bar.querySelector('#sqSentBtn').onclick = function(){
+      /* ٢٥ ديسمبر: تمرين الجُمل بيفتح على أول فقرة في القصة، بنفس محرّك تقييم الاختبار */
+      try{
+        var ps = st.paragraphs || st.paras || [];
+        var txt = (ps[0] && (ps[0].en || ps[0].text || ps[0])) || '';
+        if(typeof window.openSentenceExercise === 'function' && window.openSentenceExercise(String(txt))) return;
+      }catch(e){}
+      if(typeof showToast === 'function') showToast('تمرين الجُمل مش جاهز للقصة دي');
+    };
     bar.querySelector('#sqQuizBtn').onclick = function(){ openQuiz(); };
     syncBar(st);
   }
@@ -732,6 +742,9 @@
     return { words: out, ok: nOk, close: nClose, no: nNo, pct: pct, spoken: spoken, heard: txt };
   }
   window.SqJudge = { word: judgeWord, read: judgeRead };
+  /* ٢٥ ديسمبر: نفس محرّك التقييم ونفس تحويل الصوت لنص اللي الاختبار بيستخدمهم،
+     مكشوفين عشان تمرين الجُمل يستخدمهم هو كمان — مفيش مصحّح تاني. */
+  window.SqSTT = { transcribe: sttTranscribe, supported: srSupported };
 
   var PRAISE = ['إيه الجمال ده 👏','جامد جدًا والله 💪','كده بالظبط 🔥','تسلم إيدك، كلامك واضح ✨','برافو عليك 🌟'];
   function praiseFor(pct){
