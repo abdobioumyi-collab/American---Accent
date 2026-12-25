@@ -654,7 +654,9 @@
       /* العربي بيتاخد من نفس الـ cue بنفس الترتيب */
       var arTxt = String(c[3] || (arList && arList[i]) || '').trim();
       if(arTxt) arBuf = arBuf ? (arBuf + ' ' + arTxt) : arTxt;
-      if(endRe.test(txt) || buf.length >= 88){
+      /* merge: break at the last cue of the sentence, at a pause of 0.4s or more, or at 60 chars */
+      var _nextGap = (i + 1 < cues.length) ? (cues[i + 1][0] - c[1]) : 99;
+      if(endRe.test(txt) || buf.length >= 60 || _nextGap >= 0.4){
         lines.push({ start: startT, end: endT, text: buf, ar: arBuf });
         buf = ''; arBuf = ''; startT = null;
       }
