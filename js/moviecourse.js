@@ -1591,10 +1591,18 @@
         try{ renderWordsGrid = rw; }catch(e){}
       }
     }catch(e){}
+    /* v227: الشريط بيكون اترسم خلاص قبل ما الملف ده يوصل (آخر طابور الإضافات)،
+       فمن غير إعادة رسم هنا كورس «فيديوهات» ما يظهرش غير بعد ريفريش أو تبديل
+       مستوى أو مزامنة بعد ٩٠ ثانية. بنعيد رسم الشريط بس — اختيار الطالب الحالي
+       محفوظ لأن renderCategoryNav بيعلّم على currentCategoryId زي ما هو. */
+    try{
+      ensureInCategories();
+      if(typeof window.renderCategoryNav === 'function' && document.getElementById('unitsNav')) window.renderCategoryNav();
+    }catch(e){}
   }
 
-  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(boot, 900); });
-  else setTimeout(boot, 900);
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(boot, 0); });
+  else setTimeout(boot, 0);
   /* ٢٤ ديسمبر: القوائم الكاملة من Listening Time (A1/A2/B1) — الدروس القديمة بتفضل زي ما هي
      بقصّتها وأسئلتها، والجديد بيتضاف بعدها. */
   (function(){

@@ -2834,14 +2834,27 @@ function dcGroup(rows, key){
    بس (رسم خفيف لعدد كورسات صغير) لو القائمة اتغيّرت فعلًا، وبتحافظ على
    الكورس اللي الطالب واقف عليه من غير ما تعيد رسم الدروس أو الكروت. */
 function accCatsSig(list){
-  return (list || []).map(c => [c.id, c.name, c.level, c.order_index, c.is_active, c.badge || ''].join('|')).join('~');
+  /* v227: كورسات الفيديوهات (__mc) محلية ومش في Supabase، فما تدخلش في
+     المقارنة — وإلا كل مزامنة تبان «اتغيّرت» وتمسحها من categories. */
+  return (list || []).filter(c => !c.__mc).map(c => [c.id, c.name, c.level, c.order_index, c.is_active, c.badge || ''].join('|')).join('~');
+}
+/* v227: أي استبدال لقائمة الكورسات من Supabase/الكاش لازم يحافظ على كورسات
+   الفيديوهات المحلية (__mc) بدل ما يمسحها فتختفي من الشريط. */
+function accKeepMcCats(fresh){
+  try{
+    if(typeof categories === 'undefined' || !categories) return fresh;
+    const ids = {};
+    (fresh || []).forEach(c => { ids[c.id] = 1; });
+    const mc = categories.filter(c => c.__mc && !ids[c.id]);
+    return mc.length ? (fresh || []).concat(mc) : fresh;
+  }catch(e){ return fresh; }
 }
 function accSyncCategoriesFromDC(){
   try{
     if(!DC.cats || !DC.cats.length) return false;
     if(typeof categories === 'undefined') return false;
     if(accCatsSig(categories) === accCatsSig(DC.cats)) return false;
-    categories = DC.cats.slice();
+    categories = accKeepMcCats(DC.cats.slice());
     if(typeof renderCategoryNav !== 'function' || !currentCategoryId) return true;
     const vis = (typeof getVisibleCategories === 'function') ? getVisibleCategories() : categories;
     if(vis.some(c => c.id === currentCategoryId)){
@@ -5522,7 +5535,7 @@ function accSavedLessonCat(visibleCats){
 }
 async function loadCategories(){
   if(DC.ready){
-    categories = DC.cats.slice();
+    categories = accKeepMcCats(DC.cats.slice());
     /* v222: الكاش المحلي ممكن يكون قديم (كورس جديد مش فيه). نرسم منه فورًا
        للسرعة، ونحدّث في الخلفية مرة كل ٩٠ ثانية على الأكثر؛ ولما البيانات
        الحية توصل accSyncCategoriesFromDC بيظهر الكورس الجديد من غير ريفريش. */
@@ -5531,10 +5544,10 @@ async function loadCategories(){
     try{
       const { data, error } = await _supabase.from('course_categories').select('*').order('order_index', { ascending: true });
       if(error) throw error;
-      categories = data || [];
+      categories = accKeepMcCats(data || []);
     }catch(e){
       console.error(e);
-      categories = [];
+      categories = accKeepMcCats([]);
     }
     if(!DC.loading) dcPreload(); // أول مرة: حمّل كل حاجة في الخلفية
   }
@@ -9619,9 +9632,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2027-01-02r';
+  window.__accBuild = '2027-01-02s';
   window.__accCode = 'e06efbb';
-  window.__accNo = 226;
+  window.__accNo = 227;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -11171,12 +11184,20 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 /* الأجزاء اللي مش محتاجة تتحمّل قبل أول رسم: الإدارة، القواعد، الامتحان، الصوت، القصص.
    بتتحمّل بالترتيب بعد ما التطبيق يرسم أول شاشة، فالشاشة الأولى مش مستنياها. */
 (function(){
-  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js'); },function(){ return S('js/voice.js'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },function(){ return S('js/grammar.js'); },function(){ return S('js/mc-videos.js'); },function(){ return S('js/moviecourse.js'); }];
+  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js'); },function(){ return S('js/voice.js'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },function(){ return S('js/grammar.js'); }];
+  /* v227: كورس الفيديوهات كان آخر الطابور التسلسلي، فعلى نت بطيء ممكن ياخد
+     وقت طويل قبل ما يظهر في الشريط. بيتحمّل دلوقتي بالتوازي مع باقي الإضافات،
+     وboot بتاعه بيعيد رسم الشريط أول ما يوصل. */
+  var mcStarted = false;
+  function startMovieCourse(){
+    if(mcStarted) return; mcStarted = true;
+    S('js/mc-videos.js').then(function(){ return S('js/moviecourse.js'); });
+  }
   var i=0;
   function C(u){ return new Promise(function(res){ var l=document.createElement('link'); l.rel='stylesheet'; l.href=u; l.onload=res; l.onerror=res; document.head.appendChild(l); }); }
   function J(u){ return fetch(u).then(function(r){return r.json();}).then(function(d){ window.__SQ_DATA=d; }).catch(function(){}); }
   function S(u){ return new Promise(function(res){ var el=document.createElement('script'); el.src=u; el.async=false; el.onload=res; el.onerror=res; document.body.appendChild(el); }); }
-  function step(){ if(i>=Q.length){ try{ window.dispatchEvent(new Event('accExtReady')); }catch(e){} warmBookPages(); return; } Promise.resolve(Q[i++]()).then(step, step); }
+  function step(){ startMovieCourse(); if(i>=Q.length){ try{ window.dispatchEvent(new Event('accExtReady')); }catch(e){} warmBookPages(); return; } Promise.resolve(Q[i++]()).then(step, step); }
   function warmBookPages(){
     try{
       /* الصوت الأول: صفحات الكتب تستنى لحد ما تحميل الصوت الأوفلاين يخلص،
