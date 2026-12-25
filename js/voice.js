@@ -511,6 +511,16 @@
   var _unlockEl = null, _unlocked = false;
   function unlockAudio(){
     if(_unlocked) return; _unlocked = true;
+    /* الأهم: بنفتح عنصر التشغيل نفسه (au) جوه اللمسة. على iOS فتح عنصر تاني
+       مش بيفتح العنصر ده، والتشغيل بعد انتظار الشبكة بيرجع مرفوض وبيبقى سكوت. */
+    try{
+      if(au && !au.getAttribute('src')){
+        au.src = SILENT;
+        var pa = au.play();
+        if(pa && pa.catch) pa.catch(function(){});
+        setTimeout(function(){ try{ au.pause(); au.currentTime = 0; au.removeAttribute('src'); }catch(e){} }, 90);
+      }
+    }catch(e){}
     try{
       _unlockEl = _unlockEl || new Audio();
       _unlockEl.setAttribute('playsinline', '');
