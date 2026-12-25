@@ -36,7 +36,7 @@
     band.className = 'k-band';
     host.classList.add('k-host');
     host.appendChild(band);
-    var raf = null, lastIdx = -1;
+    var raf = null, lastIdx = -1, lastBW = -1, lastBH = -1;
 
     function rects(){
       var hr = host.getBoundingClientRect();
@@ -63,19 +63,24 @@
       var x = cur.l + (nxt.l - cur.l) * p;
       var w = cur.w + (nxt.w - cur.w) * p;
       var y = cur.t + (nxt.t - cur.t) * p;
+      /* ٢٥ ديسمبر: الفريم بيكتب transform بس. العرض/الطول بيتكتبوا لما يتغيّروا بجد،
+         عشان مفيش layout كل فريم على شاشة ١٢٠/١٤٤ هرتز. */
       band.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
-      band.style.width = Math.max(8, w).toFixed(1) + 'px';
-      band.style.height = cur.h.toFixed(1) + 'px';
+      var bw = Math.max(8, w), bh = cur.h;
+      if(Math.abs(bw - lastBW) > 0.4){ band.style.width = bw.toFixed(1) + 'px'; lastBW = bw; }
+      if(Math.abs(bh - lastBH) > 0.4){ band.style.height = bh.toFixed(1) + 'px'; lastBH = bh; }
       if(i !== lastIdx){
         if(lastIdx > -1 && spans[lastIdx]) spans[lastIdx].classList.remove('k-on');
         spans[i].classList.add('k-on');
         lastIdx = i;
         /* خلي السطر اللي بيتقرأ في النص */
+        /* التمرير بيتحسب من المقاسات المحفوظة — مفيش قراءة layout جوه الفريم */
         var box = host.closest('.karaoke-scroll') || host.parentElement;
         if(box){
-          var br = box.getBoundingClientRect(), sr = spans[i].getBoundingClientRect();
-          if(sr.top < br.top + 8 || sr.bottom > br.bottom - 8){
-            box.scrollTo({top: box.scrollTop + (sr.top - br.top) - br.height/2 + sr.height/2, behavior:'smooth'});
+          var bh2 = box.clientHeight || 0;
+          var sr = R[i] || {t:0,h:0};
+          if(bh2 && (sr.t < box.scrollTop + 8 || sr.t + sr.h > box.scrollTop + bh2 - 8)){
+            box.scrollTop = Math.max(0, sr.t + sr.h/2 - bh2/2);
           }
         }
       }
@@ -97,7 +102,7 @@
       if(!R) measure();
       var cur = R[i];
       band.style.transform = 'translate3d(' + cur.l.toFixed(1) + 'px,' + cur.t.toFixed(1) + 'px,0)';
-      band.style.width = Math.max(8, cur.w).toFixed(1) + 'px';
+      band.style.width = Math.max(8, cur.w).toFixed(1) + 'px'; lastBW = Math.max(8, cur.w); lastBH = cur.h;
       band.style.height = cur.h.toFixed(1) + 'px';
       if(spans[i]) spans[i].classList.add('k-on');
       lastIdx = i;

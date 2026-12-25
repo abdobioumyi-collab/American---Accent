@@ -1,8 +1,8 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2026-12-29y';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 151;
+  window.__accBuild = '2026-12-29z';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 152;
   /* ٢٤ ديسمبر: صوت الجهاز (speechSynthesis) ممنوع تمامًا في التطبيق.
      أي كلمة ملهاش تسجيل عندنا بتفضل ساكتة بدل ما تتقال بصوت الموبايل. */
   /* ٢٥ ديسمبر: صوت الجهاز بقى خيار الطالب (Classic Voice) وبديل فوري لما الملف مش جاهز.
@@ -1137,7 +1137,7 @@
         var ws = lessons[lid] || [];
         for(var i = 0; i < ws.length; i++){
           var w = ws[i] || {};
-          add(w.en || w.word || w.text || '');
+          add(w.en || w.word_en || w.text_en || w.word || w.text || '');
           var ex = String(w.example_en || '');
           if(ex){
             var parts = ex.split(/\s*\/\s*/);
@@ -1154,9 +1154,11 @@
   window.__accAuditTexts = accAuditTexts;
 
   function accProbe(url){
-    return fetch(url, { method: 'GET', headers: { Range: 'bytes=0-1' }, cache: 'force-cache' })
+    var f = fetch(url, { method: 'GET', headers: { Range: 'bytes=0-1' }, cache: 'force-cache' })
       .then(function(r){ return r.ok || r.status === 206 ? 'ok' : ('http' + r.status); })
       .catch(function(){ return 'neterr'; });
+    var t = new Promise(function(res){ setTimeout(function(){ res('timeout'); }, 8000); });
+    return Promise.race([f, t]);
   }
   window.__accAuditRun = function(){
     var texts = accAuditTexts();
@@ -1175,7 +1177,7 @@
         while(active < MAX && idx < urls.length){
           (function(u){
             active++;
-            accProbe(u).then(function(st){ res[u] = st; active--; doneN++; pump(); });
+            accProbe(u).then(function(st){ res[u] = st; active--; doneN++; window.__accAuditProgress = { done: doneN, total: urls.length }; pump(); });
           })(urls[idx++]);
         }
       }
