@@ -1635,7 +1635,13 @@
     }
     var l1 = COURSES.filter(function(c){ return c.id === 'mc-l1'; })[0];
     if(l1){
-      l1.lessons = mk('mc-l1', V.a1, l1.lessons);
+      var _all = mk('mc-l1', V.a1, l1.lessons);
+      /* ٢٥ ديسمبر: كورس «فيديوهات» مستوى ١ = الدروس اللي عندها كابشن كامل بس.
+         الباقي بيتخزن في l1.extra عشان يرجع بسهولة لو المستر طلبه. */
+      var _kept = _all.filter(function(l){ return !l.capOff && l.cues && l.cues.length; });
+      l1.extra = _all.filter(function(l){ return _kept.indexOf(l) < 0; });
+      _kept.forEach(function(l, i){ l.num = i + 1; });
+      l1.lessons = _kept;
       l1.name = 'فيديوهات';
     }
     if(V.a2 && !COURSES.some(function(c){ return c.id === 'mc-l2'; }))
