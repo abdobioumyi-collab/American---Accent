@@ -1597,6 +1597,7 @@
         if(!v || !v.videoId || have[v.videoId]) return;
         have[v.videoId] = 1; n++;
         var cap = (window.MC_CAPTIONS && window.MC_CAPTIONS[v.videoId]) || null;
+        var capAr = (window.MC_CAPTIONS_AR && window.MC_CAPTIONS_AR[v.videoId]) || null;
         /* ٢٥ ديسمبر: لو الكابشن جاي من يوتيوب، بنبني منه سطور الترجمة كمان
            (نص إنجليزي + ترجمة عربية لو موجودة في العنصر الرابع)، عشان السطر العربي
            يظهر تحت الإنجليزي بنفس منطق دروس المستوى الأول. */
@@ -1604,7 +1605,7 @@
         if(cap && cap.length){
           for(var ci = 0; ci < cap.length; ci++){
             var cc = cap[ci];
-            lns.push({ en: String(cc[2] || ''), ar: String(cc[3] || '') });
+            lns.push({ en: String(cc[2] || ''), ar: String(cc[3] || (capAr && capAr[ci]) || '') });
           }
         }
         out.push({ id: prefix + '-' + n, num: n, name: v.name || ('Lesson ' + n), dur: v.dur || '',
