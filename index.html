@@ -1675,9 +1675,34 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
         <div class="lvl-head-tx"><div class="lvl-head-t">الصوت</div><div class="lvl-head-s">اختار الصوت اللي تسمعه في الكلمات والجمل 🎧</div></div>
       </div>
       <div class="voice-seg" id="accVoiceSeg" role="tablist">
-        <button type="button" class="voice-opt" data-vmode="natural" role="tab"><i class="fa-solid fa-volume-high"></i><span>Natural Voice</span></button>
-        <button type="button" class="voice-opt on" data-vmode="classic" role="tab"><i class="fa-solid fa-mobile-screen-button"></i><span>Classic Voice</span></button>
+        <button type="button" class="voice-opt on" data-vmode="natural" role="tab"><i class="fa-solid fa-volume-high"></i><span>Natural Voice</span></button>
+        <button type="button" class="voice-opt" data-vmode="classic" role="tab"><i class="fa-solid fa-mobile-screen-button"></i><span>Classic Voice</span></button>
       </div>
+      <div id="accOfflineStatus" role="status" aria-live="polite" style="display:none;position:fixed;inset-inline-start:12px;bottom:12px;z-index:9100;max-width:min(340px,calc(100vw - 24px));background:#332B24;color:#FFF6E5;border-radius:999px;padding:8px 13px;font-size:.72rem;font-weight:800;line-height:1.6;box-shadow:0 8px 24px rgba(51,43,36,.25)"></div>
+      <script>
+      (function(){
+        var hideTimer = null;
+        window.__accOfflineUI = function(st){
+          var el = document.getElementById('accOfflineStatus');
+          if(!el || !st) return;
+          var total = st.total || 0, done = st.done || 0;
+          var pct = total ? Math.floor(done * 100 / total) : 0;
+          var text = '';
+          if(st.phase === 'downloading') text = 'بنجهّز الصوت للأوفلاين: ' + done + '/' + total + ' (' + pct + '%)';
+          else if(st.phase === 'waiting-network') text = 'تحميل الصوت واقف لحد ما النت يرجع، واللي اتحمّل محفوظ (' + done + '/' + total + ')';
+          else if(st.phase === 'storage-full') text = 'مساحة الجهاز مش مكفّية تحميل كل الصوت أوفلاين';
+          else if(st.phase === 'done-with-failures') text = 'الصوت جاهز تقريبًا أوفلاين، والباقي هيتكمّل مع النت';
+          else if(st.phase === 'done') text = 'الصوت جاهز أوفلاين ✓';
+          else return;
+          el.textContent = text;
+          el.style.display = 'block';
+          if(hideTimer) clearTimeout(hideTimer);
+          if(st.phase === 'done' || st.phase === 'done-with-failures'){
+            hideTimer = setTimeout(function(){ el.style.display = 'none'; }, 6000);
+          }
+        };
+      })();
+      </script>
     </div>
     <script>
     (function(){
@@ -1705,7 +1730,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     <script>
     (function(){
       var KEY='accVoiceMode';
-      function cur(){ try{ var v=localStorage.getItem(KEY); return (v==='natural'||v==='classic')?v:'classic'; }catch(e){ return 'classic'; } }
+      function cur(){ try{ var v=localStorage.getItem(KEY); return (v==='natural'||v==='classic')?v:'natural'; }catch(e){ return 'natural'; } }
       function paint(){
         var m=cur();
         var bs=document.querySelectorAll('#accVoiceSeg .voice-opt');
@@ -9551,7 +9576,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
   var DBNAME = 'accent-offline';
-  var AUDIO_CACHE = 'accent-audio-v1';
+  var AUDIO_CACHE = 'accent-audio-v2';
   var RANGES = { g1:[1,1753], g2:[1754,3506], g3:[3507,5259], g4:[5260,7012] };
   var CONCURRENCY = 2;          /* low priority: two fetches at a time, never four */
   var START_DELAY = 6000;       /* let the app finish drawing first */
@@ -9937,7 +9962,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     }).then(function(){
       try{
         if('caches' in window){
-          return caches.open('accent-audio-v1')
+          return caches.open('accent-audio-v2')
             .then(function(c){ return c.put(BUCKET + '/selftest.txt', new Response('ok')); })
             .then(function(){ STORE.cache = true; }, function(){});
         }
@@ -10153,7 +10178,8 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     }, 1000);
   })();
 
-  /* ✂️ اتشال: التنزيل التلقائي لآلاف ملفات الصوت في الخلفية كان بيزحم الشبكة، فالكلمات والكروت كانت بتستنى. الصوت بيتحفظ أول ما الطالب يشغّله. */
+  /* تحميل الصوت الأوفلاين مسؤولية js/voice.js وحدها (قائمة المانيفست، ملفين في نفس الوقت،
+     واستكمال الناقص فقط). نظام fill القديم هنا ما بيشتغلش تلقائيًا عشان ما يحصلش تحميل مكرر. */
 
 
   window.__accOffline = { state: state, netGate: netGate, netLabel: netLabel, autoStart: autoStart, stop: stopFill,
@@ -11102,6 +11128,13 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   function step(){ if(i>=Q.length){ try{ window.dispatchEvent(new Event('accExtReady')); }catch(e){} warmBookPages(); return; } Promise.resolve(Q[i++]()).then(step, step); }
   function warmBookPages(){
     try{
+      /* الصوت الأول: صفحات الكتب تستنى لحد ما تحميل الصوت الأوفلاين يخلص،
+         عشان ما تزاحمش الكلمات والجمل ولا تاكل مساحة قبلها. */
+      var audioState = window.__accPreloadState || {};
+      if(!audioState.finished && audioState.phase !== 'done-with-failures' && audioState.phase !== 'storage-full'){
+        setTimeout(warmBookPages, 5000);
+        return;
+      }
       var c = navigator.connection || {};
       if(c.saveData === true) return;
       if(/2g/.test(String(c.effectiveType || ''))) return;
@@ -11216,7 +11249,7 @@ function closeBookPreview(){
 </style>
 <div id="accOffSheet" role="dialog" aria-modal="true" aria-label="حالة الأوفلاين"><div class="aos-card">
   <h3>الأوفلاين</h3>
-  <div class="aos-sub">أول ما تفتح الدرس والنت شغال، أصواته بتتحفظ لوحدها على الجهاز، وبعد كده الدرس بيشتغل من غير نت خالص.</div>
+  <div class="aos-sub">أول مرة تفتح والنت شغال، أصوات البرنامج بتتحمّل في الخلفية مرة واحدة وتتحفظ على الجهاز. لو النت قطع، اللي اكتمل يفضل محفوظ والباقي يكمّل لما يرجع.</div>
   <div class="aos-row"><b>الصفحة والدروس</b><span id="aosShell">—</span></div>
   <div class="aos-row"><b>الأصوات المحفوظة</b><span id="aosClips">—</span></div>
   <div class="aos-row"><b>الحجم على الجهاز</b><span id="aosSize">—</span></div>

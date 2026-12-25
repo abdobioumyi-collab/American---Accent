@@ -2,6 +2,8 @@ const SHELL = 'acc-shell-v306';   /* ⬅️ زوّد الرقم ده في كل �
 /* ٢٥ ديسمبر: v2 — الكاش القديم كان بيحفظ ردود 404 كمان، فالكلمة اللي كانت ناقصة
    وقتها تفضل ساكتة للأبد حتى بعد ما الملف يتحط. النسخة الجديدة بتحفظ الردود الناجحة بس. */
 const AUDIO = 'accent-audio-v2';
+const LEGACY_AUDIO = 'accent-audio-v1';   /* صوت محفوظ من نسخ قديمة: يفضل موجود وما يتنزّلش تاني */
+const BOOKS = 'acc-books-v1';
 
 /* كل ملفات البرنامج: الصفحة، الخطوط، الأيقونات، صور الحيوانات، السكربتات والاستايلات.
    بتتحفظ مرة واحدة على الجهاز أول ما البرنامج يفتح، وبعد كده البرنامج بيفتح من غير نت خالص. */
@@ -11,6 +13,9 @@ const SHELL_FILES = [
   './assets/fa/all.min.css',
   './js/moviecourse.js',
   './js/mc-videos.js',
+  './js/mc-cap-off.js',
+  './js/mc-captions.js',
+  './js/mc-captions-ar.js',
   './assets/fa/webfonts/fa-solid-900.woff2',
   './assets/fa/webfonts/fa-regular-400.woff2',
   './assets/fa/webfonts/fa-brands-400.woff2',
@@ -44,60 +49,9 @@ const SHELL_FILES = [
   './js/firstpaint.js',
   './js/sq.js',
   './js/voice.js',
+  './js/sentex.js',
   './js/karaoke.js',
   './css/karaoke.css',
-  './audio/karaoke/dumbo_para1.mp3',
-  './audio/karaoke/dumbo_para1_seam.mp3',
-  './audio/karaoke/dumbo_para1_nat2.mp3',
-  './audio/karaoke/dumbo_p2_nat.mp3',
-  './audio/karaoke/dumbo_p3_nat.mp3',
-  './audio/karaoke/dumbo_p4_nat.mp3',
-  './audio/karaoke/dumbo_p5_nat.mp3',
-  './audio/karaoke/dumbo_p6_nat.mp3',
-  './audio/karaoke/camel_p1_seam.mp3',
-  './audio/karaoke/camel_p2_seam.mp3',
-  './audio/karaoke/camel_p3_seam.mp3',
-  './audio/karaoke/camel_p4_seam.mp3',
-  './audio/karaoke/camel_p5_seam.mp3',
-  './audio/karaoke/catbell_p1_seam.mp3',
-  './audio/karaoke/catbell_p2_seam.mp3',
-  './audio/karaoke/catbell_p3_seam.mp3',
-  './audio/karaoke/catbell_p4_seam.mp3',
-  './audio/karaoke/catbell_p5_seam.mp3',
-  './audio/karaoke/dumbo_p2_seam.mp3',
-  './audio/karaoke/dumbo_p3_seam.mp3',
-  './audio/karaoke/dumbo_p4_seam.mp3',
-  './audio/karaoke/dumbo_p5_seam.mp3',
-  './audio/karaoke/dumbo_p6_seam.mp3',
-  './audio/karaoke/lesson_sentence_seam.mp3',
-  './audio/karaoke/miser_p1_seam.mp3',
-  './audio/karaoke/miser_p2_seam.mp3',
-  './audio/karaoke/miser_p3_seam.mp3',
-  './audio/karaoke/miser_p4_seam.mp3',
-  './audio/karaoke/miser_p5_seam.mp3',
-  './audio/karaoke/miser_p6_seam.mp3',
-  './audio/karaoke/lesson_sentence.mp3',
-  './audio/karaoke/dumbo_p2.mp3',
-  './audio/karaoke/dumbo_p3.mp3',
-  './audio/karaoke/dumbo_p4.mp3',
-  './audio/karaoke/dumbo_p5.mp3',
-  './audio/karaoke/dumbo_p6.mp3',
-  './audio/karaoke/catbell_p1.mp3',
-  './audio/karaoke/catbell_p2.mp3',
-  './audio/karaoke/catbell_p3.mp3',
-  './audio/karaoke/catbell_p4.mp3',
-  './audio/karaoke/catbell_p5.mp3',
-  './audio/karaoke/miser_p1.mp3',
-  './audio/karaoke/miser_p2.mp3',
-  './audio/karaoke/miser_p3.mp3',
-  './audio/karaoke/miser_p4.mp3',
-  './audio/karaoke/miser_p5.mp3',
-  './audio/karaoke/miser_p6.mp3',
-  './audio/karaoke/camel_p1.mp3',
-  './audio/karaoke/camel_p2.mp3',
-  './audio/karaoke/camel_p3.mp3',
-  './audio/karaoke/camel_p4.mp3',
-  './audio/karaoke/camel_p5.mp3',
   './js/pronscore.js',
   './js/sqmodule.js',
   './js/loginwatch.js',
@@ -117,6 +71,7 @@ const SHELL_FILES = [
   './css/pronscorestyle.css',
   './css/cefr-progress.css',
   './data/stories.json',
+  './data/audio-manifest.json',
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
@@ -124,19 +79,46 @@ const SHELL_FILES = [
   './favicon-32.png'
 ];
 
+async function pool(items, limit, fn) {
+  let i = 0;
+  async function worker() {
+    while (i < items.length) {
+      const item = items[i++];
+      try { await fn(item); } catch (err) {}
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+}
+
 self.addEventListener('install', (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(SHELL).then((c) =>
-    Promise.all(SHELL_FILES.map((u) =>
-      c.add(new Request(u, { cache: 'reload' })).catch(() => {})
-    ))
-  ).catch(() => {}));
+  e.waitUntil((async () => {
+    const cache = await caches.open(SHELL);
+    const oldNames = (await caches.keys()).filter((k) => k.indexOf('acc-shell-') === 0 && k !== SHELL);
+    const oldCaches = [];
+    for (const name of oldNames) oldCaches.push(await caches.open(name));
+    await pool(SHELL_FILES, 4, async (u) => {
+      /* الأصول الثابتة (خطوط/أيقونات/صور) بتتنسخ من الشيل القديم بدل إعادة تنزيلها.
+         الكود والبيانات بس هي اللي بتتطلب من الشبكة في كل تحديث. */
+      const dynamic = /\.(?:html|js|css|json)$/i.test(u) || u === './';
+      if (!dynamic) {
+        for (const old of oldCaches) {
+          const hit = await old.match(u, { ignoreSearch: true });
+          if (hit) { await cache.put(new Request(u), hit.clone()); return; }
+        }
+      }
+      const response = await fetch(new Request(u, { cache: 'reload' }));
+      if (response && response.ok) await cache.put(new Request(u), response.clone());
+    });
+  })().catch(() => {}));
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== SHELL && k !== AUDIO).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys
+        .filter((k) => k !== SHELL && k !== AUDIO && k !== LEGACY_AUDIO && k !== BOOKS)
+        .map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -155,11 +137,14 @@ self.addEventListener('message', (e) => {
     return;
   }
   if (d.type === 'cache-urls' && Array.isArray(d.urls)) {
-    e.waitUntil(caches.open(SHELL).then((c) =>
-      Promise.all(d.urls.slice(0, 400).map((u) =>
-        c.match(u).then((hit) => hit || c.add(new Request(u, { cache: 'reload' })).catch(() => {}))
-      ))
-    ).catch(() => {}));
+    e.waitUntil((async () => {
+      const cache = await caches.open(BOOKS);
+      await pool(d.urls.slice(0, 400), 2, async (u) => {
+        if (await cache.match(u, { ignoreSearch: true })) return;
+        const response = await fetch(new Request(u, { cache: 'reload' }));
+        if (response && response.ok) await cache.put(new Request(u), response.clone());
+      });
+    })().catch(() => {}));
   }
 });
 
@@ -172,14 +157,27 @@ self.addEventListener('fetch', (e) => {
   /* ٢٥ ديسمبر (طلب المستر): مقاطع الصوت نفسها بتتحمّل من مخزن سوبابيز (أوريجين تاني)،
      وكانت بتعدّي من غير أي كاش — فبمجرد ما النت يقطع كل الأصوات تختفي.
      دلوقتي بنكاشها في كاش دائم (accent-audio-v2) بنفس أسلوب الملفات المحلية. */
-  if (url.pathname.indexOf('/accent-audio/') >= 0 || /accent-audio/i.test(url.href)) {
-    e.respondWith(caches.open(AUDIO).then((c) =>
-      c.match(req).then((hit) => hit || fetch(req).then((r) => {
-        /* ممنوع نحفظ 404 أو أي رد مش ناجح — كان بيقفل الكلمة للأبد */
-        if (r && r.ok && r.status === 200) { try { c.put(req, r.clone()); } catch (err) {} }
-        return r;
-      }))
-    ));
+  const isAudio = url.pathname.indexOf('/accent-audio/') >= 0
+    || (url.origin === self.location.origin && url.pathname.indexOf('/audio/') >= 0);
+  if (isAudio) {
+    e.respondWith((async () => {
+      const key = new Request(url.origin + url.pathname);
+      for (const name of [AUDIO, LEGACY_AUDIO, SHELL]) {
+        const cache = await caches.open(name);
+        const hit = await cache.match(key, { ignoreSearch: true });
+        if (hit) return hit;
+      }
+      const response = await fetch(req);
+      /* ممنوع نحفظ 404 أو أي رد مش ناجح — كان بيقفل الكلمة للأبد.
+         وطلبات Range ما بتتحفظش؛ التحميل الخلفي بيحفظ الملف الكامل. */
+      if (response && response.ok && response.status === 200 && !req.headers.get('range')) {
+        try {
+          const cache = await caches.open(AUDIO);
+          await cache.put(key, response.clone());
+        } catch (err) {}
+      }
+      return response;
+    })());
     return;
   }
 
@@ -223,10 +221,11 @@ self.addEventListener('fetch', (e) => {
   if (dyn) {
     e.respondWith((async () => {
       const c = await caches.open(SHELL);
-      const hit = await c.match(req);
+      const key = new Request(url.origin + url.pathname);
+      const hit = await c.match(key, { ignoreSearch: true });
       try {
         const r = await fetch(req);
-        if (r && r.ok) { try { c.put(req, r.clone()); } catch (err) {} }
+        if (r && r.ok) { try { await c.put(key, r.clone()); } catch (err) {} }
         return r;
       } catch (err) {
         return hit || Response.error();
@@ -235,13 +234,20 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  e.respondWith(caches.open(SHELL).then((c) =>
-    c.match(req).then((hit) => {
-      const net = fetch(req).then((r) => {
-        if (r && r.ok) { try { c.put(req, r.clone()); } catch (err) {} }
-        return r;
-      }).catch(() => hit || null);
-      return hit || net;
-    })
-  ));
+  e.respondWith((async () => {
+    const key = new Request(url.origin + url.pathname);
+    for (const name of [SHELL, BOOKS]) {
+      const cache = await caches.open(name);
+      const hit = await cache.match(key, { ignoreSearch: true });
+      if (hit) return hit;
+    }
+    const response = await fetch(req);
+    if (response && response.ok) {
+      try {
+        const cache = await caches.open(url.pathname.indexOf('/books/') >= 0 || url.pathname.indexOf('/shorts/') >= 0 ? BOOKS : SHELL);
+        await cache.put(key, response.clone());
+      } catch (err) {}
+    }
+    return response;
+  })());
 });

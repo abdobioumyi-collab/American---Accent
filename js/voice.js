@@ -33,8 +33,8 @@
     try{
       var v = localStorage.getItem(VMODE_KEY);
       if(v === 'natural' || v === 'classic') return v;
-      return 'classic';   /* الافتراضي: صوت الجهاز — مضمون إنه مسموع */
-    }catch(e){ return 'classic'; }
+      return 'natural';   /* الافتراضي للطالب الجديد: ملفات الصوت النيتف الجاهزة */
+    }catch(e){ return 'natural'; }
   }
   window.__accVoiceMode = voiceMode;
   var _voices = [];
@@ -114,20 +114,37 @@
   var DEFAULT_MAP = { '1':'g2', '2':'g3', '3':'g4' };
   /* ٢٤ ديسمبر: مانيفست الصوت — بيتحمّل مع الفتحة، فبنعرف مين عنده ملف ومين لأ قبل أي لمسة */
   var AUDIO_MAN = null;
+  var AUDIO_MANIFEST = null;
   (function(){
+    function useManifest(d){
+      if(!d || !d.words) return false;
+      AUDIO_MANIFEST = d;
+      AUDIO_MAN = d.words;
+      try{ if(typeof startPreloadOnce === 'function') startPreloadOnce(400); }catch(e){}
+      return true;
+    }
     try{
-      /* ٢٥ ديسمبر: المانيفست بيتطلب بنسخة البيلد، ومن غير كاش خالص.
-         قبل كده كان بيتطلب بنفس العنوان، والسيرفس وركر كان بيرجّع النسخة القديمة
-         (٧٧٦ نص) فيفضل التطبيق فاكر إن مفيش صوت لحاجات موجودة. */
+      /* المانيفست مربوط بنسخة البيلد. أونلاين السيرفس وركر بيجيب الجديد،
+         وأوفلاين بيرجع للنسخة المحفوظة بدل ما الصوت يختفي. */
       var MV = (window.__accBuild || '0');
-      fetch('/data/audio-manifest.json?v=' + encodeURIComponent(MV), { cache: 'no-store' })
+      fetch('/data/audio-manifest.json?v=' + encodeURIComponent(MV))
         .then(function(r){ return r.ok ? r.json() : null; })
-        .then(function(d){ if(d && d.words){ AUDIO_MAN = d.words; try{ if(typeof startPreloadOnce === 'function') startPreloadOnce(400); }catch(e){} } })
-        .catch(function(){});
+        .then(function(d){
+          if(useManifest(d)) return;
+          throw new Error('manifest unavailable');
+        })
+        .catch(function(){
+          if(!('caches' in window)) return;
+          caches.match('/data/audio-manifest.json', { ignoreSearch:true })
+            .then(function(hit){ return hit ? hit.json() : null; })
+            .then(useManifest)
+            .catch(function(){});
+        });
     }catch(e){}
   })();
   window.__audioMan = function(){ return AUDIO_MAN; };
-  var CACHE_NAME = 'accent-audio-v1';
+  var CACHE_NAME = 'accent-audio-v2';
+  var LEGACY_CACHE_NAME = 'accent-audio-v1';   /* كاش النسخ القديمة: نقرأ منه وما نعيدش تنزيل اللي فيه */
   var HAVE_CACHE = (function(){ try{ return ('caches' in window); }catch(e){ return false; } })();
 
   /* ---- IndexedDB: the persistent store that also works when Cache Storage is refused ---- */
@@ -166,7 +183,12 @@
   function cacheMatch(url){
     if(!HAVE_CACHE) return Promise.resolve(null);
     return caches.open(CACHE_NAME).then(function(c){ return c.match(url); })
-      .then(function(hit){ return hit ? hit.blob() : null; })
+      .then(function(hit){
+        if(hit) return hit.blob();
+        return caches.open(LEGACY_CACHE_NAME)
+          .then(function(c){ return c.match(url); })
+          .then(function(oldHit){ return oldHit ? oldHit.blob() : null; });
+      })
       .catch(function(){ return null; });
   }
   function cacheSave(url, blob){
@@ -835,75 +857,181 @@
      P0 كلمات الدرس الحالي (accPrefetchWords) · P1 كل كلمات المنهج · P2 الجمل والقصص.
      بيشتغل في وقت الخمول، بحد أقصى اتنين في نفس الوقت، وبيحفظ في كاش السيرفس وركر،
      فالتاني اللي يفتح البرنامج بيلاقي الصوت على الجهاز. ولا حاجة منه بتظهر في الواجهة. */
-  var PRELOADED_KEY = 'accPreloadCursor';
-  function preloadQueue(){
+  var PRELOAD_DONE_KEY = 'accAudioOfflineDone';
+  var _preloadRunning = false;
+  var _preloadRetryTimer = null;
+  function preloadUI(state){
+    window.__accPreloadState = state;
+    try{ if(typeof window.__accOfflineUI === 'function') window.__accOfflineUI(state); }catch(e){}
+  }
+  function preloadList(){
+    var seen = {}, list = [];
+    function add(u){ if(!u) return; u = absURL(u); if(seen[u]) return; seen[u] = 1; list.push(u); }
+    var k;
+    for(k in AUDIO_MAN){ var e = AUDIO_MAN[k]; if(e && e.src && e.type === 'word') add(e.src); }
+    for(k in AUDIO_MAN){ var e2 = AUDIO_MAN[k]; if(e2 && e2.src && e2.type !== 'word') add(e2.src); }
+    var man = AUDIO_MANIFEST || {};
+    var stories = man.stories || {};
+    for(k in stories){ (stories[k] || []).forEach(add); }
+    (man.karaoke || []).forEach(add);
+    (man.storyWordClips || []).forEach(add);
+    /* أول مرشح فعلي لكل نص في المنهج، لو مش موجود أصلًا في المانيفست.
+       ما بننزّلش كل البدائل، عشان التحميل يفضل مرة واحدة وبأقل حجم ممكن. */
     try{
-      if(!AUDIO_MAN) return;
+      var texts = accAuditTexts();
+      for(var i = 0; i < texts.length; i++){
+        var cs = accCandsFor(texts[i]);
+        if(cs.length) add(cs[0]);
+      }
+    }catch(e){}
+    return list;
+  }
+  function cachedAudioURLs(){
+    if(!HAVE_CACHE) return Promise.resolve({});
+    function keysOf(name){
+      return caches.open(name).then(function(c){ return c.keys(); })
+        .then(function(reqs){
+          var out = {};
+          reqs.forEach(function(r){ out[r.url] = 1; });
+          return out;
+        }).catch(function(){ return {}; });
+    }
+    return Promise.all([keysOf(CACHE_NAME), keysOf(LEGACY_CACHE_NAME)]).then(function(parts){
+      var out = {};
+      parts.forEach(function(part){ for(var u in part) out[u] = 1; });
+      return out;
+    });
+  }
+  function preloadOne(url){
+    return idbGet(url).then(function(stored){
+      if(realClip(stored)) return 'had';
+      return fetch(url, { cache:'no-store' }).then(function(r){
+        if(!r || !r.ok) throw new Error('http ' + (r ? r.status : 0));
+        return r.blob();
+      }).then(function(blob){
+        if(!realClip(blob)) throw new Error('empty audio');
+        return Promise.resolve(saveStored(url, blob)).then(function(){
+          return getStored(url);
+        }).then(function(back){
+          if(!realClip(back)) throw new Error('store failed');
+          return 'stored';
+        });
+      });
+    });
+  }
+  function preloadQueue(){
+    if(_preloadRunning || !AUDIO_MAN) return;
+    _preloadRunning = true;
+    var list;
+    try{ list = preloadList(); }catch(e){ list = []; }
+    if(!list.length){ _preloadRunning = false; return; }
+    try{
+      if(navigator.storage && navigator.storage.persist){
+        navigator.storage.persisted().then(function(p){ if(!p) return navigator.storage.persist(); }).catch(function(){});
+      }
+    }catch(e){}
+    cachedAudioURLs().then(function(cached){
+      var queue = list.filter(function(u){ return !cached[u]; });
+      var total = list.length;
+      var done = total - queue.length;
+      var failed = 0;
+      var storeFails = 0;
+      var inFlight = 0;
+      var stopped = false;
+      var stopPhase = 'waiting-network';
       var conn = navigator.connection || {};
-      var saver = !!conn.saveData;
-      var slow = /(^|-)2g$/.test(String(conn.effectiveType || ''));
-      /* ٢٥ ديسمبر (طلب المستر): من أول ما البرنامج يفتح، كل ملف يقدر يتشغّل بيتحمّل في الخلفية
-         بالترتيب: كلمات المنهج، بعدها الجمل، بعدها أي ملف تاني ممكن الكارت يشغّله. */
-      var seen = {}, list = [];
-      function add(u){ if(!u) return; if(seen[u]) return; seen[u] = 1; list.push(u); }
-      var k;
-      for(k in AUDIO_MAN){ var e = AUDIO_MAN[k]; if(!e || !e.src || e.type !== 'word') continue; add(absURL(e.src)); }
-      for(k in AUDIO_MAN){ var e2 = AUDIO_MAN[k]; if(!e2 || !e2.src || e2.type === 'word') continue; add(absURL(e2.src)); }
-      /* المرحلة التانية (ملفات الكروت اللي مش في المانيفست) بتتحسب بعد ما المانيفست يخلص،
-         على دفعات، عشان ما نعملش أي توقف في أول فتحة. */
-      if(!list.length) return;
-      var cursor = 0;
-      try{ cursor = parseInt(localStorage.getItem(PRELOADED_KEY) || '0', 10) || 0; }catch(e){ cursor = 0; }
-      if(cursor >= list.length) cursor = 0;
-      var cap = saver || slow ? 220 : list.length;   /* موفّر البيانات: الدرس + شوية بس */
-      var end = Math.min(list.length, cursor + cap);
-      var MAXC = saver || slow ? 2 : 3;
-      var inFlight = 0, i = cursor, saved = 0;
-      function persist(){ try{ localStorage.setItem(PRELOADED_KEY, String(i)); }catch(e){} }
-      var extraDone = false;
-      function buildExtra(){
-        try{
-          var texts = accAuditTexts(); var ti = 0;
-          (function step(){
-            var stop = Math.min(texts.length, ti + 80);
-            for(; ti < stop; ti++){
-              try{
-                var cs = accCandsFor(texts[ti]);
-                for(var ci = 0; ci < cs.length; ci++) add(cs[ci]);
-              }catch(e){}
-            }
-            end = list.length;
-            if(ti < texts.length) setTimeout(step, 30);
-            else pump();
-          })();
-        }catch(e){ pump(); }
+      var maxConcurrent = (conn.saveData || /(^|-)2g$/.test(String(conn.effectiveType || ''))) ? 1 : 2;
+      function state(phase){
+        return { phase:phase, done:done, total:total, remaining:queue.length + inFlight,
+                 failed:failed, listSize:total, finished:phase === 'done' };
+      }
+      function finish(phase){
+        _preloadRunning = false;
+        preloadUI(state(phase));
+        if(phase === 'done' && failed === 0){
+          try{
+            localStorage.setItem(PRELOAD_DONE_KEY, JSON.stringify({
+              built:(AUDIO_MANIFEST && AUDIO_MANIFEST.built) || '', total:total, t:Date.now()
+            }));
+          }catch(e){}
+        }
+      }
+      function scheduleRetry(ms){
+        if(_preloadRetryTimer) return;
+        _preloadRetryTimer = setTimeout(function(){
+          _preloadRetryTimer = null;
+          preloadQueue();
+        }, ms || 15000);
       }
       function pump(){
-        if(i >= end){
-          persist();
-          if(!extraDone && !saver && !slow){ extraDone = true; setTimeout(buildExtra, 250); return; }
-          window.__accPreloadState = { done: saved, total: end - cursor, finished: true }; return;
+        if(stopped) return;
+        if(!queue.length && inFlight === 0){ finish(failed ? 'done-with-failures' : 'done'); return; }
+        if(typeof navigator !== 'undefined' && navigator.onLine === false){
+          stopped = true;
+          _preloadRunning = false;
+          preloadUI(state('waiting-network'));
+          return;
         }
-        if(inFlight >= MAXC) return;
-        var u = list[i++];
-        inFlight++;
-        fetch(u, { cache: 'force-cache' })
-          .then(function(r){ return r && r.ok ? r.blob() : null; })
-          .then(function(b){ if(b && b.size > 800){ try{ saveStored(u, b); }catch(e){} } })
-          .catch(function(){})
-          .then(function(){
-            inFlight--; saved++;
-            if(saved % 50 === 0) persist();
-            window.__accPreloadState = { done: saved, total: end - cursor, listSize: list.length, finished: false };
-            setTimeout(pump, 40);
-          });
+        while(inFlight < maxConcurrent && queue.length){
+          if(Date.now() - lastTap < 1500 || (au && !au.paused && !au.ended)){
+            setTimeout(pump, 900);
+            return;
+          }
+          (function(url){
+            inFlight++;
+            preloadUI(state('downloading'));
+            preloadOne(url).then(function(){
+              done++;
+              storeFails = 0;
+            }, function(err){
+              var msg = String((err && err.message) || err || '');
+              if(/store failed|quota/i.test(msg)){
+                storeFails++;
+                failed++;
+                if(storeFails >= 5){
+                  stopped = true;
+                  stopPhase = 'storage-full';
+                  queue.length = 0;
+                  preloadUI(state(stopPhase));
+                }
+              }else if(/http 4\d\d/.test(msg)){
+                failed++;
+              }else{
+                /* انقطاع نت/مهلة: الملف يرجع أول الطابور، والمكتمل يفضل محفوظ. */
+                queue.unshift(url);
+                stopped = true;
+                stopPhase = 'waiting-network';
+                preloadUI(state(stopPhase));
+                scheduleRetry(15000);
+              }
+            }).then(function(){
+              inFlight--;
+              preloadUI(state(stopped ? stopPhase : 'downloading'));
+              if(stopped){
+                if(inFlight === 0) _preloadRunning = false;
+                return;
+              }
+              setTimeout(pump, 40);
+            });
+          })(queue.shift());
+        }
       }
-      var start = function(){ for(var j = 0; j < MAXC; j++) pump(); };
-      if(window.requestIdleCallback) requestIdleCallback(start, { timeout: 3000 });
-      else setTimeout(start, 1500);
-    }catch(e){}
+      preloadUI(state(queue.length ? 'downloading' : 'done'));
+      if(!queue.length){ finish('done'); return; }
+      if(window.requestIdleCallback) requestIdleCallback(pump, { timeout:3000 });
+      else setTimeout(pump, 800);
+    }).catch(function(){
+      _preloadRunning = false;
+      preloadUI({ phase:'error', done:0, total:list.length, remaining:list.length, failed:0, finished:false });
+    });
   }
   window.__accPreload = preloadQueue;
+  try{
+    window.addEventListener('online', function(){ setTimeout(preloadQueue, 800); });
+    document.addEventListener('visibilitychange', function(){
+      if(!document.hidden) setTimeout(preloadQueue, 800);
+    });
+  }catch(e){}
   /* ٢٥ ديسمبر: التحميل لازم يبدأ من أول ما البرنامج يفتح، مهما كان وقت تحميل الملف ده.
      لو المانيفست لسه مجاش، بنستنى إشارته، ولو الصفحة خلصت تحميل قبل كده بنبدأ فورًا. */
   var _preloadStarted = false;

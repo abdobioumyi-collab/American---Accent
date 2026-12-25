@@ -102,17 +102,22 @@ def main():
                         items[k] = {'src': src, 'type': 'word'}
 
     # 2) كلمات البكت (قايمة متولدة من التخزين)
+    # اسم الملف في البكت بيستخدم شرطة مكان الأبوستروف (aren-t.wav)،
+    # لكن مفتاح النص وقت التشغيل هو الشكل الطبيعي (aren't) زي norm() في voice.js.
+    # لازم نحافظ على اسم الملف كما هو، وإلا المرجع بيبقى arent.wav المكسور.
     if os.path.exists(BUCKET_WORDS):
         try:
-            for k in json.load(open(BUCKET_WORDS, encoding='utf-8')):
-                k = key(k)
-                if k:
-                    put(k, '%s/words/%s.wav' % (BUCKET, word_key(k)), 'word')
+            for raw in json.load(open(BUCKET_WORDS, encoding='utf-8')):
+                raw = str(raw or '').strip()
+                k = key(raw.replace('-', "'"))
+                if raw and k:
+                    put(k, '%s/words/%s.wav' % (BUCKET, raw), 'word')
         except Exception as e:
             print('WARN bucket-words: %s' % e, file=sys.stderr)
 
     # 3) خرائط voice.js
-    src = open(VOICE, encoding='utf-8').read()
+    voice_src = open(VOICE, encoding='utf-8').read()
+    src = voice_src
     try:
         for text, cid in load_js_map(src, 'TEXTIDX').items():
             k = key(text)
@@ -197,12 +202,66 @@ def main():
         except Exception as e:
             print('WARN story_audio: %s' % e, file=sys.stderr)
 
+    # 6) ملفات الكاراوكي المرجعية فعلًا في js/karaoke.js (مش كل نسخ المجلد القديمة)
+    karaoke = []
+    try:
+        karaoke_src = open(os.path.join(ROOT, 'js', 'karaoke.js'), encoding='utf-8').read()
+        karaoke = sorted({'/' + p.lstrip('/') for p in re.findall(r'["\']([^"\']*audio/karaoke/[^"\']+\.mp3)["\']', karaoke_src)})
+    except Exception as e:
+        print('WARN karaoke: %s' % e, file=sys.stderr)
+
+    # 7) كلمات القصص اللي ملهاش ملف كلمة مستقل وبتعتمد على مقطع موضعي.
+    # بنضمّن الدرجات الافتراضية التلاتة للمواضع دي بس، بدل تنزيل كل مقاطع الدرجات.
+    story_word_clips = []
+    try:
+        wordkeys_line = next((line for line in voice_src.splitlines() if 'var WORDKEYS' in line), '')
+        wordkeys = set(wordkeys_line.split("Set('", 1)[1].rsplit("'.split", 1)[0].split())
+        widx = {}
+        for lid, arr in (seed.get('w') or {}).items():
+            for row in arr:
+                card = dict(zip(wk, row))
+                k = key(ex_clean(card.get('word_en')))
+                if k and k not in widx:
+                    pos = idx.get('%s-%s-w' % (lid, card.get('id'))) or idx.get('%s-%s-p' % (lid, card.get('id')))
+                    if pos:
+                        widx[k] = int(pos)
+
+        def word_forms(k):
+            out = [k]
+            def add(v):
+                if v and len(v) > 1 and v not in out:
+                    out.append(v)
+            add(re.sub(r'ies$', 'y', k)); add(re.sub(r'ied$', 'y', k))
+            add(re.sub(r'es$', '', k)); add(re.sub(r'ed$', '', k)); add(re.sub(r'ing$', '', k))
+            add(re.sub(r'([bcdfgklmnprstvz])\1(ed|ing)$', r'\1', k))
+            add(re.sub(r's$', '', k)); add(re.sub(r"'s$", '', k)); add(re.sub(r'ly$', '', k))
+            return out
+
+        positions = set()
+        stories_data = json.load(open(os.path.join(ROOT, 'data', 'stories.json'), encoding='utf-8'))
+        for story in stories_data.get('stories') or []:
+            for para in story.get('chapter_paragraphs') or []:
+                for token in set(key(para).split()):
+                    if word_key(token) in wordkeys:
+                        continue
+                    pos = next((widx[f] for f in word_forms(token) if f in widx), 0)
+                    if pos:
+                        positions.add(pos)
+        for pos in sorted(positions):
+            for grade in ('g2', 'g3', 'g4'):
+                story_word_clips.append('%s/%s/%d.mp3' % (BUCKET, grade, GRADE_BASE[grade] + pos - 1))
+        print('karaoke: %d, story word clips: %d (%d positions)' % (len(karaoke), len(story_word_clips), len(positions)))
+    except Exception as e:
+        print('WARN story word clips: %s' % e, file=sys.stderr)
+
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     out = {
         'built': __import__('datetime').datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ'),
         'count': len(items),
         'words': items,
         'stories': stories,
+        'karaoke': karaoke,
+        'storyWordClips': story_word_clips,
     }
     json.dump(out, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('audio-manifest: %d items, %d stories -> %s' % (len(items), len(stories), os.path.relpath(OUT, ROOT)))
