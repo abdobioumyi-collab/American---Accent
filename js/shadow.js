@@ -126,22 +126,33 @@
     try{ return localStorage.getItem('acc_stt_engine') || 'vosk'; }catch(e){ return 'vosk'; }
   };
   STT.setEngine = function(name){ try{ localStorage.setItem('acc_stt_engine', name); }catch(e){} };
+  /* ٢٦ ديسمبر (شكوى المستر: الدرجة تقعد على «بسمع التسجيل…» وما تخلصش):
+     كل محرك له سقف زمني، ومحرك السحابة بيتخطى خالص لما الجهاز أوفلاين —
+     كان بيستنى رد مش جاي، فالتحليل كله يقف مكانه. */
+  var STT_TIMEOUT = { vosk: 12000, cloud: 5000, browser: 8000 };
+  function sttCap(name, p){
+    var ms = STT_TIMEOUT[name] || 8000;
+    return Promise.race([p, new Promise(function(res){ setTimeout(function(){ res({ text: '', words: null, engine: name, error: 'timeout' }); }, ms); })]);
+  }
   STT.transcribe = function(blob, opts){
     opts = opts || {};
     var want = opts.engine || STT.engine();
-    var list = [want].concat(STT.order.filter(function(x){ return x !== want; }));
+    var offline = false;
+    try{ offline = (navigator.onLine === false); }catch(e){ offline = false; }
+    var list = [want].concat(STT.order.filter(function(x){ return x !== want && !(offline && x === 'cloud'); }));
     var lastErr = '', tries = {};
     function tryAt(i){
       if(i >= list.length) return Promise.resolve({ text: '', words: null, engine: 'none', error: lastErr || 'no-engine' });
       var name = list[i], fn = STT.engines[name];
       if(!fn) return tryAt(i + 1);
-      return Promise.resolve().then(function(){ return fn(blob, opts); })
+      return sttCap(name, Promise.resolve().then(function(){ return fn(blob, opts); }))
         .then(function(r){
           if(r && r.text && String(r.text).trim()){ r.engine = name; return r; }
           if(r && r.error) lastErr = name + ': ' + r.error;
           /* المحرك المختار بيتجرب مرتين قبل ما ننزل لمحرك أبطأ — التسجيل التاني
              كان بيروح للمسار البطيء لما فاضي أول مرة، وده اللي كان بيوصل ٢٠ ثانية */
           tries[name] = (tries[name] || 0) + 1;
+          if(r && r.error === 'timeout') return tryAt(i + 1);
           if(name === want && tries[name] < 2) return tryAt(i);
           return tryAt(i + 1);
         })
