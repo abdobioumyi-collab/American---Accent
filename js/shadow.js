@@ -59,16 +59,30 @@
     + '.sh-ipaw i{display:block;font-style:normal;font-size:.72rem;font-weight:700;color:#7a63b3;margin-top:2px}'
     + '.sh-ipaw span.unk i{color:#b08a2e}'
     + '.sh-pts{background:rgba(250,204,21,.18);color:#8a6a00;font-weight:900;font-size:.68rem;padding:6px 10px;border-radius:999px;white-space:nowrap}'
-    + '.sh-score{font-size:.78rem;font-weight:900;text-align:center;margin-top:9px;min-height:18px}'
+    + '.sh-score{font-size:.78rem;font-weight:900;text-align:center;margin-top:9px;min-height:0}'
     + '.sh-score.ok{color:#2E9C93}'
     + '.sh-score.no{color:#C2410C}'
     + '.sh-score.tip{color:#7C3AED}'
     + '.sh-en .mc-w.near{color:#B45309;text-decoration:underline wavy #F59E0B;text-underline-offset:4px}'
     + '.sh-en .mc-w.bad{color:#B91C1C;text-decoration:underline wavy #EF4444;text-underline-offset:4px;font-weight:900}'
-    + '.sh-fb{display:none;margin-top:9px;font-size:.74rem;font-weight:800;line-height:1.9;color:#7C2D12;background:#FFF7ED;border:1px solid #FED7AA;border-radius:12px;padding:9px 11px;direction:rtl;text-align:right}'
+    + '.sh-en .mc-w{cursor:pointer;-webkit-tap-highlight-color:transparent}'
+    + '.sh-en .mc-w.tap{background:rgba(124,58,237,.20);border-radius:7px;box-shadow:0 0 0 4px rgba(124,58,237,.20)}'
+    + '.sh-note:empty{display:none}'
+    + '.sh-hint{font-size:.68rem;font-weight:800;color:#8B8073;margin-top:7px;direction:rtl;text-align:right}'
+    + '.sh-fb{display:none;margin-top:10px;font-size:.78rem;font-weight:800;line-height:1.9;color:#4A3F35;background:#FFFDF8;border:1px solid #EFE7DB;border-radius:16px;padding:12px 14px;direction:rtl;text-align:right;box-shadow:0 4px 14px rgba(51,43,36,.08)}'
     + '.sh-fb.on{display:block}'
+    + '.sh-fb .t{font-size:.72rem;font-weight:900;color:#8B8073;margin-bottom:6px}'
     + '.sh-fb b{color:#B91C1C}'
     + '.sh-fb i{font-style:normal;color:#0F766E}'
+    + '.sh-scorebox{display:none;align-items:center;gap:14px;margin-top:10px;padding:13px 16px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}'
+    + '.sh-scorebox.on{display:flex}'
+    + '.sh-num{font-size:2.45rem;font-weight:900;line-height:.95;letter-spacing:-1.5px;direction:ltr;color:#fff}'
+    + '.sh-num i{font-style:normal;font-size:1.05rem;font-weight:900;margin-inline-start:1px;opacity:.75}'
+    + '.sh-vd{font-size:.95rem;font-weight:900;margin-top:5px;color:#fff}'
+    + '.sh-scorebox.ok .sh-num,.sh-scorebox.ok .sh-vd{color:#34D399}'
+    + '.sh-scorebox.near .sh-num,.sh-scorebox.near .sh-vd{color:#FBBF24}'
+    + '.sh-scorebox.no .sh-num,.sh-scorebox.no .sh-vd{color:#F87171}'
+    + '.sh-ptspill{margin-inline-start:auto;background:rgba(250,204,21,.16);color:#FACC15;font-weight:900;font-size:.74rem;padding:8px 13px;border-radius:999px;white-space:nowrap}'
     + '.sh-chop{display:none;align-items:center;gap:9px;background:#F5F0FF;border:1px solid #E4D9FF;border-radius:14px;padding:11px 12px;margin-top:10px;color:#5B21B6}'
     + '.sh-chop.on{display:flex}'
     + '.sh-chop .t{flex:1;font-size:.78rem;font-weight:800;line-height:1.65}'
@@ -412,8 +426,11 @@
       + '<div class="sh-bar" id="shBar"><span>اختار أي سطر وسجل عليه</span><i class="fa-solid fa-chevron-down" id="shBarIco"></i></div>'
       + '<div class="sh-rail" id="shRail"></div>'
       + '<div class="sh-line"><div class="sh-en" id="shEn"></div><div class="sh-ar" id="shAr"></div>'
-      + '<div class="sh-fb" id="shFb"></div>'
+      + '<div class="sh-hint" id="shHint">دوس على أي كلمة تسمعها لوحدها</div>'
       + '<button type="button" class="sh-ipa" id="shIpaBtn" aria-label="نطق السطر">IPA<br>/ə/</button></div>'
+      + '<div class="sh-score" id="shScore"></div>'
+      + '<div class="sh-scorebox" id="shScoreBox"><div><div class="sh-num" id="shNum">0<i>٪</i></div><div class="sh-vd" id="shVd"></div></div><div class="sh-ptspill" id="shPtsPill"></div></div>'
+      + '<div class="sh-fb" id="shFb"></div>'
       + '<div class="sh-row3">'
       + '<button type="button" class="sh-small" id="shSpd"><b id="shSpdV">1×</b><span>السرعة</span></button>'
       + '<button type="button" class="sh-mic" id="shMic" aria-label="سجّل"><i class="fa-solid fa-microphone" id="shMicIco"></i></button>'
@@ -424,7 +441,6 @@
       + '<div class="sh-row2"><button type="button" class="sh-next" id="shNext">السطر اللي بعده</button>'
       + '<button type="button" class="sh-again" id="shAgain">جرّب تاني</button></div>'
       + '<div class="sh-note" id="shNote"></div>'
-      + '<div class="sh-score" id="shScore"></div>'
       + '<div class="sh-ipabox" id="shIpaBox"><div class="sh-ipah"><b>نطق السطر — كلمة كلمة</b><div class="sh-ipax" id="shIpaX">✕</div></div><div class="sh-ipaw" id="shIpaW"></div></div>'
       + '</div>'
       + '<div class="sh-take"><div class="ic"><i class="fa-solid fa-headphones"></i></div>'
@@ -640,6 +656,7 @@
       var note = document.getElementById('shNote'); if(note) note.textContent = '';
       var scEl = document.getElementById('shScore'); if(scEl){ scEl.className = 'sh-score'; scEl.textContent = ''; }
       var fbEl = document.getElementById('shFb'); if(fbEl){ fbEl.className = 'sh-fb'; fbEl.innerHTML = ''; }
+      var sbEl = document.getElementById('shScoreBox'); if(sbEl){ sbEl.className = 'sh-scorebox'; }
       var chopEl = document.getElementById('shChop'); if(chopEl) chopEl.classList.remove('on');
       var ptsEl = document.getElementById('shPts'); if(ptsEl) ptsEl.textContent = totalPts() + ' نقطة';
       setMic('idle');
@@ -702,6 +719,36 @@
       }catch(e){ speakLine(l.text); }
     }
     window.__shPlayLine = playLineAudio;
+
+    /* دوسة على كلمة: بتشغّل الكلمة لوحدها من ملفها، ومفيش فيديو ولا تنقّل */
+    function playWordTap(w){
+      var urls = [];
+      try{ urls = (window.__wordClipURLs ? window.__wordClipURLs(w) : []); }catch(e){ urls = []; }
+      var started = false;
+      function fallback(){ if(!started){ started = true; speakLine(w); } }
+      if(!urls.length){ fallback(); return; }
+      (function tryAt(i){
+        if(i >= urls.length){ fallback(); return; }
+        try{
+          var a = new Audio(urls[i]);
+          a.playbackRate = RATE || 1;
+          a.onerror = function(){ if(!started) tryAt(i + 1); };
+          var p = a.play();
+          if(p && p.then) p.then(function(){ started = true; }, function(){ tryAt(i + 1); });
+          else started = true;
+        }catch(e){ tryAt(i + 1); }
+      })(0);
+    }
+    window.__shPlayWord = playWordTap;
+    document.addEventListener('click', function(ev){
+      var t = ev.target && ev.target.closest ? ev.target.closest('#shEn .mc-w') : null;
+      if(!t) return;
+      var w = (t.textContent || '').trim();
+      if(!w) return;
+      t.classList.add('tap');
+      setTimeout(function(){ t.classList.remove('tap'); }, 260);
+      playWordTap(w);
+    });
 
     var next = document.getElementById('shNext');
     if(next) next.onclick = function(){ if(IDX + 1 < lines.length){ show(IDX + 1); } else { var n = document.getElementById('shNote'); if(n) n.textContent = 'ده آخر سطر في الدرس'; } };
@@ -774,18 +821,24 @@
         return '<b>«' + esc(o.word) + '»</b> مش مسموعة';
       });
       fb.className = 'sh-fb on';
-      fb.innerHTML = 'اللي محتاج تركيز: ' + parts.join(' · ') + (off.length > 3 ? ' · وكمان ' + (off.length - 3) + ' كلمة' : '');
+      fb.innerHTML = '<div class="t">اللي محتاج تركيز</div>' + parts.join('<br>') + (off.length > 3 ? '<br>وكمان ' + (off.length - 3) + ' كلمة' : '');
     }
     window.__shMark = markWords;
 
     function showScore(sc, pass, add){
-      var el = document.getElementById('shScore');
-      if(!el) return;
-      el.className = 'sh-score ' + (pass ? 'ok' : 'no');
-      var t = sc + '٪ · ';
-      if(pass) t += add > 0 ? ('تمام · +' + add + ' نقطة') : 'تمام · النقط اتحسبت قبل كده النهاردة';
-      else t += 'حاول تاني';
-      el.textContent = t;
+      var box = document.getElementById('shScoreBox'), num = document.getElementById('shNum'),
+          vd = document.getElementById('shVd'), pill = document.getElementById('shPtsPill'),
+          el = document.getElementById('shScore');
+      if(el){ el.className = 'sh-score'; el.textContent = ''; el.style.display = 'none'; }
+      if(!box || !num || !vd) return;
+      var band = sc >= passMin() ? 'ok' : (sc >= 55 ? 'near' : 'no');
+      box.className = 'sh-scorebox on ' + band;
+      num.innerHTML = sc + '<i>٪</i>';
+      vd.textContent = band === 'ok' ? 'تمام' : (band === 'near' ? 'قريب' : 'محتاج شغل');
+      if(pill){
+        if(pass && add > 0){ pill.style.display = ''; pill.textContent = '+' + add + ' نقطة'; }
+        else { pill.style.display = 'none'; pill.textContent = ''; }
+      }
       var ptsEl = document.getElementById('shPts');
       if(ptsEl) ptsEl.textContent = totalPts() + ' نقطة';
     }
@@ -887,7 +940,7 @@
         }
       }
       if(!spoken || !String(spoken).trim()){
-        if(el){ el.className = 'sh-score tip'; el.textContent = 'بسمع التسجيل…'; }
+        if(el){ el.className = 'sh-score tip'; el.style.display = ''; el.textContent = 'بسمع التسجيل…'; }
         window.__accSTT.transcribe(blob, {}).then(function(r){
           if(r && r.text && String(r.text).trim()){ heard = r.text; scoreTake(blob); return; }
           if(el){ el.className = 'sh-score tip'; el.textContent = 'التسجيل اتحفظ، بس مش قادر أحلله — جرّب تاني' + ((r && r.error) ? ' (' + r.error + ')' : ''); }
