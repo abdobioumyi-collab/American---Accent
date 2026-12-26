@@ -5,7 +5,8 @@
   'use strict';
   var D = window.CONV_COURSE || { lessons: [] };
   var LS = (D.lessons || []).slice();
-  var CID = 'cc-l1', CNAME = 'محادثات', CLVL = 1;
+  var CID = null;                 /* معرّف كورس المحادثة بتاعه — بيتلقط من القائمة نفسها */
+  var CNAME = 'كورس المحادثة', CLVL = 1;
   var showAr = true;
   var openNotes = {};
   var answers = {};   /* "n:qi" -> {picked, right} */
@@ -169,31 +170,36 @@
           };
         });
       }
-      var box = document.getElementById('wordsContainer');
-      if(box){
-        css();
-        box.classList.add('mc-single');
-        box.innerHTML = '<div class="cc-wrap"><div class="cc-h1">محادثات — المستوى الأول</div>'
-          + '<div class="cc-sub">عشرة دروس. اختار درس من الشريط فوق.</div></div>';
-      }
+      /* ٢٦ ديسمبر (طلبه): الكورس بيفتح على أول درس مش على صفحة فاضية */
+      try{
+        if(LS.length){
+          var first = nav && nav.querySelector('.cc-lesson');
+          if(first) first.classList.add('active');
+          currentLessonId = 'cc-' + LS[0].n;
+          renderLesson(LS[0].n);
+        }
+      }catch(e){}
     }catch(e){}
     return true;
   }
 
-  function boot(){
+  /* ٢٦ ديسمبر (طلبه: كورس واحد مش اتنين): مبنضيفش كورس جديد خالص.
+     بنلقط كورس المحادثة اللي عنده أصلاً ونحط الدروس جواه. */
+  function findHisCourse(){
     try{
-      var og = window.getVisibleCategories;
-      if(typeof og === 'function' && !og.__ccWrapped){
-        var wrapped = function(){
-          var list = og.apply(this, arguments) || [];
-          if(!list.some(function(c){ return c.id === CID; })) list.push({ id: CID, name: CNAME, level: CLVL, is_active: true, __cc: true });
-          return list;
-        };
-        wrapped.__ccWrapped = true;
-        window.getVisibleCategories = wrapped;
-        try{ getVisibleCategories = wrapped; }catch(e){}
+      var list = [];
+      if(typeof categories !== 'undefined' && categories && categories.length) list = categories;
+      else if(typeof window.getVisibleCategories === 'function') list = window.getVisibleCategories() || [];
+      for(var i=0;i<list.length;i++){
+        var c = list[i];
+        var nm = String((c && (c.name || c.title)) || '');
+        if(/محادث/i.test(nm) && c.id !== undefined) return c.id;
       }
     }catch(e){}
+    return null;
+  }
+  function boot(){
+    CID = findHisCourse();
     try{
       var ol = window.loadLessonsForCategory;
       if(typeof ol === 'function' && !ol.__ccWrapped){
