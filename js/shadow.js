@@ -1170,8 +1170,9 @@
     var r = rail.getBoundingClientRect(), c = a.getBoundingClientRect();
     if(!r.width) return;
     var want = rail.scrollLeft + (c.left - r.left) - (r.width - c.width) / 2;
+    /* الشريط عربي (rtl) فالسكرول بيمشي في السالب — بنحدد المدى في الاتجاهين */
     var max = Math.max(0, rail.scrollWidth - rail.clientWidth);
-    want = Math.max(0, Math.min(max, want));
+    want = Math.max(-max, Math.min(max, want));
     if(Math.abs(want - rail.scrollLeft) < 2) return;
     try{ rail.scrollTo({ left: want, behavior: 'smooth' }); }
     catch(e){ rail.scrollLeft = want; }
