@@ -447,6 +447,45 @@
     return next();
   }
   window.__wordClipURLs = wordClipURLs;
+  /* ٢٦ ديسمبر (طلبه: أول دوسة تنطق فورًا): بنجهّز ملفات كلمات الدرس في الذاكرة
+     وقت فتح الدرس — بلوب URL جاهز — فالدوسة نفسها بتشغّل حاجة موجودة، مفيش fetch
+     ولا انتظار قرار شبكة. */
+  function prewarmWords(words, max){
+    try{
+      if(!words || !words.length) return 0;
+      max = max || 160;
+      var list = [];
+      for(var q=0; q<words.length && list.length<max; q++){
+        var w = words[q];
+        if(w && typeof w === 'object') w = w.word || w.text || w.en || '';
+        w = String(w || '').trim();
+        if(w) list.push(w);
+      }
+      var i = 0;
+      var run = function(){
+        if(i >= list.length) return;
+        var cands = wordClipURLs(list[i++]);
+        if(!cands || !cands.length) return void setTimeout(run, 0);
+        for(var k=0;k<cands.length;k++){ if(peekReady(cands[k])) return void setTimeout(run, 0); }
+        (function walk(ci){
+          if(ci >= cands.length) return void setTimeout(run, 0);
+          getStored(cands[ci]).then(function(bl){
+            if(bl){ try{ mem[absURL(cands[ci])] = URL.createObjectURL(bl); }catch(e){} setTimeout(run, 0); }
+            else walk(ci + 1);
+          }, function(){ walk(ci + 1); });
+        })(0);
+      };
+      run();
+      return list.length;
+    }catch(e){ return 0; }
+  }
+  /* تسخين المشغّل نفسه على أول لمسة عشان المتصفح ما يضيفش تأخير بدء على أول دوسة */
+  try{
+    document.addEventListener('pointerdown', function _warm(){
+      try{ if(au && au.load) au.load(); }catch(e){}
+      try{ document.removeEventListener('pointerdown', _warm, true); }catch(e){}
+    }, true);
+  }catch(e){}
   window.__hostedPath = hostedPath;
   /* ٢٤ ديسمبر: طلب واحد لكل ملف — دوسة تانية على نفس الكلمة بتركب على نفس التحميل بدل ما تبدأ واحد جديد */
   var pend = {};
@@ -1492,7 +1531,7 @@
     if(!n && tries < 8){ setTimeout(function(){ prefetchSoon(tries + 1); }, 500); return; }
     prefetch();
   }
-  window.__acc = { stats:stats, seqForText:seqForText, prefetch:prefetch, decorate:decorate, saveStored:saveStored, getStored:getStored,
+  window.__acc = { stats:stats, seqForText:seqForText, prefetch:prefetch, decorate:decorate, saveStored:saveStored, getStored:getStored, prewarmWords:prewarmWords,
                    currentGrade:currentGrade, gradeMap:gradeMap, clipURL:clipURL, cacheName:CACHE_NAME,
                    markDead:markDead, markAlive:markAlive, gradeDead:gradeDead };
   var origRender = window.renderWordsGrid;

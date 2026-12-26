@@ -6896,6 +6896,9 @@ function accentSyncBtn(v,btn){if(btn)btn.textContent=(v.paused?"\u25B6":"\u2759\
 function accentToggleClip(v,btn){try{if(v.paused){accentStopOthers(v);v.muted=false;v.defaultMuted=false;v.volume=1;var p=v.play();if(p&&p.catch)p.catch(function(){});}else{v.pause();}}catch(e){}accentSyncBtn(v,btn);}
 function accentClipsBlock(w,card){ /* ٢٤ ديسمبر: الكينج طلب شيل كل الفيديوهات من الكروت — مفيش فيديو ولا بوستر ولا زرار تشغيل */ return; }
 function renderWordsGrid(){
+  /* ٢٦ ديسمبر: كلمات الدرس بتتجهّز في الذاكرة أول ما الشبكة تترسم — أول دوسة تنطق فورًا */
+  try{ if(window.__acc && window.__acc.prewarmWords) window.__acc.prewarmWords((currentWordsList||[]).map(function(w){ return (w && (w.word || w.text || w.en)) || ''; })); }catch(e){}
+
   if(typeof window.gxLesson === 'function' && window.gxLesson()) return;
   warmWordImages();
   const container = document.getElementById('wordsContainer');
