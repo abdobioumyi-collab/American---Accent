@@ -1,8 +1,8 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2026-12-26al';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 318;
+  window.__accBuild = '2026-12-26am';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 319;
   window.__accVoiceReady = true;
   /* ===== مشغّل واحد للتطبيق كله (قرار المستر، ٢٦ ديسمبر) =====
      صوت واحد بس في أي وقت: أول ما أي صوت جديد يبدأ، اللي قبله بيقف.
@@ -801,9 +801,10 @@
     if(cardEl) cardEl.classList.add('playing');
     au = auFor(uri);
     try{ au.currentTime = 0; }catch(e){}
-    /* recorded clips are already at natural pace: the app's 0.8 TTS default must not slow them down */
-    var base = (typeof speechRate === 'number' && speechRate > 0) ? speechRate : 0.8;
-    au.playbackRate = Math.max(0.5, Math.min(1.6, base / 0.8));
+    /* ٢٦ ديسمبر (شكوى المستر: المؤشر بيقول ٠٫٨ والصوت ١): السرعة اللي بيشوفها في
+       الكارت هي نفسها اللي بتتطبق على الملفات. الافتراضي ١ = سرعة المقطع نفسه. */
+    var base = (typeof speechRate === 'number' && speechRate > 0) ? speechRate : 1;
+    au.playbackRate = Math.max(0.5, Math.min(1.6, base));
     au.onended = function(){
       var want = window.__accSeqOnce ? 1 : (typeof repeatCount === 'number' ? repeatCount : 1);
       if(rep < want){
@@ -978,8 +979,8 @@
     var url = cands[idx];
     if(!url){ deviceLast(); return; }
     try{ halt(); }catch(e){}
-    var base = (typeof speechRate === 'number' && speechRate > 0) ? speechRate : 0.8;
-    au.playbackRate = Math.max(0.5, Math.min(1.6, base / 0.8));
+    var base = (typeof speechRate === 'number' && speechRate > 0) ? speechRate : 1;
+    au.playbackRate = Math.max(0.5, Math.min(1.6, base));
     au.onended = function(){
       if(myGen !== directGen) return;
       var want = window.__accSeqOnce ? 1 : (typeof repeatCount === 'number' ? repeatCount : 1);

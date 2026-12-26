@@ -1873,8 +1873,8 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     <div class="control-group">
       <div class="control-label"><i class="fa-solid fa-gauge-high"></i> سرعة النطق</div>
       <div class="slider-container">
-        <input type="range" min="0.5" max="1.3" step="0.1" value="0.8" oninput="updateSpeed(this.value)">
-        <span class="speed-value" id="speedValue">x0.8</span>
+        <input type="range" min="0.5" max="1.3" step="0.1" value="1" oninput="updateSpeed(this.value)">
+        <span class="speed-value" id="speedValue">x1</span>
       </div>
     </div>
     <div class="control-group">
@@ -3013,7 +3013,7 @@ let lessons = [];
 let currentLessonId = null;
 let currentWordsList = [];
 let repeatCount = 1;
-let speechRate = 0.8;
+let speechRate = 1;   /* ٢٦ ديسمبر: سرعة واحدة افتراضيًا — سرعة المقطع نفسه */
 let isTestMode = false;
 let isPlayingAll = false;
 let currentPlayIndex = 0;
@@ -7141,7 +7141,16 @@ function pauseSpeaking(){
   synth.cancel();
   document.querySelectorAll('.word-card').forEach(c => c.classList.remove('playing'));
 }
-function updateSpeed(val){ speechRate = parseFloat(val); document.getElementById('speedValue').innerText = `x${speechRate}`; }
+function updateSpeed(val){
+  speechRate = parseFloat(val);
+  if(!(speechRate > 0)) speechRate = 1;
+  var lbl = document.getElementById('speedValue'); if(lbl) lbl.innerText = 'x' + speechRate;
+  var sl = document.querySelector('input[oninput*="updateSpeed"]');
+  if(sl && String(sl.value) !== String(speechRate)) sl.value = speechRate;
+  /* نفس الرقم لازم يظهر في شاشة الـ Shadowing لأنها هي اللي بتشغّل صوت السطر */
+  var sh = document.getElementById('shSpdV'); if(sh) sh.textContent = (speechRate === 1 ? '1' : speechRate) + '\u00d7';
+  try{ if(typeof window.__shApplyRate === 'function') window.__shApplyRate(speechRate); }catch(e){}
+}
 function setRepeat(num, element){
   repeatCount = num;
   document.querySelectorAll('.repeat-circle').forEach(el => el.classList.remove('active'));
@@ -9766,9 +9775,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-26al';
+  window.__accBuild = '2026-12-26am';
   window.__accCode = 'e06efbb';
-  window.__accNo = 318;
+  window.__accNo = 319;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';

@@ -587,6 +587,24 @@
     if(WARM){ try{ WARM.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} WARM = null; }
   }
   var RATES = [0.75, 0.85, 1, 1.25];
+  /* ٢٦ ديسمبر (المؤشر لازم يقول الحقيقة): السرعة اللي في الكارت هي اللي بتتطبق
+     على صوت السطر، والافتراضي ١ = سرعة المقطع نفسه. مفيش رقم تاني مخزّن. */
+  var SH_PLAYER = null;
+  function liveRate(){
+    try{ if(typeof speechRate === 'number' && speechRate > 0) return speechRate; }catch(e){}
+    return 1;
+  }
+  window.__shApplyRate = function(r){
+    try{ if(!(r > 0)) r = 1; RATE = r;
+      if(SH_PLAYER){ try{ SH_PLAYER.setPlaybackRate(r); }catch(e){} }
+    }catch(e){}
+  };
+  function paintShRate(){
+    try{
+      var v = document.getElementById('shSpdV');
+      if(v){ var r = liveRate(); v.textContent = (r === 1 ? '1' : r) + '\u00d7'; }
+    }catch(e){}
+  }
 
   function wireSh(lesson){
     var lines = window.__shLines || [];
@@ -600,7 +618,7 @@
       try{ if(window.__shPlayer && window.__shPlayer.destroy) window.__shPlayer.destroy(); }catch(e){}
       try{
         window.__shPlayer = new window.YT.Player(document.getElementById('shFrame'), { events: {
-          onReady: function(ev){ player = ev.target; try{ player.setPlaybackRate(RATE); }catch(e){} },
+          onReady: function(ev){ player = ev.target; SH_PLAYER = player; try{ player.setPlaybackRate(liveRate()); }catch(e){} },
           onStateChange: function(ev){}
         }});
       }catch(e){}
@@ -793,7 +811,7 @@
       try{ if(window.__accNativeSpeak) { window.__accNativeSpeak(t); return; } }catch(e){}
       try{
         var u = new SpeechSynthesisUtterance(t);
-        u.lang = 'en-US'; u.rate = (RATE || 1);
+        u.lang = 'en-US'; u.rate = liveRate();
         window.speechSynthesis.speak(u);
       }catch(e){}
     }
@@ -873,14 +891,14 @@
       try{ if(window.__accNativeSpeak) { window.__accNativeSpeak(t); return; } }catch(e){}
       try{
         var u = new SpeechSynthesisUtterance(t);
-        u.lang = 'en-US'; u.rate = (RATE || 1);
+        u.lang = 'en-US'; u.rate = liveRate();
         window.speechSynthesis.speak(u);
       }catch(e){}
     }
     function playClipURL(u, fallbackText){
       try{
         var a = new Audio(u);
-        a.playbackRate = RATE || 1;
+        a.playbackRate = liveRate();
         CUR = a;
         a.onerror = function(){ if(CUR === a){ CUR = null; lineMissing(); } };
         var p = a.play();
@@ -891,7 +909,7 @@
       try{
         var u2 = URL.createObjectURL(blob);
         var a = new Audio(u2);
-        a.playbackRate = RATE || 1;
+        a.playbackRate = liveRate();
         CUR = a;
         a.onended = function(){ try{ URL.revokeObjectURL(u2); }catch(e){} if(CUR === a) CUR = null; };
         a.onerror = function(){ if(CUR === a){ CUR = null; lineMissing(); } };
@@ -944,7 +962,7 @@
       if(rec && rec.el){
         try{
           var el = rec.el;
-          el.playbackRate = 1;
+          el.playbackRate = liveRate();
           try{ el.currentTime = 0; }catch(e){}
           el.onended = function(){ if(CUR === el){ CUR = null; markPlaying(false); } };
           CUR = el;
@@ -963,7 +981,7 @@
         started = true;
         try{
           var a = new Audio(src);
-          a.playbackRate = 1;          /* سرعة المقطع الطبيعية — مفيش تسريع ولا تبطيء */
+          a.playbackRate = liveRate();   /* نفس الرقم اللي في الكارت — الافتراضي ١ */
           CUR = a;
           markPlaying(true);
           shKaraoke(a);
@@ -1005,7 +1023,7 @@
         if(i >= urls.length){ fallback(); return; }
         try{
           var a = new Audio(urls[i]);
-          a.playbackRate = RATE || 1;
+          a.playbackRate = liveRate();
           a.onerror = function(){ if(!started) tryAt(i + 1); };
           CUR = a;
           var p = a.play();
@@ -1037,13 +1055,16 @@
     var rep = document.getElementById('shRep');
     if(rep) rep.onclick = function(){ playLineAudio(IDX); };
 
+    paintShRate();
     var spd = document.getElementById('shSpd');
     if(spd) spd.onclick = function(){
-      var i = RATES.indexOf(RATE);
-      RATE = RATES[(i + 1) % RATES.length];
-      var v = document.getElementById('shSpdV');
-      if(v) v.textContent = (RATE === 1 ? '1' : RATE) + '×';
-      try{ if(player) player.setPlaybackRate(RATE); }catch(e){}
+      /* زرار واحد للسرعة في التطبيق كله: بيحرّك نفس الرقم اللي في الكارت */
+      var cur = liveRate(), i = RATES.indexOf(cur);
+      if(i < 0) i = 2;
+      var next = RATES[(i + 1) % RATES.length];
+      RATE = next;
+      if(typeof updateSpeed === 'function'){ updateSpeed(next); }
+      else { paintShRate(); try{ if(SH_PLAYER) SH_PLAYER.setPlaybackRate(next); }catch(e){} }
     };
 
     var heard = '', recog = null, TAKE_INFO = null, SR_ERR = '';
