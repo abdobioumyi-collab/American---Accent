@@ -34,6 +34,8 @@
       '.cc-bub{position:relative;max-width:78%;background:#fff;border:1px solid #ececec;border-radius:16px;padding:10px 13px 9px;box-shadow:0 2px 6px rgba(0,0,0,.03)}',
       '.cc-en{padding-left:34px}',
       '.cc-ar{padding-left:34px}',
+      '.cc-playc{left:40px}',
+      '.cc-play[hidden]{display:none}',
       '.cc-play{position:absolute;top:8px;left:8px;width:26px;height:26px;border-radius:50%;border:1px solid #e6e6e6;background:#fff;color:#6b21a8;font-size:11px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}',
       '.cc-row.me .cc-play{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff}',
       '.cc-w{cursor:pointer;border-radius:4px}',
@@ -105,30 +107,91 @@
 
 
   /* ٢٦ ديسمبر (طلبه): كل سطر وكل كلمة ليها تسجيل، ومفيش صوت جهاز أبدًا.
-     المانيفست لسه مش موجود — لو الملف مش موجود بنعمل لا شيء بهدوء. */
-  function convAudio(){ return window.CONV_AUDIO || { lines: {}, words: {} }; }
-  var convAu = null;
-  function playClip(url){
-    if(!url) return;
+     المانيفست في js/conv-audio.js — لو مفيش ملف للسطر أو الكلمة بنعمل لا شيء بهدوء. */
+  var convAu = null, auP = null;
+  function audioEl(){
+    if(!convAu){ convAu = new Audio(); convAu.preload = 'auto'; }
+    return convAu;
+  }
+  function ensureAudio(){
+    if(window.CONV_AUDIO) return Promise.resolve(window.CONV_AUDIO);
+    if(auP) return auP;
+    auP = new Promise(function(res){
+      try{
+        if(window.CONV_AUDIO) return res(window.CONV_AUDIO);
+        var el = document.createElement('script'); el.src = 'js/conv-audio.js'; el.async = false;
+        el.onload = el.onerror = function(){ auP = null; res(window.CONV_AUDIO || null); };
+        document.body.appendChild(el);
+      }catch(e){ res(null); }
+    });
+    return auP;
+  }
+  function stopAudio(){
+    try{ if(convAu){ convAu.onended = null; convAu.pause(); } }catch(e){}
+  }
+  function playURL(url){
+    if(!url) return false;
     try{
-      if(!convAu){ convAu = new Audio(); convAu.preload = 'auto'; }
       try{ window.__accStopAllAudio && window.__accStopAllAudio(); }catch(e){}
-      convAu.pause(); convAu.src = url; convAu.currentTime = 0;
-      var p = convAu.play(); if(p && p.catch) p.catch(function(){});
-    }catch(e){}
+      var a = audioEl(); stopAudio();
+      a.src = url; a.currentTime = 0;
+      var pr = a.play(); if(pr && pr.catch) pr.catch(function(){});
+      return true;
+    }catch(e){ return false; }
+  }
+  function playSeq(urls){
+    urls = (urls || []).filter(Boolean);
+    if(!urls.length) return;
+    var a = audioEl(); stopAudio();
+    var i = 0;
+    a.onended = function(){
+      i++;
+      if(i < urls.length){ a.src = urls[i]; var pr = a.play(); if(pr && pr.catch) pr.catch(function(){}); }
+      else { a.onended = null; }
+    };
+    a.src = urls[0];
+    var p0 = a.play(); if(p0 && p0.catch) p0.catch(function(){});
+  }
+  function lineKey(n, i){ return n + ':' + i; }
+  function linePath(n, i){
+    var m = window.CONV_AUDIO; if(!m || !m.lines) return '';
+    return m.lines[lineKey(n, i)] || m.lines[n + '-' + i] || '';
+  }
+  function chunkPaths(n, i){
+    var m = window.CONV_AUDIO; if(!m || !m.chunks) return [];
+    var id = (m.ids && m.ids[lineKey(n, i)]) || '';
+    if(!id){ var path = linePath(n, i); id = String(path).split('/').pop().replace(/\.(mp3|wav|m4a)$/i, ''); }
+    var out = [];
+    for(var p = 1; p <= 9; p++){
+      var u = m.chunks[id + '-p' + p];
+      if(!u) break;
+      out.push(u);
+    }
+    return out;
+  }
+  function wordKeyOf(w){ return String(w || '').toLowerCase().replace(/[^a-z0-9']/g, ''); }
+  function wordPath(w){
+    var m = window.CONV_AUDIO; if(!m || !m.words) return '';
+    return m.words[wordKeyOf(w)] || m.words[String(w || '').toLowerCase()] || '';
   }
   function playLine(n, i){
-    var m = convAudio(); var k = n + ':' + i;
-    var url = (m.lines && (m.lines[k] || m.lines[n + '-' + i])) || '';
-    playClip(url);          /* مفيش ملف = مفيش صوت، ومفيش صوت جهاز */
+    if(playURL(linePath(n, i))) return;
+    ensureAudio().then(function(){ playURL(linePath(n, i)); });
   }
-  function wordKey(w){ return String(w || '').toLowerCase().replace(/[^a-z']/g, ''); }
+  function playChunks(n, i){
+    var seq = chunkPaths(n, i);
+    if(seq.length) return playSeq(seq);
+    ensureAudio().then(function(){ playSeq(chunkPaths(n, i)); });
+  }
   function playWord(w){
-    var m = convAudio(); var url = (m.words && (m.words[wordKey(w)] || m.words[w])) || '';
-    playClip(url);
+    if(playURL(wordPath(w))) return;
+    ensureAudio().then(function(){ playURL(wordPath(w)); });
   }
   window.__ccPlayLine = playLine;
+  window.__ccPlayChunks = playChunks;
   window.__ccPlayWord = playWord;
+  window.__ccAudio = function(){ return convAu; };
+  ensureAudio();
 
   function lessonByN(n){ for(var i=0;i<LS.length;i++){ if(String(LS[i].n) === String(n)) return LS[i]; } return null; }
 
@@ -151,6 +214,7 @@
       h += '<div class="cc-row' + (mine ? ' me' : '') + '"><div class="cc-bub">'
         + '<div class="cc-en">' + words + '</div>'
         + '<button type="button" class="cc-play" data-line="' + les.n + ':' + i + '" aria-label="اسمع السطر"><i class="fa-solid fa-volume-high"></i></button>'
+        + '<button type="button" class="cc-play cc-playc" data-chunks="' + les.n + ':' + i + '" aria-label="اسمع السطر مقطّع" hidden><i class="fa-solid fa-scissors"></i></button>'
         + '<div class="cc-ar">' + ar(l.ar) + '</div>';
       if(l.photo && (l.photo.uri || l.photo.file)){
         var src = l.photo.uri || ('photos/' + l.photo.file);
@@ -175,6 +239,12 @@
     box.classList.add('mc-single');
 
     box.querySelectorAll('.cc-play').forEach(function(b){
+      if(b.hasAttribute('data-chunks')){
+        var ck = String(b.getAttribute('data-chunks')||'').split(':');
+        if(chunkPaths(ck[0], ck[1]).length) b.hidden = false;
+        b.onclick = function(ev){ ev.stopPropagation(); playChunks(ck[0], ck[1]); };
+        return;
+      }
       b.onclick = function(ev){ ev.stopPropagation(); var k = String(b.getAttribute('data-line')||'').split(':'); playLine(k[0], k[1]); };
     });
     box.querySelectorAll('.cc-w').forEach(function(w){
