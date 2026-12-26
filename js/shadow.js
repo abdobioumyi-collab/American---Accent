@@ -977,9 +977,9 @@
       var ar = w.word_ar || w.arabic || w.ar || '';
       var ex = String(w.example_en || '').replace(/\[\[/g, '').replace(/\]\]/g, '');
       return '<div style="background:#fff;border:1px solid #efe7db;border-radius:16px;padding:13px 14px;margin-bottom:10px;box-shadow:0 6px 16px rgba(51,43,36,.06)">'
-        + '<div style="direction:ltr;text-align:left;font-weight:900;color:#332B24;font-size:1rem">' + en + '</div>'
+        + '<div style="direction:ltr;text-align:right;font-weight:900;color:#332B24;font-size:1rem">' + en + '</div>'
         + (ar ? '<div style="direction:rtl;text-align:right;font-weight:700;color:#8B8073;font-size:.85rem;margin-top:5px">' + ar + '</div>' : '')
-        + (ex ? '<div style="direction:ltr;text-align:left;font-weight:600;color:#b0a396;font-size:.78rem;margin-top:6px">' + ex + '</div>' : '')
+        + (ex ? '<div style="direction:ltr;text-align:right;font-weight:600;color:#b0a396;font-size:.78rem;margin-top:6px">' + ex + '</div>' : '')
         + '</div>';
     }).join('');
   }
