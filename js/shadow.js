@@ -62,6 +62,7 @@
     + '.sh-score{font-size:.78rem;font-weight:900;text-align:center;margin-top:9px;min-height:18px}'
     + '.sh-score.ok{color:#2E9C93}'
     + '.sh-score.no{color:#C2410C}'
+    + '.sh-score.tip{color:#7C3AED}'
     + '.sh-done{display:inline-block;margin-inline-start:6px;font-size:.6rem;font-weight:800;color:#8B8073;background:rgba(139,128,115,.12);border-radius:999px;padding:1px 7px;vertical-align:middle}'
     + '.sh-done.ok{color:#2E9C93;background:rgba(46,156,147,.14)}'
     + '.sh-empty{background:var(--card-bg);border:1px solid color-mix(in srgb,var(--text-light) 14%,transparent);border-radius:18px;padding:22px;text-align:center;font-weight:800;color:var(--text-light)}';
@@ -505,7 +506,7 @@
       try{ if(player) player.setPlaybackRate(RATE); }catch(e){}
     };
 
-    var heard = '', recog = null;
+    var heard = '', recog = null, TAKE_INFO = null;
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
     function srStart(){
       heard = '';
@@ -536,11 +537,59 @@
       var ptsEl = document.getElementById('shPts');
       if(ptsEl) ptsEl.textContent = totalPts() + ' نقطة';
     }
-    function scoreTake(){
+    /* كلام مقطّع: بنقيس طول التسجيل بعد قص السكوت، ونقارنه بطول المقطع الأصلي.
+       أبطأ من ١٫٥ مرة أو فيه ٣ وقفات طويلة = محتاج يربط الكلام. منفصل عن عتبة الـ٧٠. */
+    var CHOPPY_RATIO = 1.5, CHOPPY_GAPS = 3, GAP_SEC = 0.45;
+    function analyzeTake(blob, cb){
+      try{
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if(!AC || !window.FileReader){ cb(null); return; }
+        var ctx = new AC();
+        var fr = new FileReader();
+        fr.onload = function(){
+          try{
+            ctx.decodeAudioData(fr.result, function(buf){
+              try{
+                var d = buf.getChannelData(0), sr = buf.sampleRate, step = Math.floor(sr * 0.05);
+                if(step < 1){ cb(null); return; }
+                var frames = Math.floor(d.length / step), rms = [], i, j;
+                for(i = 0; i < frames; i++){
+                  var sum = 0;
+                  for(j = i * step; j < (i + 1) * step; j++){ sum += d[j] * d[j]; }
+                  rms.push(Math.sqrt(sum / step));
+                }
+                var max = 0; for(i = 0; i < rms.length; i++){ if(rms[i] > max) max = rms[i]; }
+                var thr = Math.max(0.02, max * 0.12);
+                var first = -1, last = -1, gaps = 0, run = 0, need = Math.round(GAP_SEC / 0.05);
+                for(i = 0; i < rms.length; i++){
+                  if(rms[i] >= thr){ if(first < 0) first = i; last = i; run = 0; }
+                  else if(first >= 0){ run++; if(run === need) gaps++; }
+                }
+                try{ ctx.close(); }catch(e){}
+                if(first < 0){ cb(null); return; }
+                cb({ len: (last - first + 1) * 0.05, gaps: gaps });
+              }catch(e){ try{ ctx.close(); }catch(e2){} cb(null); }
+            }, function(){ try{ ctx.close(); }catch(e){} cb(null); });
+          }catch(e){ try{ ctx.close(); }catch(e2){} cb(null); }
+        };
+        fr.onerror = function(){ cb(null); };
+        fr.readAsArrayBuffer(blob);
+      }catch(e){ cb(null); }
+    }
+
+    function scoreTake(blob){
       var l = lines[IDX];
       var el = document.getElementById('shScore');
       if(!l) return;
       var spoken = heard;
+      var clipLen = Math.max(0.6, (l.end || 0) - (l.start || 0));
+      if(TAKE_INFO){
+        var ratio = TAKE_INFO.len / clipLen;
+        if(ratio > CHOPPY_RATIO || TAKE_INFO.gaps >= CHOPPY_GAPS){
+          if(el){ el.className = 'sh-score tip'; el.textContent = 'حاول تربط الكلام أكتر شوية عشان تبان زي الـnative speaker — جرّب تاني، إنت قريب'; }
+          return;   /* مفيش نقط ومفيش درجة قبل ما يربط الكلام */
+        }
+      }
       if(!spoken || !String(spoken).trim()){
         if(el){ el.className = 'sh-score no'; el.textContent = 'مسمعناش التسجيل — جرّب تاني'; }
         return;
@@ -561,7 +610,8 @@
       if(pass){ markTake(true); }
     }
     window.__shSetHeard = function(t){ heard = t; };
-    window.__shScore = function(t){ heard = t; scoreTake(); };
+    window.__shScore = function(t){ heard = t; scoreTake(null); };
+    window.__shTakeInfo = function(v){ TAKE_INFO = v; };
 
     var mic = document.getElementById('shMic');
     warmMic(function(){});
@@ -581,7 +631,9 @@
           markTake(true);
           if(note) note.textContent = '';
           try{ if(recog) recog.stop(); }catch(e){}
-          setTimeout(scoreTake, 900);
+          TAKE_INFO = null;
+          analyzeTake(blob, function(info){ TAKE_INFO = info; });
+          setTimeout(function(){ scoreTake(blob); }, 900);
         };
         srStart();
         REC.start();
