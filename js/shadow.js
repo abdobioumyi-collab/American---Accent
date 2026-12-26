@@ -104,16 +104,18 @@
     opts = opts || {};
     var want = opts.engine || STT.engine();
     var list = [want].concat(STT.order.filter(function(x){ return x !== want; }));
+    var lastErr = '';
     function tryAt(i){
-      if(i >= list.length) return Promise.resolve({ text: '', words: null, engine: 'none', error: 'no-engine' });
+      if(i >= list.length) return Promise.resolve({ text: '', words: null, engine: 'none', error: lastErr || 'no-engine' });
       var name = list[i], fn = STT.engines[name];
       if(!fn) return tryAt(i + 1);
       return Promise.resolve().then(function(){ return fn(blob, opts); })
         .then(function(r){
           if(r && r.text && String(r.text).trim()){ r.engine = name; return r; }
+          if(r && r.error) lastErr = name + ': ' + r.error;
           return tryAt(i + 1);
         })
-        .catch(function(err){ return tryAt(i + 1); });
+        .catch(function(err){ lastErr = name + ': ' + ((err && err.message) || 'failed'); return tryAt(i + 1); });
     }
     return tryAt(0);
   };
