@@ -109,9 +109,9 @@
     + '.mc-fs{position:absolute;top:8px;left:8px;z-index:5;width:38px;height:38px;border-radius:12px;border:none;cursor:pointer;background:rgba(0,0,0,.55);color:#fff;font-size:.95rem;display:flex;align-items:center;justify-content:center}'
     + '.mc-poster{position:absolute;inset:0;z-index:4;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;cursor:default;pointer-events:none}'
     + '.mc-player iframe{pointer-events:none!important}'
-    + '.mc-row{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:5px;position:relative;overflow:visible;background:linear-gradient(180deg,#F8F5FF 0%,#F1EBFF 100%);border:1px solid #E6DBFB;border-radius:26px;padding:18px 8px 12px;margin:26px 4px 6px;box-shadow:0 14px 30px -24px rgba(107,33,168,.55),inset 0 1px 0 rgba(255,255,255,.9)}'
-    + '.mc-row .mc-ic{background:#fff!important;border:1px solid #E9E1FA!important;box-shadow:0 1px 2px rgba(60,20,120,.05)!important;width:32px!important;height:32px!important;font-size:.8rem!important;border-radius:11px!important;flex:0 0 32px!important}'
-    + '.mc-row .mc-ic.mc-play{background:#dc2626!important;border:4px solid #F8F5FF!important;margin:-38px 1px -6px!important;z-index:3!important;width:56px!important;height:56px!important;font-size:1.15rem!important;border-radius:50%!important}'
+    + '.mc-row{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:9px;position:relative;overflow:visible;background:linear-gradient(180deg,#F8F5FF 0%,#F1EBFF 100%);border:1px solid #E6DBFB;border-radius:26px;padding:22px 12px 14px;margin:26px 6px 6px;box-shadow:0 14px 30px -24px rgba(107,33,168,.55),inset 0 1px 0 rgba(255,255,255,.9)}'
+    + '.mc-row .mc-ic{background:#fff!important;border:1px solid #E9E1FA!important;box-shadow:0 1px 2px rgba(60,20,120,.05)!important;width:34px!important;height:34px!important;font-size:.82rem!important;border-radius:12px!important;flex:0 0 34px!important}'
+    + '.mc-row .mc-ic.mc-play{background:#dc2626!important;border:4px solid #F8F5FF!important;margin:-40px 1px -6px!important;z-index:3!important;width:58px!important;height:58px!important;font-size:1.2rem!important;border-radius:50%!important}'
     + '.mc-ic.mc-play{width:60px!important;height:60px!important;border-radius:50%!important;background:#dc2626!important;color:#fff!important;font-size:1.35rem!important;box-shadow:0 14px 28px -12px rgba(220,38,38,.85)!important;flex:0 0 auto!important;border:0!important}'
     + '.mc-poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.12),rgba(0,0,0,.34))}'
     + '.mc-poster i{position:relative;z-index:2;width:64px;height:64px;border-radius:50%;background:rgba(226,86,63,.95);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.4rem;box-shadow:0 10px 26px rgba(0,0,0,.45)}'
@@ -347,6 +347,16 @@
     + '.mc-wrap .mc-dark .mc-live-ar{margin:18px auto 0;max-width:42ch;padding:14px 0 0;border-top:1px solid rgba(20,30,45,.07);color:#7a828c;font-family:Cairo,system-ui,sans-serif;font-weight:600;font-size:.88rem;line-height:1.95;text-align:center;direction:rtl;display:block;height:auto;max-height:none;-webkit-line-clamp:unset;overflow:visible}'
     + '.mc-ipacorner{position:static;display:block;margin:16px auto 0;width:auto;height:22px;padding:0 9px;border-radius:999px;background:#f4f6f8;border:0;color:#8b95a1;font-size:.56rem;font-weight:900;letter-spacing:.02em;cursor:pointer;font-family:inherit}'
     + '.mc-ipacorner.on{background:#EAF1FB;color:#2B4A86}'
+    /* ٢٦ ديسمبر (طلبه): زرار الترجمة وزرار وضع العرض خرجوا من صف الأزرار
+       وراحوا ركن الكارت فوق — الترجمة بكلمة عربي قصيرة بدل أيقونة مش بتترسم. */
+    + '.mc-livecorner{position:absolute;top:8px;inset-inline-end:10px;display:flex;align-items:center;gap:6px;z-index:4}'
+    + '.mc-cchip{height:24px;padding:0 10px;border-radius:999px;background:#F3EEFF;border:1px solid #E6DBFB;color:#6B21A8;font-family:inherit;font-size:.62rem;font-weight:800;line-height:1;display:inline-flex;align-items:center;gap:5px;cursor:pointer;transition:background .15s ease,color .15s ease}'
+    + '.mc-cchip.mc-trchip{font-family:Cairo,system-ui,sans-serif;font-size:.7rem;font-weight:800}'
+    + '.mc-cchip.mc-preschip{padding:0 8px;font-size:.68rem}'
+    + '.mc-cchip.on{background:#F26B3A;border-color:#F26B3A;color:#fff}'
+    + '.mc-cchip.mc-preschip.on{background:#2B4A86;border-color:#2B4A86;color:#fff}'
+    + '.mc-wrap .mc-dark .mc-live{padding-top:36px!important}'
+    + '.mc-wrap.mc-present .mc-live{padding-top:38px!important}'
     + '.mc-row{display:flex;direction:ltr;align-items:center;justify-content:space-between;gap:6px;max-width:560px;margin:26px auto 22px;padding:0 6px}'
     + '.mc-ic{width:42px;height:42px;flex:0 0 42px;border-radius:50%;border:0;background:#f4f6f8;color:#41505f;font-size:15px;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;position:relative;font-family:inherit}'
     + '.mc-ic.mc-trbtn{background:#FEF1E7;color:#E8833A}'
@@ -371,6 +381,7 @@
     +   '.mc-wrap:not(.mc-noland) .mc-live-en{font-size:.95rem!important;line-height:1.45!important;max-width:60ch!important}'
     +   '.mc-wrap:not(.mc-noland) .mc-live-ar{margin:8px auto 0!important;padding:7px 0 0!important;font-size:.78rem!important;line-height:1.55!important;max-width:60ch!important}'
     +   '.mc-wrap:not(.mc-noland) .mc-ipacorner{display:none!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-livecorner{display:none!important}'
     +   '.mc-wrap:not(.mc-noland) .mc-row{margin:0 auto!important;max-width:min(560px,96vw)!important;padding:0 4px!important;flex:0 0 auto!important}'
     +   '.mc-wrap:not(.mc-noland) .mc-ic{width:36px!important;height:36px!important;flex-basis:36px!important;font-size:12px!important}'
     +   '.mc-wrap:not(.mc-noland) .mc-exitland{display:inline-flex!important}'
@@ -403,6 +414,13 @@
     }catch(e){}
   }
 
+  function cornerBtns(noCap){
+    return '<div class="mc-livecorner">'
+      + (noCap ? '' : '<button type="button" class="mc-cchip mc-trchip" id="mcTr" title="الترجمة العربية" aria-label="الترجمة العربية" aria-pressed="false">ترجمة</button>')
+      + '<button type="button" class="mc-cchip mc-preschip" id="mcPresent" title="وضع العرض" aria-label="وضع العرض" aria-pressed="false"><i class="fa-solid fa-tv"></i></button>'
+      + '</div>';
+  }
+
   function movieView(lesson){
     var on = false;   /* الترجمة الموقوتة لسه: مفيش قائمة ترجمة تحت الفيديو */
     var h = '<div class="mc-wrap" data-lesson="' + lesson.id + '"><div class="mc-card">'
@@ -422,9 +440,10 @@
       + '<button type="button" class="mc-cbtn" id="mcPlay" aria-label="تشغيل/إيقاف"><i class="fa-solid fa-play"></i></button>'
       + '</div>'
       + '<div class="mc-live" id="mcLive"><div class="mc-live-en" id="mcLiveEn"></div><div class="mc-live-ar" id="mcLiveAr"></div>'
-      + '<button type="button" class="mc-ipacorner" id="mcIpaBtn" title="نطق السطر بالـ IPA" aria-label="IPA">IPA</button></div>'
+      + '<button type="button" class="mc-ipacorner" id="mcIpaBtn" title="نطق السطر بالـ IPA" aria-label="IPA">IPA</button>'
+      + cornerBtns(false)
+      + '</div>'
       + '<div class="mc-row">'
-      + '<button type="button" class="mc-ic mc-trbtn" id="mcTr" title="الترجمة العربية" aria-label="الترجمة العربية"><i class="fa-solid fa-language"></i></button>'
       + '<button type="button" class="mc-ic" id="mcPrevLine" title="السطر اللي فات" aria-label="السطر اللي فات"><i class="fa-solid fa-backward-step"></i></button>'
       + '<button type="button" class="mc-ic" id="mcHL" title="شكل تظليل الكلمات" aria-label="شكل تظليل الكلمات"><i class="fa-solid fa-pen"></i></button>'
       + '<button type="button" class="mc-ic mc-spdbtn" id="mcSpd" title="سرعة التشغيل" aria-label="سرعة التشغيل"><i class="fa-solid fa-gauge-high"></i><span class="mc-spdtxt" id="mcSpdTxt">1×</span></button>'
@@ -432,7 +451,6 @@
       + '<button type="button" class="mc-ic mc-rep" id="mcRepeat" title="كرّر السطر الحالي" aria-label="كرّر السطر الحالي"><i class="fa-solid fa-rotate-right"></i></button>'
       + '<button type="button" class="mc-ic" id="mcNextLine" title="السطر اللي بعده" aria-label="السطر اللي بعده"><i class="fa-solid fa-forward-step"></i></button>'
       + '<button type="button" class="mc-ic" id="mcRot" title="تدوير الشاشة" aria-label="تدوير الشاشة"><i class="fa-solid fa-mobile-screen-button"></i></button>'
-      + '<button type="button" class="mc-ic mc-pres" id="mcPresent" title="وضع العرض" aria-label="وضع العرض" aria-pressed="false"><i class="fa-solid fa-tv"></i></button>'
       + '</div>'
       + '<div class="mc-spdtoast" id="mcSpdToast"></div>'
       + (mcIsAdmin() ? ('<div class="mc-syncwrap"><button type="button" class="mc-synctoggle" id="mcSyncToggle">⚙ ضبط توقيت الترجمة (للمعلم)</button>'
@@ -970,7 +988,8 @@
         box0.innerHTML = '<div class="mc-live-en" id="mcLiveEn">'
             + (firstLine ? String(firstLine.en || '').replace(/&/g,'&amp;').replace(/</g,'&lt;') : '—') + '</div>'
           + (firstLine && firstLine.ar ? '<div class="mc-live-ar" id="mcLiveAr">' + firstLine.ar + '</div>' : '')
-          + '<div class="mc-live-empty">الترجمة الموقوتة للدرس ده لسه مش جاهزة</div>';
+          + '<div class="mc-live-empty">الترجمة الموقوتة للدرس ده لسه مش جاهزة</div>'
+          + cornerBtns(true);
       }
       if(trBtn) trBtn.style.display = 'none';
       return;
