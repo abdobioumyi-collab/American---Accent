@@ -1490,7 +1490,7 @@
           setTimeout(function(){ try{ d0.remove(); }catch(e){} }, 4200);
         }
       }catch(e){}
-      return;
+      /* ٢٦ ديسمبر (قراره): الدرس المقفول بيفتح عادي — القفل على الاختبار بس */
     }
     var _tok = (window.__wordsSeq = (window.__wordsSeq || 0) + 1);
     if(window.__ccActive){ try{ window.__ccActive = false; }catch(e){} }
@@ -1519,6 +1519,18 @@
     try{ if(window.__mcForceVisible) window.__mcForceVisible(); }catch(e){}
     try{ if(window.__mcPaintFlip) window.__mcPaintFlip(); }catch(e){}
     try{ if(window.__mcKillPlaceholders) window.__mcKillPlaceholders(); }catch(e){}
+    try{
+      if(mcIsLocked(lesson)){
+        var _qb = document.getElementById('mcQuizBtn');
+        if(_qb){
+          _qb.classList.add('locked');
+          _qb.setAttribute('disabled', 'disabled');
+          _qb.innerHTML = '<i class="fa-solid fa-lock"></i> الاختبار مقفول — عدّي اللي قبله';
+        }
+        var _qm = document.getElementById('mcQuizLock');
+        if(_qm) _qm.textContent = 'الاختبار بيفتح بعد ما تعدّي اختبار «' + ((mcPrevOf(lesson) || {}).name || 'الدرس اللي قبله') + '»';
+      }
+    }catch(e){}
     var wcs = document.querySelectorAll('.words-container');
     for(var wi = 0; wi < wcs.length; wi++) wcs[wi].classList.add('mc-single');
     wireControls(lesson);
@@ -2417,6 +2429,18 @@
       if(document.hidden) return;
       mcForceVisible();
       try{ if(window.__mcKillPlaceholders) window.__mcKillPlaceholders(); }catch(e){}
+    try{
+      if(mcIsLocked(lesson)){
+        var _qb = document.getElementById('mcQuizBtn');
+        if(_qb){
+          _qb.classList.add('locked');
+          _qb.setAttribute('disabled', 'disabled');
+          _qb.innerHTML = '<i class="fa-solid fa-lock"></i> الاختبار مقفول — عدّي اللي قبله';
+        }
+        var _qm = document.getElementById('mcQuizLock');
+        if(_qm) _qm.textContent = 'الاختبار بيفتح بعد ما تعدّي اختبار «' + ((mcPrevOf(lesson) || {}).name || 'الدرس اللي قبله') + '»';
+      }
+    }catch(e){}
       try{ if(window.__mcPaintFlip) window.__mcPaintFlip(); }catch(e){}
       if(++_fvN >= 6){ clearInterval(_fvT); }
     }, 1500);

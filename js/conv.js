@@ -747,7 +747,7 @@
                 nav.parentNode && nav.parentNode.insertBefore(d0, nav.nextSibling);
                 setTimeout(function(){ try{ d0.remove(); }catch(e){} }, 4200);
               }catch(e){}
-              return;
+              /* ٢٦ ديسمبر (قراره): الدرس المقفول بيفتح عادي — القفل على الاختبار بس */
             }
             nav.querySelectorAll('.cc-lesson').forEach(function(x){ x.classList.remove('active'); });
             b.classList.add('active');
