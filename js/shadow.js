@@ -903,6 +903,32 @@
       var b = document.getElementById('shRep');
       if(b) b.classList.toggle('play', !!on);
     }
+    /* ٢٦ ديسمبر (قرار المستر): التظليل يمشي مع الصوت مش مع الفيديو — الكلمة اللي
+       بتتقال دلوقتي هي اللي مضوّية، والتظليل بيخلص لما المقطع يخلص بالظبط. */
+    function shKaraoke(el){
+      try{
+        var host = document.getElementById('shEn');
+        if(!host || !el) return;
+        var spans = host.querySelectorAll('.mc-w');
+        if(!spans.length) return;
+        var n = spans.length;
+        function clearAll(){ for(var i=0;i<n;i++){ spans[i].classList.remove('cur','done'); } }
+        function tick(){
+          var d = el.duration;
+          if(!d || !isFinite(d) || d <= 0) return;
+          var idx = Math.min(n - 1, Math.floor((el.currentTime / d) * n));
+          for(var i = 0; i < n; i++){
+            spans[i].classList.toggle('done', i < idx);
+            spans[i].classList.toggle('cur', i === idx);
+          }
+        }
+        if(el.__karaTick){ el.removeEventListener('timeupdate', el.__karaTick); }
+        el.__karaTick = tick;
+        el.addEventListener('timeupdate', tick);
+        el.addEventListener('ended', function(){ clearAll(); });
+        tick();
+      }catch(e){}
+    }
     function lineMissing(){
       var n = document.getElementById('shNote');
       if(n) n.textContent = MSG_NO_CLIP;
@@ -918,11 +944,12 @@
       if(rec && rec.el){
         try{
           var el = rec.el;
-          el.playbackRate = RATE || 1;
+          el.playbackRate = 1;
           try{ el.currentTime = 0; }catch(e){}
           el.onended = function(){ if(CUR === el){ CUR = null; markPlaying(false); } };
           CUR = el;
           markPlaying(true);
+          shKaraoke(el);
           var p = el.play();
           if(p && p.catch) p.catch(function(){ if(CUR === el){ CUR = null; markPlaying(false); } });
         }catch(e){ playClipURL(u, txt); }
@@ -936,9 +963,10 @@
         started = true;
         try{
           var a = new Audio(src);
-          a.playbackRate = RATE || 1;
+          a.playbackRate = 1;          /* سرعة المقطع الطبيعية — مفيش تسريع ولا تبطيء */
           CUR = a;
           markPlaying(true);
+          shKaraoke(a);
           a.onerror = function(){ if(CUR === a){ CUR = null; markPlaying(false); lineMissing(); } };
           a.onended = function(){
             if(CUR === a){ CUR = null; markPlaying(false); }

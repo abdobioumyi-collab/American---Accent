@@ -835,8 +835,12 @@
   var MC_SB = 'https://lshnoigbdwythysummrn.supabase.co', MC_KEY = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
   window.__mcLeadMs = (typeof window.__mcLeadMs === 'number') ? window.__mcLeadMs : 500;
   /* السرعة الافتراضية ١.٥ لكل فيديو، وبتتقرأ قبل رسم الدرس عشان الليد يتحسب بالوقت الحقيقي */
+  /* ٢٦ ديسمبر (قرار المستر): سرعة واحدة — سرعة المقطع نفسه (١×). الرقم ١٫٥
+     القديم كان تقدير يدوي للمستوى كله، فلو لسه محفوظ على جهاز حد بنمسحه
+     عشان مايرجعش لوحده. زرار السرعة لسه شغال لو المستر عايز يغيّر بنفسه. */
   if(typeof window.__mcRate !== 'number' || !(window.__mcRate > 0)){
     var _sr = parseFloat(localStorage.getItem('mc_speed') || '1');
+    if(_sr === 1.5){ try{ localStorage.removeItem('mc_speed'); }catch(e){} _sr = 1; }
     window.__mcRate = (isFinite(_sr) && _sr > 0) ? _sr : 1;
   }
   function mcIsAdmin(){
@@ -1281,20 +1285,13 @@
       return r;
     };
     window.__mcSetRate = setRate;
+    /* ٢٦ ديسمبر (قرار المستر): مفيش سرعة ثابتة للمستوى ولا للدرس — المقطع بيتشغّل
+       بسرعته الطبيعية (١×)، والتظليل هو اللي يمشي مع الصوت. الرقم القديم ١٫٥
+       كان تقدير يدوي للمستوى كله واتشال. زرار السرعة لسه شغال لو المستر عايزه. */
     var savedRate = parseFloat(localStorage.getItem('mc_speed') || '1');
     if(!isFinite(savedRate) || savedRate <= 0) savedRate = 1;
-    window.__mcRate = savedRate;
-    setRate(savedRate);
-    /* ٢٦ ديسمبر (شكوى المستر: الصوت مش ماشي مع الفيديو في المستويين ٢ و٣):
-       السرعة مش رقم واحد لكل المستويات. السرعة اللي بتخلّي الفيديو يمشي مع
-       مقطع السطر هي مدة الكابشن ÷ مدة المقطع، وبتتخزن لكل درس في
-       data/line-rate.json بدل ما تتحسب كل مرة. المستوى ١ سايبينه على ١٫٥
-       اللي المستر ظبّطه، وبيتطبق المحفوظ على أي درس ليه رقم في الملف. */
-    try{
-      var wEl = document.querySelector('.mc-wrap[data-lesson]');
-      var lid = wEl ? wEl.getAttribute('data-lesson') : '';
-      if(lid && LESSON_RATES[lid]) setRate(LESSON_RATES[lid], true);
-    }catch(e){}
+    window.__mcRate = 1;
+    setRate(1, true);
     if(spdBtn) spdBtn.onclick = function(){
       rateIdx += rateDir;
       if(rateIdx > SPEEDS.length - 1){ rateIdx = SPEEDS.length - 2; rateDir = -1; }
