@@ -354,6 +354,15 @@
     + '.mc-wrap .mc-dark .mc-live-ar{margin:18px auto 0;max-width:42ch;padding:14px 0 0;border-top:1px solid rgba(20,30,45,.07);color:#7a828c;font-family:Cairo,system-ui,sans-serif;font-weight:600;font-size:.8rem;line-height:1.9;text-align:center;direction:rtl;display:block;height:auto;max-height:none;-webkit-line-clamp:unset;overflow:visible}'
     + '.mc-ipacorner{position:static;display:block;margin:16px auto 0;width:auto;height:22px;padding:0 9px;border-radius:999px;background:#f4f6f8;border:0;color:#8b95a1;font-size:.56rem;font-weight:900;letter-spacing:.02em;cursor:pointer;font-family:inherit}'
     + '.mc-ipacorner.on{background:#EAF1FB;color:#2B4A86}'
+    /* ٢٦ ديسمبر (طلبه): عنوان الدرس فوق الفيديو له شكل، ورقمه بادج بنفسجي في النص */
+    + '.mc-wrap .mc-head{display:block!important;margin:0 0 14px!important;text-align:center!important}'
+    + '.mc-wrap .mc-headin{display:flex;flex-direction:column;align-items:center;gap:8px}'
+    + '.mc-wrap .mc-numbadge{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#8B5CF6,#A855F7);color:#fff;font-weight:900;font-size:1rem;line-height:1;direction:ltr;box-shadow:0 10px 22px -10px rgba(139,92,246,.9);border:2px solid #fff}'
+    + '.mc-wrap .mc-title{font-size:1.3rem!important;font-weight:900!important;letter-spacing:-.3px;color:var(--text-dark);line-height:1.35;text-align:center;max-width:22ch;margin:0 auto}'
+    + '.mc-wrap .mc-sub{display:inline-flex;align-items:center;gap:6px;margin:2px auto 0!important;font-size:.72rem!important;font-weight:800!important;color:#6b5a8f!important;background:#F3EEFF;border:1px solid #E6DBFB;border-radius:999px;padding:5px 12px;letter-spacing:0}'
+    + '.mc-lessons .lesson-tab.active{background:linear-gradient(135deg,#8B5CF6,#A855F7)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 12px 24px -12px rgba(139,92,246,.85)!important}'
+    + '.mc-lessons .lesson-tab.active span{color:#fff!important}'
+    + '.mc-lessons .lesson-tab.active .mc-nocap{color:rgba(255,255,255,.9)!important;background:rgba(255,255,255,.18)!important}'
     + '.mc-wrap .mc-dark .mc-live-ar:empty{display:none!important;min-height:0!important;height:auto!important;padding:0!important;margin:0!important;border:0!important}'
     + '.mc-wrap .mc-dark .mc-live-en:empty{display:none!important}'
     /* ٢٦ ديسمبر (طلبه): زرار الترجمة وزرار وضع العرض خرجوا من صف الأزرار
@@ -433,9 +442,11 @@
   function movieView(lesson){
     var on = false;   /* الترجمة الموقوتة لسه: مفيش قائمة ترجمة تحت الفيديو */
     var h = '<div class="mc-wrap" data-lesson="' + lesson.id + '"><div class="mc-card">'
-      + '<div class="mc-head"><div><div class="mc-title" dir="ltr" style="unicode-bidi:isolate">' + (lesson.num ? lesson.num + '. ' : '') + lesson.name + '</div>'
-      + '<div class="mc-sub">فيديو بترجمة — المدة ' + lesson.dur + '</div></div>'
-      + '</div>'
+      + '<div class="mc-head"><div class="mc-headin">'
+      + '<div class="mc-numbadge">' + (lesson.num || '') + '</div>'
+      + '<div class="mc-title" dir="ltr" style="unicode-bidi:isolate">' + lesson.name + '</div>'
+      + '<div class="mc-sub"><i class="fa-solid fa-closed-captioning"></i> فيديو بترجمة · ' + lesson.dur + '</div>'
+      + '</div></div>'
       + '<div class="mc-dark">'
       + '<div class="mc-player" id="mcPlayer"><iframe id="mcFrame" src="https://www.youtube.com/embed/' + lesson.videoId + '?rel=0&modestbranding=1&playsinline=1&enablejsapi=1&cc_load_policy=0&cc=0&origin=' + encodeURIComponent(location.origin) + '" title="' + lesson.name + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
       + '<div class="mc-poster" id="mcPoster" style="background-image:url(https://i.ytimg.com/vi/' + lesson.videoId + '/hqdefault.jpg)"></div></div>'
@@ -1950,11 +1961,19 @@
         (course.id === 'reels' ? '🎞️ كورس «ريلز» جاهز — هنضيف الفيديوهات قريب.' : '🎬 الدروس جاية قريب.') + '</div></div></div>';
       return;
     }
-    course.lessons.forEach(function(ls){
+    /* ٢٦ ديسمبر (طلبه): قسم الكورسات فوق مايتشالش وهو فاتح درس، والكارت المختار بنفسجي */
+    nav.classList.add('mc-lessons');
+    try{
+      var un = document.getElementById('unitsNav');
+      if(un){ un.style.display = ''; if(un.parentElement) un.parentElement.style.display = ''; }
+      if(typeof window.renderCategoryNav === 'function') window.renderCategoryNav();
+    }catch(e){}
+    course.lessons.forEach(function(ls, _li){
+      ls.num = _li + 1;
       var btn = document.createElement('div');
       btn.className = 'unit-tab lesson-tab' + (ls.id === currentLessonId ? ' active' : '');
       var _noCap = !ls.capOff && !(ls.cues && ls.cues.length);
-      btn.innerHTML = '<span dir="ltr" style="unicode-bidi:isolate">' + (ls.num ? ls.num + '. ' : '') + ls.name + '</span>'
+      btn.innerHTML = '<span dir="ltr" style="unicode-bidi:isolate">' + ls.name + '</span>'
         + (_noCap ? '<span class="mc-nocap">بدون ترجمة</span>' : '');
       btn.onclick = function(){
         currentLessonId = ls.id;
