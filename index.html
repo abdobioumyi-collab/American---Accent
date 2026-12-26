@@ -1501,6 +1501,11 @@ html[data-hl="bw"] .k-word{color:#9aa3ad}
 html[data-hl="bw"] .k-word.k-on{color:#111!important;text-shadow:none!important}
 html[data-hl="shadow"] .k-band{opacity:1!important;background:color-mix(in srgb,var(--hl-color) 22%,transparent)!important;border-color:color-mix(in srgb,var(--hl-color) 55%,transparent)!important;box-shadow:0 3px 10px color-mix(in srgb,var(--hl-color) 35%,transparent)}
 html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var(--hl-color)}
+
+  /* ٢٦ ديسمبر: شريط حالة الأوفلاين في التدفق في آخر الصفحة — مايغطّيش أي حاجة */
+  #accOfflineStatus{position:static!important;inset:auto!important;z-index:auto!important;
+    margin:14px auto 26px!important;max-width:min(560px,calc(100vw - 26px))!important;
+    text-align:center;box-sizing:border-box}
 </style>
 
 <link rel="manifest" href="manifest.json?v=5">
@@ -1742,7 +1747,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
         <button type="button" class="voice-opt on" data-vmode="natural" role="tab"><span>Natural Voice</span><small>صوت طبيعي</small></button>
         <button type="button" class="voice-opt" data-vmode="classic" role="tab"><span>Classic Voice</span><small>صوت الجهاز</small></button>
       </div>
-      <div id="accOfflineStatus" role="status" aria-live="polite" style="display:none;position:fixed;inset-inline-start:12px;bottom:12px;z-index:9100;max-width:min(340px,calc(100vw - 24px));background:#332B24;color:#FFF6E5;border-radius:999px;padding:8px 13px;font-size:.72rem;font-weight:800;line-height:1.6;box-shadow:0 8px 24px rgba(51,43,36,.25)"></div>
+      <div id="accOfflineStatus" role="status" aria-live="polite" style="display:none;background:#332B24;color:#FFF6E5;border-radius:16px;padding:10px 14px;font-size:.74rem;font-weight:800;line-height:1.7;box-shadow:0 8px 24px rgba(51,43,36,.18)"></div>
       <script>
       (function(){
         var hideTimer = null;
@@ -1759,16 +1764,13 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
           else if(st.phase === 'done') text = 'الصوت جاهز أوفلاين ✓';
           else return;
           el.textContent = text;
+          /* ٢٦ ديسمبر (قراره): الشريط بقى في آخر الصفحة وسط المحتوى، مش عايم فوقه.
+             بياخد مكانه في التدفق فمايغطّيش حاجة، وبيختفي لما يخلص. */
+          try{ if(el.parentNode !== document.body) document.body.appendChild(el); }catch(e){}
           el.style.display = 'block';
-          /* ٢٦ ديسمبر (قاعدته: مفيش حاجة تغطي حاجة): طول ما الشريط ده ظاهر،
-             بنسيب مساحة تحته في آخر الصفحة عشان ما يغطّيش أي نص. */
-          try{
-            var ph = el.getBoundingClientRect().height || 44;
-            document.body.style.paddingBottom = Math.round(ph + 22) + 'px';
-          }catch(e){}
           if(hideTimer) clearTimeout(hideTimer);
           if(st.phase === 'done' || st.phase === 'done-with-failures'){
-            hideTimer = setTimeout(function(){ el.style.display = 'none'; try{ document.body.style.paddingBottom = ''; }catch(e){} }, 6000);
+            hideTimer = setTimeout(function(){ el.style.display = 'none'; }, 6000);
           }
         };
       })();
@@ -9797,9 +9799,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-26ar';
+  window.__accBuild = '2026-12-26as';
   window.__accCode = 'e06efbb';
-  window.__accNo = 324;
+  window.__accNo = 325;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
