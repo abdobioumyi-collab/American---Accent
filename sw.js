@@ -1,4 +1,4 @@
-const SHELL = 'acc-shell-v397';   /* ⬅️ زوّد الرقم ده في كل نشرة: كده النسخة القديمة بتتمسح والجديدة بتتحمّل */
+const SHELL = 'acc-shell-v398';   /* ⬅️ زوّد الرقم ده في كل نشرة: كده النسخة القديمة بتتمسح والجديدة بتتحمّل */
 /* ٢٥ ديسمبر: v2 — الكاش القديم كان بيحفظ ردود 404 كمان، فالكلمة اللي كانت ناقصة
    وقتها تفضل ساكتة للأبد حتى بعد ما الملف يتحط. النسخة الجديدة بتحفظ الردود الناجحة بس. */
 const AUDIO = 'accent-audio-v2';
@@ -82,6 +82,13 @@ const SHELL_FILES = [
   './favicon-32.png'
 ];
 
+function fetchT(req, ms) {
+  return Promise.race([
+    fetch(req),
+    new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms || 4000))
+  ]);
+}
+
 async function pool(items, limit, fn) {
   let i = 0;
   async function worker() {
@@ -110,20 +117,42 @@ self.addEventListener('install', (e) => {
           if (hit) { await cache.put(new Request(u), hit.clone()); return; }
         }
       }
-      const response = await fetch(new Request(u, { cache: 'reload' }));
-      if (response && response.ok) await cache.put(new Request(u), response.clone());
+      try {
+        const response = await fetchT(new Request(u, { cache: 'reload' }), 6000);
+        if (response && response.ok) { await cache.put(new Request(u), response.clone()); return; }
+        throw new Error('bad response');
+      } catch (err) {
+        /* v312: شبكة معلّقة أو ملف فشل ما يسيبش الشيل ناقص — انسخ من القديم */
+        for (const old of oldCaches) {
+          const hit = await old.match(u, { ignoreSearch: true });
+          if (hit) { await cache.put(new Request(u), hit.clone()); return; }
+        }
+      }
     });
   })().catch(() => {}));
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys
+  e.waitUntil((async () => {
+    /* v312: ما نمسحش الشيل القديم غير لما الجديد يكون كامل فعلًا،
+       وإلا البرنامج يفتح ناقص كورسات/كود أوفلاين */
+    let complete = false;
+    try {
+      const c = await caches.open(SHELL);
+      const core = ['./index.html', './js/voice.js', './js/moviecourse.js', './js/shadow.js', './data/audio-manifest.json'];
+      complete = true;
+      for (const u of core) {
+        if (!(await c.match(u, { ignoreSearch: true }))) { complete = false; break; }
+      }
+    } catch (err) {}
+    if (complete) {
+      const keys = await caches.keys();
+      await Promise.all(keys
         .filter((k) => k !== SHELL && k !== AUDIO && k !== LEGACY_AUDIO && k !== BOOKS)
-        .map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+        .map((k) => caches.delete(k)));
+    }
+    await self.clients.claim();
+  })());
 });
 
 /* الصفحة بتقول للسيرفس وركر يخزّن ملفات زيادة (زي صفحات الكتب) */
@@ -132,7 +161,7 @@ self.addEventListener('message', (e) => {
   if (d.type === 'refresh-shell') {
     e.waitUntil(caches.open(SHELL).then((c) =>
       Promise.all(['./', './index.html', './manifest.json', './sw.js', './fonts.css'].map((u) =>
-        fetch(u, { cache: 'reload' })
+        fetchT(new Request(u, { cache: 'reload' }), 4000)
           .then((r) => (r && r.ok ? c.put(new Request(u), r.clone()) : null))
           .catch(() => {})
       ))
@@ -144,7 +173,7 @@ self.addEventListener('message', (e) => {
       const cache = await caches.open(BOOKS);
       await pool(d.urls.slice(0, 400), 2, async (u) => {
         if (await cache.match(u, { ignoreSearch: true })) return;
-        const response = await fetch(new Request(u, { cache: 'reload' }));
+        const response = await fetchT(new Request(u, { cache: 'reload' }), 6000);
         if (response && response.ok) await cache.put(new Request(u), response.clone());
       });
     })().catch(() => {}));
@@ -170,7 +199,7 @@ self.addEventListener('fetch', (e) => {
         const hit = await cache.match(key, { ignoreSearch: true });
         if (hit) return hit;
       }
-      const response = await fetch(req);
+      const response = await fetchT(req, 6000);
       /* ممنوع نحفظ 404 أو أي رد مش ناجح — كان بيقفل الكلمة للأبد.
          وطلبات Range ما بتتحفظش؛ التحميل الخلفي بيحفظ الملف الكامل. */
       if (response && response.ok && response.status === 200 && !req.headers.get('range')) {
@@ -244,13 +273,25 @@ self.addEventListener('fetch', (e) => {
       const c = await caches.open(SHELL);
       const key = new Request(url.origin + url.pathname);
       const hit = await c.match(key, { ignoreSearch: true });
-      try {
-        const r = await fetch(req);
-        if (r && r.ok) { try { await c.put(key, r.clone()); } catch (err) {} }
+      const net = fetch(req).then((r) => {
+        if (r && r.ok) { try { c.put(key, r.clone()); } catch (err) {} }
         return r;
-      } catch (err) {
-        return hit || Response.error();
+      }).catch(() => null);
+      if (hit) {
+        /* v312: شبكة معلّقة ما تأخرش طبقة الصوت — الكاش بعد 1.2 ثانية والتحديث وراه */
+        const raced = await Promise.race([
+          net,
+          new Promise((res) => setTimeout(() => res(null), 1200))
+        ]);
+        if (raced) return raced;
+        e.waitUntil(net);
+        return hit;
       }
+      const r = await Promise.race([
+        net,
+        new Promise((res) => setTimeout(() => res(null), 8000))
+      ]);
+      return r || Response.error();
     })());
     return;
   }

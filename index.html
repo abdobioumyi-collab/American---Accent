@@ -2428,14 +2428,9 @@ function renderWordsGrid(){
       categories = DC.cats.slice();
       var vis = getVisibleCategories();
       if(!vis.length) return false;
-      var saved = parseInt(localStorage.getItem('acc_last_lesson'), 10) || 0;
-      var cat = null;
-      if(saved){
-        cat = vis.filter(function(c){
-          return c.is_active !== false && DC.lessonsFor(c.id).some(function(l){ return l.id === saved && l.is_active !== false; });
-        })[0] || null;
-      }
-      if(!cat) cat = vis.filter(function(c){ return c.is_active !== false; })[0] || vis[0];
+      /* v312: الفتح من بداية الكورسات زي ما المستر متعود، مش من آخر درس */
+      var saved = 0;
+      var cat = vis.filter(function(c){ return c.is_active !== false; })[0] || vis[0];
       currentCategoryId = cat.id;
       var lvl = selectedLevel || 1;
       var all = DC.lessonsFor(cat.id);
@@ -5658,12 +5653,15 @@ async function loadCategories(){
     if(!DC.loading && Date.now() - (DC.lastPreloadAt || 0) > 90000) dcPreload();
   } else {
     try{
-      const { data, error } = await _supabase.from('course_categories').select('*').order('order_index', { ascending: true });
-      if(error) throw error;
-      categories = accKeepMcCats(data || []);
+      const q = _supabase.from('course_categories').select('*').order('order_index', { ascending: true });
+      const res = await Promise.race([q, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 2500))]);
+      if(res.error) throw res.error;
+      if(res.data && res.data.length) categories = accKeepMcCats(res.data);
+      else if(!(categories || []).some(c => !c.__mc)) categories = accKeepMcCats(res.data || []);
     }catch(e){
+      /* v312: فشل/مهلة الشبكة ما يمسحش الكورسات الموجودة (seed/كاش) */
       console.error(e);
-      categories = accKeepMcCats([]);
+      categories = accKeepMcCats(categories || []);
     }
     if(!DC.loading) dcPreload(); // أول مرة: حمّل كل حاجة في الخلفية
   }
@@ -5671,11 +5669,13 @@ async function loadCategories(){
   hideViewNav();
   if(visibleCats.length > 0){
     const firstActive = visibleCats.find(c => c.is_active !== false);
-    const savedCat = accSavedLessonCat(visibleCats);
     const userPickStillThere = window.__accUserPickedCat && visibleCats.some(c => c.id === currentCategoryId);
     if(!userPickStillThere){
-      currentCategoryId = savedCat || (firstActive || visibleCats[0]).id;
+      /* v312: أول فتح على أول كورس، وبعد كده نحافظ على اختيار المستخدم */
+      const keepCurrent = window.__accBootedCat && visibleCats.some(c => c.id === currentCategoryId);
+      if(!keepCurrent) currentCategoryId = (firstActive || visibleCats[0]).id;
     }
+    window.__accBootedCat = true;
     renderCategoryNav();
     /* لو المستخدم اختار كورس بنفسه، التحميل المتأخر ما يعيدش رسم محتوى كورس تاني */
     if(userPickStillThere){ return; }
@@ -7114,21 +7114,26 @@ function playSequenceItem(index){
   const cardEl = document.getElementById(`wordCard-${index}`);
   maybeShowMotivation();
   trackHeardStat('word', w.word_en);
-  speakText(w.word_en, cardEl, 1, () => {
+  /* v312: تسميع الكل يقسم المثال متعدد الأجزاء زي دوس السطر،
+     كل جزء كامل بالترتيب من ملفه المحمل */
+  const seqParts = String(w.word_en).split(/\s*\/\s*/).map(s => exClean(s).trim()).filter(Boolean);
+  if(w.example_en){
+    String(w.example_en).split(/\s*\/\s*/).map(s => exClean(s).trim()).filter(Boolean)
+      .forEach(p => seqParts.push(p));
+  }
+  let seqIdx = 0, seqCounted = false;
+  (function seqStep(){
     if(!isPlayingAll) return;
-    if(w.example_en){
-      setTimeout(() => {
-        if(!isPlayingAll) return;
-        trackHeardStat('sentence');
-        speakText(exClean(w.example_en), cardEl, 1, () => {
-          if(!isPlayingAll) return;
-          setTimeout(() => playSequenceItem(index + 1), 600);
-        });
-      }, 400);
-    } else {
+    if(seqIdx >= seqParts.length){
       setTimeout(() => playSequenceItem(index + 1), 600);
+      return;
     }
-  });
+    if(seqIdx >= 1 && !seqCounted){ seqCounted = true; trackHeardStat('sentence'); }
+    speakText(seqParts[seqIdx++], cardEl, 1, () => {
+      if(!isPlayingAll) return;
+      setTimeout(seqStep, 400);
+    });
+  })();
 }
 
 function pauseSpeaking(){
@@ -9761,9 +9766,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-26ae';
+  window.__accBuild = '2026-12-26af';
   window.__accCode = 'e06efbb';
-  window.__accNo = 311;
+  window.__accNo = 312;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';

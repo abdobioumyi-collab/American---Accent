@@ -136,7 +136,7 @@
           .then(function(d){ if(d) useManifest(d); })
           .catch(function(){});
       }
-      fetch('/data/audio-manifest.json?v=' + encodeURIComponent(MV))
+      Promise.race([fetch('/data/audio-manifest.json?v=' + encodeURIComponent(MV)), new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('timeout')); }, 4000); })])
         .then(function(r){ return r.ok ? r.json() : null; })
         .then(function(d){
           if(useManifest(d)) return;
@@ -991,7 +991,7 @@
   function lineReady(){ return !!LINE_MAP; }
   (function(){
     try{
-      fetch('/data/line-audio.json', { cache: 'force-cache' })
+      Promise.race([fetch('/data/line-audio.json', { cache: 'force-cache' }), new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('timeout')); }, 4000); })])
         .then(function(r){ return r.ok ? r.json() : null; })
         .then(function(m){ LINE_MAP = (m && typeof m === 'object') ? m : {}; })
         .catch(function(){ LINE_MAP = LINE_MAP || {}; });
@@ -1042,7 +1042,7 @@
   function preloadOne(url){
     return getStored(url).then(function(stored){
       if(realClip(stored)) return 'had';
-      return fetch(url, { cache:'no-store' }).then(function(r){
+      return Promise.race([fetch(url, { cache:'no-store' }), new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('timeout')); }, 15000); })]).then(function(r){
         if(!r || !r.ok) throw new Error('http ' + (r ? r.status : 0));
         return r.blob();
       }).then(function(blob){
