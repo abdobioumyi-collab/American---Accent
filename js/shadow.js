@@ -156,25 +156,28 @@
           ac.decodeAudioData(fr.result, function(buf){
             try{
               var rec = new model.KaldiRecognizer(16000);
-              var text = '', words = [];
+              var text = '', words = [], finished = false;
               try{ if(rec.setWords) rec.setWords(true); }catch(e){}
-              rec.on('result', function(m){
-                var r = (m && m.result) || {};
+              function collect(r){
+                if(!r) return;
                 if(r.text) text += ' ' + r.text;
                 (r.result || []).forEach(function(w){ words.push({ word: w.word, start: w.start, end: w.end, conf: w.conf }); });
-              });
+              }
+              function finish(){
+                if(finished) return; finished = true;
+                try{ ac.close(); }catch(e){}
+                res({ text: String(text).trim(), words: words });
+              }
+              rec.on('result', function(m){ collect(m && m.result); });
               rec.acceptWaveform(buf);
-              Promise.resolve().then(function(){ return rec.retrieveFinalResult(); }).then(function(fin){
-                if(fin && fin.result){
-                  if(fin.result.text) text += ' ' + fin.result.text;
-                  (fin.result.result || []).forEach(function(w){ words.push({ word: w.word, start: w.start, end: w.end, conf: w.conf }); });
-                }
-                try{ ac.close(); }catch(e){}
-                res({ text: String(text).trim(), words: words });
-              }, function(){
-                try{ ac.close(); }catch(e){}
-                res({ text: String(text).trim(), words: words });
-              });
+              try{ rec.retrieveFinalResult(); }catch(e){}
+              var t0 = Date.now();
+              (function poll(){
+                if(finished) return;
+                if(String(text).trim()) return setTimeout(finish, 250);
+                if(Date.now() - t0 > 9000) return finish();
+                setTimeout(poll, 200);
+              })();
             }catch(e){ try{ ac.close(); }catch(e2){} rej(e); }
           }, function(){ try{ ac.close(); }catch(e){} rej(new Error('decode')); });
         };
@@ -940,52 +943,130 @@
     if(mNext) mNext.onclick = function(){ show(IDX + 1); clip(IDX); if(menu) menu.classList.remove('on'); };
   }
 
-  /* ===== سحب بين الدروس على كل صفحات الدروس =====
-     الصفحة بتتبع الصباع ١:١، والدرس اللي جنبها بيدخل من الناحية الصح،
-     وبنكمّل الحركة عند السيب أو نرجّعها. transform و opacity بس. */
-  var SW = { bound: false, prev: null, next: null, panel: null };
-  function swLessons(){
-    var tabs = document.querySelectorAll('#lessonsNav .lesson-tab');
-    if(!tabs.length) return null;
-    var idx = -1;
-    for(var i = 0; i < tabs.length; i++){ if(tabs[i].classList.contains('active')){ idx = i; break; } }
-    return { tabs: tabs, idx: idx };
-  }
-  function swInfo(i){
-    var L = swLessons();
-    if(!L || i < 0 || i >= L.tabs.length) return null;
-    var name = (L.tabs[i].textContent || '').replace(/\d+\/10|تم/g, '').trim();
-    var first = '';
+  /* ===== سحب بين الدروس: طبقتين كاملتين بيتحركوا مع الصباع =====
+     الطبقة اللي فوق = الدرس الحالي بكل كروته، والطبقة اللي جنبها = الدرس الجاي بمحتواه.
+     مفيش أي إعادة رسم أثناء الحركة — transform بس. */
+  var SW = { bound: false, A: null, B: null, host: null, cache: {} };
+  window.__accSW = SW;
+  function swTabs(){ return document.querySelectorAll('#lessonsNav .lesson-tab'); }
+  function swActive(){ var t = swTabs(); for(var i = 0; i < t.length; i++){ if(t[i].classList.contains('active')) return i; } return -1; }
+  function swLessonId(i){
     try{
-      var id = null;
-      var cur = document.querySelector('.sh-wrap, .mc-wrap');
-      var all = (window.__movieCourse && window.__movieCourse.courses) || [];
-      var act = L.tabs[i].textContent.trim();
-      all.forEach(function(c){
-        (c.lessons || []).forEach(function(l){
-          var nm = (l.num ? l.num + '. ' : '') + l.name;
-          if(act.indexOf(nm) === 0 && !first){ first = ((l.lines || [])[0] || {}).en || ''; }
-        });
-      });
-    }catch(e){}
-    return { name: name, first: first };
+      var t = swTabs();
+      var tab = t[i];
+      if(tab && tab.dataset && (tab.dataset.id || tab.dataset.lesson)) return tab.dataset.id || tab.dataset.lesson;
+      var gl = (typeof lessons !== 'undefined' && lessons) ? lessons : [];
+      if(gl[i] && gl[i].id != null) return gl[i].id;
+      /* آخر حل: نطابق اسم التاب باسم الدرس */
+      var want = (tab ? tab.textContent : '').replace(/\d+\/10|تم/g, '').replace(/^\s*\d+\.\s*/, '').trim();
+      for(var k = 0; k < gl.length; k++){
+        var nm = String(gl[k].name || '').trim();
+        if(nm && want.indexOf(nm) >= 0) return gl[k].id;
+      }
+      return null;
+    }catch(e){ return null; }
   }
-  function swPanel(){
-    if(SW.panel) return SW.panel;
+  function swNeighbour(i){
+    var t = swTabs();
+    if(i < 0 || i >= t.length) return null;
+    return { idx: i, id: swLessonId(i), name: (t[i].textContent || '').replace(/\d+\/10|تم/g, '').trim() };
+  }
+  function swCards(rows){
+    return (rows || []).slice(0, 8).map(function(w){
+      var en = String(w.word_en || w.english || w.en || w.word || '').replace(/\[\[/g, '').replace(/\]\]/g, '');
+      var ar = w.word_ar || w.arabic || w.ar || '';
+      var ex = String(w.example_en || '').replace(/\[\[/g, '').replace(/\]\]/g, '');
+      return '<div style="background:#fff;border:1px solid #efe7db;border-radius:16px;padding:13px 14px;margin-bottom:10px;box-shadow:0 6px 16px rgba(51,43,36,.06)">'
+        + '<div style="direction:ltr;text-align:left;font-weight:900;color:#332B24;font-size:1rem">' + en + '</div>'
+        + (ar ? '<div style="direction:rtl;text-align:right;font-weight:700;color:#8B8073;font-size:.85rem;margin-top:5px">' + ar + '</div>' : '')
+        + (ex ? '<div style="direction:ltr;text-align:left;font-weight:600;color:#b0a396;font-size:.78rem;margin-top:6px">' + ex + '</div>' : '')
+        + '</div>';
+    }).join('');
+  }
+  function swFetchWords(id){
+    if(!id) return Promise.resolve([]);
+    if(SW.cache[id]) return Promise.resolve(SW.cache[id]);
+    try{
+      var sb = window._supabase || (typeof _supabase !== 'undefined' ? _supabase : null);
+      if(!sb) return Promise.resolve([]);
+      return sb.from('course').select('*').eq('lesson_id', id).order('order_index', { ascending: true })
+        .then(function(r){ var rows = (r && r.data) || []; SW.cache[id] = rows; return rows; }, function(){ return []; });
+    }catch(e){ return Promise.resolve([]); }
+  }
+  function swMakeLayer(html, side){
     var d = document.createElement('div');
-    d.id = 'accSwPanel';
-    d.style.cssText = 'position:fixed;top:0;bottom:0;width:86%;background:linear-gradient(160deg,#FBF5E9,#EEF6F3);z-index:60;display:none;padding:28px 20px;box-sizing:border-box;box-shadow:0 0 40px rgba(0,0,0,.18);will-change:transform';
-    d.innerHTML = '<div style="font-size:.72rem;font-weight:800;color:#8B8073">الدرس اللي بعده</div><div id="accSwName" style="font-size:1.15rem;font-weight:900;color:#332B24;margin-top:8px;direction:ltr;text-align:right"></div><div id="accSwFirst" style="font-size:.9rem;font-weight:700;color:#5b5147;margin-top:12px;line-height:1.7;direction:ltr;text-align:left"></div>';
+    d.style.cssText = 'position:fixed;top:0;bottom:0;width:100%;overflow:hidden;background:linear-gradient(160deg,#FBF5E9,#EEF6F3);z-index:55;will-change:transform;padding:14px 12px;box-sizing:border-box;';
+    d.style.transform = 'translateX(' + side + '%)';
+    d.innerHTML = '<div style="font-size:.72rem;font-weight:800;color:#8B8073">' + (side < 0 ? 'الدرس اللي فات' : 'الدرس اللي بعده') + '</div>' + html;
     document.body.appendChild(d);
-    SW.panel = d;
     return d;
+  }
+  function swStart(dir){
+    var i = swActive();
+    var n = swNeighbour(i + dir);
+    if(!n) return null;
+    var host = document.getElementById('wordsContainer');
+    if(!host) return null;
+    SW.host = host;
+    var curHtml = '<div style="font-size:1.05rem;font-weight:900;color:#332B24;margin:8px 0 12px;direction:ltr;text-align:right">'
+      + ((swTabs()[i] || {}).textContent || '').replace(/\d+\/10|تم/g, '').trim() + '</div>' + host.innerHTML;
+    SW.A = swMakeLayer(curHtml, 0);
+    SW.B = swMakeLayer('<div style="font-size:1.05rem;font-weight:900;color:#332B24;margin:8px 0 12px;direction:ltr;text-align:right">' + n.name + '</div>'
+      + '<div id="accSwCards"></div>', dir > 0 ? -100 : 100);
+    host.style.visibility = 'hidden';
+    /* محتوى الدرس الجاي: كروت حقيقية من بياناته */
+    swFetchWords(n.id).then(function(rows){
+      var box = document.getElementById('accSwCards');
+      if(!box) return;
+      if(rows && rows.length){ box.innerHTML = swCards(rows); return; }
+      var lns = [];
+      try{
+        (window.__movieCourse && window.__movieCourse.courses || []).forEach(function(c){
+          (c.lessons || []).forEach(function(l){ if(l.id === n.id) lns = (l.lines || []).slice(0, 6); });
+        });
+      }catch(e){}
+      box.innerHTML = lns.map(function(l){
+        return '<div style="background:#fff;border:1px solid #efe7db;border-radius:16px;padding:13px 14px;margin-bottom:10px"><div style="direction:ltr;text-align:left;font-weight:900;color:#332B24">' + (l.en || '') + '</div>'
+          + (l.ar ? '<div style="direction:rtl;text-align:right;font-weight:700;color:#8B8073;margin-top:5px">' + l.ar + '</div>' : '') + '</div>';
+      }).join('') || '<div style="color:#8B8073;font-weight:700">الدرس ده لسه بيتحمّل</div>';
+    });
+    return { dir: dir, idx: i + dir };
+  }
+  function swMove(dx, w){
+    if(!SW.A || !SW.B) return;
+    SW.A.style.transform = 'translateX(' + dx + 'px)';
+    SW.B.style.transform = 'translateX(' + (dx > 0 ? -w + dx : w + dx) + 'px)';
+    SW._dir = dx > 0 ? 1 : -1;
+  }
+  function swEnd(commit, dir, idx){
+    var A = SW.A, B = SW.B, host = SW.host, w = window.innerWidth;
+    SW.A = SW.B = SW.host = null;
+    if(!A || !B){ if(host) host.style.visibility = ''; return; }
+    if(commit){
+      A.style.transition = 'transform .18s cubic-bezier(.22,.61,.36,1)';
+      B.style.transition = 'transform .18s cubic-bezier(.22,.61,.36,1)';
+      A.style.transform = 'translateX(' + (dir > 0 ? w : -w) + 'px)';
+      B.style.transform = 'translateX(0)';
+      setTimeout(function(){
+        var t = swTabs()[idx];
+        if(t) t.click();
+        if(host) host.style.visibility = '';
+        A.remove(); B.remove();
+      }, 180);
+    } else {
+      A.style.transition = 'transform .18s cubic-bezier(.22,.61,.36,1)';
+      B.style.transition = 'transform .18s cubic-bezier(.22,.61,.36,1)';
+      A.style.transform = 'translateX(0)';
+      B.style.transform = 'translateX(' + (dir > 0 ? -w : w) + 'px)';
+      setTimeout(function(){ A.remove(); B.remove(); if(host) host.style.visibility = ''; }, 180);
+    }
   }
   function swBind(){
     if(SW.bound) return;
     var host = document.getElementById('wordsContainer');
     if(!host) return;
     SW.bound = true;
-    var sx = 0, sy = 0, dx = 0, active = false, ignore = false, decided = false, curEl = null, dir = 0, info = null;
+    var sx = 0, sy = 0, dx = 0, active = false, ignore = false, decided = false, started = null;
     host.addEventListener('touchstart', function(e){
       if(!e.touches || e.touches.length !== 1) return;
       var t = e.target;
@@ -997,76 +1078,31 @@
           n = n.parentElement;
         }
       }
-      sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; active = !ignore; decided = false; dir = 0;
-      curEl = host.querySelector('.sh-wrap, .mc-wrap') || host.firstElementChild;
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; active = !ignore; decided = false; started = null;
     }, { passive: true });
     host.addEventListener('touchmove', function(e){
-      if(!active || !curEl) return;
+      if(!active) return;
       var mx = e.touches[0].clientX - sx, my = e.touches[0].clientY - sy;
       if(!decided){
         if(Math.abs(mx) < 8 && Math.abs(my) < 8) return;
         decided = true;
         if(Math.abs(my) > Math.abs(mx)){ active = false; return; }
+        /* الصفحة بتتبع الصباع: سحب لليمين بيفتح فراغ على الشمال فاللي بيدخل من الشمال،
+           وسحب للشمال بيفتح فراغ على اليمين فاللي بيدخل من اليمين */
+        started = swStart(mx > 0 ? 1 : -1);
+        if(!started){ active = false; return; }
       }
       if(e.cancelable) e.preventDefault();
       dx = mx;
-      /* سحب لليمين = الدرس اللي قبل (بيدخل من الشمال)، وسحب للشمال = اللي بعده */
-      var d = dx > 0 ? -1 : 1;
-      if(d !== dir){
-        dir = d;
-        var L = swLessons();
-        var target = L ? L.idx + d : -1;
-        info = (L && target >= 0 && target < L.tabs.length) ? swInfo(target) : null;
-        if(info){
-          var pn = swPanel();
-          document.getElementById('accSwName').textContent = info.name;
-          document.getElementById('accSwFirst').textContent = info.first || '';
-          pn.style.display = 'block';
-        } else if(SW.panel){ SW.panel.style.display = 'none'; }
-      }
-      curEl.style.transition = 'none';
-      curEl.style.transform = 'translateX(' + dx + 'px)';
-      curEl.style.opacity = String(Math.max(.6, 1 - Math.abs(dx) / 900));
-      if(info && SW.panel){
-        var w = window.innerWidth;
-        SW.panel.style.transition = 'none';
-        SW.panel.style.transform = 'translateX(' + (dx > 0 ? -w : w) + 'px) translateX(' + dx + 'px)';
-      }
+      swMove(dx, window.innerWidth);
     }, { passive: false });
     function finish(){
-      if(!active || !curEl){ active = false; return; }
+      if(!active){ return; }
       active = false;
-      var go = Math.abs(dx) > 70 && info;
-      var w = window.innerWidth;
-      if(go){
-        curEl.style.transition = 'transform .18s cubic-bezier(.22,.61,.36,1), opacity .18s linear';
-        curEl.style.transform = 'translateX(' + (dx > 0 ? w : -w) + 'px)';
-        curEl.style.opacity = '.3';
-        if(SW.panel){ SW.panel.style.transition = 'transform .18s cubic-bezier(.22,.61,.36,1)'; SW.panel.style.transform = 'translateX(0)'; }
-        var d = dir;
-        setTimeout(function(){
-          var L = swLessons();
-          var target = L ? L.idx + d : -1;
-          if(L && target >= 0 && target < L.tabs.length){ L.tabs[target].click(); }
-          if(SW.panel){ SW.panel.style.display = 'none'; SW.panel.style.transform = ''; }
-          var nx = host.querySelector('.sh-wrap, .mc-wrap') || host.firstElementChild;
-          if(nx){
-            nx.style.transition = 'none';
-            nx.style.transform = 'translateX(' + (d > 0 ? '28%' : '-28%') + ')';
-            nx.style.opacity = '.55';
-            void nx.offsetWidth;
-            nx.style.transition = 'transform .18s cubic-bezier(.22,.61,.36,1), opacity .18s linear';
-            nx.style.transform = 'translateX(0)';
-            nx.style.opacity = '1';
-          }
-        }, 160);
-      } else {
-        curEl.style.transition = 'transform .18s cubic-bezier(.22,.61,.36,1), opacity .18s linear';
-        curEl.style.transform = 'translateX(0)';
-        curEl.style.opacity = '1';
-        if(SW.panel){ SW.panel.style.transition = 'transform .18s ease'; SW.panel.style.transform = 'translateX(' + (dx > 0 ? '-100%' : '100%') + ')'; setTimeout(function(){ if(SW.panel){ SW.panel.style.display = 'none'; SW.panel.style.transform = ''; } }, 180); }
-      }
-      dx = 0; dir = 0; info = null;
+      if(!started || !SW.A){ if(SW.host) SW.host.style.visibility = ''; return; }
+      var commit = Math.abs(dx) > 70;
+      swEnd(commit, started.dir, started.idx);
+      dx = 0; started = null;
     }
     host.addEventListener('touchend', finish, { passive: true });
     host.addEventListener('touchcancel', finish, { passive: true });

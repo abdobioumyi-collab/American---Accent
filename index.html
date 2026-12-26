@@ -2871,6 +2871,7 @@ const SUPABASE_KEY = "sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze";
 /* الـ SDK بقى بيتحمّل في الخلفية بالتوازي مع الصفحة، والشاشة الأولى مش مستنياه.
    أي كود بيحتاجه بيستنى __accSbReady الأول. */
 const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+try{ window._supabase = _supabase; }catch(e){}   /* عشان سحب الدروس يقدر يجيب كلمات الدرس الجاي */
 
 // ===== ⚡ كاش البيانات: بنحمّل كل الكورسات والدروس والكلمات في الخلفية، فأي تنقل بيبقى لحظي من الذاكرة =====
 const DC = {
