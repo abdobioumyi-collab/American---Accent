@@ -1019,6 +1019,19 @@
       var started = false;
       function fallback(){ if(!started){ started = true; speakLine(w); } }
       if(!urls.length){ fallback(); return; }
+      /* ٢٦ ديسمبر: الملف المحفوظ الأول (زي دوسة الكلمة في القاموس) — مفيش انتظار شبكة */
+      try{
+        if(window.__acc && window.__acc.getStored){
+          var ci = 0;
+          var nextStored = function(){
+            if(ci >= urls.length){ if(!started){ started = true; (function(){ var i2=0; var tryNet=function(){ if(i2>=urls.length){ fallback(); return; } var a=new Audio(urls[i2++]); a.onerror=function(){ tryNet(); }; CUR=a; var pp=a.play(); if(pp&&pp.catch) pp.catch(function(){ tryNet(); }); }; tryNet(); })(); } return; }
+            var u = urls[ci++];
+            window.__acc.getStored(u).then(function(bl){ if(bl && bl.size){ var b=URL.createObjectURL(bl); var a2=new Audio(b); a2.playbackRate=liveRate(); CUR=a2; started=true; var p2=a2.play(); if(p2&&p2.catch) p2.catch(function(){}); } else nextStored(); }, nextStored);
+          };
+          nextStored();
+          return;
+        }
+      }catch(e){}
       (function tryAt(i){
         if(i >= urls.length){ fallback(); return; }
         try{

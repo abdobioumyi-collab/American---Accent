@@ -232,6 +232,11 @@ self.addEventListener('fetch', (e) => {
         const hit = await cache.match(key, { ignoreSearch: true });
         if (hit) return hit;
       }
+      /* ٢٦ ديسمبر: أوفلاين حقيقي — مفيش لازمة نستنى الشبكة ٦ ثواني على كل ملف
+         مش موجود في الكاش؛ بنفشل فورًا ونسيب الصفحة تجرّب اللي بعده. */
+      if (self.navigator && self.navigator.onLine === false) {
+        return new Response('', { status: 504, statusText: 'offline' });
+      }
       const response = await fetchT(req, 6000);
       /* ممنوع نحفظ 404 أو أي رد مش ناجح — كان بيقفل الكلمة للأبد.
          وطلبات Range ما بتتحفظش؛ التحميل الخلفي بيحفظ الملف الكامل. */

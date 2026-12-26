@@ -950,22 +950,28 @@
     /* v280 أوفلاين: الملفات المحمّلة هي الأساس دايمًا. بنبص في المخزن المحلي
        (Cache Storage + IndexedDB) لكل المرشّحين ونشغّل أول ملف موجود بلوب،
        وصوت الموبايل آخر حل بس لو مفيش أي ملف محفوظ فعلًا. */
-    if(typeof navigator !== 'undefined' && navigator.onLine === false){
-      var _tryStored = function(ci){
-        if(ci >= cands.length){
+    /* ٢٦ ديسمبر (شكوى المستر: دوسة الكلمة أوفلاين بتتأخر): الملف المحفوظ بيتجرب
+       الأول دايمًا — مش بس لما المتصفح يقول أوفلاين. لما المتصفح يفضل يقول «فيه نت»
+       والشبكة مقطوعة، الطلب الشبكي بيقعد يستنى لحد ما يفشل، وده كان التأخير. */
+    var _tryStored = function(ci){
+      if(ci >= cands.length){
+        var offlineNow = (typeof navigator !== 'undefined' && navigator.onLine === false);
+        if(offlineNow){
           if(__dev) sayDevice(text, onFinish);
           else if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
           return;
         }
-        getStored(cands[ci]).then(function(blob){
-          if(blob){ try{ mem[absURL(cands[ci])] = URL.createObjectURL(blob); }catch(e){}
-            playURI(mem[absURL(cands[ci])], cardEl, rep, onFinish, null); }
-          else _tryStored(ci + 1);
-        }, function(){ _tryStored(ci + 1); });
-      };
-      _tryStored(0);
-      return undefined;
-    }
+        playDirect(cands, 0, text, cardEl, rep, onFinish);
+        return;
+      }
+      getStored(cands[ci]).then(function(blob){
+        if(blob){ try{ mem[absURL(cands[ci])] = URL.createObjectURL(blob); }catch(e){}
+          playURI(mem[absURL(cands[ci])], cardEl, rep, onFinish, null); }
+        else _tryStored(ci + 1);
+      }, function(){ _tryStored(ci + 1); });
+    };
+    _tryStored(0);
+    return undefined;
     /* ← هنا التشغيل المتزامن: مفيش أي await قبله */
     playDirect(cands, 0, text, cardEl, rep, onFinish);
     return undefined;
