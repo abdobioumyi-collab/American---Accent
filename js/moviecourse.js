@@ -107,7 +107,10 @@
     + '.mc-prog i{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:99px;background:linear-gradient(90deg,var(--primary),color-mix(in srgb,var(--primary) 70%,var(--accent)));transition:width .25s linear}'
     + '.mc-time{flex:0 0 auto;font-size:.72rem;font-weight:800;color:var(--text-light);font-variant-numeric:tabular-nums;letter-spacing:.2px}'
     + '.mc-fs{position:absolute;top:8px;left:8px;z-index:5;width:38px;height:38px;border-radius:12px;border:none;cursor:pointer;background:rgba(0,0,0,.55);color:#fff;font-size:.95rem;display:flex;align-items:center;justify-content:center}'
-    + '.mc-poster{position:absolute;inset:0;z-index:4;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;cursor:pointer}'
+    + '.mc-poster{position:absolute;inset:0;z-index:4;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;cursor:default;pointer-events:none}'
+    + '.mc-player iframe{pointer-events:none!important}'
+    + '.mc-row{display:flex;align-items:center;justify-content:center;gap:8px}'
+    + '.mc-ic.mc-play{width:60px!important;height:60px!important;border-radius:50%!important;background:#dc2626!important;color:#fff!important;font-size:1.35rem!important;box-shadow:0 14px 28px -12px rgba(220,38,38,.85)!important;flex:0 0 auto!important;border:0!important}'
     + '.mc-poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.12),rgba(0,0,0,.34))}'
     + '.mc-poster i{position:relative;z-index:2;width:64px;height:64px;border-radius:50%;background:rgba(226,86,63,.95);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.4rem;box-shadow:0 10px 26px rgba(0,0,0,.45)}'
     + '.mc-poster.hide{display:none}'
@@ -196,7 +199,8 @@
     + '.mc-wrap.mc-present .mc-hl{display:none!important}'
     + 'body.mc-present-on #sqBtn{display:none!important}'
 
-    + '.mc-dots{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);display:flex;gap:3px}'
+    + '.mc-dots{display:none!important}'
+    + '.mc-spdtxt{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:.5rem;font-weight:900;letter-spacing:0;opacity:.75;line-height:1}'
     + '.mc-dots b{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.22}'
     + '.mc-dots b.on{opacity:1}'
     + '.mc-spdtoast{position:absolute;left:50%;transform:translateX(-50%) translateY(4px);bottom:calc(100% + 6px);background:rgba(28,36,48,.92);color:#fff;font:800 12px inherit;padding:5px 10px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:8}'
@@ -349,7 +353,7 @@
     + '.mc-ic.mc-rep{background:#EAF1FB;color:#3C6DBF}'
     + '.mc-ic.mc-pres{background:#EAF1FB;color:#2B4A86}'
     + '.mc-ic.mc-pres.on{background:#2B4A86;color:#fff}'
-    + '.mc-ic.mc-spdbtn .mc-dots{position:absolute;bottom:5px;left:0;right:0;display:flex;justify-content:center;gap:2px}'
+    + '.mc-ic.mc-spdbtn .mc-dots{display:none!important}'
     + '@media(max-width:430px){.mc-ic{width:37px;height:37px;flex-basis:37px;font-size:13px}.mc-row{gap:4px}.mc-cbtn{width:32px;height:32px;flex-basis:32px}}'
     /* ٢٦ ديسمبر (طلبه: الشكل بالعرض لازم يفضل، بس يبقى فيه خروج وحركة):
        الشاشة على dvh مش vh عشان شريط المتصفح ما يبلعش صف الأزرار، والدرس
@@ -405,7 +409,7 @@
       + '</div>'
       + '<div class="mc-dark">'
       + '<div class="mc-player" id="mcPlayer"><iframe id="mcFrame" src="https://www.youtube.com/embed/' + lesson.videoId + '?rel=0&modestbranding=1&playsinline=1&enablejsapi=1&cc_load_policy=0&cc=0&origin=' + encodeURIComponent(location.origin) + '" title="' + lesson.name + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
-      + '<div class="mc-poster" id="mcPoster" style="background-image:url(https://i.ytimg.com/vi/' + lesson.videoId + '/hqdefault.jpg)"><i class="fa-solid fa-play"></i></div></div>'
+      + '<div class="mc-poster" id="mcPoster" style="background-image:url(https://i.ytimg.com/vi/' + lesson.videoId + '/hqdefault.jpg)"></div></div>'
       /* ٢٦ ديسمبر (طلبه): الشكل الأبيض اللي كان قبل v244 — فيديو صغير في النص،
          كارت أبيض للسطر، وتحته صف أزرار مدوّرة. مفيش قائمة ⋯ فوق الفيديو. */
       + '<div class="mc-strip">'
@@ -420,11 +424,11 @@
       + '<div class="mc-row">'
       + '<button type="button" class="mc-ic mc-trbtn" id="mcTr" title="الترجمة العربية" aria-label="الترجمة العربية"><i class="fa-solid fa-language"></i></button>'
       + '<button type="button" class="mc-ic" id="mcPrevLine" title="السطر اللي فات" aria-label="السطر اللي فات"><i class="fa-solid fa-backward-step"></i></button>'
-      + '<button type="button" class="mc-ic mc-play" id="mcAutoPause" title="تشغيل / إيقاف (اضغط مطوّل: وقوف عند آخر السطر)" aria-label="تشغيل / إيقاف"><i class="fa-solid fa-play" id="mcPlayIco"></i></button>'
       + '<button type="button" class="mc-ic" id="mcHL" title="شكل تظليل الكلمات" aria-label="شكل تظليل الكلمات"><i class="fa-solid fa-pen"></i></button>'
+      + '<button type="button" class="mc-ic mc-spdbtn" id="mcSpd" title="سرعة التشغيل" aria-label="سرعة التشغيل"><i class="fa-solid fa-gauge-high"></i><span class="mc-spdtxt" id="mcSpdTxt">1×</span></button>'
+      + '<button type="button" class="mc-ic mc-play" id="mcAutoPause" title="تشغيل / إيقاف (اضغط مطوّل: وقوف عند آخر السطر)" aria-label="تشغيل / إيقاف"><i class="fa-solid fa-play" id="mcPlayIco"></i></button>'
       + '<button type="button" class="mc-ic mc-rep" id="mcRepeat" title="كرّر السطر الحالي" aria-label="كرّر السطر الحالي"><i class="fa-solid fa-rotate-right"></i></button>'
       + '<button type="button" class="mc-ic" id="mcNextLine" title="السطر اللي بعده" aria-label="السطر اللي بعده"><i class="fa-solid fa-forward-step"></i></button>'
-      + '<button type="button" class="mc-ic mc-spdbtn" id="mcSpd" title="سرعة التشغيل" aria-label="سرعة التشغيل"><i class="fa-solid fa-gauge-high"></i><span class="mc-dots" id="mcDots"><b></b><b></b><b></b><b></b><b></b></span></button>'
       + '<button type="button" class="mc-ic" id="mcRot" title="تدوير الشاشة" aria-label="تدوير الشاشة"><i class="fa-solid fa-mobile-screen-button"></i></button>'
       + '<button type="button" class="mc-ic mc-pres" id="mcPresent" title="وضع العرض" aria-label="وضع العرض" aria-pressed="false"><i class="fa-solid fa-tv"></i></button>'
       + '</div>'
@@ -1310,12 +1314,11 @@
       for(var i = 0; i < SPEEDS.length; i++){ var d = Math.abs(SPEEDS[i] - r); if(d < bd){ bd = d; best = i; } }
       return best;
     };
+    var spdTxt = document.getElementById('mcSpdTxt');
     var paintSpeed = function(r){
       rateIdx = nearestIdx(r);
-      if(dotsEl){
-        var bs = dotsEl.querySelectorAll('b');
-        for(var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', i <= rateIdx);
-      }
+      /* ٢٦ ديسمبر (طلبه): النقط اتشالت — السرعة مكتوبة كرقم في الزرار نفسه */
+      if(spdTxt) spdTxt.textContent = String(SPEEDS[rateIdx]).replace(/^0/, '') + '×';
     };
     var showToast = function(r){
       if(!toastEl) return;
