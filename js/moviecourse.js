@@ -440,8 +440,9 @@
     + '.mc-ic.mc-flipbtn{background:#F3EEFF;color:#6B21A8}'
     + '.mc-ic.mc-flipbtn.on{background:#6B21A8;color:#fff}'
     /* ٢٧ ديسمبر (طلبه): مايك التسجيل في صف أزرار الفيديو — نفس مايك كورس التظليل */
-    + '.mc-row .mc-ic.mc-micbtn{background:radial-gradient(circle at 30% 25%,#C084FC,#8B5CF6 65%)!important;color:#fff!important;border:4px solid #fff!important;width:62px!important;height:62px!important;flex:0 0 62px!important;border-radius:50%!important;font-size:1.15rem!important;box-shadow:0 12px 26px rgba(139,92,246,.45)!important;margin:0 2px!important}'
-    + '.mc-row .mc-ic.mc-micbtn.rec{background:radial-gradient(circle at 30% 25%,#FB7185,#E11D48 65%)!important;box-shadow:0 12px 26px rgba(225,29,72,.45)!important}'
+    /* ٢٧ ديسمبر (طلبه): المايك كنترول عادي وسط الأزرار — نفس مقاس وشكل الباقي */
+    + '.mc-row .mc-ic.mc-micbtn{background:#fff!important;color:#3b2b57!important}'
+    + '.mc-row .mc-ic.mc-micbtn.rec{background:#E11D48!important;color:#fff!important;box-shadow:0 4px 14px rgba(225,29,72,.45)!important}'
     /* ٢٧ ديسمبر (طلبه): العرضي — نفس الشكل بالظبط من دوران الموبايل ومن زرار التكبير.
        عمود واحد، نص واقف، فيديو 16:9 على قد طول الشاشة، والشريط البنفسجي أفقي تحت. */
     + (function(){
@@ -460,8 +461,8 @@
           '.mc-live-empty{display:none!important}',
           '.mc-row{width:100%!important;max-width:100%!important;margin:6px auto 0!important;padding:7px 10px!important;border-radius:14px!important;gap:7px!important;justify-content:center!important;flex-wrap:nowrap!important;box-shadow:0 8px 18px rgba(139,92,246,.28)!important}',
           '.mc-row .mc-ic{width:30px!important;height:30px!important;flex:0 0 30px!important;font-size:.75rem!important;border-radius:10px!important}',
-          '.mc-row .mc-ic.mc-play{margin:0!important;width:42px!important;height:42px!important;flex:0 0 42px!important;border-width:3px!important;font-size:.95rem!important}',
-          '.mc-row .mc-ic.mc-micbtn{width:42px!important;height:42px!important;flex:0 0 42px!important;border-width:3px!important;font-size:.95rem!important}',
+          '.mc-row .mc-ic.mc-play{margin:-30px 2px -4px!important;width:56px!important;height:56px!important;flex:0 0 56px!important;border-width:4px!important;font-size:1.1rem!important;border-radius:50%!important;box-shadow:0 12px 24px rgba(220,38,38,.45)!important}',
+          '.mc-row .mc-ic.mc-micbtn{width:30px!important;height:30px!important;flex:0 0 30px!important;font-size:.75rem!important;border-radius:10px!important}',
           '.mc-takebar{margin:4px 8px 0!important}',
           '.mc-qwrap{margin-top:6px!important}',
           '.mc-quizbtn{width:100%!important}'
@@ -572,13 +573,13 @@
       + '<button type="button" class="mc-ic" id="mcHL" title="شكل تظليل الكلمات" aria-label="شكل تظليل الكلمات"><i class="fa-solid fa-pen"></i></button>'
       + '<button type="button" class="mc-ic mc-spdbtn" id="mcSpd" title="سرعة التشغيل" aria-label="سرعة التشغيل"><i class="fa-solid fa-gauge-high"></i><span class="mc-spdtxt" id="mcSpdTxt">1×</span></button>'
       + '<button type="button" class="mc-ic mc-play" id="mcAutoPause" title="تشغيل / إيقاف (اضغط مطوّل: وقوف عند آخر السطر)" aria-label="تشغيل / إيقاف"><i class="fa-solid fa-play" id="mcPlayIco"></i></button>'
+      /* ٢٧ ديسمبر (طلبه): مايك التسجيل جوّه الصف — يسجّل السطر اللي قدامه */
+      + '<button type="button" class="mc-ic mc-micbtn" id="mcMic" title="سجّل صوتك على السطر" aria-label="سجّل صوتك على السطر"><i class="fa-solid fa-microphone"></i></button>'
       + '<button type="button" class="mc-ic mc-rep" id="mcRepeat" title="كرّر السطر الحالي" aria-label="كرّر السطر الحالي"><i class="fa-solid fa-rotate-right"></i></button>'
       + '<button type="button" class="mc-ic" id="mcNextLine" title="السطر اللي بعده" aria-label="السطر اللي بعده"><i class="fa-solid fa-forward-step"></i></button>'
       /* ٢٦ ديسمبر (طلبه): زرار القلب — تالت أيقونة على اليمين في صف الأزرار،
          بعيد عن كارت الترجمة فإعادة رسم الكارت ما تمسحهوش. */
       + '<button type="button" class="mc-ic mc-flipbtn" id="mcFlip" title="قلب الشكل" aria-label="قلب الشكل" aria-pressed="false"><i class="fa-solid fa-bars-staggered"></i></button>'
-      /* ٢٧ ديسمبر (طلبه): مايك التسجيل جوّه الصف — يسجّل السطر اللي قدامه */
-      + '<button type="button" class="mc-ic mc-micbtn" id="mcMic" title="سجّل صوتك على السطر" aria-label="سجّل صوتك على السطر"><i class="fa-solid fa-microphone"></i></button>'
       + '</div>'
       + '<div class="mc-takebar" id="mcTakeBar"><button type="button" id="mcTakePlay"><i class="fa-solid fa-headphones"></i> اسمع تسجيلك</button></div>'
       + '<div class="mc-spdtoast" id="mcSpdToast"></div>'
@@ -965,7 +966,7 @@
         if(!pl) return;
         var land = (window.matchMedia && window.matchMedia('(orientation:landscape) and (max-height:600px)').matches) || document.body.classList.contains('mc-land');
         if(!land){ pl.style.removeProperty('width'); pl.style.removeProperty('height'); return; }
-        var h = Math.min(Math.round(window.innerHeight * 0.46), Math.round((window.innerWidth - 40) * 9 / 16));
+        var h = Math.min(Math.round(window.innerHeight * 0.42), Math.round((window.innerWidth - 40) * 9 / 16));
         pl.style.setProperty('width', Math.round(h * 16 / 9) + 'px', 'important');
         pl.style.setProperty('height', h + 'px', 'important');
       };
