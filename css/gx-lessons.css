@@ -159,3 +159,15 @@
   .gx-tbl td,.gx-tbl th{padding:8px 6px;}
 }
 
+
+/* ٢٧ ديسمبر: رقم الدرس عنصر لوحده والاسم عنصر لوحده، وكل واحد باتجاهه */
+.gx-tab{gap:6px;direction:ltr}
+.gx-tab-n{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 5px;
+  border-radius:9px;background:color-mix(in srgb,var(--primary) 13%,transparent);color:var(--primary);
+  font-size:.66rem;font-weight:900;line-height:1;flex:none}
+.gx-tab.active .gx-tab-n{background:rgba(255,255,255,.32);color:#fff}
+.gx-tab-t{unicode-bidi:isolate;white-space:nowrap}
+.gxb-l-t{unicode-bidi:isolate}
+.gx-part-h .gx-part-t{unicode-bidi:isolate}
+.gxb-pt .t,.gxb-warn .t{unicode-bidi:isolate;text-align:start}
+.gxb-pt .e,.gxb-warn .e{text-align:start}

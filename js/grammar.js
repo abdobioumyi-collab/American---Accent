@@ -1577,6 +1577,10 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
     });
   }
+  /* اتجاه النص: إنجليزي شمال-يمين، عربي يمين-شمال، عشان الحروف والعلامات متتقلبش */
+  function gxDir(v){
+    return /[\u0600-\u06FF]/.test(String(v == null ? '' : v)) ? 'rtl' : 'ltr';
+  }
   function gxCatIsGrammar(cat){
     if(!cat) return false;
     return /القواعد|grammar/i.test(String(cat.name || ''));
@@ -1680,8 +1684,8 @@
     nav.style.display = '';
     nav.innerHTML = items.map(function(it){
       return '<div class="unit-tab lesson-tab gx-tab' + (it.n === GX.sel ? ' active' : '') + '" data-gxn="' + it.n + '">'
-        + (it.n === 0 ? '<i class="fa-solid fa-layer-group" style="margin-left:2px"></i> Overview'
-                      : '<span class="gx-tab-n">' + it.n + '</span>' + gxEsc(it.rule)) + '</div>';
+        + (it.n === 0 ? '<i class="fa-solid fa-layer-group" style="margin-left:2px"></i><span class="gx-tab-t" dir="ltr">Overview</span>'
+                      : '<span class="gx-tab-n">' + it.n + '</span><span class="gx-tab-t" dir="' + gxDir(it.rule) + '">' + gxEsc(it.rule) + '</span>') + '</div>';
     }).join('');
     try{ var act = nav.querySelector('.gx-tab.active'); if(act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest', inline: 'center' }); }catch(e){}
     Array.prototype.forEach.call(nav.querySelectorAll('.gx-tab'), function(el){
@@ -1709,9 +1713,8 @@
       var hasAr = /[\u0600-\u06FF]/.test(txt);
       var hasLat = /[A-Za-z]/.test(txt);
       var formula = hasLat && /[+\u2192\u2190()]/.test(txt);
-      var cls = '', dir = '';
+      var cls = '', dir = ' dir="' + gxDir(txt) + '"';
       if(!hasAr){
-        dir = ' dir="ltr"';
         cls = (txt.indexOf('·') >= 0) ? ' class="gx-c-en"' : ' class="gx-c-lat"';
       } else if(formula){
         dir = ' dir="ltr"';
@@ -1722,7 +1725,7 @@
         : cell;
       return '<td' + cls + dir + '>' + inner + '</td>';
     }
-    var head = '<tr>' + tb.head.map(function(h){ return '<th>' + h + '</th>'; }).join('') + '</tr>';
+    var head = '<tr>' + tb.head.map(function(h){ return '<th dir="' + gxDir(h) + '">' + h + '</th>'; }).join('') + '</tr>';
     var body = tb.rows.map(function(row){
       return '<tr>' + row.map(function(cell){ return cellHTML(cell); }).join('') + '</tr>';
     }).join('');
@@ -1732,7 +1735,7 @@
     var cols = tb.colw ? '<colgroup>' + tb.colw.map(function(w){ return '<col style="width:' + w + '">'; }).join('') + '</colgroup>' : '';
     return '<div class="gx-sec">'
       + '<div class="gx-sec-h"><i class="gx-ic-a fa-solid fa-table-list"></i>' + gxEsc(tb.title || 'القاعدة في جدول') + '</div>'
-      + '<div class="gx-tbl-wrap"><table class="gx-tbl' + (tb.big ? ' gx-tbl-big' : '') + '">' + cols + '<thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>'
+      + '<div class="gx-tbl-wrap"><table class="gx-tbl' + (tb.big ? ' gx-tbl-big' : '') + '" dir="ltr">' + cols + '<thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>'
       + (tb.note ? '<div class="gx-note">' + tb.note + (tb.noteEn ? '<div class="gx-note-en" dir="ltr">' + gxEsc(tb.noteEn) + '</div>' : '') + '</div>' : '')
       + '</div>';
   }
@@ -1742,13 +1745,13 @@
     return '<div class="gx-parts">' + c.parts.map(function(pt){
       var ex = (pt.ex || []).map(function(x, i){
         return '<div class="gx-pex"><span class="gx-pex-n">' + (i + 1) + '</span>'
-          + '<span class="gx-pex-t">' + gxEsc(x) + '</span>'
+          + '<span class="gx-pex-t" dir="' + gxDir(x) + '">' + gxEsc(x) + '</span>'
           + '<button type="button" class="gx-say" data-say="' + gxEsc(x) + '" title="Listen">🔊</button></div>';
       }).join('');
       return '<div class="gx-part">'
-        + '<div class="gx-part-h"><span class="gx-dot"></span>' + gxEsc(pt.label) + '</div>'
-        + '<div class="gx-form">' + gxEsc(pt.formula) + '</div>'
-        + (pt.note ? '<div class="gx-pnote">' + gxEsc(pt.note) + '</div>' : '')
+        + '<div class="gx-part-h" dir="' + gxDir(pt.label) + '"><span class="gx-dot"></span><span class="gx-part-t">' + gxEsc(pt.label) + '</span></div>'
+        + '<div class="gx-form" dir="' + gxDir(pt.formula) + '">' + gxEsc(pt.formula) + '</div>'
+        + (pt.note ? '<div class="gx-pnote" dir="' + gxDir(pt.note) + '">' + gxEsc(pt.note) + '</div>' : '')
         + ex
         + '</div>';
     }).join('') + '</div>';
@@ -1759,9 +1762,9 @@
     var ac = ['', 'ac2', 'ac3', 'ac4'];
     function node(el, i){
       return '<div class="gxb-node ' + ac[i % 4] + '">'
-        + '<div class="gxb-l"><i></i>' + gxEsc(el[0]) + '</div>'
-        + '<div class="gxb-g">' + gxEsc(el[1]) + '</div>'
-        + '<div class="gxb-e"><span>' + gxEsc(el[2]) + '</span>'
+        + '<div class="gxb-l" dir="' + gxDir(el[0]) + '"><i></i><span class="gxb-l-t">' + gxEsc(el[0]) + '</span></div>'
+        + '<div class="gxb-g" dir="' + gxDir(el[1]) + '">' + gxEsc(el[1]) + '</div>'
+        + '<div class="gxb-e" dir="' + gxDir(el[2]) + '"><span>' + gxEsc(el[2]) + '</span>'
         + '<button type="button" class="gx-say" data-say="' + gxEsc(el[2]) + '" title="Listen">🔊</button></div>'
         + '</div>';
     }
@@ -1797,14 +1800,14 @@
     var pts = '';
     if(b.points && b.points.length){
       pts = '<div class="gxb-pts">' + b.points.map(function(pt, i){
-        return '<div class="gxb-pt"><span class="n">' + (i + 1) + '</span><span class="t">' + gxEsc(pt[0])
-          + '<span class="e">' + gxEsc(pt[1]) + '</span></span></div>';
+        return '<div class="gxb-pt"><span class="n">' + (i + 1) + '</span><span class="t" dir="' + gxDir(pt[0]) + '">' + gxEsc(pt[0])
+          + '<span class="e" dir="' + gxDir(pt[1]) + '">' + gxEsc(pt[1]) + '</span></span></div>';
       }).join('') + '</div>';
     }
     var warn = '';
     if(b.watch && b.watch.length){
-      warn = '<div class="gxb-warn"><span class="tag">Watch out</span><span class="t">' + gxEsc(b.watch[0])
-        + '<span class="e">' + gxEsc(b.watch[1]) + '</span></span></div>';
+      warn = '<div class="gxb-warn"><span class="tag" dir="ltr">Watch out</span><span class="t" dir="' + gxDir(b.watch[0]) + '">' + gxEsc(b.watch[0])
+        + '<span class="e" dir="' + gxDir(b.watch[1]) + '">' + gxEsc(b.watch[1]) + '</span></span></div>';
     }
     return '<div class="gxb">' + body + pts + warn + '</div>';
   }
@@ -1825,8 +1828,8 @@
       + (it.n === 0 ? 'قواعد · نظرة عامة' : 'قواعد · الدرس ' + it.n + ' من ' + total) + '</div>'
       + '<div class="gx-rule" dir="ltr">' + gxEsc(it.rule) + '</div>'
       + (it.ar ? '<div class="gx-rule-ar">' + gxEsc(it.ar) + '</div>' : '')
-      + (bk ? '<div class="gx-hook">' + gxEsc(bk.line) + '</div>'
-             : (c && c.hook ? '<div class="gx-hook">' + c.hook + '</div>' : ''))
+      + (bk ? '<div class="gx-hook" dir="' + gxDir(bk.line) + '">' + gxEsc(bk.line) + '</div>'
+             : (c && c.hook ? '<div class="gx-hook" dir="' + gxDir(c.hook) + '">' + gxEsc(c.hook) + '</div>' : ''))
       + (c && c.formula && !(c.parts && c.parts.length) ? '<div class="gx-formula" dir="ltr">' + gxEsc(c.formula) + '</div>' : '')
       + '</div>';
 
@@ -1885,7 +1888,7 @@
 
     if(c.sum && c.sum.length){
       html += '<div class="gx-sec gx-sum"><div class="gx-sec-h"><i class="gx-ic-t fa-solid fa-circle-check"></i> ' + (en ? 'Summary' : 'الخلاصة') + '</div>'
-        + '<ul>' + c.sum.map(function(s){ return '<li><span>' + s + '</span></li>'; }).join('') + '</ul></div>';
+        + '<ul>' + c.sum.map(function(s){ return '<li dir="' + gxDir(s) + '"><span>' + s + '</span></li>'; }).join('') + '</ul></div>';
     }
 
     if(det) html += '</div></details>';
