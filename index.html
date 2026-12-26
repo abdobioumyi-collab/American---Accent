@@ -1544,6 +1544,11 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
   .controls-card.cf-ready:not(.cf-collapsed) .cf-head i{transform:rotate(180deg)}
 }
 </style>
+<style>
+/* ٢٧ ديسمبر: الغلاف والإطار على مقاس صندوق الفيديو بالظبط (16:9) — الغلاف ميتقصّش */
+.mc-dark #mcPoster,.mc-dark #mcFrame{top:0!important;left:0!important;right:auto!important;bottom:auto!important;
+  width:100%!important;height:auto!important;aspect-ratio:16/9!important;}
+</style>
 </head>
 <body>
 
@@ -9833,9 +9838,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   /* ٢٦ ديسمبر (طلبه): تنظيف أي وضع عرض قديم متخزّن على الجهاز قبل أي رسم —
      المفاتيح دي كانت بتقفل الدرس في شكل قديم ومفيش زرار بيطلّع منه. */
   try{ ['mc_present','mc_side','mc_flip','mc_noland'].forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
-  window.__accBuild = '2026-12-27a1';
+  window.__accBuild = '2026-12-27a2';
   window.__accCode = 'e06efbb';
-  window.__accNo = 405;
+  window.__accNo = 406;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
