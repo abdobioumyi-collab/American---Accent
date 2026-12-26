@@ -1,8 +1,8 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2026-12-26z';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 306;
+  window.__accBuild = '2026-12-26aa';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 307;
   window.__accVoiceReady = true;   /* v283: طبقة الملفات جاهزة — اللمسة المبكرة تستناها بدل صوت الموبايل */
   /* ٢٤ ديسمبر: صوت الجهاز (speechSynthesis) ممنوع تمامًا في التطبيق.
      أي كلمة ملهاش تسجيل عندنا بتفضل ساكتة بدل ما تتقال بصوت الموبايل. */
@@ -1224,6 +1224,10 @@
   function warmText(txt){
     try{
       if(!txt) return;
+      /* ٢٦ ديسمبر (طلب المستر): كروت الحروف A–Z كانت بتسخّن ملفات مش موجودة —
+         ٢٦ طلب فاشل في كل فتحة صفحة. الحرف الواحد مالوش تسجيل، مبنطلبهوش خالص. */
+      var _t = String(txt).trim();
+      if(_t.replace(/[^A-Za-z0-9]/g, '').length <= 1 && !hostedPath(_t)) return;
       var cs = accCandsFor(txt);
       if(cs.length) warmURL(cs[0]);
     }catch(e){}
