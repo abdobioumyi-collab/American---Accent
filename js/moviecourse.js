@@ -350,7 +350,23 @@
     + '.mc-ic.mc-pres{background:#EAF1FB;color:#2B4A86}'
     + '.mc-ic.mc-pres.on{background:#2B4A86;color:#fff}'
     + '.mc-ic.mc-spdbtn .mc-dots{position:absolute;bottom:5px;left:0;right:0;display:flex;justify-content:center;gap:2px}'
-    + '@media(max-width:430px){.mc-ic{width:37px;height:37px;flex-basis:37px;font-size:13px}.mc-row{gap:4px}.mc-cbtn{width:32px;height:32px;flex-basis:32px}}';
+    + '@media(max-width:430px){.mc-ic{width:37px;height:37px;flex-basis:37px;font-size:13px}.mc-row{gap:4px}.mc-cbtn{width:32px;height:32px;flex-basis:32px}}'
+    /* ٢٦ ديسمبر (شكله المطلوب للتليفون بالعرض): فيديو يتشاف + شريط + كارت + صف الأزرار
+       كله في شاشة واحدة من غير سكرول، والامتحان تحت. */
+    + '@media (orientation:landscape) and (max-height:520px){'
+    +   '.mc-wrap .mc-head{display:none!important}'
+    +   '.mc-wrap .mc-card{padding:0!important}'
+    +   '.mc-wrap .mc-dark{display:flex!important;flex-direction:column!important;height:calc(100vh - 10px)!important;gap:5px!important;justify-content:flex-start!important}'
+    +   '.mc-wrap .mc-dark .mc-player{height:calc(100vh - 206px)!important;max-height:calc(100vh - 206px)!important;width:auto!important;max-width:none!important;aspect-ratio:16/9!important;margin:0 auto!important;flex:0 0 auto!important}'
+    +   '.mc-strip{max-width:calc(100vw - 24px)!important;height:30px!important;margin:0 auto!important;flex:0 0 auto!important}'
+    +   '.mc-cbtn{width:28px!important;height:28px!important;flex-basis:28px!important;font-size:12px!important}'
+    +   '.mc-wrap .mc-dark .mc-live{max-width:min(700px,96vw)!important;min-height:0!important;margin:0 auto!important;padding:9px 16px 8px!important;flex:1 1 auto!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;justify-content:center!important}'
+    +   '.mc-wrap .mc-dark .mc-live-en{font-size:.95rem!important;line-height:1.45!important;max-width:60ch!important}'
+    +   '.mc-wrap .mc-dark .mc-live-ar{margin:8px auto 0!important;padding:7px 0 0!important;font-size:.78rem!important;line-height:1.55!important;max-width:60ch!important}'
+    +   '.mc-ipacorner{display:none!important}'   /* المساحة بالعرض ضيقة: شارة الـ IPA بتغطي آخر سطر عربي، فبتختفي هنا وترجع بالطول */
+    +   '.mc-row{margin:0 auto!important;max-width:min(560px,96vw)!important;padding:0 4px!important;flex:0 0 auto!important}'
+    +   '.mc-ic{width:36px!important;height:36px!important;flex-basis:36px!important;font-size:12px!important}'
+    + '}';
 
   function injectCSS(){
     if(!document.getElementById('mc-css')){
