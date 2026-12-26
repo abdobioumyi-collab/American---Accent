@@ -2215,6 +2215,7 @@
 
   function boot(){
     injectCSS();
+    try{ setTimeout(function(){ try{ if(window.__mcApplyExtraQ) window.__mcApplyExtraQ(); }catch(e){} }, 0); }catch(e){}
     try{ setTimeout(function(){ try{ mcPrewarmHtml(); }catch(e){} }, 1200); }catch(e){}
     mcLoadGlobalLead();
     mcLoadDict();
@@ -2371,7 +2372,9 @@
         COURSES.push({ id: sid, name: 'Shadowing', level: i + 1, __shadow: true, lessons: ls });
       });
     }catch(e){}
-  })();
+  }
+  window.__mcApplyExtraQ = mcApplyExtraQ;
+  try{ mcApplyExtraQ(); }catch(e){}
 
   /* ٢٦ ديسمبر (طلبه): الدرس مايتخفاش أبدًا. أي حالة محفوظة على الجهاز — وضع قديم،
      كلاس قديم، أو أي ستايل متخزّن — بتتقري قبلنا؛ بعدها بنثبّت الظهور بإيدينا على
@@ -2563,7 +2566,7 @@
 
   /* ٢٦ ديسمبر (طلبه): خمس أسئلة زيادة لكل درس فيديو من كابشنه نفسه — كل درس
      يبقى عشرة. الموجود الأول، والجديد بعده، ومن غير أي تكرار. */
-  (function(){
+  function mcApplyExtraQ(){
     try{
       var X = window.MC_EXTRA_Q || {};
       COURSES.forEach(function(c){
