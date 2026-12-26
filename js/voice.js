@@ -1,8 +1,8 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2026-12-26aj';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 316;
+  window.__accBuild = '2026-12-26ak';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 317;
   window.__accVoiceReady = true;
   /* ===== مشغّل واحد للتطبيق كله (قرار المستر، ٢٦ ديسمبر) =====
      صوت واحد بس في أي وقت: أول ما أي صوت جديد يبدأ، اللي قبله بيقف.
@@ -669,6 +669,30 @@
 
   /* ---- player ---- */
   var au = document.createElement('audio');
+  /* ٢٦ ديسمبر (شكوى المستر: صوت بعد ثانية من اللمس): عنصر واحد بس بيتبدّل مصدره
+     كل لمسة، فالمتصفح بيعيد التحميل وفك الترميز من الأول. بقى في مجموعة صغيرة
+     من العناصر الجاهزة لكل رابط (٥ بالكتير) — اللمسة التانية على نفس الملف فورية. */
+  var AU_POOL = {}, AU_ORDER = [];
+  function auFor(uri){
+    var a = AU_POOL[uri];
+    if(!a){
+      try{
+        a = new Audio();
+        a.preload = 'auto';
+        a.src = uri;
+        try{ a.load(); }catch(e){}
+        AU_POOL[uri] = a; AU_ORDER.push(uri);
+        while(AU_ORDER.length > 5){
+          var old = AU_ORDER.shift();
+          if(old === uri) continue;
+          try{ AU_POOL[old].pause(); }catch(e){}
+          delete AU_POOL[old];
+        }
+      }catch(e){ return au; }
+    }
+    return a;
+  }
+  window.__accAuFor = auFor;
   au.preload = 'auto';
   au.id = 'accAu';
   au.setAttribute('playsinline', '');
@@ -748,6 +772,7 @@
   function halt(){
     try{ window.speechSynthesis.cancel(); }catch(e){}
     try{ au.pause(); }catch(e){}
+    try{ for(var k in AU_POOL){ if(AU_POOL[k] && !AU_POOL[k].paused) AU_POOL[k].pause(); } }catch(e){}
   }
   /* تشغيل تسجيل القصة مباشرة من ملفه (streaming) — مفيش بلوب ولا صوت جهاز */
   function playStoryFile(path, cardEl, onFinish, sayText){
@@ -774,7 +799,8 @@
     halt();
     document.querySelectorAll('.word-card').forEach(function(c){ c.classList.remove('playing'); });
     if(cardEl) cardEl.classList.add('playing');
-    au.src = uri;
+    au = auFor(uri);
+    try{ au.currentTime = 0; }catch(e){}
     /* recorded clips are already at natural pace: the app's 0.8 TTS default must not slow them down */
     var base = (typeof speechRate === 'number' && speechRate > 0) ? speechRate : 0.8;
     au.playbackRate = Math.max(0.5, Math.min(1.6, base / 0.8));
@@ -901,6 +927,11 @@
     if(!cands.length){
       /* نقص حقيقي: مفيش أي ملف لهذا النص */
       try{ window.__accGaps = window.__accGaps || []; if(window.__accGaps.indexOf(text) < 0) window.__accGaps.push(text); }catch(e){}
+      /* ٢٦ ديسمبر (قرار المستر): اللمسة الساكتة مش مقبولة — بنقولها بصراحة */
+      try{
+        if(typeof window.showToast === 'function') window.showToast('مفيش تسجيل للكلمة دي عندنا');
+        else if(window.__accNoClipNote) window.__accNoClipNote(text);
+      }catch(e){}
       if(__dev) sayDevice(text, onFinish);
       else if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
       return undefined;
@@ -1296,7 +1327,7 @@
       try{
         var card = e.target && e.target.closest ? e.target.closest('.word-card') : null;
         if(!card) return;
-        card.querySelectorAll('.word-en, .example-en').forEach(function(el){
+        card.querySelectorAll('.word-en, .example-en, .ex-tx').forEach(function(el){
           warmText((el.textContent || '').replace(/[\u2197\u2198]/g, '').trim());
         });
       }catch(err){}
@@ -1358,7 +1389,7 @@
     var host = document.getElementById('wordsContainer');
     if(!host) return;
     host.querySelectorAll('.word-card').forEach(function(card){
-      card.querySelectorAll('.word-en, .example-en').forEach(function(el){
+      card.querySelectorAll('.word-en, .example-en, .ex-tx').forEach(function(el){
         if(el.dataset.accMarked) return;
         /* السطر اللي فيه حروف ملوّنة بنسيب تنسيقه زى ما هو، التلوين أهم من سهم النغمة */
         if(el.querySelector('.ex-sound')){ el.dataset.accMarked = '1'; return; }
@@ -1399,7 +1430,7 @@
       }
     } else {
       document.querySelectorAll('#wordsContainer .word-card').forEach(function(card){
-        card.querySelectorAll('.word-en, .example-en').forEach(function(el){ add(seqForText(el.textContent || '')); });
+        card.querySelectorAll('.word-en, .example-en, .ex-tx').forEach(function(el){ add(seqForText(el.textContent || '')); });
       });
     }
     /* v279: نسخّن نصوص الكروت الظاهرة بنفس عناوين اللمسة (كلمة + جملة) */
