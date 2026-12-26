@@ -1388,6 +1388,30 @@
   }
   window.__mcClearStaleCaption = mcClearStaleCaption;
 
+
+  /* ٢٦ ديسمبر (طلبه): نصوص دروس الفيديو بتتجهّز مرة واحدة عند الفتح في فترات
+     خمول — نص جاهز بس، مش نسخة كاملة، عشان ما نفتحش عشر مشغّلات يوتيوب مرة واحدة.
+     وقت فتح الدرس مفيش بناء نص، واللحظة اللي يظهر فيها «بيتحمل» مش موجودة. */
+  var MC_HTML = {};
+  function mcPrewarmHtml(){
+    var all = [];
+    try{ COURSES.forEach(function(c){ (c.lessons || []).forEach(function(l){ if(l && l.id) all.push(l); }); }); }catch(e){}
+    var i = 0;
+    var step = function(){
+      var t0 = Date.now();
+      while(i < all.length && Date.now() - t0 < 12){
+        var l = all[i++];
+        try{ if(!MC_HTML[l.id]) MC_HTML[l.id] = movieView(l); }catch(e){}
+      }
+      if(i < all.length){
+        if(window.requestIdleCallback) requestIdleCallback(step, { timeout: 400 });
+        else setTimeout(step, 60);
+      }
+    };
+    step();
+  }
+  window.__mcPrewarmHtml = mcPrewarmHtml;
+
   function renderMovie(lesson){
     /* ٢٤ ديسمبر: لو نفس الدرس مرسوم خلاص، ما نعيدش الرسم — إعادة الرسم بتعمل إطار جديد
        وفيديو يوتيوب بيرجع من الأول (صوت قبل الصورة + الترجمة ترجع لأول سطر). */
@@ -1411,7 +1435,7 @@
     /* ٢٦ ديسمبر: أي كارت محادثة سايب من قبل بيتشال مع الرسم الجديد */
     var strayCC = box.querySelectorAll('.cc-wrap');
     for(var si = 0; si < strayCC.length; si++){ try{ strayCC[si].remove(); }catch(e){} }
-    box.innerHTML = movieView(lesson);
+    box.innerHTML = MC_HTML[lesson.id] || movieView(lesson);
     box.classList.add('mc-single');
     try{ if(window.__mcForceVisible) window.__mcForceVisible(); }catch(e){}
     try{ if(window.__mcPaintFlip) window.__mcPaintFlip(); }catch(e){}
@@ -2073,6 +2097,7 @@
 
   function boot(){
     injectCSS();
+    try{ setTimeout(function(){ try{ mcPrewarmHtml(); }catch(e){} }, 1200); }catch(e){}
     mcLoadGlobalLead();
     mcLoadDict();
     mcLoadWordAudio();
