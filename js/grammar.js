@@ -10,6 +10,24 @@
 
   /* ---------- محتوى الدروس ---------- */
   /* الدرس الافتتاحي: جدول المستر بتاع العائلات التلاتة، مرسوم بنفس ستايل الدروس */
+  /* ٢٦ ديسمبر (طلبه): محتوى كورس القواعد من كتاب المستوى الأول نفسه — نفس
+     الترتيب ونفس الجداول ونفس الأمثلة ونفس الشرح العربي، من غير أي إعادة صياغة. */
+  function gxUseBook(){
+    try{
+      if(window.GX_BOOK && window.GX_BOOK.lessons && Object.keys(window.GX_BOOK.lessons).length){
+        if(window.GX_BOOK.overview) GX_OVERVIEW = window.GX_BOOK.overview;
+        GX_LESSONS = window.GX_BOOK.lessons;
+        window.__gxFromBook = true;
+        return true;
+      }
+    }catch(e){}
+    return false;
+  }
+  if(!gxUseBook()){
+    var _gxT = 0;
+    var _gxW = setInterval(function(){ if(gxUseBook() || ++_gxT > 40) clearInterval(_gxW); }, 150);
+  }
+
   var GX_OVERVIEW = {
     rule: 'The Three Families: Be, Do, Have',
     ar: 'أهم ست قواعد في الانجلش',
