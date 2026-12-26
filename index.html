@@ -1760,9 +1760,15 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
           else return;
           el.textContent = text;
           el.style.display = 'block';
+          /* ٢٦ ديسمبر (قاعدته: مفيش حاجة تغطي حاجة): طول ما الشريط ده ظاهر،
+             بنسيب مساحة تحته في آخر الصفحة عشان ما يغطّيش أي نص. */
+          try{
+            var ph = el.getBoundingClientRect().height || 44;
+            document.body.style.paddingBottom = Math.round(ph + 22) + 'px';
+          }catch(e){}
           if(hideTimer) clearTimeout(hideTimer);
           if(st.phase === 'done' || st.phase === 'done-with-failures'){
-            hideTimer = setTimeout(function(){ el.style.display = 'none'; }, 6000);
+            hideTimer = setTimeout(function(){ el.style.display = 'none'; try{ document.body.style.paddingBottom = ''; }catch(e){} }, 6000);
           }
         };
       })();
@@ -9791,9 +9797,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-26aq';
+  window.__accBuild = '2026-12-26ar';
   window.__accCode = 'e06efbb';
-  window.__accNo = 323;
+  window.__accNo = 324;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
