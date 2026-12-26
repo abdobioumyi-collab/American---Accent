@@ -237,6 +237,10 @@
     + '.mc-pop.on{display:block}'
     + '.mc-pop-w{font:800 12.5px inherit;color:#2f3740;margin-bottom:2px;direction:ltr}'
     + '.mc-pop-a{font:700 13px inherit;color:#2e9e63;margin-bottom:6px}'
+    + '.mc-pop-m{display:flex;flex-direction:column;gap:3px;margin:2px 0 7px;text-align:right}'
+    + '.mc-pop-mi{font:700 12.5px inherit;color:#3d4754;background:#f7f8fa;border:1px solid #eef1f4;border-radius:8px;padding:4px 8px}'
+    + '.mc-pop-mi.ctx{color:#1d7a4a;background:#e9f7ef;border-color:#bfe6cf}'
+    + '.mc-pop-ctx{font:800 9.5px inherit;color:#fff;background:#2e9e63;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:1px}'
     + '.mc-pop-b{border:1px solid #e8ebef;background:#f7f8fa;border-radius:10px;color:#4a5560;font:700 11px inherit;padding:6px 10px;cursor:pointer}'
     + '.mc-pop-b:active{background:#eef1f4}'
     + '.mc-pop-s{font:600 10.5px inherit;color:#98a1aa;margin-top:4px}'
@@ -502,27 +506,94 @@
   /* العربي ظاهر افتراضيًا؛ الإخفاء لازم يكون اختيار صريح */
   function mcWantAr(){ try{ var v = localStorage.getItem('mc_tr'); return v === null ? true : v === '1'; }catch(e){ return true; } }
   function mcWordKey(w){ return String(w || '').toLowerCase().replace(/[^a-z0-9']/g, ''); }
-  function mcCachedAr(k){ try{ return localStorage.getItem('mc_ar_' + k) || ''; }catch(e){ return ''; } }
-  function mcSetCachedAr(k, v){ try{ localStorage.setItem('mc_ar_' + k, v); }catch(e){} }
-  function mcArFor(k){
+  /* ٢٦ ديسمبر: الكلمة بمعانيها كلها بالمصري، ومعنى السياق الأول مميز.
+     القاموس المحلي أولًا دايمًا؛ MyMemory آخر حل وبجملة السياق مش الكلمة لوحدها. */
+  function mcCachedAr(k){ try{ return localStorage.getItem('mc_ar2_' + k) || ''; }catch(e){ return ''; } }
+  function mcSetCachedAr(k, v){ try{ localStorage.setItem('mc_ar2_' + k, v); }catch(e){} }
+  function mcLemma(k){
     var d = window.__mcDict || {};
-    if(d[k]) return d[k];
-    var c = mcCachedAr(k);
-    if(c) return c;
-    return '';
+    if(d[k]) return k;
+    var tries = [];
+    if(/ies$/.test(k)) tries.push(k.slice(0, -3) + 'y');
+    if(/ing$/.test(k)){ tries.push(k.slice(0, -3), k.slice(0, -3) + 'e', k.slice(0, -4)); }
+    if(/ed$/.test(k)){ tries.push(k.slice(0, -2), k.slice(0, -1), k.slice(0, -3)); }
+    if(/es$/.test(k)) tries.push(k.slice(0, -2));
+    if(/s$/.test(k)) tries.push(k.slice(0, -1));
+    if(/er$/.test(k)) tries.push(k.slice(0, -2), k.slice(0, -1));
+    if(/est$/.test(k)) tries.push(k.slice(0, -3));
+    if(/ly$/.test(k)) tries.push(k.slice(0, -2));
+    for(var i = 0; i < tries.length; i++){ if(tries[i] && d[tries[i]]) return tries[i]; }
+    return k;
   }
-  /* مش موجود في القاموس: نسأل ترجمة، وبنحفظ النتيجة عشان الضغطة التانية فورية */
-  function mcFetchAr(k, cb){
+  /* كلمات مفتاحية حوالين الكلمة في سطر الكابشن تحدد أنهي معنى هو بتاع السياق */
+  var MC_CTX = {
+    play: [[/\b(music|guitar|piano|instrument|song on)\b/, 1], [/\b(theatre|theater|stage|actor|actress)\b/, 2], [/\b(video|movie|film|song|music|press|button)\b/, 3], [/\b(game|football|soccer|tennis|sport|kids|children|outside)\b/, 0]],
+    watch: [[/\b(time|clock|wrist|wear|wearing|late|hour)\b/, 1], [/\b(out|careful|step|yourself)\b/, 2], [/\b(tv|video|movie|film|show|youtube)\b/, 0]],
+    right: [[/\b(left|turn|side|hand)\b/, 1], [/\b(human|rights|have the)\b/, 2], [/\b(now|away|here|there)\b/, 3], [/\b(answer|correct|that|it|you|all)\b/, 0]],
+    book: [[/\b(hotel|flight|ticket|table|room|reserve)\b/, 1], [/\b(read|reading|page|story)\b/, 0]],
+    run: [[/\b(business|company|shop|program|machine)\b/, 1], [/\b(president|election|office)\b/, 2], [/\b(fast|race|morning|park)\b/, 0]],
+    work: [[/\b(job|office|hard|at|go to)\b/, 1], [/\b(doesn|does|did|it|that|this)\b/, 2]],
+    like: [[/\b(would)\b/, 2], [/\b(look|looks|sound|sounds|feel|feels|just|more)\b/, 1]],
+    look: [[/\b(for|after)\b/, 2], [/\b(tired|happy|sad|good|great|like)\b/, 1]],
+    set: [[/\b(sun|sunset)\b/, 2], [/\b(of|rules|tools)\b/, 1]],
+    point: [[/\b(at|to|finger)\b/, 1], [/\b(no|what|the)\b/, 2]],
+    close: [[/\b(to|friend|friends|family)\b/, 1], [/\b(door|window|book|eyes)\b/, 0]],
+    mean: [[/\b(what|does|do|i|you)\b/, 0], [/\b(person|people|to me|so)\b/, 1]],
+    turn: [[/\b(into|to|off|on|down|up)\b/, 1], [/\b(my|your|his|her)\b/, 2]],
+    show: [[/\b(tv|television|talk)\b/, 1], [/\b(me|you|us|him|her)\b/, 0]],
+    call: [[/\b(me|you|him|her|phone|back)\b/, 0], [/\b(it|this|that)\b/, 2]],
+    change: [[/\b(money|coins|small|keep the)\b/, 1]],
+    light: [[/\b(heavy|bag|weight)\b/, 1], [/\b(blue|green|color|colour)\b/, 2], [/\b(turn|switch|room|sun)\b/, 0]],
+    match: [[/\b(football|soccer|tennis|game|win|won)\b/, 0], [/\b(color|colour|clothes|with)\b/, 1]],
+    date: [[/\b(today|what|birth)\b/, 0], [/\b(eat|fruit|dates)\b/, 1], [/\b(go on|first|with her|with him)\b/, 2]],
+    letter: [[/\b(write|wrote|send|mail)\b/, 1], [/\b(alphabet|sound|capital)\b/, 0]],
+    kind: [[/\b(of|what|this|that)\b/, 0], [/\b(person|people|very|so|be)\b/, 1]],
+    last: [[/\b(night|week|year|time|month)\b/, 1], [/\b(long|forever|how long)\b/, 2]],
+    left: [[/\b(right|turn|side|hand)\b/, 0], [/\b(have|has|is|are|only|much)\b/, 1]],
+    park: [[/\b(car|parking|here|there)\b/, 1], [/\b(play|walk|in the)\b/, 0]],
+    ring: [[/\b(phone|bell|doorbell|calling)\b/, 1], [/\b(wear|wearing|finger|gold)\b/, 0]],
+    hard: [[/\b(work|study|try|working)\b/, 2], [/\b(question|exam|to|very)\b/, 0]],
+    free: [[/\b(money|pay|cost|ticket)\b/, 1], [/\b(time|today|tonight|are you)\b/, 0]],
+    fast: [[/\b(ramadan|fasting|food)\b/, 1]],
+    fall: [[/\b(autumn|season|leaves)\b/, 1]],
+    spring: [[/\b(season|weather|flowers)\b/, 0], [/\b(water)\b/, 2]],
+    second: [[/\b(first|third|time|place)\b/, 1], [/\b(wait|minute|few)\b/, 0]],
+    back: [[/\b(pain|hurt|my)\b/, 0], [/\b(come|go|get|bring|right)\b/, 2]],
+    over: [[/\b(game|is|it|all|finished)\b/, 1], [/\b(more|than|years|people)\b/, 2]]
+  };
+  function mcMeanings(k, line){
+    var d = window.__mcDict || {};
+    var base = mcLemma(k);
+    var raw = d[base] || d[k] || mcCachedAr(k) || '';
+    if(!raw) return null;
+    var list = raw.split(' | ').map(function(s){ return s.trim(); }).filter(Boolean);
+    var ctxIdx = -1;
+    var rules = MC_CTX[base] || MC_CTX[k];
+    if(rules && line){
+      var low = ' ' + String(line).toLowerCase() + ' ';
+      for(var i = 0; i < rules.length; i++){
+        if(rules[i][0].test(low) && rules[i][1] < list.length){ ctxIdx = rules[i][1]; break; }
+      }
+    }
+    return { list: list, ctx: ctxIdx };
+  }
+  function mcArFor(k){
+    var m = mcMeanings(k, '');
+    return m ? m.list.join(' | ') : '';
+  }
+  /* مش في القاموس خالص: آخر حل، بنبعت جملة السياق فالترجمة تيجي بمعناها في الجملة */
+  function mcFetchAr(k, line, cb){
     if(!k) return cb('');
-    var cached = mcCachedAr(k);
-    if(cached) return cb(cached);
+    var q = (line && line.length > 3) ? line.slice(0, 140) : k;
     try{
-      fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(k) + '&langpair=en|ar')
+      fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(q) + '&langpair=en|ar')
         .then(function(r){ return r.json(); })
         .then(function(j){
           var t = j && j.responseData && j.responseData.translatedText;
-          if(t && t.length < 60 && !/^MYMEMORY/i.test(t)){ mcSetCachedAr(k, t); cb(t); }
-          else cb('');
+          if(t && t.length < 220 && !/^MYMEMORY/i.test(t)){
+            if(q === k) mcSetCachedAr(k, t);
+            cb(t);
+          } else cb('');
         }).catch(function(){ cb(''); });
     }catch(e){ cb(''); }
   }
@@ -976,14 +1047,34 @@
       pop.style.top = top + 'px';
       pop.style.visibility = '';
       var arEl = pop.querySelector('.mc-pop-a'), noteEl = pop.querySelector('.mc-pop-s');
-      var known = mcArFor(k);
-      if(known){ arEl.textContent = known; }
-      else {
+      var host = document.getElementById('mcLiveEn');
+      var line = host ? String(host.textContent || '') : '';
+      var escH = function(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+      var m = mcMeanings(k, line);
+      if(m && m.list.length){
+        if(m.list.length === 1){ arEl.textContent = m.list[0]; }
+        else {
+          var order = m.list.map(function(_, i){ return i; });
+          if(m.ctx > 0){ order.splice(order.indexOf(m.ctx), 1); order.unshift(m.ctx); }
+          arEl.outerHTML = '<div class="mc-pop-m">' + order.map(function(i){
+            var isCtx = (i === m.ctx);
+            return '<div class="mc-pop-mi' + (isCtx ? ' ctx' : '') + '">'
+              + (isCtx ? '<span class="mc-pop-ctx">حسب السياق</span>' : '')
+              + escH(m.list[i]) + '</div>';
+          }).join('') + '</div>';
+          /* البالونة كبرت بالمعاني، نظبط مكانها تاني فوق الكلمة */
+          var pw2 = pop.offsetWidth || 160, ph2 = pop.offsetHeight || 80;
+          var left2 = Math.max(8, Math.min(window.innerWidth - pw2 - 8, box.left + box.width / 2 - pw2 / 2));
+          var top2 = box.top - ph2 - 8;
+          if(top2 < 8) top2 = Math.min(window.innerHeight - ph2 - 8, box.bottom + 8);
+          pop.style.left = left2 + 'px'; pop.style.top = top2 + 'px';
+        }
+      } else {
         arEl.textContent = '…';
         noteEl.textContent = 'بندوّر على المعنى';
-        mcFetchAr(k, function(ar){
+        mcFetchAr(k, line, function(ar){
           if(!pop || !pop.classList.contains('on')) return;
-          if(ar){ arEl.textContent = ar; noteEl.textContent = ''; }
+          if(ar){ arEl.textContent = ar; noteEl.textContent = line ? 'ترجمة الجملة كلها' : ''; }
           else { arEl.textContent = '—'; noteEl.textContent = 'مش في القاموس'; }
         });
       }
