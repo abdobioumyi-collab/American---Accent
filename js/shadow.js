@@ -946,7 +946,7 @@
   /* ===== سحب بين الدروس: طبقتين كاملتين بيتحركوا مع الصباع =====
      الطبقة اللي فوق = الدرس الحالي بكل كروته، والطبقة اللي جنبها = الدرس الجاي بمحتواه.
      مفيش أي إعادة رسم أثناء الحركة — transform بس. */
-  var SW = { bound: false, A: null, B: null, host: null, cache: {} };
+  var SW = { bound: false, B: null, host: null, cache: {}, pre: {} };
   window.__accSW = SW;
   function swTabs(){ return document.querySelectorAll('#lessonsNav .lesson-tab'); }
   function swActive(){ var t = swTabs(); for(var i = 0; i < t.length; i++){ if(t[i].classList.contains('active')) return i; } return -1; }
@@ -1001,13 +1001,13 @@
         .then(function(r){ var rows = (r && r.data) || []; SW.cache[id] = rows; return rows; }, function(){ return []; });
     }catch(e){ return Promise.resolve([]); }
   }
-  function swMakeLayer(html, side, dir){
+  function swMakeLayer(html, side){
     var d = document.createElement('div');
     var host = document.getElementById('wordsContainer');
     if(host && host.className) d.className = host.className;   /* نفس كلاسات الصفحة عشان الستايل يشتغل */
     var r = host ? host.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
-    d.style.cssText = 'position:fixed;left:' + Math.round(r.left) + 'px;top:' + Math.round(r.top) + 'px;width:' + Math.round(r.width) + 'px;height:' + Math.round(r.height) + 'px;overflow:hidden;background:linear-gradient(160deg,#FBF5E9,#EEF6F3);z-index:55;will-change:transform;padding:0;box-sizing:border-box;';
-    d.style.transform = 'translateX(' + side + '%)';
+    d.style.cssText = 'position:fixed;left:' + Math.round(r.left) + 'px;top:' + Math.round(r.top) + 'px;width:' + Math.round(r.width) + 'px;height:' + Math.round(r.height) + 'px;overflow:hidden;background:linear-gradient(160deg,#FBF5E9,#EEF6F3);z-index:55;will-change:transform;transform:translateZ(0);contain:layout paint style;padding:0;box-sizing:border-box;';
+    d.style.transform = 'translate3d(' + side + '%,0,0)';
     if(side !== 0){
       /* الصفحة الجديدة شيت لوحده: أضيق سنة عن الصفحة اللي تحتها وظل على حرفها */
       d.style.left = (Math.round(r.left) + 8) + 'px';
@@ -1019,6 +1019,39 @@
     document.body.appendChild(d);
     return d;
   }
+  /* جسم الدرس الجاي من الكاش بس — مفيش شبكة ولا حساب وقت السحب */
+  function swBody(n){
+    var rows = SW.cache[n.id];
+    if(rows && rows.length) return swCards(rows);
+    var lns = [];
+    try{
+      (window.__movieCourse && window.__movieCourse.courses || []).forEach(function(c){
+        (c.lessons || []).forEach(function(l){ if(l.id === n.id) lns = (l.lines || []).slice(0, 6); });
+      });
+    }catch(e){}
+    return lns.map(function(l){
+      return '<div style="background:#fff;border:1px solid #efe7db;border-radius:16px;padding:13px 14px;margin-bottom:10px"><div style="direction:ltr;text-align:left;font-weight:900;color:#332B24">' + (l.en || '') + '</div>'
+        + (l.ar ? '<div style="direction:rtl;text-align:right;font-weight:700;color:#8B8073;margin-top:5px">' + l.ar + '</div>' : '') + '</div>';
+    }).join('') || '<div style="color:#8B8073;font-weight:700">الدرس ده لسه بيتحمّل</div>';
+  }
+  /* بنجهز الدرس اللي قبل واللي بعد في وقت الفراغ، قبل أي لمسة */
+  function swWarm(){
+    var i = swActive();
+    if(i < 0) return;
+    [-1, 1].forEach(function(d){
+      var n = swNeighbour(i + d);
+      if(!n) return;
+      var put = function(){ SW.pre[i + d] = { idx: i + d, html: swBody(n) }; };
+      if(SW.cache[n.id]){ put(); return; }
+      swFetchWords(n.id).then(put, function(){});
+    });
+  }
+  function swIdle(fn){
+    try{
+      if(typeof requestIdleCallback === 'function') requestIdleCallback(fn, { timeout: 2000 });
+      else setTimeout(fn, 400);
+    }catch(e){ setTimeout(fn, 400); }
+  }
   function swStart(dir){
     var i = swActive();
     var n = swNeighbour(i + dir);
@@ -1026,53 +1059,40 @@
     var host = document.getElementById('wordsContainer');
     if(!host) return null;
     SW.host = host;
-    var curHtml = '<div style="font-size:1.05rem;font-weight:900;color:#332B24;margin:8px 0 12px;direction:ltr;text-align:right">'
-      + ((swTabs()[i] || {}).textContent || '').replace(/\d+\/10|تم/g, '').trim() + '</div>' + host.innerHTML;
-    SW.A = swMakeLayer(curHtml, 0, dir);
-    SW.B = swMakeLayer('<div id="accSwCards"></div>', dir > 0 ? -100 : 100, dir);
-    host.style.visibility = 'hidden';
-    /* محتوى الدرس الجاي: كروت حقيقية من بياناته */
-    swFetchWords(n.id).then(function(rows){
-      var box = document.getElementById('accSwCards');
-      if(!box) return;
-      if(rows && rows.length){ box.innerHTML = swCards(rows); return; }
-      var lns = [];
-      try{
-        (window.__movieCourse && window.__movieCourse.courses || []).forEach(function(c){
-          (c.lessons || []).forEach(function(l){ if(l.id === n.id) lns = (l.lines || []).slice(0, 6); });
-        });
-      }catch(e){}
-      box.innerHTML = lns.map(function(l){
-        return '<div style="background:#fff;border:1px solid #efe7db;border-radius:16px;padding:13px 14px;margin-bottom:10px"><div style="direction:ltr;text-align:left;font-weight:900;color:#332B24">' + (l.en || '') + '</div>'
-          + (l.ar ? '<div style="direction:rtl;text-align:right;font-weight:700;color:#8B8073;margin-top:5px">' + l.ar + '</div>' : '') + '</div>';
-      }).join('') || '<div style="color:#8B8073;font-weight:700">الدرس ده لسه بيتحمّل</div>';
-    });
+    var p = SW.pre[i + dir];
+    var html = (p && p.idx === i + dir && p.html) ? p.html : swBody(n);
+    /* الشيت بس هو اللي بيتحرك، والصفحة الحالية هي الصفحة الحقيقية نفسها */
+    SW.B = swMakeLayer('<div id="accSwCards">' + html + '</div>', dir > 0 ? -100 : 100);
+    host.style.pointerEvents = 'none';
+    if(!SW.cache[n.id]){
+      var nid = n.id, slot = i + dir;
+      swIdle(function(){
+        swFetchWords(nid).then(function(rows){
+          SW.pre[slot] = { idx: slot, html: swBody(n) };
+          var box = document.getElementById('accSwCards');
+          if(box && rows && rows.length && SW.B) box.innerHTML = swCards(rows);
+        }, function(){});
+      });
+    }
     return { dir: dir, idx: i + dir };
   }
   function swMove(dx, w){
-    if(!SW.A || !SW.B) return;
+    if(!SW.B) return;
     /* الصفحة الحالية ثابتة في مكانها والشيت الجديد هو اللي بيتحرك فوقها */
-    SW.B.style.transform = 'translateX(' + (dx > 0 ? -w + dx : w + dx) + 'px)';
+    SW.B.style.transform = 'translate3d(' + (dx > 0 ? -w + dx : w + dx) + 'px,0,0)';
     SW._dir = dx > 0 ? 1 : -1;
   }
   function swEnd(commit, dir, idx){
-    var A = SW.A, B = SW.B, host = SW.host, w = window.innerWidth;
-    SW.A = SW.B = SW.host = null;
-    if(!A || !B){ if(host) host.style.visibility = ''; return; }
-    if(commit){
-      B.style.transition = 'transform .2s cubic-bezier(.22,.61,.36,1)';
-      B.style.transform = 'translateX(0)';
-      setTimeout(function(){
-        var t = swTabs()[idx];
-        if(t) t.click();
-        if(host) host.style.visibility = '';
-        A.remove(); B.remove();
-      }, 180);
-    } else {
-      B.style.transition = 'transform .2s cubic-bezier(.22,.61,.36,1)';
-      B.style.transform = 'translateX(' + (dir > 0 ? -w : w) + 'px)';
-      setTimeout(function(){ A.remove(); B.remove(); if(host) host.style.visibility = ''; }, 180);
-    }
+    var B = SW.B, host = SW.host, w = window.innerWidth;
+    SW.B = SW.host = null;
+    if(!B){ if(host) host.style.pointerEvents = ''; return; }
+    B.style.transition = 'transform .2s cubic-bezier(.22,.61,.36,1)';
+    B.style.transform = commit ? 'translate3d(0,0,0)' : 'translate3d(' + (dir > 0 ? -w : w) + 'px,0,0)';
+    setTimeout(function(){
+      if(commit){ var t = swTabs()[idx]; if(t) t.click(); }
+      if(host) host.style.pointerEvents = '';
+      B.remove();
+    }, 200);
   }
   function swBind(){
     if(SW.bound) return;
@@ -1092,6 +1112,7 @@
         }
       }
       sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; active = !ignore; decided = false; started = null;
+      try{ window.__accUiBusy && window.__accUiBusy(700); }catch(err){}
     }, { passive: true });
     host.addEventListener('touchmove', function(e){
       if(!active) return;
@@ -1112,7 +1133,8 @@
     function finish(){
       if(!active){ return; }
       active = false;
-      if(!started || !SW.A){ if(SW.host) SW.host.style.visibility = ''; return; }
+      try{ window.__accUiBusy && window.__accUiBusy(700); }catch(err){}
+      if(!started || !SW.B){ if(SW.host) SW.host.style.pointerEvents = ''; return; }
       var commit = Math.abs(dx) > 70;
       swEnd(commit, started.dir, started.idx);
       dx = 0; started = null;
@@ -1120,6 +1142,23 @@
     host.addEventListener('touchend', finish, { passive: true });
     host.addEventListener('touchcancel', finish, { passive: true });
   }
+  /* كل ما محتوى الدرس يتغيّر، جهّز جيرانه في وقت الفراغ */
+  (function(){
+    function watch(){
+      var host = document.getElementById('wordsContainer');
+      if(!host){ setTimeout(watch, 700); return; }
+      var t = null;
+      try{
+        new MutationObserver(function(){
+          if(t) clearTimeout(t);
+          t = setTimeout(function(){ swIdle(swWarm); }, 350);
+        }).observe(host, { childList: true });
+      }catch(e){}
+      swIdle(swWarm);
+    }
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(watch, 900); });
+    else setTimeout(watch, 900);
+  })();
   window.__accSwipeGlobal = swBind;
   document.addEventListener('DOMContentLoaded', function(){ setTimeout(swBind, 800); });
   if(document.readyState !== 'loading') setTimeout(swBind, 800);

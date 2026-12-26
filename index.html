@@ -9734,9 +9734,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2027-01-04q';
+  window.__accBuild = '2027-01-04r';
   window.__accCode = 'e06efbb';
-  window.__accNo = 273;
+  window.__accNo = 274;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -9744,6 +9744,23 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   var AUDIO_CACHE = 'accent-audio-v2';
   var RANGES = { g1:[1,1753], g2:[1754,3506], g3:[3507,5259], g4:[5260,7012] };
   var CONCURRENCY = 2;          /* low priority: two fetches at a time, never four */
+  /* التحميل في الخلفية ممنوع يزاحم المستخدم: أي لمسة أو سحب بيوقفوه شوية،
+     والبطارية الواطية بتوقفه خالص، وكل الدفعات بتتبني في وقت الفراغ */
+  var BATT = { ok: true };
+  try{
+    if(navigator.getBattery){
+      navigator.getBattery().then(function(b){
+        var upd = function(){ BATT.ok = !(b.level < 0.2 && !b.charging); };
+        upd(); b.addEventListener('levelchange', upd); b.addEventListener('chargingchange', upd);
+      }).catch(function(){});
+    }
+  }catch(e){}
+  function nextIdle(fn){
+    try{
+      if(typeof requestIdleCallback === 'function'){ requestIdleCallback(fn, { timeout: 1200 }); return; }
+    }catch(e){}
+    setTimeout(fn, 80);
+  }
   var START_DELAY = 6000;       /* let the app finish drawing first */
   var FRESH_MS = 3 * 864e5;     /* a finished fill is not re-listed for three days */
   var PAUSE_MS = 900;           /* how often a paused fill re-checks */
@@ -10078,9 +10095,19 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
             waitTimer = setTimeout(function(){ waitTimer = null; tick(); }, NET_PAUSE_MS);
             return;
           }
+          if(Date.now() < (window.__accUiUntil || 0)){
+            state.pausedUi = (state.pausedUi || 0) + 1;
+            waitTimer = setTimeout(function(){ waitTimer = null; tick(); }, 300);
+            return;
+          }
+          if(!BATT.ok){
+            state.pausedBatt = (state.pausedBatt || 0) + 1;
+            waitTimer = setTimeout(function(){ waitTimer = null; tick(); }, 15000);
+            return;
+          }
           var it = items[iPtr++]; activeN++;
-          oneClip(it).then(function(){ activeN--; state.done++; tick(); });
-          tick();
+          oneClip(it).then(function(){ activeN--; state.done++; nextIdle(tick); });
+          nextIdle(tick);
         }
       }
       tick();
