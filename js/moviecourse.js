@@ -109,9 +109,13 @@
     + '.mc-fs{position:absolute;top:8px;left:8px;z-index:5;width:38px;height:38px;border-radius:12px;border:none;cursor:pointer;background:rgba(0,0,0,.55);color:#fff;font-size:.95rem;display:flex;align-items:center;justify-content:center}'
     + '.mc-poster{position:absolute;inset:0;z-index:4;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;cursor:default;pointer-events:none}'
     + '.mc-player iframe{pointer-events:none!important}'
-    + '.mc-row{display:flex;flex-wrap:nowrap!important;align-items:center;justify-content:center!important;gap:8px!important;position:relative;overflow:visible;background:linear-gradient(180deg,#F8F5FF 0%,#F1EBFF 100%);border:1px solid #E6DBFB;border-radius:22px;padding:20px 22px 12px;margin:26px 6px 6px;max-width:none!important;box-shadow:0 14px 30px -24px rgba(107,33,168,.55),inset 0 1px 0 rgba(255,255,255,.9)}'
-    + '.mc-row .mc-ic{background:#fff!important;border:1px solid #E9E1FA!important;box-shadow:0 1px 2px rgba(60,20,120,.05)!important;width:32px!important;height:32px!important;font-size:.8rem!important;border-radius:11px!important;flex:0 0 32px!important}'
-    + '.mc-row .mc-ic.mc-play{background:#dc2626!important;border:4px solid #F8F5FF!important;margin:-40px 1px -6px!important;z-index:3!important;width:58px!important;height:58px!important;font-size:1.2rem!important;border-radius:50%!important}'
+    /* ٢٦ ديسمبر (طلبه): الإطار البنفسجي القوي بتاع كورس الـ Shadowing نفسه —
+       نفس التدرّج #8B5CF6 → #A855F7 اللي وافق عليه هناك، مش بنفسجي باهت. */
+    + '.mc-row{display:flex;flex-wrap:nowrap!important;align-items:center;justify-content:center!important;gap:10px!important;position:relative;overflow:visible;background:linear-gradient(90deg,#8B5CF6,#A855F7);border:0;border-radius:22px;padding:30px 24px 20px;margin:32px 6px 10px;max-width:none!important;box-shadow:0 16px 34px rgba(139,92,246,.32),inset 0 1px 0 rgba(255,255,255,.28)}'
+    + '.mc-row .mc-ic{background:#fff!important;border:0!important;color:#3b2b57!important;box-shadow:0 4px 12px rgba(58,20,110,.22)!important;width:34px!important;height:34px!important;font-size:.82rem!important;border-radius:12px!important;flex:0 0 34px!important}'
+    + '.mc-row .mc-ic .mc-spdtxt{color:#3b2b57!important}'
+    + '.mc-row .mc-ic.mc-play{background:#dc2626!important;color:#fff!important;border:4px solid #fff!important;margin:-44px 2px -6px!important;z-index:3!important;width:62px!important;height:62px!important;font-size:1.25rem!important;border-radius:50%!important;box-shadow:0 14px 26px rgba(220,38,38,.45)!important}'
+    + '.mc-row .mc-ic.mc-play i{color:#fff!important}'
     + '.mc-ic.mc-play{width:60px!important;height:60px!important;border-radius:50%!important;background:#dc2626!important;color:#fff!important;font-size:1.35rem!important;box-shadow:0 14px 28px -12px rgba(220,38,38,.85)!important;flex:0 0 auto!important;border:0!important}'
     + '.mc-poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.12),rgba(0,0,0,.34))}'
     + '.mc-poster i{position:relative;z-index:2;width:64px;height:64px;border-radius:50%;background:rgba(226,86,63,.95);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.4rem;box-shadow:0 10px 26px rgba(0,0,0,.45)}'
