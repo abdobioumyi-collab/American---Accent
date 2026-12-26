@@ -159,8 +159,12 @@
       }
       var delta = cur.slice(k);
       prev = cur;
-      if(!delta.length) continue;
       var arTxt = String((c && c[3]) || (arList && arList[i]) || '').trim();
+      if(!delta.length){
+        /* مقطع مالوش كلام جديد: عربيه بيلزق في آخر كلمة اتسجلت عشان يفضل في نفس الجملة */
+        if(W.length && arTxt) W[W.length - 1].ar = (W[W.length - 1].ar ? W[W.length - 1].ar + ' ' : '') + arTxt;
+        continue;
+      }
       for(var d = 0; d < delta.length; d++){
         W.push({ w: delta[d], s: c[0], e: c[1], ar: d === 0 ? arTxt : '' });
       }
@@ -175,7 +179,28 @@
       if(end || (chars >= 200 && comma) || chars >= 260){ groups.push(g); g = []; chars = 0; }
     }
     if(g.length) groups.push(g);
-    var out = groups.map(function(ws){
+    /* سطر مفيد بس: بنرمي المقاطع الفارغة زي "So," و"Yeah." وبنسيب الجمل الكاملة.
+       وأي سطر يعدّي ٢٠ كلمة بيتقسم عند فاصلة، ولو مفيش فاصلة بيفضل زي ما هو. */
+    var JUNK = { so:1, yeah:1, yes:1, no:1, okay:1, ok:1, right:1, well:1, hey:1, hi:1, hmm:1, oh:1, ah:1, um:1, uh:1, like:1, alright:1, sure:1, thanks:1, bye:1, hello:1, and:1, but:1, or:1 };
+    function clean(w){ return String(w).toLowerCase().replace(/[^a-z']/g, ''); }
+    var keep = [];
+    groups.forEach(function(ws){
+      var words = ws.map(function(x){ return clean(x.w); }).filter(Boolean);
+      if(!words.length) return;
+      if(words.length <= 3 && words.every(function(w){ return JUNK[w]; })) return;
+      if(words.length <= 2) return;   /* "Time." و"You ready?" مش سطر يتسجل */
+      if(ws.length > 20){
+        var cut = -1;
+        for(var z = 0; z < ws.length && z <= 24; z++){ if(/[,،;:]/.test(ws[z].w)) cut = z; }
+        if(cut >= 3 && cut < ws.length - 2){
+          keep.push(ws.slice(0, cut + 1));
+          keep.push(ws.slice(cut + 1));
+          return;
+        }
+      }
+      keep.push(ws);
+    });
+    var out = keep.map(function(ws){
       var text = ws.map(function(x){ return x.w; }).join(' ');
       var ar = ws.map(function(x){ return x.ar; }).filter(Boolean).join(' ');
       return { start: ws[0].s, end: ws[ws.length - 1].e, text: text, ar: ar };
