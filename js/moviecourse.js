@@ -456,13 +456,22 @@
     return h;
   }
 
-  function unlockQuiz(){
+  /* ٢٦ ديسمبر (طلبه): من ملف، يوتيوب بيرفض يشغّل (origin null) فمفيش أي تقدّم
+     بيرجع من المشغّل. ساعتها الاختبار يتفتح بدل ما يقفل عليه، مع سطر صريح.
+     على الموقع المرفوع نفس القاعدة زي ما هي: ٧٥٪. */
+  var FILE_BUILD = (function(){ try{ return location.protocol === 'file:'; }catch(e){ return false; } })();
+  var _mcNoTimeSince = 0;
+
+  function unlockQuiz(reason){
     var btn = document.getElementById('mcQuizBtn');
     if(btn){ btn.disabled = false; btn.classList.remove('locked'); btn.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> اختبار الدرس'; }
     var lk = document.getElementById('mcQuizLock');
-    if(lk){ lk.textContent = 'الفيديو خلص — الاختبار مفتوح'; lk.style.color = '#2e9e63'; }
+    if(lk){
+      if(reason === 'file'){ lk.textContent = 'الفيديو مش بيشتغل من ملف — الاختبار مفتوح للتجربة'; lk.style.color = '#b45309'; }
+      else { lk.textContent = 'الفيديو خلص — الاختبار مفتوح'; lk.style.color = '#2e9e63'; }
+    }
     var pct = document.getElementById('mcLockPct');
-    if(pct) pct.textContent = '100%';
+    if(pct) pct.textContent = (reason === 'file') ? '' : '100%';
   }
 
   var _ytQueue = [];
@@ -754,8 +763,16 @@
       window.__mcT = t;
       if(t == null){
         if(time && time.textContent !== '—:—') time.textContent = '—:—';
+        if(FILE_BUILD){
+          if(!_mcNoTimeSince) _mcNoTimeSince = Date.now();
+          if((Date.now() - _mcNoTimeSince) > 6000){
+            var qf = document.getElementById('mcQuizBtn');
+            if(qf && qf.classList.contains('locked')) unlockQuiz('file');
+          }
+        }
         return;
       }
+      _mcNoTimeSince = 0;
       if(time && time.textContent !== fmt(t)) time.textContent = fmt(t);
       if(fill && d) fill.style.width = Math.min(100, (t / d) * 100) + '%';
       if(lfill && d) lfill.style.width = Math.min(100, (t / d) * 100) + '%';

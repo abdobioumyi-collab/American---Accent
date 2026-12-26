@@ -66,10 +66,10 @@
       '.cc-note.open .cc-note-body{display:block}',
       '.cc-note-t{font-weight:900;color:#4c1d95;margin-bottom:3px}',
       '.cc-examcard{margin-top:24px;text-align:center}',
-      '.cc-lessons{display:flex !important;flex-wrap:nowrap !important;gap:10px !important;overflow-x:auto !important;overflow-y:hidden !important;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;padding:4px 2px 10px !important;scrollbar-width:none}',
-      '.cc-lessons::-webkit-scrollbar{display:none}',
-      '.cc-lesson{flex:0 0 106px !important;width:106px !important;height:62px !important;min-height:62px !important;max-height:62px !important;border-radius:16px !important;border:1px solid #E9E9EE !important;background:#fff !important;color:#3f3f46 !important;display:flex !important;align-items:center !important;justify-content:center !important;text-align:center;padding:0 8px !important;margin:0 !important;font-family:Cairo,system-ui,sans-serif !important;font-size:.82rem !important;font-weight:900 !important;line-height:1.2 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis;writing-mode:horizontal-tb !important;scroll-snap-align:start;box-shadow:none !important}',
-      '.cc-lesson.active{background:#6b21a8 !important;border-color:#6b21a8 !important;color:#fff !important;box-shadow:0 10px 20px -14px rgba(107,33,168,.95) !important}',
+      '.lessons-nav.cc-lessons{display:flex !important;flex-wrap:nowrap !important;gap:10px !important;overflow-x:auto !important;overflow-y:hidden !important;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;padding:4px 2px 10px !important;scrollbar-width:none}',
+      '.lessons-nav.cc-lessons::-webkit-scrollbar{display:none}',
+      '.lessons-nav.cc-lessons .cc-lesson{flex:0 0 126px !important;width:126px !important;height:68px !important;min-height:68px !important;max-height:68px !important;border-radius:16px !important;border:1px solid #E9E9EE !important;background:#fff !important;color:#3f3f46 !important;display:flex !important;align-items:center !important;justify-content:center !important;text-align:center;padding:0 8px !important;margin:0 !important;font-family:Cairo,system-ui,sans-serif !important;font-size:.78rem !important;font-weight:900 !important;line-height:1.35 !important;white-space:normal !important;overflow:hidden !important;word-break:normal;writing-mode:horizontal-tb !important;scroll-snap-align:start;box-shadow:none !important}',
+      '.lessons-nav.cc-lessons .cc-lesson.active{background:#6b21a8 !important;border-color:#6b21a8 !important;color:#fff !important;box-shadow:0 10px 20px -14px rgba(107,33,168,.95) !important}',
       '.cc-exam{position:fixed;inset:0;z-index:9999;background:#fff;overflow:auto;direction:rtl;-webkit-overflow-scrolling:touch}',
       '.cc-exam-in{max-width:560px;margin:0 auto;padding:16px 16px 28px}',
       '.cc-exam-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}',
@@ -329,7 +329,7 @@
 
   function lessonByN(n){ for(var i=0;i<LS.length;i++){ if(String(LS[i].n) === String(n)) return LS[i]; } return null; }
 
-  function renderLesson(n){
+  function renderLesson(n, opts){
     css();
     var les = lessonByN(n); var box = document.getElementById('wordsContainer');
     if(!les || !box) return;
@@ -445,7 +445,7 @@
     var bar = document.getElementById('ccScoreBar'), st = document.getElementById('ccScoreT');
     if(bar) bar.style.width = (total ? Math.round(right * 100 / total) : 0) + '%';
     if(st) st.textContent = right + ' من ' + total;
-    try{ box.scrollIntoView({ block: 'start' }); }catch(e){}
+    if(!(opts && opts.noScroll)){ try{ box.scrollIntoView({ block: 'start' }); }catch(e){} }
   }
   window.__ccRender = renderLesson;
 
@@ -568,7 +568,7 @@
 
 
   /* ٢٦ ديسمبر (طلبه): الدروس بأسماء عربية قصيرة من كلمة أو كلمتين، من غير أرقام */
-  var CC_LABELS = { 1:'تعارف', 2:'سوبر ماركت', 3:'عشاء', 4:'تخييم', 5:'طفولة', 6:'عيلة', 7:'سفر', 8:'اليونان', 9:'مطر', 10:'شغل' };
+  var CC_LABELS = { 1:'أول يوم في الكورس', 2:'في السوبر ماركت', 3:'عشاء عند صاحبك', 4:'رحلة تخييم', 5:'ذكريات الطفولة', 6:'لمة العيلة', 7:'السفر بالطيارة', 8:'إجازة في اليونان', 9:'يوم مطير', 10:'الشغل والمواصلات' };
 
   var skipAutoOpen = false;
   function lessonList(catId){
@@ -601,7 +601,7 @@
           var first = nav && nav.querySelector('.cc-lesson');
           if(first) first.classList.add('active');
           currentLessonId = 'cc-' + LS[0].n;
-          renderLesson(LS[0].n);
+          renderLesson(LS[0].n, { noScroll: true });
         }
       }catch(e){}
     }catch(e){}
@@ -630,6 +630,7 @@
       if(typeof ol === 'function' && !ol.__ccWrapped){
         var lw = function(catId){
           if(catId === CID){ lessonList(catId); return Promise.resolve(); }
+          try{ var nv = document.getElementById('lessonsNav'); if(nv) nv.classList.remove('cc-lessons'); }catch(e){}
           return ol.apply(this, arguments);
         };
         lw.__ccWrapped = true;
