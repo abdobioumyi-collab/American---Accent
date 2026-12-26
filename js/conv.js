@@ -32,12 +32,14 @@
       '.cc-row{display:flex;justify-content:flex-start}',
       '.cc-row.me{justify-content:flex-end}',
       '.cc-bub{position:relative;max-width:78%;background:#fff;border:1px solid #ececec;border-radius:16px;padding:10px 13px 9px;box-shadow:0 2px 6px rgba(0,0,0,.03)}',
-      '.cc-en{padding-left:34px}',
-      '.cc-ar{padding-left:34px}',
-      '.cc-playc{left:40px}',
-      '.cc-play[hidden]{display:none}',
-      '.cc-play{position:absolute;top:8px;left:8px;width:26px;height:26px;border-radius:50%;border:1px solid #e6e6e6;background:#fff;color:#6b21a8;font-size:11px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}',
-      '.cc-row.me .cc-play{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff}',
+      '.cc-acts{display:flex;align-items:center;gap:6px;margin:0 0 9px;flex-wrap:wrap}',
+      '.cc-act[hidden]{display:none}',
+      '.cc-act{width:28px;height:28px;border-radius:50%;border:1px solid #e6e6e6;background:#fff;color:#6b21a8;font-size:11px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:0 0 auto}',
+      '.cc-act.rec{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}',
+      '.cc-act.taken{border-color:#bbf7d0;color:#166534}',
+      '.cc-micmsg{font-size:.68rem;font-weight:800;color:#b45309;line-height:1.5}',
+      '.cc-row.me .cc-act{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff}',
+      '.cc-row.me .cc-micmsg{color:#fde68a}',
       '.cc-w{cursor:pointer;border-radius:4px}',
       '.cc-w:active{background:#ede9fe}',
       '.cc-row.me .cc-bub{background:#6D28D9;border-color:#6D28D9}',
@@ -152,6 +154,107 @@
     a.src = urls[0];
     var p0 = a.play(); if(p0 && p0.catch) p0.catch(function(){});
   }
+
+  /* ===== المايك على كل سطر: بيسجّل صوته على السطر، وبيعيد سماعه ===== */
+  var takes = {};              /* key -> blob url */
+  var recLine = null, recMR = null, recChunks = [], recStart = 0, recStream = null;
+  function msgFor(key, text, ms){
+    var el = document.querySelector('.cc-micmsg[data-msg="' + key + '"]');
+    if(!el) return;
+    el.textContent = text || '';
+    if(text && ms) setTimeout(function(){ if(el.textContent === text) el.textContent = ''; }, ms);
+  }
+  function offlineNow(){
+    try{ if(navigator.onLine === false) return true; }catch(e){}
+    try{ if(typeof window.accOffline === 'function') return !!window.accOffline(); }catch(e){}
+    return false;
+  }
+  /* التسجيل بيتحفظ في نفس مخزن تسجيلات التطبيق (accRec / takes) عشان يفضل موجود
+     بعد ما يقفل الصفحة، والملفات القديمة بتتقري تاني عند فتح الدرس */
+  function cidb(cb){
+    try{
+      var r = indexedDB.open('accRec', 1);
+      r.onupgradeneeded = function(){ try{ r.result.createObjectStore('takes'); }catch(e){} };
+      r.onsuccess = function(){ cb(r.result); };
+      r.onerror = function(){ cb(null); };
+    }catch(e){ cb(null); }
+  }
+  function ckey(k){ return 'cc:' + k; }
+  function saveTakeIDB(k, blob){
+    cidb(function(db){ if(!db) return; try{ db.transaction('takes','readwrite').objectStore('takes').put(blob, ckey(k)); }catch(e){} });
+  }
+  function loadTake(k, cb){
+    if(takes[k]) return cb(takes[k]);
+    cidb(function(db){
+      if(!db) return cb(null);
+      try{
+        var g = db.transaction('takes','readonly').objectStore('takes').get(ckey(k));
+        g.onsuccess = function(){ if(g.result && g.result.size){ try{ takes[k] = URL.createObjectURL(g.result); }catch(e){} cb(takes[k] || null); } else cb(null); };
+        g.onerror = function(){ cb(null); };
+      }catch(e){ cb(null); }
+    });
+  }
+  function micButtons(key){
+    return {
+      mic: document.querySelector('.cc-mic[data-mic="' + key + '"]'),
+      take: document.querySelector('.cc-take[data-take="' + key + '"]')
+    };
+  }
+  function setMicState(key, st){
+    var b = micButtons(key); if(!b.mic) return;
+    b.mic.classList.toggle('rec', st === 'rec');
+    b.mic.innerHTML = '<i class="fa-solid fa-' + (st === 'rec' ? 'stop' : 'microphone') + '"></i>';
+    if(b.take) b.take.hidden = !takes[key];
+  }
+  function stopRec(){
+    try{ if(recMR && recMR.state === 'recording') recMR.stop(); }catch(e){}
+  }
+  function startRec(key){
+    var les = lessonByN(String(key).split(':')[0]);
+    var lineIdx = Number(String(key).split(':')[1]);
+    if(offlineNow()){ msgFor(key, 'التسجيل محتاج إنترنت — الأوفلاين للسمع والتنقل بس', 4000); return; }
+    if(!window.MediaRecorder){ msgFor(key, 'المايك مش متاح على الجهاز ده', 4000); return; }
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ msgFor(key, 'المتصفح مش بيدعم المايك', 4000); return; }
+    msgFor(key, 'بنجهز المايك…');
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+      .then(function(stream){
+        recStream = stream;
+        recChunks = [];
+        recMR = new MediaRecorder(stream);
+        recMR.ondataavailable = function(e){ if(e.data && e.data.size) recChunks.push(e.data); };
+        recMR.onstop = function(){
+          var blob = new Blob(recChunks, { type: recChunks[0] ? recChunks[0].type : 'audio/webm' });
+          if(!blob.size || blob.size < 1200){ msgFor(key, 'الميكروفون مش شغال — اتأكد إن المايك مسموح وجرّب تاني', 5000); setMicState(key, 'idle'); return; }
+          try{ if(takes[key]) URL.revokeObjectURL(takes[key]); }catch(e){}
+          takes[key] = URL.createObjectURL(blob);
+          saveTakeIDB(key, blob);
+          try{
+            if(window.__accSaveTake){
+              window.__accSaveTake(blob, (blob.type || 'audio/webm'), Math.max(1, Math.round((Date.now() - recStart) / 1000)), { lesson: 'conv-' + (les ? les.n : ''), line: lineIdx + 1 });
+            }
+          }catch(e){}
+          setMicState(key, 'idle');
+          msgFor(key, '', 0);
+        };
+        recStart = Date.now();
+        recMR.start();
+        setMicState(key, 'rec');
+        msgFor(key, 'بنسمعك… اتكلم', 0);
+      })
+      .catch(function(){ msgFor(key, 'مش قادر أوصل للمايك — اسمح للموقع بالمايك وجرّب تاني', 5000); setMicState(key, 'idle'); });
+  }
+  function toggleRec(key){
+    if(recLine === key && recMR && recMR.state === 'recording'){ stopRec(); return; }
+    if(recMR && recMR.state === 'recording') stopRec();
+    recLine = key;
+    startRec(key);
+  }
+  function playTake(key){
+    if(!takes[key]){ msgFor(key, 'مفيش تسجيل للسطر ده لسّة', 3500); return; }
+    try{ stopAudio(); var a = new Audio(takes[key]); a.play(); }catch(e){}
+  }
+  window.__ccTakes = function(){ return takes; };
+
   function lineKey(n, i){ return n + ':' + i; }
   function linePath(n, i){
     var m = window.CONV_AUDIO; if(!m || !m.lines) return '';
@@ -212,9 +315,14 @@
         return '<span class="cc-w" data-w="' + esc(w) + '">' + esc(w) + '</span>';
       }).join('');
       h += '<div class="cc-row' + (mine ? ' me' : '') + '"><div class="cc-bub">'
+        + '<div class="cc-acts">'
+        + '<button type="button" class="cc-act cc-play" data-line="' + les.n + ':' + i + '" aria-label="اسمع السطر"><i class="fa-solid fa-volume-high"></i></button>'
+        + '<button type="button" class="cc-act cc-playc" data-chunks="' + les.n + ':' + i + '" aria-label="اسمع السطر مقطّع" hidden><i class="fa-solid fa-scissors"></i></button>'
+        + '<button type="button" class="cc-act cc-mic" data-mic="' + les.n + ':' + i + '" aria-label="سجّل بصوتك على السطر"><i class="fa-solid fa-microphone"></i></button>'
+        + '<button type="button" class="cc-act cc-take" data-take="' + les.n + ':' + i + '" aria-label="اسمع تسجيلك" hidden><i class="fa-solid fa-play"></i></button>'
+        + '<span class="cc-micmsg" data-msg="' + les.n + ':' + i + '"></span>'
+        + '</div>'
         + '<div class="cc-en">' + words + '</div>'
-        + '<button type="button" class="cc-play" data-line="' + les.n + ':' + i + '" aria-label="اسمع السطر"><i class="fa-solid fa-volume-high"></i></button>'
-        + '<button type="button" class="cc-play cc-playc" data-chunks="' + les.n + ':' + i + '" aria-label="اسمع السطر مقطّع" hidden><i class="fa-solid fa-scissors"></i></button>'
         + '<div class="cc-ar">' + ar(l.ar) + '</div>';
       if(l.photo && (l.photo.uri || l.photo.file)){
         var src = l.photo.uri || ('photos/' + l.photo.file);
@@ -249,6 +357,16 @@
     });
     box.querySelectorAll('.cc-w').forEach(function(w){
       w.onclick = function(ev){ ev.stopPropagation(); playWord(w.getAttribute('data-w')); };
+    });
+    box.querySelectorAll('.cc-mic').forEach(function(b){
+      var k = b.getAttribute('data-mic');
+      setMicState(k, 'idle');
+      b.onclick = function(ev){ ev.stopPropagation(); toggleRec(k); };
+      loadTake(k, function(u){ if(u){ var tb = box.querySelector('.cc-take[data-take="' + k + '"]'); if(tb) tb.hidden = false; } });
+    });
+    box.querySelectorAll('.cc-take').forEach(function(b){
+      var k = b.getAttribute('data-take');
+      b.onclick = function(ev){ ev.stopPropagation(); playTake(k); };
     });
     var eb = document.getElementById('ccExamBtn');
     if(eb) eb.onclick = function(){ openExam(n); };
