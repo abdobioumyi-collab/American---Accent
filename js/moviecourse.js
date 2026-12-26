@@ -2012,6 +2012,7 @@
     };
     wireQuiz(lesson);
     try{
+      setTimeout(function(){
       if(mcIsLocked(lesson)){
         var _qb = document.getElementById('mcQuizBtn');
         if(_qb){
@@ -2022,6 +2023,7 @@
         var _qm = document.getElementById('mcQuizLock');
         if(_qm) _qm.textContent = 'الاختبار بيفتح بعد ما تعدّي اختبار «' + ((mcPrevOf(lesson) || {}).name || 'الدرس اللي قبله') + '»';
       }
+      }, 0);
     }catch(e){}
 
   }
