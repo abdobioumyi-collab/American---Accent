@@ -2167,6 +2167,8 @@
   function renderMovieLessonList(course){
     var nav = document.getElementById('lessonsNav');
     if(!nav) return;
+    /* ٢٦ ديسمبر: آخر لحظة قبل العرض — بنضمن إن كل درس عنده عشرة */
+    try{ if(window.__mcApplyExtraQ) window.__mcApplyExtraQ(); }catch(e){}
     nav.style.display = '';
     nav.innerHTML = '';
     if(!course.lessons.length){
@@ -2359,6 +2361,8 @@
       else c.lessons = ok;   /* أقل من ١٥: منخترعش دروس، بنسيب اللي موجود */
       c.lessons.forEach(function(l, i){ l.num = i + 1; });
     });
+    /* ٢٦ ديسمبر: هنا قائمة الدروس بتبقى نهائية — بنلزّق الخمس أسئلة الزيادة بعدها */
+    try{ mcApplyExtraQ(); }catch(e){}
   }catch(e){}
   /* ٢٦ ديسمبر: كورس Shadowing — نفس الـ٤٥ درس، والسطور بتتبني من كابشن كل درس */
   (function(){
