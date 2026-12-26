@@ -126,7 +126,7 @@
     opts = opts || {};
     var want = opts.engine || STT.engine();
     var list = [want].concat(STT.order.filter(function(x){ return x !== want; }));
-    var lastErr = '';
+    var lastErr = '', tries = {};
     function tryAt(i){
       if(i >= list.length) return Promise.resolve({ text: '', words: null, engine: 'none', error: lastErr || 'no-engine' });
       var name = list[i], fn = STT.engines[name];
@@ -135,6 +135,10 @@
         .then(function(r){
           if(r && r.text && String(r.text).trim()){ r.engine = name; return r; }
           if(r && r.error) lastErr = name + ': ' + r.error;
+          /* المحرك المختار بيتجرب مرتين قبل ما ننزل لمحرك أبطأ — التسجيل التاني
+             كان بيروح للمسار البطيء لما فاضي أول مرة، وده اللي كان بيوصل ٢٠ ثانية */
+          tries[name] = (tries[name] || 0) + 1;
+          if(name === want && tries[name] < 2) return tryAt(i);
           return tryAt(i + 1);
         })
         .catch(function(err){ lastErr = name + ': ' + ((err && err.message) || 'failed'); return tryAt(i + 1); });
@@ -970,7 +974,7 @@
         try{ r.start(); }catch(e){}
         a.onended = function(){ setTimeout(function(){ finish(heard); }, 700); };
         a.play().catch(function(){ finish(''); });
-        setTimeout(function(){ finish(heard); }, 15000);
+        setTimeout(function(){ finish(heard); }, 6000);
       }catch(e){ finish(''); }
     }
 
