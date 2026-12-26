@@ -1090,11 +1090,14 @@
       hl.style.height = Math.max(0, _wordRects[start].h + padY * 2) + 'px';
       hl.style.transform = 'translate(' + Math.max(0, x0 - padX) + 'px,' + (y0 - padY) + 'px)';
       hl.classList.add('on');
+      /* ٢٦ ديسمبر (قاعدته): التظليل على السطر كله — مفيش تقسيم جوّه السطر.
+         السطر اللي بيتكلم دلوقتي كامل غامق، وأي سطر تاني رمادي. */
       var spans = _hostEl.querySelectorAll('.mc-w');
       for(var i = 0; i < spans.length; i++){
-        spans[i].classList.toggle('cur', i >= start && i <= end);
-        spans[i].classList.toggle('done', i < start);
+        spans[i].classList.add('cur');
+        spans[i].classList.remove('done');
       }
+      if(hl){ hl.classList.remove('on'); hl.style.width = '0px'; hl.style.height = '0px'; }
       _hlIdx = start;
     };
     /* الضغط على كلمة: معناها العربي + سماعها. مش بيوقف الفيديو. */
