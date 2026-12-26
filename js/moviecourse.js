@@ -358,6 +358,11 @@
     + '.mc-wrap .mc-dark .mc-live-ar{margin:18px auto 0;max-width:42ch;padding:14px 0 0;border-top:1px solid rgba(20,30,45,.07);color:#7a828c;font-family:Cairo,system-ui,sans-serif;font-weight:600;font-size:.8rem;line-height:1.9;text-align:center;direction:rtl;display:block;height:auto;max-height:none;-webkit-line-clamp:unset;overflow:visible}'
     + '.mc-ipacorner{position:static;display:block;margin:16px auto 0;width:auto;height:22px;padding:0 9px;border-radius:999px;background:#f4f6f8;border:0;color:#8b95a1;font-size:.56rem;font-weight:900;letter-spacing:.02em;cursor:pointer;font-family:inherit}'
     + '.mc-ipacorner.on{background:#EAF1FB;color:#2B4A86}'
+    /* ٢٦ ديسمبر (طلبه): زرار رجوع للكورسات جوه الدرس، وضمان إن صف الكورسات ظاهر */
+    + '.mc-backbtn{display:inline-flex;align-items:center;gap:6px;background:#F3EEFF;border:1px solid #E6DBFB;color:#6B21A8;font-family:inherit;font-size:.74rem;font-weight:900;padding:7px 14px;border-radius:999px;cursor:pointer;margin-bottom:2px}'
+    + '.mc-backbtn i{font-size:.72rem}'
+    + '#unitsNav{display:flex!important;visibility:visible!important;opacity:1!important}'
+    + '#unitsNav .unit-tab{display:block!important;visibility:visible!important;opacity:1!important}'
     + '.mc-qempty{font-size:.8rem;font-weight:700;color:#7a828c;line-height:1.8;margin-top:8px}'
     /* ٢٦ ديسمبر: الكارت وصف الأزرار مايتخفوش على أي مقاس — أي إخفاء كان بيضيّعهم على الموبايل */
     + '.mc-wrap .mc-dark .mc-live{display:block!important;visibility:visible!important;opacity:1!important}'
@@ -452,6 +457,7 @@
     var on = false;   /* الترجمة الموقوتة لسه: مفيش قائمة ترجمة تحت الفيديو */
     var h = '<div class="mc-wrap" data-lesson="' + lesson.id + '"><div class="mc-card">'
       + '<div class="mc-head"><div class="mc-headin">'
+      + '<button type="button" class="mc-backbtn" id="mcBackCourses"><i class="fa-solid fa-arrow-right"></i> الكورسات</button>'
       + '<div class="mc-numbadge">' + (lesson.num || '') + '</div>'
       + '<div class="mc-title" dir="ltr" style="unicode-bidi:isolate">' + lesson.name + '</div>'
       + '<div class="mc-sub"><i class="fa-solid fa-closed-captioning"></i> فيديو بترجمة · ' + lesson.dur + '</div>'
@@ -1851,6 +1857,15 @@
       var tx = (r === 1 ? '1' : String(r)) + '×';
       if(v.textContent !== tx) v.textContent = tx;
     }, 600);
+    var _bk = document.getElementById('mcBackCourses');
+    if(_bk) _bk.onclick = function(){
+      try{ pauseSpeaking(); }catch(e){}
+      try{ if(window.__mcExit) window.__mcExit(); }catch(e){}
+      try{ if(typeof window.loadCategories === 'function') window.loadCategories(); }catch(e){}
+      setTimeout(function(){
+        try{ var u = document.getElementById('unitsNav'); if(u){ u.style.display='flex'; u.scrollIntoView({ block: 'center' }); } }catch(e){}
+      }, 450);
+    };
     wireQuiz(lesson);
   }
 
