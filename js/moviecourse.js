@@ -461,6 +461,17 @@
     +   '#wordsContainer .mc-wrap.mc-rot .mc-row .mc-ic.mc-play{margin:-44px 1px -4px!important;width:44px!important;height:44px!important;flex:0 0 44px!important;border-width:3px!important;z-index:3!important}'
     +   '#wordsContainer .mc-wrap.mc-rot .mc-ic{width:30px!important;height:30px!important;flex-basis:30px!important;font-size:11px!important}'
     + '}'
+    /* ٢٦ ديسمبر (شكوى: الكارت جنب الفيديو والشرايط فوق الدرس): منطقة الدرس
+       عمود واحد بقوة — مفيش جريد ولا عوامة ولا absolute، والقاعدة دي في آخر
+       الورقة ووزنها أعلى من أي حاجة تانية، فمفيش حاجة بعدها تقدر تلغيها. */
+    + '#wordsContainer{display:block!important;grid-template-columns:none!important;float:none!important}'
+    + '#wordsContainer .mc-wrap{display:block!important;grid-template-columns:none!important;float:none!important;width:100%!important;max-width:100%!important}'
+    + '#wordsContainer .mc-wrap .mc-card{display:block!important;grid-template-columns:none!important;float:none!important;width:100%!important;max-width:100%!important}'
+    + '#wordsContainer .mc-wrap .mc-dark{display:block!important;grid-template-columns:none!important;float:none!important;width:100%!important;max-width:100%!important}'
+    + '#wordsContainer .mc-wrap .mc-player{position:static!important;float:none!important;display:block!important;width:100%!important;max-width:100%!important;margin:0 auto!important}'
+    + '#wordsContainer .mc-wrap .mc-live{position:static!important;float:none!important;display:block!important;width:100%!important;max-width:100%!important;margin:12px auto 0!important}'
+    + '#wordsContainer .mc-wrap .mc-row{position:relative!important;float:none!important;width:100%!important;max-width:100%!important}'
+    + '#unitsNav,#lessonsNav,.mc-lessons{position:relative!important;z-index:auto!important}'
     + '.mc-exitland{display:none!important}'
 
 
