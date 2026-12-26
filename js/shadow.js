@@ -58,6 +58,10 @@
     + '.sh-ipaw b{display:block;font-size:.72rem;font-weight:900;color:var(--text-dark)}'
     + '.sh-ipaw i{display:block;font-style:normal;font-size:.72rem;font-weight:700;color:#7a63b3;margin-top:2px}'
     + '.sh-ipaw span.unk i{color:#b08a2e}'
+    + '.sh-pts{background:rgba(250,204,21,.18);color:#8a6a00;font-weight:900;font-size:.68rem;padding:6px 10px;border-radius:999px;white-space:nowrap}'
+    + '.sh-score{font-size:.78rem;font-weight:900;text-align:center;margin-top:9px;min-height:18px}'
+    + '.sh-score.ok{color:#2E9C93}'
+    + '.sh-score.no{color:#C2410C}'
     + '.sh-done{display:inline-block;margin-inline-start:6px;font-size:.6rem;font-weight:800;color:#8B8073;background:rgba(139,128,115,.12);border-radius:999px;padding:1px 7px;vertical-align:middle}'
     + '.sh-done.ok{color:#2E9C93;background:rgba(46,156,147,.14)}'
     + '.sh-empty{background:var(--card-bg);border:1px solid color-mix(in srgb,var(--text-light) 14%,transparent);border-radius:18px;padding:22px;text-align:center;font-weight:800;color:var(--text-light)}';
@@ -80,6 +84,50 @@
       req.onerror = function(){ cb(null); };
     }catch(e){ cb(null); }
   }
+  /* ===== النقط: ١٠ لكل سطر عدّي، و٥٠ بونس لما يخلص ١٠ سطور في الدرس.
+     أول تسجيل ناجح للسطر في اليوم بس هو اللي بياخد نقط (اليوم بتوقيت القاهرة). ===== */
+  var PASS_DEFAULT = 70;
+  function passMin(){
+    try{ var v = parseInt(localStorage.getItem('sh_pass') || '', 10); return (v >= 50 && v <= 95) ? v : PASS_DEFAULT; }catch(e){ return PASS_DEFAULT; }
+  }
+  function todayKey(){
+    try{ return new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }); }
+    catch(e){ return new Date().toISOString().slice(0, 10); }
+  }
+  function normW(w){ return String(w == null ? '' : w).toLowerCase().replace(/[^a-z0-9']/g, ''); }
+  /* نسبة كلمات السطر اللي اتقالت فعلاً — مفيش تفصيل بيتعرض للطالب */
+  function scoreLine(spoken, text){
+    var want = String(text || '').split(/\s+/).map(normW).filter(Boolean);
+    if(!want.length) return 0;
+    var got = String(spoken || '').toLowerCase().split(/\s+/).map(normW).filter(Boolean);
+    var pool = {};
+    got.forEach(function(w){ pool[w] = (pool[w] || 0) + 1; });
+    var hit = 0;
+    want.forEach(function(w){ if(pool[w] > 0){ pool[w]--; hit++; } });
+    return Math.round(hit * 100 / want.length);
+  }
+  function totalPts(){ try{ return parseInt(localStorage.getItem('sh_pts') || '0', 10) || 0; }catch(e){ return 0; } }
+  function setPts(n){ try{ localStorage.setItem('sh_pts', String(n)); }catch(e){} }
+  function passedList(id){ try{ var a = JSON.parse(localStorage.getItem('sh_ok:' + id) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+  function markPassed(id, idx){
+    var a = passedList(id);
+    if(a.indexOf(idx) < 0){ a.push(idx); try{ localStorage.setItem('sh_ok:' + id, JSON.stringify(a)); }catch(e){} }
+  }
+  function awardLine(id, idx){
+    var k = 'sh_aw:' + id + ':' + idx, today = todayKey(), first = false;
+    try{ if(localStorage.getItem(k) !== today){ localStorage.setItem(k, today); first = true; } }catch(e){}
+    markPassed(id, idx);
+    if(!first) return 0;
+    setPts(totalPts() + 10);
+    var bonus = 0;
+    if(passedList(id).length >= DONE_MIN){
+      try{
+        if(localStorage.getItem('sh_bonus:' + id) !== '1'){ localStorage.setItem('sh_bonus:' + id, '1'); setPts(totalPts() + 50); bonus = 50; }
+      }catch(e){}
+    }
+    return 10 + bonus;
+  }
+
   function lessonDone(lessonId, cb){
     openDB(function(db){
       if(!db || !db.transaction){ cb(0); return; }
@@ -130,7 +178,8 @@
     window.__shLines = lines;
     var h = '<div class="sh-wrap" data-lesson="' + esc(lesson.id) + '">'
       + '<div class="sh-head"><div class="sh-t"><b>' + esc(lesson.name) + '</b><span>Shadowing · المستوى ' + (lesson.level || '') + '</span></div>'
-      + '<div class="sh-pill" id="shPill">سطر 1 من ' + lines.length + '</div></div>'
+      + '<div class="sh-pill" id="shPill">سطر 1 من ' + lines.length + '</div>'
+      + '<div class="sh-pts" id="shPts">0 نقطة</div></div>'
       + '<div class="sh-dark">'
       + '<div class="sh-vid"><div class="sh-poster" id="shPoster" style="background-image:url(https://i.ytimg.com/vi/' + esc(lesson.videoId) + '/hqdefault.jpg)"><i class="fa-solid fa-play"></i></div><iframe id="shFrame" src="https://www.youtube.com/embed/' + esc(lesson.videoId) + '?rel=0&modestbranding=1&playsinline=1&enablejsapi=1&cc_load_policy=0&cc=0&origin=' + encodeURIComponent(location.origin) + '" title="' + esc(lesson.name) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>'
       + '<button type="button" class="sh-more" id="shMore" aria-label="أدوات تانية">⋯</button>'
@@ -153,6 +202,7 @@
       + '<div class="sh-row2"><button type="button" class="sh-next" id="shNext">السطر اللي بعده</button>'
       + '<button type="button" class="sh-again" id="shAgain">جرّب تاني</button></div>'
       + '<div class="sh-note" id="shNote"></div>'
+      + '<div class="sh-score" id="shScore"></div>'
       + '<div class="sh-ipabox" id="shIpaBox"><div class="sh-ipah"><b>نطق السطر — كلمة كلمة</b><div class="sh-ipax" id="shIpaX">✕</div></div><div class="sh-ipaw" id="shIpaW"></div></div>'
       + '</div>'
       + '<div class="sh-take"><div class="ic"><i class="fa-solid fa-headphones"></i></div>'
@@ -186,13 +236,13 @@
     });
     course.lessons.forEach(function(ls, i){
       var el = nav.children[i];
-      lessonDone(ls.id, function(n){
-        if(!el) return;
+      (function(ls2, el2){
+        var n = passedList(ls2.id).length;
         var b = document.createElement('span');
         b.className = 'sh-done' + (n >= DONE_MIN ? ' ok' : '');
         b.textContent = n >= DONE_MIN ? 'تم' : (n + '/' + DONE_MIN);
-        el.appendChild(b);
-      });
+        el2.appendChild(b);
+      })(ls, el);
     });
     var first = course.lessons[0];
     currentLessonId = first.id;
@@ -273,11 +323,13 @@
     function markTake(has){
       var sub = document.getElementById('shTakeSub'), go = document.getElementById('shTakePlay');
       if(go){ go.disabled = !has; go.style.opacity = has ? '1' : '.45'; }
-      lessonDone(lesson.id, function(n){
-        if(!sub) return;
-        var head = n >= DONE_MIN ? 'الدرس خلص (' + n + ' سطر)' : ('سجلت ' + n + ' من ' + DONE_MIN + ' سطور');
-        sub.textContent = head + (has ? ' · اسمع نفسك جانب الأصل' : ' · مفيش درجة ولا صح وغلط');
-      });
+      var n = passedList(lesson.id).length;
+      if(sub){
+        var head = n >= DONE_MIN ? 'الدرس خلص (' + n + ' سطر)' : ('عدّيت ' + n + ' من ' + DONE_MIN + ' سطور');
+        sub.textContent = head + (has ? ' · اسمع نفسك جانب الأصل' : ' · النقط على الأداء مش على الشكل');
+      }
+      var ptsEl = document.getElementById('shPts');
+      if(ptsEl) ptsEl.textContent = totalPts() + ' نقطة';
     }
     function loadTake(){
       if(URLM){ try{ URL.revokeObjectURL(URLM); }catch(e){} URLM = null; }
@@ -326,6 +378,8 @@
       var rail = document.getElementById('shRail');
       if(rail) for(var c = 0; c < rail.children.length; c++) rail.children[c].classList.toggle('on', c === IDX);
       var note = document.getElementById('shNote'); if(note) note.textContent = '';
+      var scEl = document.getElementById('shScore'); if(scEl){ scEl.className = 'sh-score'; scEl.textContent = ''; }
+      var ptsEl = document.getElementById('shPts'); if(ptsEl) ptsEl.textContent = totalPts() + ' نقطة';
       setMic('idle');
       loadTake();
       var box = document.getElementById('shIpaBox');
@@ -371,6 +425,55 @@
       try{ if(player) player.setPlaybackRate(RATE); }catch(e){}
     };
 
+    var heard = '', recog = null;
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    function srStart(){
+      heard = '';
+      if(!SR) return;
+      try{
+        recog = new SR();
+        recog.lang = 'en-US';
+        recog.continuous = true;
+        recog.interimResults = true;
+        recog.onresult = function(e){
+          var t = '';
+          for(var i = 0; i < e.results.length; i++){ t += ' ' + e.results[i][0].transcript; }
+          heard = t;
+        };
+        recog.onerror = function(){};
+        recog.onend = function(){};
+        recog.start();
+      }catch(e){ recog = null; }
+    }
+    function showScore(sc, pass, add){
+      var el = document.getElementById('shScore');
+      if(!el) return;
+      el.className = 'sh-score ' + (pass ? 'ok' : 'no');
+      var t = sc + '٪ · ';
+      if(pass) t += add > 0 ? ('تمام · +' + add + ' نقطة') : 'تمام · النقط اتحسبت قبل كده النهاردة';
+      else t += 'حاول تاني';
+      el.textContent = t;
+      var ptsEl = document.getElementById('shPts');
+      if(ptsEl) ptsEl.textContent = totalPts() + ' نقطة';
+    }
+    function scoreTake(){
+      var l = lines[IDX];
+      var el = document.getElementById('shScore');
+      if(!l) return;
+      var spoken = heard;
+      if(!spoken || !String(spoken).trim()){
+        if(el){ el.className = 'sh-score no'; el.textContent = 'مسمعناش التسجيل — جرّب تاني'; }
+        return;
+      }
+      var sc = scoreLine(spoken, l.text);
+      var pass = sc >= passMin();
+      var add = pass ? awardLine(lesson.id, IDX) : 0;
+      showScore(sc, pass, add);
+      if(pass){ markTake(true); }
+    }
+    window.__shSetHeard = function(t){ heard = t; };
+    window.__shScore = function(t){ heard = t; scoreTake(); };
+
     var mic = document.getElementById('shMic');
     if(mic) mic.onclick = function(){
       var note = document.getElementById('shNote');
@@ -391,8 +494,11 @@
           URLM = URL.createObjectURL(blob);
           setMic('idle');
           markTake(true);
-          if(note) note.textContent = 'تمام عليك — التسجيل محفوظ';
+          if(note) note.textContent = '';
+          try{ if(recog) recog.stop(); }catch(e){}
+          setTimeout(scoreTake, 900);
         };
+        srStart();
         REC.start();
         setMic('rec');
         if(note) note.textContent = 'بنسمعك… اقرأ السطر';

@@ -329,9 +329,12 @@
     + '.mc-mrow{display:flex;align-items:center;gap:9px;width:100%;background:none;border:0;color:#e7e0f5;font-family:inherit;font-size:.78rem;font-weight:800;padding:9px 10px;border-radius:9px;text-align:right;cursor:pointer}'
     + '.mc-mrow i{color:#b39ddb;width:16px;text-align:center}'
     + '.mc-mrow.on{background:rgba(168,85,247,.18)}'
-    + '.mc-wrap .mc-dark .mc-live-en .mc-w{color:#fff}'
-    + '.mc-wrap .mc-dark .mc-live-en .mc-w.done{color:#cbbfe6;opacity:.95}'
-    + '.mc-wrap .mc-dark .mc-live-en .mc-w.cur{color:#fff;background:rgba(168,85,247,.36);border-radius:6px;text-shadow:none}'
+    + '.mc-wrap .mc-dark .mc-live-en{display:block;height:auto;max-height:none;-webkit-line-clamp:unset;-webkit-box-orient:unset;overflow:visible}'
+    + '.mc-wrap .mc-dark .mc-live-en .mc-w{color:rgba(255,255,255,.55);background:none!important;text-shadow:none!important;box-shadow:none!important;border:0!important;opacity:1}'
+    + '.mc-wrap .mc-dark .mc-live-en .mc-w.done{color:rgba(255,255,255,.72);background:none!important;opacity:1}'
+    + '.mc-wrap .mc-dark .mc-live-en .mc-w.cur{color:#fff;background:none!important;border-radius:0;text-shadow:0 1px 0 rgba(168,85,247,.5)}'
+    + '.mc-wrap .mc-dark .mc-live-ar{display:block;height:auto;max-height:none;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}'
+    + '.mc-wrap .mc-dark .mc-live{height:auto;min-height:110px;max-height:none}'
     + '.mc-ipabox{margin-top:10px}';
   function injectCSS(){
     if(!document.getElementById('mc-css')){
@@ -1881,13 +1884,14 @@
   /* ٢٦ ديسمبر: كورس Shadowing — نفس الـ٤٥ درس، والسطور بتتبني من كابشن كل درس */
   (function(){
     try{
-      var sh = { id: 'mc-sh', name: 'Shadowing', level: 0, __shadow: true, lessons: [] };
-      ['mc-l1','mc-l2','mc-l3'].forEach(function(id){
+      ['mc-l1','mc-l2','mc-l3'].forEach(function(id, i){
         var c = COURSES.filter(function(x){ return x.id === id; })[0];
         if(!c) return;
-        c.lessons.forEach(function(l){ if(l && l.cues && l.cues.length) sh.lessons.push(l); });
+        var sid = 'mc-sh' + (i + 1);
+        var ls = c.lessons.filter(function(l){ return l && l.cues && l.cues.length; });
+        if(!ls.length || COURSES.some(function(x){ return x.id === sid; })) return;
+        COURSES.push({ id: sid, name: 'Shadowing', level: i + 1, __shadow: true, lessons: ls });
       });
-      if(sh.lessons.length && !COURSES.some(function(x){ return x.id === 'mc-sh'; })) COURSES.push(sh);
     }catch(e){}
   })();
   window.__movieCourse = { courses: COURSES, boot: boot, lesson1: L1 };
