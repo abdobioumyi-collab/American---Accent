@@ -154,7 +154,14 @@
     + '.mc-wrap.mc-present .mc-player iframe,.mc-wrap.mc-present .mc-player .mc-poster{border-radius:14px!important}'
     + '.mc-wrap.mc-present .mc-live{flex:1 1 auto!important;width:100%!important;max-width:820px!important;height:auto!important;min-height:0!important;max-height:26vh!important;margin:6px auto 0!important;padding:14px 22px!important;box-sizing:border-box!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;text-align:center!important;border-radius:16px!important;background:#fff!important;border:1px solid rgba(20,30,45,.07)!important;box-shadow:0 8px 20px rgba(20,30,45,.08)!important}'
     + '.mc-wrap.mc-present .mc-live-en,.mc-wrap.mc-present .mc-live-ar{display:block!important;width:100%!important;position:static!important;overflow:visible!important;-webkit-line-clamp:unset!important;-webkit-box-orient:unset!important;max-height:none!important;white-space:normal!important;text-align:center!important;margin:0!important}'
-    + '.mc-wrap.mc-present .mc-live-en{font-size:22px!important;line-height:1.35!important;font-weight:700!important}'
+    /* ٢٦ ديسمبر (شكوى المستر: النص بلون الخلفية في وضع العرض): الكارت في وضع العرض أبيض،
+       فلازم النص يبقى غامق. قبل كده كان أبيض على أبيض (١:١) والعربي ٢٫٤:١. */
+    + '.mc-wrap.mc-present .mc-live-en{font-size:22px!important;line-height:1.35!important;font-weight:700!important;color:#141024!important}'
+    + '.mc-wrap.mc-present .mc-live-ar{color:#4A3F66!important}'
+    /* الشريط السفلي في وضع العرض كان بيتزحلق تحت الشاشة على الموبايل (١٠٠vh أكبر من الشاشة الظاهرة) */
+    + '.mc-wrap.mc-present{height:100dvh!important;max-height:100dvh!important}'
+    + '.mc-wrap.mc-present .mc-row3{flex:0 0 auto!important;width:100%!important;max-width:820px!important;margin:6px auto 2px!important;justify-content:center!important;gap:16px!important}'
+    + '.mc-wrap.mc-present .mc-row3 .mc-small{flex:0 1 132px!important}'
     + '.mc-wrap.mc-present .mc-live-ar{font-size:19px!important;line-height:1.4!important;margin-top:4px!important}'
     + '.mc-wrap.mc-present .mc-live-ar:empty{display:none!important}'
     + '.mc-wrap.mc-present .mc-strip{flex:0 0 auto!important;width:100%!important;max-width:820px!important;margin:6px auto 0!important}'
