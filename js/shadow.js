@@ -22,7 +22,7 @@
     + '.sh-menu i{color:#b39ddb;width:16px;text-align:center}'
     + '.sh-bar{display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,#8B5CF6,#A855F7);border-radius:12px;padding:8px 11px;margin-top:10px;color:#fff;font-size:.73rem;font-weight:900;cursor:pointer}'
     + '.sh-bar span{flex:1}'
-    + '.sh-rail{display:flex;gap:5px;margin-top:8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding-bottom:2px}'
+    + '.sh-rail{display:flex;gap:5px;margin-top:8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding-bottom:2px;touch-action:pan-x;-webkit-overflow-scrolling:touch}'
     + '.sh-rail::-webkit-scrollbar{display:none}'
     + '.sh-chip{flex:0 0 28px;height:28px;border-radius:9px;background:#160F24;border:1px solid #241839;color:#8f84ab;font-size:.68rem;font-weight:900;display:flex;align-items:center;justify-content:center;font-family:inherit;padding:0;cursor:pointer}'
     + '.sh-chip.on{background:#8B5CF6;border-color:#8B5CF6;color:#fff;box-shadow:0 4px 12px rgba(139,92,246,.5)}'
@@ -69,6 +69,9 @@
     + '.sh-chop .b{background:#7C3AED;color:#fff;border:0;border-radius:11px;padding:9px 12px;font-family:inherit;font-weight:900;font-size:.72rem;cursor:pointer;white-space:nowrap}'
     + '.sh-done{display:inline-block;margin-inline-start:6px;font-size:.6rem;font-weight:800;color:#8B8073;background:rgba(139,128,115,.12);border-radius:999px;padding:1px 7px;vertical-align:middle}'
     + '.sh-done.ok{color:#2E9C93;background:rgba(46,156,147,.14)}'
+    + '.acc-sw{will-change:transform,opacity;transition:transform .16s cubic-bezier(.22,.61,.36,1),opacity .16s linear}'
+    + '.acc-sw.in-r{transform:translateX(34%);opacity:.55;transition:none}'
+    + '.acc-sw.in-l{transform:translateX(-34%);opacity:.55;transition:none}'
     + '.sh-empty{background:var(--card-bg);border:1px solid color-mix(in srgb,var(--text-light) 14%,transparent);border-radius:18px;padding:22px;text-align:center;font-weight:800;color:var(--text-light)}';
 
   function inject(){
@@ -379,6 +382,49 @@
     var wcs = document.querySelectorAll('.words-container');
     for(var wi = 0; wi < wcs.length; wi++) wcs[wi].classList.add('mc-single');
     wireSh(lesson);
+    try{
+      var all = [];
+      (window.__movieCourse && window.__movieCourse.courses || []).forEach(function(c){
+        if(c && c.__shadow) c.lessons.forEach(function(l){ all.push({ id: l.id, level: c.level }); });
+      });
+      var at = -1;
+      for(var ai = 0; ai < all.length; ai++){ if(all[ai].id === lesson.id){ at = ai; break; } }
+      accSwipe(box.querySelector('.sh-wrap'), {
+        onNext: function(){
+          if(at < 0 || at + 1 >= all.length) return;
+          var nx = all[at + 1];
+          if(nx.level !== (lesson.level || nx.level) && typeof window.chooseLevel === 'function'){
+            window.chooseLevel(nx.level);
+            setTimeout(function(){ var t = [...document.querySelectorAll('#unitsNav .unit-tab')].find(function(x){ return x.textContent.indexOf('Shadowing') >= 0; }); if(t) t.click(); }, 350);
+            return;
+          }
+          var btn = document.querySelectorAll('#lessonsNav .lesson-tab')[at + 1];
+          if(btn) btn.click();
+        },
+        onPrev: function(){
+          if(at <= 0) return;
+          var pv = all[at - 1];
+          if(pv.level !== (lesson.level || pv.level) && typeof window.chooseLevel === 'function'){
+            window.chooseLevel(pv.level);
+            setTimeout(function(){ var t = [...document.querySelectorAll('#unitsNav .unit-tab')].find(function(x){ return x.textContent.indexOf('Shadowing') >= 0; }); if(t) t.click(); }, 350);
+            return;
+          }
+          var btn = document.querySelectorAll('#lessonsNav .lesson-tab')[at - 1];
+          if(btn) btn.click();
+        },
+        getEl: function(){ return document.querySelector('.sh-wrap'); }
+      });
+    }catch(e){}
+    /* تسخين الدرس اللي جنبه: صورة الفيديو بتتحمّل قبل السحب */
+    try{
+      var lss = (window.__movieCourse && window.__movieCourse.courses || []).reduce(function(a, c){ return a.concat(c.__shadow ? c.lessons : []); }, []);
+      for(var qi = 0; qi < lss.length; qi++){
+        if(lss[qi].id === lesson.id){
+          [lss[qi - 1], lss[qi + 1]].forEach(function(l){ if(l && l.videoId){ var im = new Image(); im.src = 'https://i.ytimg.com/vi/' + l.videoId + '/hqdefault.jpg'; } });
+          break;
+        }
+      }
+    }catch(e){}
   }
 
   /* ===== تشغيل السطر، التسجيل، والـ IPA ===== */
@@ -823,6 +869,71 @@
     var mNext = document.getElementById('shMNext');
     if(mNext) mNext.onclick = function(){ show(IDX + 1); clip(IDX); if(menu) menu.classList.remove('on'); };
   }
+
+  /* ===== سحب بين الدروس: transform و opacity بس، من غير أي إعادة رسم أثناء الحركة ===== */
+  function accSwipe(el, opts){
+    if(!el || el.__swBound) return;
+    el.__swBound = true;
+    var IGN = '.sh-rail,.mc-strip,.sh-menu,.mc-moremenu,input,textarea,select';
+    var sx = 0, sy = 0, dx = 0, active = false, ignore = false, decided = false;
+    function horiz(t){
+      var n = t;
+      while(n && n !== el){
+        if(n.matches && n.matches('.sh-rail,.mc-strip,.mc-moremenu,.sh-menu')) return true;
+        if(n.scrollWidth && n.clientWidth && n.scrollWidth > n.clientWidth + 4 && getComputedStyle(n).overflowX !== 'visible') return true;
+        n = n.parentElement;
+      }
+      return false;
+    }
+    el.addEventListener('touchstart', function(e){
+      if(!e.touches || e.touches.length !== 1) return;
+      var t = e.target;
+      ignore = !!(t.closest && t.closest(IGN)) || horiz(t);
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; active = true; decided = false;
+    }, { passive: true });
+    el.addEventListener('touchmove', function(e){
+      if(!active || ignore) return;
+      var x = e.touches[0].clientX, y = e.touches[0].clientY;
+      var mx = x - sx, my = y - sy;
+      if(!decided){
+        if(Math.abs(mx) < 10 && Math.abs(my) < 10) return;
+        decided = true;
+        if(Math.abs(my) > Math.abs(mx)){ active = false; return; }
+      }
+      if(e.cancelable) e.preventDefault();
+      dx = Math.max(-160, Math.min(160, mx));
+      el.style.transition = 'none';
+      el.style.transform = 'translateX(' + dx + 'px)';
+      el.style.opacity = String(Math.max(.55, 1 - Math.abs(dx) / 420));
+    }, { passive: false });
+    function end(){
+      if(!active || ignore) return;
+      active = false;
+      var go = dx <= -60 ? 'next' : dx >= 60 ? 'prev' : '';
+      if(!go){
+        el.style.transition = '';
+        el.style.transform = '';
+        el.style.opacity = '';
+        return;
+      }
+      var dir = go === 'next' ? -1 : 1;
+      el.style.transition = 'transform .16s cubic-bezier(.22,.61,.36,1), opacity .16s linear';
+      el.style.transform = 'translateX(' + (dir * 34) + '%)';
+      el.style.opacity = '.4';
+      setTimeout(function(){
+        try{ go === 'next' ? opts.onNext() : opts.onPrev(); }catch(e){}
+        var nx = opts.getEl && opts.getEl();
+        if(nx){
+          nx.classList.add(dir < 0 ? 'in-r' : 'in-l');
+          void nx.offsetWidth;
+          nx.classList.remove('in-r'); nx.classList.remove('in-l');
+        }
+      }, 120);
+    }
+    el.addEventListener('touchend', end, { passive: true });
+    el.addEventListener('touchcancel', function(){ active = false; }, { passive: true });
+  }
+  window.__accSwipe = accSwipe;
 
   window.__shadowList = shList;
   window.__shRender = shRender;
