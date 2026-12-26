@@ -525,7 +525,7 @@
         if(window.PronScore && window.PronScore.score){
           var r = window.PronScore.score(l.text, spoken, { sentencePass: passMin() });
           sc = Math.round(r.score || 0);
-          pass = !!r.pass && sc >= passMin();
+          pass = sc >= passMin();   /* القاعدة: ٧٠ أو أكتر = نقط ويعدّي، أقل = حاول تاني */
         } else {
           sc = scoreLine(spoken, l.text);
           pass = sc >= passMin();
