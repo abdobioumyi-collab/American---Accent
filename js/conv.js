@@ -680,7 +680,14 @@
     });
     var nx = el.querySelector('#ccExamNext');
     if(nx) nx.onclick = function(){
-      if(examState.idx + 1 === qs.length){ examState.done = true; }
+      if(examState.idx + 1 === qs.length){
+        examState.done = true;
+        /* ٢٦ ديسمبر: خلص الاختبار = الدرس اللي بعده بيتفتح فورًا */
+        try{
+          ccSetPassed('cc-' + examState.n);
+          if(CID) setTimeout(function(){ try{ lessonList(CID); }catch(e){} }, 80);
+        }catch(e){}
+      }
       else examState.idx++;
       drawExam();
     };
@@ -695,6 +702,14 @@
 
   /* ٢٦ ديسمبر (تأكيده): أسماء الدروس بالإنجليزي — كلمتين على الأكثر، من غير أرقام. */
   var CC_LABELS = { 1:"Learning English together", 2:"At the supermarket", 3:"Dinner at a friend's house", 4:"A family camping trip", 5:"What did you do as a kid?", 6:"My international family", 7:"Traveling with kids", 8:"Planning a trip to Greece", 9:"A rainy day at home", 10:"My daily routine" };
+
+  /* ٢٦ ديسمبر (طلبه): المحادثة بالتتابع زي الفيديوهات — نفس المخزن بالظبط.
+     أول درس مفتوح، والباقي مقفول لحد ما اختبار اللي قبله يعدّي. */
+  var PASS_KEY = 'acc_passed_v1';
+  function ccPassed(id){ try{ var m = JSON.parse(localStorage.getItem(PASS_KEY) || '{}') || {}; return !!m[String(id)]; }catch(e){ return false; } }
+  function ccSetPassed(id){ try{ var m = JSON.parse(localStorage.getItem(PASS_KEY) || '{}') || {}; m[String(id)] = 1; localStorage.setItem(PASS_KEY, JSON.stringify(m)); }catch(e){} }
+  function ccLocked(n){ return Number(n) > 1 && !ccPassed('cc-' + (Number(n) - 1)); }
+  window.__ccSetPassed = ccSetPassed;
 
   var skipAutoOpen = false;
   function lessonList(catId){
@@ -716,10 +731,24 @@
         nav.innerHTML = lessons.map(function(l){
           var n = l.id.replace('cc-','');
           var lab = CC_LABELS[Number(n)] || (String(l.name).split('. ')[1] || l.name);
-          return '<button type="button" class="lesson-tab cc-lesson" data-ccn="' + n + '" title="' + esc(l.name) + '" aria-label="' + esc(l.name) + '">' + esc(lab) + '</button>';
+          var _lk = ccLocked(n);
+          return '<button type="button" class="lesson-tab cc-lesson' + (_lk ? ' mc-locked' : '') + '" data-ccn="' + n + '" title="' + esc(l.name) + '" aria-label="' + esc(l.name) + '">' + esc(lab)
+            + (_lk ? '<span class="mc-nocap mc-lockbadge">🔒 مقفول</span>' : '') + '</button>';
         }).join('');
         nav.querySelectorAll('.cc-lesson').forEach(function(b){
           b.onclick = function(){
+            var _n0 = b.getAttribute('data-ccn');
+            if(ccLocked(_n0)){
+              try{
+                var old0 = nav.querySelector('.mc-lockmsg'); if(old0) old0.remove();
+                var d0 = document.createElement('div');
+                d0.className = 'mc-lockmsg';
+                d0.textContent = 'الدرس ده مقفول — عدّي اختبار «' + (CC_LABELS[Number(_n0) - 1] || ('الدرس ' + (Number(_n0) - 1))) + '» الأول';
+                nav.parentNode && nav.parentNode.insertBefore(d0, nav.nextSibling);
+                setTimeout(function(){ try{ d0.remove(); }catch(e){} }, 4200);
+              }catch(e){}
+              return;
+            }
             nav.querySelectorAll('.cc-lesson').forEach(function(x){ x.classList.remove('active'); });
             b.classList.add('active');
             currentLessonId = 'cc-' + b.getAttribute('data-ccn');
