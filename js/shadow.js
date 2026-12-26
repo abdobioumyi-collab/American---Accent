@@ -1178,6 +1178,7 @@
     }
     var wrapEl = document.querySelector('.sh-wrap');
     if(wrapEl) wrapEl.addEventListener('pointerdown', warmOnTouch, { passive: true });
+    var takeStart = 0;
     function beginWith(stream){
       var note = document.getElementById('shNote');
       {
@@ -1193,6 +1194,13 @@
             return;
           }
           saveTake(blob);
+          /* ٢٦ ديسمبر: نفس التسجيل بيدخل مسار تسجيلات الطالب (فهرس محلي + السحابة)
+             عشان يبان في بروفايله وفي لوحة المستر، مش يفضل محبوس في مخزن الشادوينج */
+          try{
+            if(window.__accSaveTake){
+              window.__accSaveTake(blob, (blob.type || 'audio/webm'), Math.round((Date.now() - takeStart) / 1000), { lesson: lesson.id, line: IDX + 1 });
+            }
+          }catch(e){}
           if(URLM){ try{ URL.revokeObjectURL(URLM); }catch(e){} }
           URLM = URL.createObjectURL(blob);
           setMic('idle');
@@ -1207,6 +1215,7 @@
         var _sb = document.getElementById('shScoreBox'); if(_sb){ _sb.className = 'sh-scorebox'; }
         var _fb = document.getElementById('shFb'); if(_fb){ _fb.className = 'sh-fb'; _fb.innerHTML = ''; }
         var _sc = document.getElementById('shScore'); if(_sc){ _sc.className = 'sh-score'; _sc.textContent = ''; _sc.style.display = 'none'; }
+        takeStart = Date.now();
         REC.start();
         setMic('rec');
         if(note) note.textContent = 'بنسمعك… اقرأ السطر';

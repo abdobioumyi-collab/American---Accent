@@ -311,7 +311,7 @@
       var at = Date.now();
       var path = 'takes/' + code + '/' + lesson + '/' + at + '.webm';
       LAST_PATH = path;
-      var row = { path: path, code: code, name: myName(), lesson: lesson, at: at, secs: secs || 0, score: null, mime: mime || 'video/webm' };
+      var row = { path: path, code: code, name: myName(), lesson: lesson, line: (ctx && ctx.line != null) ? ctx.line : null, at: at, secs: secs || 0, score: null, mime: mime || 'video/webm' };
       var idx = idxRead(); idx.unshift(row); idxWrite(idx);
       idbPut(path, blob);
       var s = sb();

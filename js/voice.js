@@ -1,8 +1,8 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2026-12-26y';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 305;
+  window.__accBuild = '2026-12-26z';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 306;
   window.__accVoiceReady = true;   /* v283: طبقة الملفات جاهزة — اللمسة المبكرة تستناها بدل صوت الموبايل */
   /* ٢٤ ديسمبر: صوت الجهاز (speechSynthesis) ممنوع تمامًا في التطبيق.
      أي كلمة ملهاش تسجيل عندنا بتفضل ساكتة بدل ما تتقال بصوت الموبايل. */
@@ -385,6 +385,9 @@
   /* ٢٤ ديسمبر: مش بنفترض امتداد واحد — بنجرب wav ثم mp3، ومن ملفات التطبيق للبكت */
   function wordClipURLs(w){
     var k = wordKey(w); if(!k) return [];
+    /* ٢٦ ديسمبر (طلب المستر): الحرف الواحد (a / i) مالوش أي تسجيل — كل طلب عليه
+       بيرجع 400، وده كان ٢٦ طلب فاشل في كل فتحة صفحة. مبنطلبهوش خالص. */
+    if(k.length === 1 && !WORDNEW.has(k) && !hostedPath(k)) return [];
     /* ملفات التطبيق الأول (سريعة ومحلية) وبعدها البكت — كلمة ناقصة في البكت مش بتكلّف طلب فاشل */
     if(WORDNEW.has(k)) return [APPW_BASE + k + '.wav', APPW_BASE + k + '.mp3', WORDS_BASE + k + '.wav', WORDS_BASE + k + '.mp3'];
     return [APPW_BASE + k + '.wav', APPW_BASE + k + '.mp3', WORDS_BASE + k + '.wav', WORDS_BASE + k + '.mp3'];
