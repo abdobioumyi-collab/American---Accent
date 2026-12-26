@@ -1,4 +1,4 @@
-const SHELL = 'acc-shell-v408';   /* ⬅️ زوّد الرقم ده في كل نشرة: كده النسخة القديمة بتتمسح والجديدة بتتحمّل */
+const SHELL = 'acc-shell-v409';   /* ⬅️ زوّد الرقم ده في كل نشرة: كده النسخة القديمة بتتمسح والجديدة بتتحمّل */
 /* ٢٥ ديسمبر: v2 — الكاش القديم كان بيحفظ ردود 404 كمان، فالكلمة اللي كانت ناقصة
    وقتها تفضل ساكتة للأبد حتى بعد ما الملف يتحط. النسخة الجديدة بتحفظ الردود الناجحة بس. */
 const AUDIO = 'accent-audio-v2';
@@ -158,6 +158,10 @@ self.addEventListener('activate', (e) => {
 /* الصفحة بتقول للسيرفس وركر يخزّن ملفات زيادة (زي صفحات الكتب) */
 self.addEventListener('message', (e) => {
   const d = e.data || {};
+  if (d.type === 'version') {
+    try { if (e.ports && e.ports[0]) e.ports[0].postMessage({ shell: SHELL }); } catch (err) {}
+    return;
+  }
   if (d.type === 'refresh-shell') {
     e.waitUntil(caches.open(SHELL).then((c) =>
       Promise.all(['./', './index.html', './manifest.json', './sw.js', './fonts.css'].map((u) =>
@@ -185,6 +189,35 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   let url;
   try { url = new URL(req.url); } catch (err) { return; }
+
+  /* ٢٦ ديسمبر (المستر شاف نسخة مخلوطة على تليفونه): الصفحة والكود بقوا
+     «الشبكة الأول» — أي ريفريش عادي بيجيب أحدث نسخة، والكاش بيبقى للطوارئ بس
+     (أوفلاين أو نت بطيء). ده اللي بيمنع نص-نسخة قديمة ونص-نسخة جديدة. */
+  const _sameOrigin = url.origin === self.location.origin;
+  const _isNav = req.mode === 'navigate' || (_sameOrigin && (/^\/$/.test(url.pathname) || /\/index\.html$/.test(url.pathname)));
+  const _isCode = _sameOrigin && /\.(?:js|css|json)$/i.test(url.pathname) && url.pathname.indexOf('/data/') !== 0;
+  if (_isNav || _isCode) {
+    e.respondWith((async () => {
+      try {
+        const fresh = await fetchT(new Request(req, { cache: 'reload' }), _isNav ? 3500 : 2500);
+        if (fresh && fresh.ok) {
+          if (_sameOrigin && fresh.type === 'basic') {
+            const c = await caches.open(SHELL);
+            const key = _isNav ? './index.html' : new Request(url.origin + url.pathname);
+            try { await c.put(key, fresh.clone()); } catch (err) {}
+          }
+          return fresh;
+        }
+      } catch (err) {}
+      const c = await caches.open(SHELL);
+      const hit = (await c.match(req, { ignoreSearch: true }))
+        || (await c.match(new Request(url.origin + url.pathname), { ignoreSearch: true }))
+        || (_isNav ? await c.match('./index.html', { ignoreSearch: true }) : null);
+      if (hit) return hit;
+      return fetch(req);
+    })());
+    return;
+  }
 
   /* ٢٥ ديسمبر (طلب المستر): مقاطع الصوت نفسها بتتحمّل من مخزن سوبابيز (أوريجين تاني)،
      وكانت بتعدّي من غير أي كاش — فبمجرد ما النت يقطع كل الأصوات تختفي.

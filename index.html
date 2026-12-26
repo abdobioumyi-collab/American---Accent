@@ -5495,6 +5495,22 @@ function paintBuildStamp(){
       el.setAttribute('data-build', window.__accBuild || '');
       el.setAttribute('data-code', window.__accCode || '');
     }
+    /* ٢٦ ديسمبر: الرقم اللي على الشاشة هو رقم الصفحة اللي شغالة فعلاً.
+       وبنقفل على السيرفس وركر نسخته هو كمان، عشان لو الاتنين مختلفين نعرف
+       إن الجهاز لسه على نسخة قديمة (بيتحل بريفريش واحد). */
+    try{
+      if(navigator.serviceWorker && navigator.serviceWorker.controller){
+        var ch = new MessageChannel();
+        ch.port1.onmessage = function(ev){
+          try{
+            var sh = ev.data && ev.data.shell;
+            if(sh && el){ el.setAttribute('data-shell', sh); }
+            if(sh && el && window.__accShell && sh !== window.__accShell){ el.setAttribute('data-stale','1'); }
+          }catch(e){}
+        };
+        navigator.serviceWorker.controller.postMessage({ type: 'version' }, [ch.port2]);
+      }
+    }catch(e){}
   }catch(e){}
 }
 function applySettingsToHeader(){
@@ -9775,9 +9791,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-26ap';
+  window.__accBuild = '2026-12-26aq';
   window.__accCode = 'e06efbb';
-  window.__accNo = 322;
+  window.__accNo = 323;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
