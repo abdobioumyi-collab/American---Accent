@@ -36,7 +36,11 @@
     + '.sh-ipa{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:#2A1C42;border:1px solid #4C3A6E;color:#c4b3e6;font-size:.6rem;font-weight:900;display:flex;align-items:center;justify-content:center;line-height:1.1;text-align:center;padding:0;cursor:pointer;font-family:inherit}'
     + '.sh-ipa.on{background:#3B2A5C;border-color:#7C5BC0;color:#e9defb}'
     + '.sh-row3{display:flex;align-items:center;gap:9px;margin-top:11px}'
-    + '.sh-small{flex:1;background:#140D22;border:1px solid #241839;border-radius:14px;padding:8px 6px;text-align:center;color:#fff;font-family:inherit;cursor:pointer}'
+    + '.sh-small{flex:0 0 66px;background:#140D22;border:1px solid #241839;border-radius:14px;padding:8px 6px;text-align:center;color:#fff;font-family:inherit;cursor:pointer}'
+    + '.sh-listen{flex:1;min-height:60px;border-radius:18px;border:0;background:linear-gradient(135deg,#FFF6E5,#FFE3B0);color:#2A1C42;display:flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;font-size:.95rem;font-weight:900;cursor:pointer;padding:0 12px;box-shadow:0 10px 24px rgba(255,214,140,.22);-webkit-tap-highlight-color:transparent;transition:transform .12s ease}'
+    + '.sh-listen i{font-size:1.05rem;color:#7C3AED}'
+    + '.sh-listen:active{transform:scale(.97)}'
+    + '.sh-listen.play{background:linear-gradient(135deg,#FFF0CF,#FFD98A);box-shadow:0 6px 18px rgba(255,214,140,.34)}'
     + '.sh-small b{display:block;font-size:.8rem;font-weight:900}'
     + '.sh-small span{display:block;font-size:.6rem;font-weight:700;color:#8f84ab;margin-top:1px}'
     + '.sh-mic{width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#C084FC,#8B5CF6 65%);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(139,92,246,.5);flex:0 0 72px;border:0;cursor:pointer;color:#fff;padding:0}'
@@ -443,7 +447,7 @@
       + '<div class="sh-row3">'
       + '<button type="button" class="sh-small" id="shSpd"><b id="shSpdV">1×</b><span>السرعة</span></button>'
       + '<button type="button" class="sh-mic" id="shMic" aria-label="سجّل"><i class="fa-solid fa-microphone" id="shMicIco"></i></button>'
-      + '<button type="button" class="sh-small" id="shRep"><b>↻</b><span>اسمعه تاني</span></button>'
+      + '<button type="button" class="sh-listen" id="shRep" aria-label="اسمع الجملة"><i class="fa-solid fa-volume-high"></i><span>اسمع الجملة</span></button>'
       + '</div>'
       + '<div class="sh-chop" id="shChop"><div class="t">حاول تسمعها تاني وتربطها أكتر عشان تبان زي الـnative speaker</div>'
       + '<button type="button" class="b" id="shChopPlay">اسمع الأصل</button></div>'
@@ -672,6 +676,8 @@
       loadTake();
       var box = document.getElementById('shIpaBox');
       if(box && box.classList.contains('on')) ipaFill();
+      /* تجهيز صوت السطر (واللي قبله وبعده) قبل ما الطالب يدوس */
+      try{ primeAround(IDX); }catch(e){}
     }
 
     function ipaFill(){
@@ -705,7 +711,7 @@
     (function(){
       try{
         fetch('/data/line-audio.json', { cache: 'force-cache' }).then(function(r){ return r.ok ? r.json() : null; })
-          .then(function(m){ if(m && typeof m === 'object'){ for(var k in m){ if(m[k]) LINE_AUDIO[k] = m[k]; } } })
+          .then(function(m){ if(m && typeof m === 'object'){ for(var k in m){ if(m[k]) LINE_AUDIO[k] = m[k]; } } try{ primeAround(IDX); }catch(e){} })
           .catch(function(){});
       }catch(e){}
     })();
@@ -739,13 +745,87 @@
     /* مش بنشغّل رابط مش موجود: بنتأكد منه مرة واحدة، ولو مش موجود بننطق بالصوت
        بدل ما الدوسة تطلع ساكتة أو تعلّق على 400 */
     var lineOK = {};
+
+    /* ٢٦ ديسمبر (شكوى المستر: أول دوسة بتستنى حوالي ثانية، والدوس المتكرر بيشغّل
+       السطر ٤-٥ مرات فوق بعض): صوت واحد بس في نفس الوقت، وملف السطر بيتجهز
+       قبل الدوسة فبتطلع فورًا. لو لسه مش جاهز بيبدأ أول ما يبقى جاهز، من غير دوسة تانية. */
+    var CUR = null;        /* الصوت الشغال دلوقتي */
+    var PLAY_TOKEN = 0;
+    var PRIME = {};        /* الرابط -> { el, obj, ready } */
+    function stopAudio(){
+      PLAY_TOKEN++;
+      try{ if(CUR){ CUR.pause(); try{ CUR.currentTime = 0; }catch(e){} CUR = null; } }catch(e){}
+      try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
+      var b = document.getElementById('shRep');
+      if(b) b.classList.remove('play');
+    }
+    window.__shStopAudio = stopAudio;
+    function primeMake(rec, src, revoke){
+      try{
+        var a = new Audio();
+        a.preload = 'auto';
+        a.src = src;
+        try{ a.load(); }catch(e){}
+        rec.el = a; rec.obj = revoke ? src : null; rec.ready = true; rec.pending = false;
+      }catch(e){ rec.pending = false; }
+    }
+    /* بنجهز ملف السطر (من المخزن على الجهاز أو من النت) قبل ما الطالب يدوس */
+    function primeLine(i){
+      try{
+        var l = lines[i]; if(!l) return;
+        var u = sentenceURL(l); if(!u) return;
+        var rec = PRIME[u];
+        if(rec && (rec.ready || rec.pending)) return;
+        rec = PRIME[u] = { el: null, obj: null, ready: false, pending: true };
+        try{
+          if(window.__acc && window.__acc.getStored){
+            window.__acc.getStored(u).then(function(bl){
+              if(bl && bl.size) primeMake(rec, URL.createObjectURL(bl), true);
+              else primeMake(rec, u, false);
+            }, function(){ primeMake(rec, u, false); });
+            return;
+          }
+        }catch(e){}
+        primeMake(rec, u, false);
+      }catch(e){}
+    }
+    window.__shPrimeLine = primeLine;
+    var PRIME_ORDER = [];   /* آخر ٦ سطور بس بنسيبهم مجهزين، مش الدرس كله */
+    function primeTrim(keepUrl){
+      while(PRIME_ORDER.length > 6){
+        var old = PRIME_ORDER.shift();
+        if(!old || old === keepUrl) continue;
+        var r = PRIME[old];
+        if(!r) continue;
+        try{ if(r.el && r.el !== CUR) r.el.pause(); }catch(e){}
+        try{ if(r.obj && (!CUR || CUR.src !== r.obj)) URL.revokeObjectURL(r.obj); }catch(e){}
+        delete PRIME[old];
+      }
+    }
+    function primeAround(i){
+      primeLine(i);
+      primeLine(i + 1);
+      if(i > 0) primeLine(i - 1);
+      var l = lines[i];
+      var u = l ? sentenceURL(l) : '';
+      if(u){ PRIME_ORDER.push(u); primeTrim(u); }
+    }
+    function speakLine(t){
+      try{ if(window.__accNativeSpeak) { window.__accNativeSpeak(t); return; } }catch(e){}
+      try{
+        var u = new SpeechSynthesisUtterance(t);
+        u.lang = 'en-US'; u.rate = (RATE || 1);
+        window.speechSynthesis.speak(u);
+      }catch(e){}
+    }
     function playClipURL(u, fallbackText){
       try{
         var a = new Audio(u);
         a.playbackRate = RATE || 1;
-        a.onerror = function(){ speakLine(fallbackText); };
+        CUR = a;
+        a.onerror = function(){ if(CUR === a){ CUR = null; speakLine(fallbackText); } };
         var p = a.play();
-        if(p && p.catch) p.catch(function(){ speakLine(fallbackText); });
+        if(p && p.catch) p.catch(function(){ if(CUR === a){ CUR = null; speakLine(fallbackText); } });
       }catch(e){ speakLine(fallbackText); }
     }
     function playBlob(blob, fallbackText){
@@ -753,26 +833,67 @@
         var u2 = URL.createObjectURL(blob);
         var a = new Audio(u2);
         a.playbackRate = RATE || 1;
-        a.onended = function(){ try{ URL.revokeObjectURL(u2); }catch(e){} };
-        a.onerror = function(){ speakLine(fallbackText); };
+        CUR = a;
+        a.onended = function(){ try{ URL.revokeObjectURL(u2); }catch(e){} if(CUR === a) CUR = null; };
+        a.onerror = function(){ if(CUR === a){ CUR = null; speakLine(fallbackText); } };
         var p = a.play();
-        if(p && p.catch) p.catch(function(){ speakLine(fallbackText); });
+        if(p && p.catch) p.catch(function(){ if(CUR === a){ CUR = null; speakLine(fallbackText); } });
       }catch(e){ speakLine(fallbackText); }
+    }
+    function markPlaying(on){
+      var b = document.getElementById('shRep');
+      if(b) b.classList.toggle('play', !!on);
     }
     function playLineAudio(i){
       var l = lines[i];
       if(!l) return;
       var u = sentenceURL(l), txt = l.text;
+      stopAudio();                    /* صوت واحد بس: أي حاجة شغالة بتقف الأول */
       if(!u){ speakLine(txt); return; }
-      /* من الملف المحفوظ على الجهاز الأول — الشغل من غير نت */
+      var rec = PRIME[u];
+      if(rec && rec.el){
+        try{
+          var el = rec.el;
+          el.playbackRate = RATE || 1;
+          try{ el.currentTime = 0; }catch(e){}
+          el.onended = function(){ if(CUR === el){ CUR = null; markPlaying(false); } };
+          CUR = el;
+          markPlaying(true);
+          var p = el.play();
+          if(p && p.catch) p.catch(function(){ if(CUR === el){ CUR = null; markPlaying(false); } });
+        }catch(e){ playClipURL(u, txt); }
+        return;
+      }
+      /* لسه مش جاهز: بيبدأ أول ما يبقى جاهز */
+      var token = PLAY_TOKEN;
+      var started = false;
+      function start(src, revoke){
+        if(started || token !== PLAY_TOKEN) return;
+        started = true;
+        try{
+          var a = new Audio(src);
+          a.playbackRate = RATE || 1;
+          CUR = a;
+          markPlaying(true);
+          a.onerror = function(){ if(CUR === a){ CUR = null; markPlaying(false); speakLine(txt); } };
+          a.onended = function(){
+            if(CUR === a){ CUR = null; markPlaying(false); }
+            if(revoke){ try{ URL.revokeObjectURL(src); }catch(e){} }
+          };
+          var p = a.play();
+          if(p && p.catch) p.catch(function(){ if(CUR === a){ CUR = null; markPlaying(false); } });
+          PRIME[u] = { el: a, obj: revoke ? src : null, ready: true, pending: false };
+        }catch(e){ speakLine(txt); }
+      }
       try{
         if(window.__acc && window.__acc.getStored){
-          window.__acc.getStored(u).then(function(bl){ if(bl && bl.size) playBlob(bl, txt); else playClipURL(u, txt); },
-            function(){ playClipURL(u, txt); });
+          window.__acc.getStored(u).then(function(bl){
+            if(bl && bl.size) start(URL.createObjectURL(bl), true); else start(u, false);
+          }, function(){ start(u, false); });
           return;
         }
       }catch(e){}
-      playClipURL(u, txt);
+      start(u, false);
     }
     window.__shPlayLine = playLineAudio;
 
@@ -780,6 +901,7 @@
     function playWordTap(w){
       var urls = [];
       try{ urls = (window.__wordClipURLs ? window.__wordClipURLs(w) : []); }catch(e){ urls = []; }
+      stopAudio();                    /* صوت واحد بس: الكلمة بتقف لو السطر شغال */
       var started = false;
       function fallback(){ if(!started){ started = true; speakLine(w); } }
       if(!urls.length){ fallback(); return; }
@@ -789,6 +911,7 @@
           var a = new Audio(urls[i]);
           a.playbackRate = RATE || 1;
           a.onerror = function(){ if(!started) tryAt(i + 1); };
+          CUR = a;
           var p = a.play();
           if(p && p.then) p.then(function(){ started = true; }, function(){ tryAt(i + 1); });
           else started = true;
@@ -1093,13 +1216,14 @@
     var takePlay = document.getElementById('shTakePlay');
     if(takePlay) takePlay.onclick = function(){
       var note = document.getElementById('shNote');
-      if(URLM){ try{ new Audio(URLM).play(); }catch(e){} return; }
+      stopAudio();
+      if(URLM){ try{ var t1 = new Audio(URLM); CUR = t1; t1.play(); }catch(e){} return; }
       idb(function(db){
         if(!db) return;
         var g = db.transaction('takes', 'readonly').objectStore('takes').get(takeKey());
         g.onsuccess = function(){
           if(!g.result){ if(note) note.textContent = 'مفيش تسجيل للسطر ده لسّة'; return; }
-          try{ URLM = URL.createObjectURL(g.result); new Audio(URLM).play(); }catch(e){}
+          try{ URLM = URL.createObjectURL(g.result); var t2 = new Audio(URLM); CUR = t2; t2.play(); }catch(e){}
         };
       });
     };
