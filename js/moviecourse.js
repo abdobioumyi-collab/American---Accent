@@ -1417,8 +1417,8 @@
        وفيديو يوتيوب بيرجع من الأول (صوت قبل الصورة + الترجمة ترجع لأول سطر). */
     var already = document.querySelector('.mc-wrap');
     if(already && already.getAttribute('data-lesson') === String(lesson.id) && document.getElementById('mcFrame')) return;
-    /* ٢٦ ديسمبر: مفيش نص قديم — المسح قبل أي رسم جديد */
-    mcClearStaleCaption();
+    /* ٢٦ ديسمبر (شكوى: شاشة فاضية لجزء من الثانية): مفيش مسح قبل الرسم.
+       الدرس القديم بيفضل ظاهر لحد ما الجديد يتبدّل مكانه في عملية واحدة. */
     /* ٢٦ ديسمبر: آخر رسم هو اللي يكسب — لو المستر راح لكورس تاني في الوقت ده،
        الرسم المتأخر بيتلغي بدل ما يرسم فوق الشاشة الجديدة. */
     var _tok = (window.__wordsSeq = (window.__wordsSeq || 0) + 1);
@@ -1433,8 +1433,6 @@
     if(!box) return;
     if(_tok !== window.__wordsSeq) return;   /* اترسم حاجة تانية بعدنا — بلاش نرسم فوقها */
     /* ٢٦ ديسمبر: أي كارت محادثة سايب من قبل بيتشال مع الرسم الجديد */
-    var strayCC = box.querySelectorAll('.cc-wrap');
-    for(var si = 0; si < strayCC.length; si++){ try{ strayCC[si].remove(); }catch(e){} }
     box.innerHTML = MC_HTML[lesson.id] || movieView(lesson);
     box.classList.add('mc-single');
     try{ if(window.__mcForceVisible) window.__mcForceVisible(); }catch(e){}

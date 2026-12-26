@@ -468,17 +468,19 @@
        الشاشة — بنلغي أي رسم متأخر، وبنشيل أي كارت فيديو أو نص قديم. */
     window.__wordsSeq = (window.__wordsSeq || 0) + 1;
     window.__ccActive = true;
-    try{ if(window.__mcClearStaleCaption) window.__mcClearStaleCaption(); }catch(e){}
     try{
       var stray = box.querySelectorAll('.mc-wrap');
       for(var si = 0; si < stray.length; si++){ try{ stray[si].remove(); }catch(e){} }
     }catch(e){}
-    var ready = CC_NODES[les.n];
-    if(ready){
-      box.innerHTML = '';
-      try{ box.appendChild(ready.cloneNode(true)); }
+    /* ٢٦ ديسمبر (شكوى: شاشة فاضية لجزء من الثانية وهو بيسحب): مفيش مسح قبل
+       الرسم. الدرس القديم بيفضل على الشاشة لحد ما الجديد يبقى جاهز، وبعدها
+       بيتبدّل في عملية واحدة — الحاوية ما بتفضاش ولا لإطار واحد. */
+    var _node = null;
+    try{ if(CC_NODES[les.n]) _node = CC_NODES[les.n].cloneNode(true); }catch(e){ _node = null; }
+    if(_node){
+      try{ var cw = _node.querySelector ? _node.querySelector('.cc-wrap') : _node; if(cw && cw.classList) cw.classList.toggle('no-ar', !showAr); }catch(e){}
+      try{ if(box.replaceChildren) box.replaceChildren(_node); else { box.innerHTML = ''; box.appendChild(_node); } }
       catch(e){ box.innerHTML = lessonHtml(les); }
-      try{ var cw = box.querySelector('.cc-wrap'); if(cw) cw.classList.toggle('no-ar', !showAr); }catch(e){}
     } else {
       box.innerHTML = lessonHtml(les);
     }
@@ -701,7 +703,6 @@
     /* ٢٦ ديسمبر: القسم بياخد الشاشة — مفيش صفحة درس فيديو تفضل مرسومة تحته */
     window.__wordsSeq = (window.__wordsSeq || 0) + 1;
     window.__ccActive = true;
-    try{ if(window.__mcClearStaleCaption) window.__mcClearStaleCaption(); }catch(e){}
     try{
       var w0 = document.getElementById('wordsContainer');
       if(w0){ var stray0 = w0.querySelectorAll('.mc-wrap'); for(var s0 = 0; s0 < stray0.length; s0++){ try{ stray0[s0].remove(); }catch(e){} } }
