@@ -439,6 +439,12 @@
        زي ما كان بالظبط، وكل حاجة جوّاه بتفضل شغالة. */
     + '.mc-ic.mc-flipbtn{background:#F3EEFF;color:#6B21A8}'
     + '.mc-ic.mc-flipbtn.on{background:#6B21A8;color:#fff}'
+    /* ٢٧ ديسمبر (طلبه): مايك التسجيل في صف أزرار الفيديو — نفس مايك كورس التظليل */
+    + '.mc-row .mc-ic.mc-micbtn{background:radial-gradient(circle at 30% 25%,#C084FC,#8B5CF6 65%)!important;color:#fff!important;border:4px solid #fff!important;width:62px!important;height:62px!important;flex:0 0 62px!important;border-radius:50%!important;font-size:1.15rem!important;box-shadow:0 12px 26px rgba(139,92,246,.45)!important;margin:0 2px!important}'
+    + '.mc-row .mc-ic.mc-micbtn.rec{background:radial-gradient(circle at 30% 25%,#FB7185,#E11D48 65%)!important;box-shadow:0 12px 26px rgba(225,29,72,.45)!important}'
+    + '.mc-takebar{display:none;justify-content:center;margin:6px 12px 0}'
+    + '.mc-takebar.on{display:flex}'
+    + '.mc-takebar button{display:flex;align-items:center;gap:8px;border:1px solid color-mix(in srgb,var(--purple) 30%,transparent);background:color-mix(in srgb,var(--purple) 10%,var(--card-bg));color:#6B21A8;font-family:inherit;font-weight:900;font-size:.78rem;padding:9px 14px;border-radius:14px;cursor:pointer}'
     + '@media (orientation:portrait){'
     +   '#wordsContainer .mc-wrap.mc-rot{position:fixed!important;top:50%!important;left:50%!important;width:100vh!important;width:100dvh!important;height:100vw!important;height:100dvw!important;transform:translate(-50%,-50%) rotate(90deg)!important;transform-origin:center center!important;margin:0!important;padding:0!important;background:#FDF8F0!important;z-index:2147483000!important;overflow:auto!important;box-sizing:border-box!important;border-radius:0!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;flex:0 0 auto!important}'
     +   '#wordsContainer .mc-wrap.mc-rot .mc-card{padding:6px 10px!important;max-width:none!important;margin:0!important;border-radius:0!important}'
@@ -544,7 +550,10 @@
       /* ٢٦ ديسمبر (طلبه): زرار القلب — تالت أيقونة على اليمين في صف الأزرار،
          بعيد عن كارت الترجمة فإعادة رسم الكارت ما تمسحهوش. */
       + '<button type="button" class="mc-ic mc-flipbtn" id="mcFlip" title="قلب الشكل" aria-label="قلب الشكل" aria-pressed="false"><i class="fa-solid fa-bars-staggered"></i></button>'
+      /* ٢٧ ديسمبر (طلبه): مايك التسجيل جوّه الصف — يسجّل السطر اللي قدامه */
+      + '<button type="button" class="mc-ic mc-micbtn" id="mcMic" title="سجّل صوتك على السطر" aria-label="سجّل صوتك على السطر"><i class="fa-solid fa-microphone"></i></button>'
       + '</div>'
+      + '<div class="mc-takebar" id="mcTakeBar"><button type="button" id="mcTakePlay"><i class="fa-solid fa-headphones"></i> اسمع تسجيلك</button></div>'
       + '<div class="mc-spdtoast" id="mcSpdToast"></div>'
       + (mcIsAdmin() ? ('<div class="mc-syncwrap"><button type="button" class="mc-synctoggle" id="mcSyncToggle">⚙ ضبط توقيت الترجمة (للمعلم)</button>'
           + '<div class="mc-sync" id="mcSync"><button type="button" class="mc-syncbtn" id="mcLeadEarly">أبدر</button>'
@@ -852,6 +861,49 @@
     return m + ':' + (sec < 10 ? '0' : '') + sec;
   }
   function wireControls(lesson){
+    /* ٢٧ ديسمبر (طلبه): مايك التسجيل على صفحة الفيديو — نفس سلوك مايك كورس التظليل */
+    (function(){
+      var mic = document.getElementById('mcMic');
+      var bar = document.getElementById('mcTakeBar');
+      var tplay = document.getElementById('mcTakePlay');
+      if(!mic) return;
+      var MR = null, CH = [], T0 = 0, LAST = '';
+      function say(t){
+        var toast = document.getElementById('mcSpdToast');
+        if(!toast) return;
+        toast.textContent = t; toast.classList.add('on');
+        setTimeout(function(){ toast.classList.remove('on'); }, 2800);
+      }
+      function reset(){ mic.classList.remove('rec'); mic.innerHTML = '<i class="fa-solid fa-microphone"></i>'; }
+      mic.onclick = function(){
+        if(MR && MR.state === 'recording'){ try{ MR.stop(); }catch(e){} return; }
+        if(!navigator.mediaDevices || !window.MediaRecorder){ say('المايك مش متاح على الجهاز ده'); return; }
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function(st){
+          CH = []; MR = new MediaRecorder(st);
+          MR.ondataavailable = function(e){ if(e.data && e.data.size) CH.push(e.data); };
+          MR.onstop = function(){
+            try{ st.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
+            var blob = new Blob(CH, { type: CH[0] ? CH[0].type : 'audio/webm' });
+            reset();
+            if(!blob.size || blob.size < 1200){ say('الميكروفون مش شغال — اتأكد إن المايك مسموح للموقع'); return; }
+            try{
+              if(window.__accSaveTake) window.__accSaveTake(blob, (blob.type || 'audio/webm'), Math.round((Date.now() - T0) / 1000), { video: (lesson && lesson.videoId) || '', name: (lesson && lesson.name) || '' });
+            }catch(e){}
+            if(LAST){ try{ URL.revokeObjectURL(LAST); }catch(e){} }
+            LAST = URL.createObjectURL(blob);
+            if(bar) bar.classList.add('on');
+            say('تسجيلك محفوظ');
+          };
+          T0 = Date.now(); MR.start();
+          mic.classList.add('rec'); mic.innerHTML = '<i class="fa-solid fa-stop"></i>';
+          say('بنسمعك… اقرأ السطر');
+        }).catch(function(){ reset(); say('مش قادر أوصل للمايك'); });
+      };
+      if(tplay) tplay.onclick = function(){
+        if(!LAST) return;
+        try{ var a = new Audio(LAST); a.play(); }catch(e){}
+      };
+    })();
     var play = document.getElementById('mcPlay');
     var prog = document.getElementById('mcProg');
     var fill = document.getElementById('mcProgFill');
