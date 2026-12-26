@@ -34,11 +34,20 @@
       '.cc-bub{position:relative;max-width:78%;background:#fff;border:1px solid #ececec;border-radius:16px;padding:10px 13px 9px;box-shadow:0 2px 6px rgba(0,0,0,.03)}',
       '.cc-acts{display:flex;align-items:center;gap:6px;margin:0 0 9px;flex-wrap:wrap}',
       '.cc-act[hidden]{display:none}',
-      '.cc-act{width:28px;height:28px;border-radius:50%;border:1px solid #e6e6e6;background:#fff;color:#6b21a8;font-size:11px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:0 0 auto}',
+      '.cc-act{width:36px;height:36px;border-radius:50%;border:1px solid #e6e6e6;background:#fff;color:#6b21a8;font-size:14px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:0 0 auto;position:relative}',
+      '.cc-mic{width:46px !important;height:46px !important;border:none !important;background:#6b21a8 !important;color:#fff !important;font-size:17px !important;box-shadow:0 10px 20px -12px rgba(107,33,168,.95)}',
+      '.cc-mic.rec{background:#dc2626 !important;color:#fff !important;box-shadow:0 0 0 6px rgba(220,38,38,.14)}',
+      '.cc-take{background:#dcfce7 !important;border-color:#86efac !important;color:#166534 !important;font-size:12px !important}',
+      '.cc-take .cc-take-play{position:absolute;right:-3px;bottom:-3px;width:15px;height:15px;border-radius:50%;background:#166534;color:#fff;font-size:6px;display:inline-flex;align-items:center;justify-content:center}',
+      '.cc-bub.playing{outline:2px solid #6b21a8;outline-offset:2px}',
+      '.cc-row.me .cc-bub.playing{outline-color:#c4b5fd}',
+      '.cc-bub{cursor:pointer}',
       '.cc-act.rec{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}',
       '.cc-act.taken{border-color:#bbf7d0;color:#166534}',
       '.cc-micmsg{font-size:.68rem;font-weight:800;color:#b45309;line-height:1.5}',
       '.cc-row.me .cc-act{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff}',
+      '.cc-row.me .cc-mic{background:#fff !important;color:#6b21a8 !important}',
+      '.cc-row.me .cc-take{background:#fff !important;border-color:#fff !important;color:#166534 !important}',
       '.cc-row.me .cc-micmsg{color:#fde68a}',
       '.cc-w{cursor:pointer;border-radius:4px}',
       '.cc-w:active{background:#ede9fe}',
@@ -57,6 +66,10 @@
       '.cc-note.open .cc-note-body{display:block}',
       '.cc-note-t{font-weight:900;color:#4c1d95;margin-bottom:3px}',
       '.cc-examcard{margin-top:24px;text-align:center}',
+      '.cc-lessons{display:flex !important;flex-wrap:nowrap !important;gap:10px !important;overflow-x:auto !important;overflow-y:hidden !important;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;padding:4px 2px 10px !important;scrollbar-width:none}',
+      '.cc-lessons::-webkit-scrollbar{display:none}',
+      '.cc-lesson{flex:0 0 106px !important;width:106px !important;height:62px !important;min-height:62px !important;max-height:62px !important;border-radius:16px !important;border:1px solid #E9E9EE !important;background:#fff !important;color:#3f3f46 !important;display:flex !important;align-items:center !important;justify-content:center !important;text-align:center;padding:0 8px !important;margin:0 !important;font-family:Cairo,system-ui,sans-serif !important;font-size:.82rem !important;font-weight:900 !important;line-height:1.2 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis;writing-mode:horizontal-tb !important;scroll-snap-align:start;box-shadow:none !important}',
+      '.cc-lesson.active{background:#6b21a8 !important;border-color:#6b21a8 !important;color:#fff !important;box-shadow:0 10px 20px -14px rgba(107,33,168,.95) !important}',
       '.cc-exam{position:fixed;inset:0;z-index:9999;background:#fff;overflow:auto;direction:rtl;-webkit-overflow-scrolling:touch}',
       '.cc-exam-in{max-width:560px;margin:0 auto;padding:16px 16px 28px}',
       '.cc-exam-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}',
@@ -128,16 +141,29 @@
     });
     return auP;
   }
+  var playingKey = null;
+  function setPlaying(key){
+    playingKey = key || null;
+    try{
+      document.querySelectorAll('.cc-bub').forEach(function(b){
+        b.classList.toggle('playing', !!key && b.getAttribute('data-bub') === key);
+      });
+    }catch(e){}
+  }
+  window.__ccPlaying = function(){ return playingKey; };
   function stopAudio(){
     try{ if(convAu){ convAu.onended = null; convAu.pause(); } }catch(e){}
+    setPlaying(null);
   }
-  function playURL(url){
+  function playURL(url, key){
     if(!url) return false;
     try{
       try{ window.__accStopAllAudio && window.__accStopAllAudio(); }catch(e){}
       var a = audioEl(); stopAudio();
       a.src = url; a.currentTime = 0;
+      a.onended = function(){ setPlaying(null); };
       var pr = a.play(); if(pr && pr.catch) pr.catch(function(){});
+      setPlaying(key || null);
       return true;
     }catch(e){ return false; }
   }
@@ -278,17 +304,22 @@
     return m.words[wordKeyOf(w)] || m.words[String(w || '').toLowerCase()] || '';
   }
   function playLine(n, i){
-    if(playURL(linePath(n, i))) return;
-    ensureAudio().then(function(){ playURL(linePath(n, i)); });
+    var k = n + ':' + i;
+    if(playURL(linePath(n, i), k)) return;
+    ensureAudio().then(function(){ playURL(linePath(n, i), k); });
   }
   function playChunks(n, i){
     var seq = chunkPaths(n, i);
-    if(seq.length) return playSeq(seq);
-    ensureAudio().then(function(){ playSeq(chunkPaths(n, i)); });
+    if(seq.length){ setPlaying(n + ':' + i); return playSeq(seq); }
+    ensureAudio().then(function(){ setPlaying(n + ':' + i); playSeq(chunkPaths(n, i)); });
   }
-  function playWord(w){
+  function playWord(w, key){
     if(playURL(wordPath(w))) return;
-    ensureAudio().then(function(){ playURL(wordPath(w)); });
+    ensureAudio().then(function(){
+      if(playURL(wordPath(w))) return;
+      /* قاعدة المستر: الدوسة الساكتة مرفوضة — بنقول بصراحة إن مفيش تسجيل للكلمة */
+      if(key) msgFor(key, 'مفيش تسجيل للكلمة دي لسه', 2500);
+    });
   }
   window.__ccPlayLine = playLine;
   window.__ccPlayChunks = playChunks;
@@ -304,7 +335,11 @@
     if(!les || !box) return;
     var h = '<div class="cc-wrap' + (showAr ? '' : ' no-ar') + '" data-cc="' + les.n + '">'
       + '<div class="cc-head"><div><div class="cc-h1">' + esc(les.title) + '</div>'
-      + '<div class="cc-sub">اقرأ المحادثة · المستوى الأول · مفيش صوت في الدرس ده لسه</div></div>'
+      + '<div class="cc-sub">' + (function(){
+          var m = window.CONV_AUDIO;
+          var has = !!(m && m.lines && (m.lines[les.n + ':0'] || m.lines[les.n + '-0']));
+          return 'اقرأ المحادثة · المستوى الأول · ' + (has ? 'اسمع السطر أو سجّل صوتك' : 'مفيش صوت للدرس ده لسه');
+        })() + '</div></div>'
       + '<div style="display:flex;gap:8px"><button type="button" class="cc-toggle' + (showAr ? ' on' : '') + '" id="ccTr">' + (showAr ? 'الترجمة ظاهرة' : 'الترجمة مخفية') + '</button>'
       + '<button type="button" class="cc-back" id="ccBack">رجوع</button></div></div>'
       + '<div class="cc-cols"><div><div class="cc-thread">';
@@ -314,12 +349,12 @@
         if(!w.trim()) return w;
         return '<span class="cc-w" data-w="' + esc(w) + '">' + esc(w) + '</span>';
       }).join('');
-      h += '<div class="cc-row' + (mine ? ' me' : '') + '"><div class="cc-bub">'
+      h += '<div class="cc-row' + (mine ? ' me' : '') + '"><div class="cc-bub" data-bub="' + les.n + ':' + i + '">'
         + '<div class="cc-acts">'
         + '<button type="button" class="cc-act cc-play" data-line="' + les.n + ':' + i + '" aria-label="اسمع السطر"><i class="fa-solid fa-volume-high"></i></button>'
         + '<button type="button" class="cc-act cc-playc" data-chunks="' + les.n + ':' + i + '" aria-label="اسمع السطر مقطّع" hidden><i class="fa-solid fa-scissors"></i></button>'
         + '<button type="button" class="cc-act cc-mic" data-mic="' + les.n + ':' + i + '" aria-label="سجّل بصوتك على السطر"><i class="fa-solid fa-microphone"></i></button>'
-        + '<button type="button" class="cc-act cc-take" data-take="' + les.n + ':' + i + '" aria-label="اسمع تسجيلك" hidden><i class="fa-solid fa-play"></i></button>'
+        + '<button type="button" class="cc-act cc-take" data-take="' + les.n + ':' + i + '" aria-label="اسمع تسجيلك بصوتك" title="اسمع تسجيلك بصوتك" hidden><i class="fa-solid fa-user"></i><i class="cc-take-play fa-solid fa-play"></i></button>'
         + '<span class="cc-micmsg" data-msg="' + les.n + ':' + i + '"></span>'
         + '</div>'
         + '<div class="cc-en">' + words + '</div>'
@@ -356,7 +391,14 @@
       b.onclick = function(ev){ ev.stopPropagation(); var k = String(b.getAttribute('data-line')||'').split(':'); playLine(k[0], k[1]); };
     });
     box.querySelectorAll('.cc-w').forEach(function(w){
-      w.onclick = function(ev){ ev.stopPropagation(); playWord(w.getAttribute('data-w')); };
+      w.onclick = function(ev){ ev.stopPropagation(); var bub = w.closest('.cc-bub'); playWord(w.getAttribute('data-w'), bub ? bub.getAttribute('data-bub') : ''); };
+    });
+    box.querySelectorAll('.cc-bub').forEach(function(b){
+      var k = String(b.getAttribute('data-bub') || '').split(':');
+      b.onclick = function(ev){
+        if(ev.target.closest('button, .cc-w, .cc-note, .cc-photo, a')) return;
+        playLine(k[0], k[1]);
+      };
     });
     box.querySelectorAll('.cc-mic').forEach(function(b){
       var k = b.getAttribute('data-mic');
@@ -373,7 +415,7 @@
     var tr = document.getElementById('ccTr');
     if(tr) tr.onclick = function(){ showAr = !showAr; renderLesson(n); };
     var bk = document.getElementById('ccBack');
-    if(bk) bk.onclick = function(){ try{ window.loadLessonsForCategory && window.loadLessonsForCategory(CID); }catch(e){} };
+    if(bk) bk.onclick = function(){ skipAutoOpen = true; try{ window.loadLessonsForCategory && window.loadLessonsForCategory(CID); }catch(e){} };
     box.querySelectorAll('.cc-note').forEach(function(nd){
       var k = nd.getAttribute('data-note');
       if(openNotes[k]) nd.classList.add('open');
@@ -524,6 +566,11 @@
   }
   window.__ccExam = openExam;
 
+
+  /* ٢٦ ديسمبر (طلبه): الدروس بأسماء عربية قصيرة من كلمة أو كلمتين، من غير أرقام */
+  var CC_LABELS = { 1:'تعارف', 2:'سوبر ماركت', 3:'عشاء', 4:'تخييم', 5:'طفولة', 6:'عيلة', 7:'سفر', 8:'اليونان', 9:'مطر', 10:'شغل' };
+
+  var skipAutoOpen = false;
   function lessonList(catId){
     if(catId !== CID) return false;
     try{
@@ -531,8 +578,11 @@
       var nav = document.getElementById('lessonsNav');
       if(nav){
         nav.style.display = '';
+        nav.classList.add('cc-lessons');
         nav.innerHTML = lessons.map(function(l){
-          return '<button type="button" class="lesson-tab cc-lesson" data-ccn="' + l.id.replace('cc-','') + '">' + esc(l.name) + '</button>';
+          var n = l.id.replace('cc-','');
+          var lab = CC_LABELS[Number(n)] || (String(l.name).split('. ')[1] || l.name);
+          return '<button type="button" class="lesson-tab cc-lesson" data-ccn="' + n + '" title="' + esc(l.name) + '" aria-label="' + esc(l.name) + '">' + esc(lab) + '</button>';
         }).join('');
         nav.querySelectorAll('.cc-lesson').forEach(function(b){
           b.onclick = function(){
@@ -543,9 +593,11 @@
           };
         });
       }
-      /* ٢٦ ديسمبر (طلبه): الكورس بيفتح على أول درس مش على صفحة فاضية */
+      /* ٢٦ ديسمبر (طلبه): الكورس بيفتح على أول درس مش على صفحة فاضية —
+         إلا لو رجع من الدرس، ساعتها لازم يشوف شريط الدروس */
       try{
-        if(LS.length){
+        if(skipAutoOpen){ skipAutoOpen = false; }
+        else if(LS.length){
           var first = nav && nav.querySelector('.cc-lesson');
           if(first) first.classList.add('active');
           currentLessonId = 'cc-' + LS[0].n;
