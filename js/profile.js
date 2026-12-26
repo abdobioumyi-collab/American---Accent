@@ -66,6 +66,11 @@
       '#accProfile{position:fixed;inset:0;z-index:210;background:var(--bg,#faf7f5);display:none;flex-direction:column}'
       + '#accProfile.show{display:flex;animation:ppIn .18s ease}'
       + '.pp-sum{font-size:.76rem;font-weight:800;color:var(--text-dark);line-height:1.7;margin:2px 0 8px}'
+      + '.pp-by{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}'
+      + '.pp-bl{display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--text-light) 8%,var(--card-bg));border-radius:12px;padding:8px 10px}'
+      + '.pp-bln{flex:1;min-width:0;font-size:.78rem;font-weight:900;color:var(--text-dark)}'
+      + '.pp-blc{font-size:.7rem;font-weight:800;color:#1E6B49;background:rgba(30,107,73,.1);border-radius:99px;padding:3px 8px}'
+      + '.pp-bld{font-size:.68rem;font-weight:700;color:var(--text-light)}'
       + '.pp-offline{background:#FFF6E5;border:1px solid #F0DDB8;color:#7a5a1f;font-size:.72rem;font-weight:800;border-radius:12px;padding:8px 11px;margin-bottom:9px;line-height:1.6}'
       + '@keyframes ppIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}'
       + '.pp-h{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid rgba(0,0,0,.07);background:var(--card-bg,#fff);flex:none}'
@@ -414,6 +419,26 @@
     el.textContent = 'سجلت ' + arNum(rows.length) + ' تسجيل في ' + arNum(Object.keys(lessons).length) + ' درس'
       + (lines ? (' · ' + arNum(lines) + ' سطر') : '') + (last ? (' · آخر واحد ' + last) : '');
   }
+  /* ٢٦ ديسمبر (طلب المستر بالاسم): لكل درس — كام تسجيل وآخر مرة سجل */
+  function fillByLesson(rows){
+    var el = document.getElementById('ppTakesByLesson');
+    if(!el) return;
+    rows = (rows || []).filter(function(r){ return r && r.at; });
+    if(!rows.length){ el.innerHTML = ''; return; }
+    var map = {};
+    rows.forEach(function(r){
+      var k = r.lesson || 'x';
+      if(!map[k]) map[k] = { n: 0, last: 0 };
+      map[k].n++;
+      if(r.at > map[k].last) map[k].last = r.at;
+    });
+    var keys = Object.keys(map).sort(function(a, b){ return map[b].last - map[a].last; });
+    el.innerHTML = keys.map(function(k){
+      return '<div class="pp-bl"><span class="pp-bln">' + esc(lessonLabel(k)) + '</span>'
+        + '<span class="pp-blc">' + arNum(map[k].n) + ' تسجيل</span>'
+        + '<span class="pp-bld">' + esc(dayLabel(map[k].last)) + '</span></div>';
+    }).join('');
+  }
   /* أوفلاين: البروفايل بيترسم من اللي على الجهاز (تسجيلاتك المحفوظة) من غير نت */
   function renderLocal(name, code, king){
     var body = document.getElementById('ppBody');
@@ -432,6 +457,7 @@
     var n = document.getElementById('ppTakesN');
     if(n) n.textContent = rows.length ? (arNum(rows.length) + ' تسجيل') : '';
     fillSum(rows);
+    fillByLesson(rows);
     wireTakes(rows);
   }
   /* mc-l1-3 -> «درس ٣» بدل الكود الخام */
@@ -449,6 +475,7 @@
       + '<span class="pp-time" id="ppTime">0:00</span></div>'
       + '<div class="pp-note" id="ppNote"></div></div>'
       + '<div class="pp-sum" id="ppTakesSum"></div>'
+      + '<div class="pp-by" id="ppTakesByLesson"></div>'
       + '<div id="ppTakes"><div class="pp-empty">بجيب التسجيلات…</div></div>';
   }
   function fmtT(s){
@@ -639,6 +666,7 @@
     var n = document.getElementById('ppTakesN');
     if(n) n.textContent = rows.length ? (arNum(rows.length) + ' تسجيل') : '';
     fillSum(rows);
+    fillByLesson(rows);
     wireTakes(rows);
   }
 
