@@ -145,32 +145,71 @@
     });
   }
 
-  /* سطور الدرس: بنلم الكابشن في جمل — نفس قاعدة الصفحة القديمة (نقطة، أو ٦٠ حرف، أو سكتة ٠٫٤ ثانية) */
+  /* سطور الدرس: بنجمع الكلمات بتوقيتها، وبعدين بنقطّع على نهاية الجملة.
+     الطول أو السكتة مابيقطعوش غير عند فاصلة ولما السطر يطول قوي — عشان مايتقطعش في نص الجملة. */
+  function linesFromCues(cues, arList, pairs){
+    var W = [], prev = [];
+    cues = cues || [];
+    for(var i = 0; i < cues.length; i++){
+      var c = cues[i], t = String((c && c[2]) || '').trim();
+      if(!t) continue;
+      var cur = t.split(/\s+/), k = 0, max = Math.min(prev.length, cur.length);
+      for(var n = max; n > 0; n--){
+        if(prev.slice(prev.length - n).join(' ') === cur.slice(0, n).join(' ')){ k = n; break; }
+      }
+      var delta = cur.slice(k);
+      prev = cur;
+      if(!delta.length) continue;
+      var arTxt = String((c && c[3]) || (arList && arList[i]) || '').trim();
+      for(var d = 0; d < delta.length; d++){
+        W.push({ w: delta[d], s: c[0], e: c[1], ar: d === 0 ? arTxt : '' });
+      }
+    }
+    if(!W.length) return [];
+    var groups = [], g = [], chars = 0;
+    for(var q = 0; q < W.length; q++){
+      g.push(W[q]);
+      chars += W[q].w.length + 1;
+      var end = /[.!?؟۔]["')\]”’]?$/.test(W[q].w);
+      var comma = /[,،;:]["')\]”’]?$/.test(W[q].w);
+      if(end || (chars >= 200 && comma) || chars >= 260){ groups.push(g); g = []; chars = 0; }
+    }
+    if(g.length) groups.push(g);
+    var out = groups.map(function(ws){
+      var text = ws.map(function(x){ return x.w; }).join(' ');
+      var ar = ws.map(function(x){ return x.ar; }).filter(Boolean).join(' ');
+      return { start: ws[0].s, end: ws[ws.length - 1].e, text: text, ar: ar };
+    });
+    /* الدروس القديمة: العربي محفوظ بتقطيع تاني — بنربط بأقرب سطر إنجليزي */
+    if(pairs && pairs.length >= 5){
+      out.forEach(function(o){
+        if(o.ar) return;
+        var best = '', bs = 0;
+        pairs.forEach(function(cd){
+          var a = String(o.text).toLowerCase().replace(/[^a-z0-9' ]/g, ' ').split(/\s+/).filter(Boolean);
+          var b = String(cd.en).toLowerCase().replace(/[^a-z0-9' ]/g, ' ').split(/\s+/).filter(Boolean);
+          if(!a.length || !b.length) return;
+          var seen = {}, hit = 0;
+          b.forEach(function(w){ seen[w] = 1; });
+          a.forEach(function(w){ if(seen[w]) hit++; });
+          var j = hit / (a.length + b.length - hit);
+          if(j > bs){ bs = j; best = cd.ar; }
+        });
+        o.ar = (bs >= 0.45) ? best : '';
+      });
+    }
+    return out;
+  }
+  window.__accLines = linesFromCues;
+
   function buildLines(lesson){
-    /* الكابشن المشترك هو المصدر: هو اللي اتبنى عليه سطور الفيديو، ومابيتكررش فيه النص.
-       لو الدرس مالوش كابشن مشترك (زي Cooking) بنرجع لكابشن الدرس نفسه. */
     var vid = lesson && lesson.videoId;
     var shared = (vid && window.MC_CAPTIONS && window.MC_CAPTIONS[vid]) || null;
     var sharedAr = (vid && window.MC_CAPTIONS_AR && window.MC_CAPTIONS_AR[vid]) || null;
     var cues = (shared && shared.length) ? shared : ((lesson && lesson.cues) || []);
     var lns = (lesson && lesson.lines) || [];
-    var out = [], buf = '', arBuf = '', st = null, en = null;
-    for(var i = 0; i < cues.length; i++){
-      var c = cues[i], t = String((c && c[2]) || '').trim();
-      if(!t) continue;
-      if(st === null) st = c[0];
-      buf = buf ? buf + ' ' + t : t;
-      en = c[1];
-      var a = String((c && c[3]) || (sharedAr && sharedAr[i]) || (lns[i] && lns[i].ar) || '').trim();
-      if(a) arBuf = arBuf ? arBuf + ' ' + a : a;
-      var gap = (i + 1 < cues.length) ? (cues[i + 1][0] - c[1]) : 99;
-      if(/[.!?]["')\]]?$/.test(t) || buf.length >= 60 || gap >= 0.4){
-        out.push({ start: st, end: en, text: buf, ar: arBuf });
-        buf = ''; arBuf = ''; st = null;
-      }
-    }
-    if(buf) out.push({ start: st, end: en, text: buf, ar: arBuf });
-    return out;
+    var pairs = lns.filter(function(x){ return x && x.en && x.ar; });
+    return linesFromCues(cues, sharedAr, pairs);
   }
 
   function shView(lesson){
@@ -190,7 +229,7 @@
       + '<button type="button" id="shMPrev"><i class="fa-solid fa-backward-step"></i> السطر اللي فات</button>'
       + '<button type="button" id="shMNext"><i class="fa-solid fa-forward-step"></i> السطر اللي بعده</button>'
       + '</div>'
-      + '<div class="sh-bar" id="shBar"><span>اختار أي سطر وسجل عليه</span><span id="shBarIco">▾</span></div>'
+      + '<div class="sh-bar" id="shBar"><span>اختار أي سطر وسجل عليه</span><i class="fa-solid fa-chevron-down" id="shBarIco"></i></div>'
       + '<div class="sh-rail" id="shRail"></div>'
       + '<div class="sh-line"><div class="sh-en" id="shEn"></div><div class="sh-ar" id="shAr"></div>'
       + '<button type="button" class="sh-ipa" id="shIpaBtn" aria-label="نطق السطر">IPA<br>/ə/</button></div>'
@@ -267,6 +306,22 @@
 
   /* ===== تشغيل السطر، التسجيل، والـ IPA ===== */
   var REC = null, CHUNKS = [], URLM = null, IDX = 0, RATE = 1;
+  /* المايك بيتفتح مرة واحدة مع فتح الدرس ويفضل شغال، والتسجيل بيبدأ فورًا عند اللمس */
+  var WARM = null, WARM_WANT = false;
+  function warmMic(cb){
+    WARM_WANT = true;
+    if(WARM && WARM.active){ if(cb) cb(WARM); return; }
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ if(cb) cb(null); return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function(st){
+      WARM = st;
+      if(!WARM_WANT){ try{ st.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} WARM = null; return; }
+      if(cb) cb(st);
+    }).catch(function(){ WARM = null; if(cb) cb(null); });
+  }
+  function dropWarm(){
+    WARM_WANT = false;
+    if(WARM){ try{ WARM.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} WARM = null; }
+  }
   var RATES = [0.75, 0.85, 1, 1.25];
 
   function wireSh(lesson){
@@ -465,8 +520,17 @@
         if(el){ el.className = 'sh-score no'; el.textContent = 'مسمعناش التسجيل — جرّب تاني'; }
         return;
       }
-      var sc = scoreLine(spoken, l.text);
-      var pass = sc >= passMin();
+      var sc = 0, pass = false;
+      try{
+        if(window.PronScore && window.PronScore.score){
+          var r = window.PronScore.score(l.text, spoken, { sentencePass: passMin() });
+          sc = Math.round(r.score || 0);
+          pass = !!r.pass && sc >= passMin();
+        } else {
+          sc = scoreLine(spoken, l.text);
+          pass = sc >= passMin();
+        }
+      }catch(e){ sc = scoreLine(spoken, l.text); pass = sc >= passMin(); }
       var add = pass ? awardLine(lesson.id, IDX) : 0;
       showScore(sc, pass, add);
       if(pass){ markTake(true); }
@@ -475,19 +539,15 @@
     window.__shScore = function(t){ heard = t; scoreTake(); };
 
     var mic = document.getElementById('shMic');
-    if(mic) mic.onclick = function(){
+    warmMic(function(){});
+    function beginWith(stream){
       var note = document.getElementById('shNote');
-      if(REC && REC.state === 'recording'){ try{ REC.stop(); }catch(e){} return; }
-      if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){
-        if(note) note.textContent = 'المايك مش متاح على الجهاز ده';
-        return;
-      }
-      navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
+      {
         CHUNKS = [];
         REC = new MediaRecorder(stream);
         REC.ondataavailable = function(e){ if(e.data && e.data.size) CHUNKS.push(e.data); };
         REC.onstop = function(){
-          try{ stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
+          /* المايك بيفضل مفتوح (stream دافي) — مش بنقفل التراكات هنا */
           var blob = new Blob(CHUNKS, { type: CHUNKS[0] ? CHUNKS[0].type : 'audio/webm' });
           saveTake(blob);
           if(URLM){ try{ URL.revokeObjectURL(URLM); }catch(e){} }
@@ -502,7 +562,17 @@
         REC.start();
         setMic('rec');
         if(note) note.textContent = 'بنسمعك… اقرأ السطر';
-      }).catch(function(){ if(note) note.textContent = 'مش قادر أوصل للمايك'; });
+      }
+    }
+    if(mic) mic.onclick = function(){
+      var note = document.getElementById('shNote');
+      if(REC && REC.state === 'recording'){ try{ REC.stop(); }catch(e){} return; }
+      if(!window.MediaRecorder){ if(note) note.textContent = 'المايك مش متاح على الجهاز ده'; return; }
+      if(WARM && WARM.active){ beginWith(WARM); return; }
+      warmMic(function(st){
+        if(!st){ if(note) note.textContent = 'مش قادر أوصل للمايك'; return; }
+        beginWith(st);
+      });
     };
 
     var takePlay = document.getElementById('shTakePlay');

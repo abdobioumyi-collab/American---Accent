@@ -683,6 +683,8 @@
     return a + ' ' + b;
   }
   function buildLiveLines(cues, arList){
+    /* ٢٦ ديسمبر: التقطيع بقى على نهاية الجملة من الدالة المشتركة (shadow.js) */
+    if(window.__accLines) return window.__accLines(cues, arList);
     /* يوتيوب بيبعت النص التراكمي (كل cue فيه اللي قبله + زيادة).
        فبنحسب الجزء الجديد بس (كلمات)، وبنجمعه في سطرين بالكتير، وبعدها بنبدأ سطر جديد.
        مفيش تكرار ومفيش تراكم: كل سطر بيظهر مرة واحدة وبيتستبدل. */
@@ -720,7 +722,12 @@
       if(arTxt) arBuf = arBuf ? (arBuf + ' ' + arTxt) : arTxt;
       /* merge: break at the last cue of the sentence, at a pause of 0.4s or more, or at 60 chars */
       var _nextGap = (i + 1 < cues.length) ? (cues[i + 1][0] - c[1]) : 99;
-      if(endRe.test(txt) || buf.length >= 60 || _nextGap >= 0.4){
+      /* ٢٦ ديسمبر (شكوى المستر): السطر بيتقطع على النقطة أولًا. الطول أو السكتة
+         مابيقطعوش غير لما السطر يطول قوي، وعندهم لازم تكون وقفة عند فاصلة. */
+      var _hard = /[.!?؟۔]["')\]”’]?$/.test(txt);
+      if(!_hard && buf.length >= 220 && /[,،;:]["')\]”’]?$/.test(buf)) _hard = true;
+      if(!_hard && _nextGap >= 0.9 && buf.length >= 120) _hard = true;
+      if(_hard){
         lines.push({ start: startT, end: endT, text: buf, ar: arBuf });
         buf = ''; arBuf = ''; startT = null;
       }
@@ -859,15 +866,21 @@
     var arMap = {};
     var wantAr = mcWantAr();
     /* العربي مربوط بالـ cue نفسه بالترتيب بدل تخمين التشابه */
+    /* الدروس القديمة: العربي محفوظ في lesson.lines بتقطيع تاني خالص عن الكابشن،
+       فبنربط كل سطر مدموج بأقرب سطر إنجليزي من عندنا بدل ما نستنى إن العربي
+       يقع على نفس رقم المقطع. لو فيه ملف ترجمة مشترك بنسيب الترتيب زي ما هو. */
+    var handPairs = (lesson.lines || []).filter(function(x){ return x && x.en && x.ar; });
+    var trustHand = (!_arList || !_arList.length) && handPairs.length >= 5;
     lines.forEach(function(ln){
-      if(ln.ar){ arMap[ln.text] = ln.ar; return; }
-      if(_arList){ arMap[ln.text] = ''; return; }
-      var best = '', bs = 0;
-      (lesson.lines || []).forEach(function(cd){
-        var sc = mcJaccard(ln.text, cd.en);
-        if(sc > bs){ bs = sc; best = cd.ar; }
-      });
-      arMap[ln.text] = bs >= 0.55 ? best : '';
+      if(trustHand){
+        var best = '', bs = 0;
+        handPairs.forEach(function(cd){
+          var sc = mcJaccard(ln.text, cd.en);
+          if(sc > bs){ bs = sc; best = cd.ar; }
+        });
+        ln.ar = (bs >= 0.5) ? best : '';
+      }
+      arMap[ln.text] = ln.ar || '';
     });
     if(ar) ar.classList.toggle('on', wantAr);
     if(trBtn) trBtn.style.display = '';
