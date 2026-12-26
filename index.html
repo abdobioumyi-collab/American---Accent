@@ -9734,9 +9734,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2027-01-04s';
+  window.__accBuild = '2027-01-04t';
   window.__accCode = 'e06efbb';
-  window.__accNo = 275;
+  window.__accNo = 276;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -10378,6 +10378,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
      واستكمال الناقص فقط). نظام fill القديم هنا ما بيشتغلش تلقائيًا عشان ما يحصلش تحميل مكرر. */
 
 
+  window.__accPackState = state;
   window.__accOffline = { state: state, netGate: netGate, netLabel: netLabel, autoStart: autoStart, stop: stopFill,
                           listAll: listAll, runAll: runAll, saveContent: saveContent, doneSet: doneSet,
                           STORE: STORE, storageReady: storageReady, storedCount: storedCount };
@@ -11507,12 +11508,24 @@ function closeBookPreview(){
     return out;
   }
 
+  var LOWBAT = { ok: true };
+  try{
+    if(navigator.getBattery){
+      navigator.getBattery().then(function(b){
+        var u = function(){ LOWBAT.ok = !(b.level < 0.2 && !b.charging); };
+        u(); b.addEventListener('levelchange', u); b.addEventListener('chargingchange', u);
+      }).catch(function(){});
+    }
+  }catch(e){}
   function pump(){
     if(active >= MAXC || qi >= q.length){
       if(active === 0){ running = false; render(); }
       return;
     }
     if(!allowed()){ running = false; render(); return; }
+    /* المستخدم بيلعب في التطبيق؟ نستنى. البطارية واطية؟ نستنى كتير. */
+    if(Date.now() < (window.__accUiUntil || 0)){ setTimeout(pump, 350); return; }
+    if(!LOWBAT.ok){ setTimeout(pump, 15000); return; }
     var u = q[qi++];
     active++;
     (function(u){
