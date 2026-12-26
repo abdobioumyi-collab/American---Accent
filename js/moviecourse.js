@@ -442,6 +442,33 @@
     /* ٢٧ ديسمبر (طلبه): مايك التسجيل في صف أزرار الفيديو — نفس مايك كورس التظليل */
     + '.mc-row .mc-ic.mc-micbtn{background:radial-gradient(circle at 30% 25%,#C084FC,#8B5CF6 65%)!important;color:#fff!important;border:4px solid #fff!important;width:62px!important;height:62px!important;flex:0 0 62px!important;border-radius:50%!important;font-size:1.15rem!important;box-shadow:0 12px 26px rgba(139,92,246,.45)!important;margin:0 2px!important}'
     + '.mc-row .mc-ic.mc-micbtn.rec{background:radial-gradient(circle at 30% 25%,#FB7185,#E11D48 65%)!important;box-shadow:0 12px 26px rgba(225,29,72,.45)!important}'
+    /* ٢٧ ديسمبر (طلبه): العرضي — نفس الشكل بالظبط من دوران الموبايل ومن زرار التكبير.
+       عمود واحد، نص واقف، فيديو 16:9 على قد طول الشاشة، والشريط البنفسجي أفقي تحت. */
+    + (function(){
+        var R = [
+          '.mc-wrap{display:flex!important;flex-direction:column!important;gap:5px!important;padding:4px 8px 8px!important;margin:0!important;width:100%!important;max-width:100%!important}',
+          '.mc-card{width:100%!important;max-width:100%!important;padding:5px 8px 7px!important;border-radius:14px!important;margin:0!important}',
+          '.mc-head{display:block!important;margin:0 0 4px!important;flex:0 0 auto!important}',
+          '.mc-headin{flex-direction:row!important;align-items:center!important;gap:8px!important;flex-wrap:nowrap!important;width:100%!important}',
+          '.mc-sub{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}',
+          '.mc-wrap:not(.mc-noland) .mc-dark .mc-player{height:min(56vh,calc((100vw - 40px) * 9 / 16))!important;width:calc(min(56vh,calc((100vw - 40px) * 9 / 16)) * 16 / 9)!important;aspect-ratio:16/9!important;max-width:100%!important;margin:0 auto!important;flex:0 0 auto!important}',
+          '.mc-wrap:not(.mc-noland) .mc-dark{height:auto!important;display:flex!important;flex-direction:column!important;gap:4px!important;padding:0!important}',
+          '.mc-strip{margin:2px 0 0!important}',
+          '.mc-live{min-height:0!important;padding:5px 8px!important;flex:0 0 auto!important}',
+          '.mc-live-en{font-size:.8rem!important;line-height:1.3!important}',
+          '.mc-live-ar{font-size:.7rem!important;line-height:1.35!important}',
+          '.mc-live-empty{display:none!important}',
+          '.mc-row{width:100%!important;max-width:100%!important;margin:6px auto 0!important;padding:7px 10px!important;border-radius:14px!important;gap:7px!important;justify-content:center!important;flex-wrap:nowrap!important;box-shadow:0 8px 18px rgba(139,92,246,.28)!important}',
+          '.mc-row .mc-ic{width:30px!important;height:30px!important;flex:0 0 30px!important;font-size:.75rem!important;border-radius:10px!important}',
+          '.mc-row .mc-ic.mc-play{margin:0!important;width:42px!important;height:42px!important;flex:0 0 42px!important;border-width:3px!important;font-size:.95rem!important}',
+          '.mc-row .mc-ic.mc-micbtn{width:42px!important;height:42px!important;flex:0 0 42px!important;border-width:3px!important;font-size:.95rem!important}',
+          '.mc-takebar{margin:4px 8px 0!important}',
+          '.mc-qwrap{margin-top:6px!important}',
+          '.mc-quizbtn{width:100%!important}'
+        ];
+        return '@media (orientation:landscape) and (max-height:600px){' + R.join('') + '}'
+             + R.map(function(r){ return 'body.mc-land ' + r; }).join('');
+      })()
     + '.mc-takebar{display:none;justify-content:center;margin:6px 12px 0}'
     + '.mc-takebar.on{display:flex}'
     + '.mc-takebar button{display:flex;align-items:center;gap:8px;border:1px solid color-mix(in srgb,var(--purple) 30%,transparent);background:color-mix(in srgb,var(--purple) 10%,var(--card-bg));color:#6B21A8;font-family:inherit;font-weight:900;font-size:.78rem;padding:9px 14px;border-radius:14px;cursor:pointer}'
@@ -912,10 +939,42 @@
     var exp = document.getElementById('mcExp');
     var lfill = document.getElementById('mcLockFill');
     var lpct = document.getElementById('mcLockPct');
+    /* ٢٧ ديسمبر (طلبه): زرار التكبير بيعمل نفس شكل العرضي بالظبط — الكارت كله، مش الفيديو لوحده،
+       ومن غير أي لف مفروض ومن غير ما نحفظ أي حالة اتجاه. */
     if(exp) exp.onclick = function(){
-      var box = document.getElementById('mcPlayer');
-      try{ document.fullscreenElement ? document.exitFullscreen() : (box && box.requestFullscreen && box.requestFullscreen()); }catch(e){}
+      var wrap = document.querySelector('.mc-wrap');
+      try{
+        if(document.fullscreenElement){ document.exitFullscreen(); return; }
+        document.body.classList.add('mc-land'); try{ window.__mcFit && window.__mcFit(); }catch(e){}
+        if(wrap && wrap.requestFullscreen){ var pr = wrap.requestFullscreen(); if(pr && pr.catch) pr.catch(function(){}); }
+        else { setTimeout(function(){ document.body.classList.remove('mc-land'); }, 20); }
+      }catch(e){ document.body.classList.remove('mc-land'); }
     };
+    if(!window.__mcLandBound){
+      window.__mcLandBound = true;
+      document.addEventListener('fullscreenchange', function(){
+        if(!document.fullscreenElement){ document.body.classList.remove('mc-land'); try{ window.__mcFit && window.__mcFit(); }catch(e){} }
+      });
+    }
+    /* ٢٧ ديسمبر (طلبه): مقاس الفيديو في العرضي بيتحسب بالكود — 16:9 على قد طول الشاشة،
+       فمفيش قص ومفيش سحب، ونفس النتيجة من الدوران ومن زرار التكبير. */
+    if(!window.__mcFitBound){
+      window.__mcFitBound = true;
+      var fit = function(){
+        var pl = document.querySelector('.mc-dark .mc-player');
+        if(!pl) return;
+        var land = (window.matchMedia && window.matchMedia('(orientation:landscape) and (max-height:600px)').matches) || document.body.classList.contains('mc-land');
+        if(!land){ pl.style.removeProperty('width'); pl.style.removeProperty('height'); return; }
+        var h = Math.min(Math.round(window.innerHeight * 0.46), Math.round((window.innerWidth - 40) * 9 / 16));
+        pl.style.setProperty('width', Math.round(h * 16 / 9) + 'px', 'important');
+        pl.style.setProperty('height', h + 'px', 'important');
+      };
+      window.__mcFit = fit;
+      window.addEventListener('resize', fit);
+      window.addEventListener('orientationchange', function(){ setTimeout(fit, 260); });
+      setTimeout(fit, 60);
+      setTimeout(fit, 600);
+    }
     function pl(){ try{ return mcPlayerRef(); }catch(e){ return null; } }
     if(play) play.onclick = function(){
       var p = pl(); if(!p) return;
