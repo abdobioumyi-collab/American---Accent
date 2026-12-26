@@ -993,11 +993,14 @@
         .then(function(r){ var rows = (r && r.data) || []; SW.cache[id] = rows; return rows; }, function(){ return []; });
     }catch(e){ return Promise.resolve([]); }
   }
-  function swMakeLayer(html, side){
+  function swMakeLayer(html, side, dir){
     var d = document.createElement('div');
+    var host = document.getElementById('wordsContainer');
+    if(host && host.className) d.className = host.className;   /* نفس كلاسات الصفحة عشان الستايل يشتغل */
     d.style.cssText = 'position:fixed;top:0;bottom:0;width:100%;overflow:hidden;background:linear-gradient(160deg,#FBF5E9,#EEF6F3);z-index:55;will-change:transform;padding:14px 12px;box-sizing:border-box;';
     d.style.transform = 'translateX(' + side + '%)';
-    d.innerHTML = '<div style="font-size:.72rem;font-weight:800;color:#8B8073">' + (side < 0 ? 'الدرس اللي فات' : 'الدرس اللي بعده') + '</div>' + html;
+    var label = dir ? (dir > 0 ? 'الدرس اللي بعده' : 'الدرس اللي فات') : '';
+    d.innerHTML = (label ? '<div style="font-size:.72rem;font-weight:800;color:#8B8073">' + label + '</div>' : '') + html;
     document.body.appendChild(d);
     return d;
   }
@@ -1010,9 +1013,9 @@
     SW.host = host;
     var curHtml = '<div style="font-size:1.05rem;font-weight:900;color:#332B24;margin:8px 0 12px;direction:ltr;text-align:right">'
       + ((swTabs()[i] || {}).textContent || '').replace(/\d+\/10|تم/g, '').trim() + '</div>' + host.innerHTML;
-    SW.A = swMakeLayer(curHtml, 0);
+    SW.A = swMakeLayer(curHtml, 0, dir);
     SW.B = swMakeLayer('<div style="font-size:1.05rem;font-weight:900;color:#332B24;margin:8px 0 12px;direction:ltr;text-align:right">' + n.name + '</div>'
-      + '<div id="accSwCards"></div>', dir > 0 ? -100 : 100);
+      + '<div id="accSwCards"></div>', dir > 0 ? -100 : 100, dir);
     host.style.visibility = 'hidden';
     /* محتوى الدرس الجاي: كروت حقيقية من بياناته */
     swFetchWords(n.id).then(function(rows){
