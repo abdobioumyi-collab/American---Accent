@@ -351,6 +351,25 @@
     + '.mc-ic.mc-pres.on{background:#2B4A86;color:#fff}'
     + '.mc-ic.mc-spdbtn .mc-dots{position:absolute;bottom:5px;left:0;right:0;display:flex;justify-content:center;gap:2px}'
     + '@media(max-width:430px){.mc-ic{width:37px;height:37px;flex-basis:37px;font-size:13px}.mc-row{gap:4px}.mc-cbtn{width:32px;height:32px;flex-basis:32px}}'
+    /* ٢٦ ديسمبر (طلبه: الشكل بالعرض لازم يفضل، بس يبقى فيه خروج وحركة):
+       الشاشة على dvh مش vh عشان شريط المتصفح ما يبلعش صف الأزرار، والدرس
+       بيسكرول جوّاه لو مالقاش مساحة، فمفيش حاجة تختفي. */
+    + '@media (orientation:landscape) and (max-height:520px){'
+    +   '.mc-wrap:not(.mc-noland) .mc-head{display:none!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-card{padding:0!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-dark{display:flex!important;flex-direction:column!important;height:calc(100vh - 8px)!important;height:calc(100dvh - 8px)!important;gap:5px!important;justify-content:flex-start!important;overflow:auto!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-dark .mc-player{height:auto!important;max-height:calc(100vh - 226px)!important;max-height:calc(100dvh - 226px)!important;width:auto!important;max-width:none!important;aspect-ratio:16/9!important;margin:0 auto!important;flex:0 0 auto!important;box-shadow:none!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-strip{max-width:calc(100vw - 24px)!important;height:30px!important;margin:0 auto!important;flex:0 0 auto!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-cbtn{width:28px!important;height:28px!important;flex-basis:28px!important;font-size:12px!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-live{max-width:min(700px,96vw)!important;min-height:0!important;margin:0 auto!important;padding:9px 16px 8px!important;flex:0 1 auto!important;overflow:auto!important;display:flex!important;flex-direction:column!important;justify-content:center!important;box-shadow:none!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-live-en{font-size:.95rem!important;line-height:1.45!important;max-width:60ch!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-live-ar{margin:8px auto 0!important;padding:7px 0 0!important;font-size:.78rem!important;line-height:1.55!important;max-width:60ch!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-ipacorner{display:none!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-row{margin:0 auto!important;max-width:min(560px,96vw)!important;padding:0 4px!important;flex:0 0 auto!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-ic{width:36px!important;height:36px!important;flex-basis:36px!important;font-size:12px!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-exitland{display:inline-flex!important}'
+    + '}'
+    + '.mc-exitland{display:none!important}'
 
 
   function injectCSS(){
@@ -390,6 +409,7 @@
       /* ٢٦ ديسمبر (طلبه): الشكل الأبيض اللي كان قبل v244 — فيديو صغير في النص،
          كارت أبيض للسطر، وتحته صف أزرار مدوّرة. مفيش قائمة ⋯ فوق الفيديو. */
       + '<div class="mc-strip">'
+      + '<button type="button" class="mc-cbtn mc-exitland" id="mcExitLand" title="الشكل العادي" aria-label="الشكل العادي"><i class="fa-solid fa-rotate-left"></i></button>'
       + '<button type="button" class="mc-cbtn" id="mcExp" aria-label="تكبير"><i class="fa-solid fa-expand"></i></button>'
       + '<span class="mc-time" id="mcTime">0:00</span>'
       + '<div class="mc-prog" id="mcProg"><i id="mcProgFill"></i></div>'
@@ -695,6 +715,13 @@
     var prog = document.getElementById('mcProg');
     var fill = document.getElementById('mcProgFill');
     var time = document.getElementById('mcTime');
+    /* ٢٦ ديسمبر: زرار «الشكل العادي» ظاهر دايمًا بالعرض وبيرجّع الشكل العادي فورًا */
+    var exitLand = document.getElementById('mcExitLand');
+    if(exitLand) exitLand.onclick = function(ev){
+      try{ ev.preventDefault(); ev.stopPropagation(); }catch(e){}
+      var w = document.querySelector('.mc-wrap');
+      if(w) w.classList.toggle('mc-noland');
+    };
     var exp = document.getElementById('mcExp');
     var lfill = document.getElementById('mcLockFill');
     var lpct = document.getElementById('mcLockPct');
