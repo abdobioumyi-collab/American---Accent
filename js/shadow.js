@@ -807,10 +807,14 @@
     var CUR = null;        /* الصوت الشغال دلوقتي */
     var PLAY_TOKEN = 0;
     var PRIME = {};        /* الرابط -> { el, obj, ready } */
+    /* المشغّل المشترك بتاع التطبيق هو اللي بيوقف الصوت — مش تنفيذ تاني هنا */
     function stopAudio(){
       PLAY_TOKEN++;
-      try{ if(CUR){ CUR.pause(); try{ CUR.currentTime = 0; }catch(e){} CUR = null; } }catch(e){}
-      try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
+      try{
+        if(window.__accStopAllAudio) window.__accStopAllAudio();
+        else if(CUR){ CUR.pause(); try{ CUR.currentTime = 0; }catch(e){} }
+      }catch(e){}
+      CUR = null;
       var b = document.getElementById('shRep');
       if(b) b.classList.remove('play');
     }

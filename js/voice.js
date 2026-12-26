@@ -1,9 +1,51 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2026-12-26ai';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 315;
-  window.__accVoiceReady = true;   /* v283: طبقة الملفات جاهزة — اللمسة المبكرة تستناها بدل صوت الموبايل */
+  window.__accBuild = '2026-12-26aj';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 316;
+  window.__accVoiceReady = true;
+  /* ===== مشغّل واحد للتطبيق كله (قرار المستر، ٢٦ ديسمبر) =====
+     صوت واحد بس في أي وقت: أول ما أي صوت جديد يبدأ، اللي قبله بيقف.
+     ده على مستوى التطبيق مش جوه كل زرار، عشان أي شاشة محدش فكر فيها
+     ما تسرّبش صوت تاني. أي عنصر ميديا في البرنامج بيعدي من هنا. */
+  (function(){
+    if(window.__accOneVoice) return;
+    window.__accOneVoice = true;
+    var CUR = null;
+    function clear(el){ if(CUR === el) CUR = null; }
+    var origPlay = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function(){
+      try{
+        if(CUR && CUR !== this){ try{ CUR.pause(); }catch(e){} }
+        CUR = this;
+        var self = this;
+        this.addEventListener('ended', function(){ clear(self); });
+        this.addEventListener('pause', function(){ clear(self); });
+      }catch(e){}
+      /* صوت الجهاز كمان بيتقفل لو كان شغال: صوت واحد في نفس الوقت */
+      try{ if(window.speechSynthesis && speechSynthesis.speaking) speechSynthesis.cancel(); }catch(e){}
+      /* فيديوهات اليوتيوب (كورس الفيديو والشادوينج) مش عناصر ميديا عندنا،
+         فبنوقفها من الـAPI بتاعها عشان مفيش صوتين مع بعض */
+      try{ if(window.__mcPlayer && window.__mcPlayer.pauseVideo && window.__mcPlayer.getPlayerState && window.__mcPlayer.getPlayerState() === 1) window.__mcPlayer.pauseVideo(); }catch(e){}
+      try{ if(window.__shPlayer && window.__shPlayer.pauseVideo && window.__shPlayer.getPlayerState && window.__shPlayer.getPlayerState() === 1) window.__shPlayer.pauseVideo(); }catch(e){}
+      return origPlay.apply(this, arguments);
+    };
+    window.__accStopAllAudio = function(){
+      try{ if(CUR){ CUR.pause(); try{ CUR.currentTime = 0; }catch(e){} CUR = null; } }catch(e){}
+      try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
+    };
+    window.__accAudioNow = function(){ return CUR; };
+    /* صوت الجهاز كذلك: أول ما يتكلم، الميديا بتقف */
+    try{
+      if(window.speechSynthesis){
+        var origSpeak = speechSynthesis.speak.bind(speechSynthesis);
+        speechSynthesis.speak = function(u){
+          try{ if(CUR){ CUR.pause(); CUR = null; } }catch(e){}
+          return origSpeak(u);
+        };
+      }
+    }catch(e){}
+  })();   /* v283: طبقة الملفات جاهزة — اللمسة المبكرة تستناها بدل صوت الموبايل */
   /* ٢٤ ديسمبر: صوت الجهاز (speechSynthesis) ممنوع تمامًا في التطبيق.
      أي كلمة ملهاش تسجيل عندنا بتفضل ساكتة بدل ما تتقال بصوت الموبايل. */
   /* ٢٥ ديسمبر: صوت الجهاز بقى خيار الطالب (Classic Voice) وبديل فوري لما الملف مش جاهز.
