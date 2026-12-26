@@ -153,7 +153,7 @@
   /* سطور الدرس: بنجمع الكلمات بتوقيتها، وبعدين بنقطّع على نهاية الجملة.
      الطول أو السكتة مابيقطعوش غير عند فاصلة ولما السطر يطول قوي — عشان مايتقطعش في نص الجملة. */
   function linesFromCues(cues, arList, pairs){
-    var W = [], prev = [];
+    var W = [], prev = [], AW = [];
     cues = cues || [];
     for(var i = 0; i < cues.length; i++){
       var c = cues[i], t = String((c && c[2]) || '').trim();
@@ -166,7 +166,6 @@
       prev = cur;
       var arTxt = String((c && c[3]) || (arList && arList[i]) || '').trim();
       if(!delta.length){
-        /* مقطع مالوش كلام جديد: عربيه بيلزق في آخر كلمة اتسجلت عشان يفضل في نفس الجملة */
         if(W.length && arTxt) W[W.length - 1].ar = (W[W.length - 1].ar ? W[W.length - 1].ar + ' ' : '') + arTxt;
         continue;
       }
@@ -354,16 +353,26 @@
   /* ===== تشغيل السطر، التسجيل، والـ IPA ===== */
   var REC = null, CHUNKS = [], URLM = null, IDX = 0, RATE = 1;
   /* المايك بيتفتح مرة واحدة مع فتح الدرس ويفضل شغال، والتسجيل بيبدأ فورًا عند اللمس */
-  var WARM = null, WARM_WANT = false;
+  var WARM = null, WARM_WANT = false, MIC_ERR = '', WARM_P = null;
   function warmMic(cb){
     WARM_WANT = true;
     if(WARM && WARM.active){ if(cb) cb(WARM); return; }
-    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ if(cb) cb(null); return; }
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(function(st){
-      WARM = st;
+    if(WARM_P){ WARM_P.then(function(st){ if(cb) cb(st); }); return; }
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ MIC_ERR = 'متصفحك مش بيدعم المايك'; if(cb) cb(null); return; }
+    WARM_P = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    WARM_P.then(function(st){
+      WARM = st; MIC_ERR = '';
       if(!WARM_WANT){ try{ st.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} WARM = null; return; }
       if(cb) cb(st);
-    }).catch(function(){ WARM = null; if(cb) cb(null); });
+    }).catch(function(err){
+      WARM = null; WARM_P = null;
+      var n = (err && err.name) || '', m = (err && err.message) || '';
+      try{ console.error('[shadow mic]', n, m); }catch(e){}
+      MIC_ERR = (n === 'NotAllowedError' || n === 'SecurityError')
+        ? 'لازم تسمح بالمايك من المتصفح، وبعدها اضغط تاني'
+        : ('مش قادر أفتح المايك' + (n ? ' (' + n + ')' : ''));
+      if(cb) cb(null);
+    });
   }
   function dropWarm(){
     WARM_WANT = false;
@@ -601,6 +610,31 @@
       }catch(e){ cb(null); }
     }
 
+    /* لو التعرف الصوتي ماجابش كلام أثناء التسجيل (بيحصل على أندرويد)، بنشغّل التسجيل
+       نفسه والمايك سامع، ونجرب نتعرف على الكلام تاني. مفيش خدمة مدفوعة ولا سيرفر. */
+    function transcribeByPlayback(blob, cb){
+      if(!SR || !blob){ cb(''); return; }
+      var url = null, r = null, a = null, done = false;
+      function finish(v){ if(done) return; done = true; try{ if(r) r.stop(); }catch(e){} try{ if(url) URL.revokeObjectURL(url); }catch(e){} cb(v || ''); }
+      try{
+        url = URL.createObjectURL(blob);
+        a = new Audio(url);
+        heard = '';
+        r = new SR();
+        r.lang = 'en-US'; r.continuous = true; r.interimResults = true;
+        r.onresult = function(e){
+          var t = '';
+          for(var i = 0; i < e.results.length; i++){ t += ' ' + e.results[i][0].transcript; }
+          if(t.trim()) heard = t;
+        };
+        r.onerror = function(ev){ try{ console.error('[shadow sr2]', ev && ev.error); }catch(e){} };
+        try{ r.start(); }catch(e){}
+        a.onended = function(){ setTimeout(function(){ finish(heard); }, 700); };
+        a.play().catch(function(){ finish(''); });
+        setTimeout(function(){ finish(heard); }, 15000);
+      }catch(e){ finish(''); }
+    }
+
     function scoreTake(blob){
       var l = lines[IDX];
       var el = document.getElementById('shScore');
@@ -617,7 +651,12 @@
         }
       }
       if(!spoken || !String(spoken).trim()){
-        if(el){ el.className = 'sh-score no'; el.textContent = 'مسمعناش التسجيل — جرّب تاني'; }
+        if(el){ el.className = 'sh-score tip'; el.textContent = 'بسمع التسجيل…'; }
+        transcribeByPlayback(blob, function(txt){
+          if(txt && String(txt).trim()){ heard = txt; scoreTake(blob); return; }
+          if(el){ el.className = 'sh-score tip'; el.textContent = 'التسجيل اتحفظ، بس مش قادر أحلله — جرّب تاني، أو قرّب المايك شوية'; }
+          try{ console.warn('[shadow] analysis failed', { blob: blob ? blob.size : 0, type: blob ? blob.type : '', sr: !!SR, take: TAKE_INFO }); }catch(e){}
+        });
         return;
       }
       var sc = 0, pass = false;
@@ -640,7 +679,15 @@
     window.__shTakeInfo = function(v){ TAKE_INFO = v; };
 
     var mic = document.getElementById('shMic');
-    warmMic(function(){});
+    /* المايك بيتفتح عند أول لمسة من المستخدم (أندرويد بيمنع الصوت قبل كده) ويفضل دافي بعدها */
+    var warmed = false;
+    function warmOnTouch(){
+      if(warmed) return;
+      warmed = true;
+      warmMic(function(){});
+    }
+    var wrapEl = document.querySelector('.sh-wrap');
+    if(wrapEl) wrapEl.addEventListener('pointerdown', warmOnTouch, { passive: true });
     function beginWith(stream){
       var note = document.getElementById('shNote');
       {
@@ -650,6 +697,11 @@
         REC.onstop = function(){
           /* المايك بيفضل مفتوح (stream دافي) — مش بنقفل التراكات هنا */
           var blob = new Blob(CHUNKS, { type: CHUNKS[0] ? CHUNKS[0].type : 'audio/webm' });
+          if(!blob.size || blob.size < 1200){
+            setMic('idle');
+            if(note) note.textContent = 'الميكروفون مش شغال — اتأكد إن المايك مسموح للموقع وجرّب تاني';
+            return;
+          }
           saveTake(blob);
           if(URLM){ try{ URL.revokeObjectURL(URLM); }catch(e){} }
           URLM = URL.createObjectURL(blob);
@@ -672,8 +724,9 @@
       if(REC && REC.state === 'recording'){ try{ REC.stop(); }catch(e){} return; }
       if(!window.MediaRecorder){ if(note) note.textContent = 'المايك مش متاح على الجهاز ده'; return; }
       if(WARM && WARM.active){ beginWith(WARM); return; }
+      if(note) note.textContent = 'بنجهز المايك…';
       warmMic(function(st){
-        if(!st){ if(note) note.textContent = 'مش قادر أوصل للمايك'; return; }
+        if(!st){ if(note) note.textContent = MIC_ERR || 'مش قادر أوصل للمايك'; return; }
         beginWith(st);
       });
     };
