@@ -1038,6 +1038,8 @@
   function swMove(dx, w){
     if(!SW.A || !SW.B) return;
     SW.A.style.transform = 'translateX(' + dx + 'px)';
+    /* الطبقة الخارجة بتخف مع الحركة، فمش بنشوف الجنب الفاضي منها */
+    SW.A.style.opacity = String(Math.max(0.06, 1 - Math.abs(dx) / w * 0.92));
     SW.B.style.transform = 'translateX(' + (dx > 0 ? -w + dx : w + dx) + 'px)';
     SW._dir = dx > 0 ? 1 : -1;
   }
