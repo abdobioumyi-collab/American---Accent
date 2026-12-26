@@ -580,6 +580,21 @@
   var _mcNoTimeSince = 0;
 
   function unlockQuiz(reason){
+    /* ٢٦ ديسمبر (قراره): الدرس المقفول بيفتح عادي، لكن اختباره مايفتحش أبدًا
+       قبل اختبار اللي قبله — حتى لو الفيديو خلص أو اشتغل من ملف. */
+    var _cur = null;
+    try{
+      var _w = document.querySelector('.mc-wrap');
+      var _lid = _w && _w.getAttribute('data-lesson');
+      if(_lid){ COURSES.forEach(function(c){ (c.lessons || []).forEach(function(l){ if(String(l.id) === String(_lid)) _cur = l; }); }); }
+    }catch(e){}
+    if(_cur && mcIsLocked(_cur)){
+      var b2 = document.getElementById('mcQuizBtn');
+      if(b2){ b2.classList.add('locked'); b2.setAttribute('disabled', 'disabled'); b2.disabled = true; b2.innerHTML = '<i class="fa-solid fa-lock"></i> الاختبار مقفول — عدّي الدرس اللي قبله'; }
+      var lk2 = document.getElementById('mcQuizLock');
+      if(lk2){ lk2.textContent = 'الاختبار بيفتح بعد ما تعدّي اختبار «' + ((mcPrevOf(_cur) || {}).name || 'الدرس اللي قبله') + '»'; lk2.style.color = ''; }
+      return;
+    }
     var btn = document.getElementById('mcQuizBtn');
     if(btn){ btn.disabled = false; btn.classList.remove('locked'); btn.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> اختبار الدرس'; }
     var lk = document.getElementById('mcQuizLock');
