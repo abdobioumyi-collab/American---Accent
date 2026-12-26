@@ -687,15 +687,37 @@
     if(bar) bar.onclick = function(){ var r = document.getElementById('shRail'); if(r) r.scrollIntoView({ block: 'nearest' }); };
 
     /* صوت السطر بس: التسجيل الأصلي لو موجود، وإلا صوت الجهاز. الفيديو ديكور ومش بيشغّل حاجة. */
-    function sentenceURL(l){
+    var LINE_AUDIO = {};
+    function LINE_KEY(t){
+      return String(t == null ? '' : t).toLowerCase()
+        .replace(/[\u2019']/g, '')
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    }
+    (function(){
       try{
-        if(!l || !window.__acc || !window.__acc.seqForText) return '';
-        var pos = window.__acc.seqForText(String(l.text || ''));
-        if(pos == null) return '';
-        var g = window.__acc.currentGrade ? window.__acc.currentGrade() : null;
-        if(!g) return '';
-        return window.__acc.clipURL(pos, g) || '';
-      }catch(e){ return ''; }
+        fetch('/data/line-audio.json', { cache: 'force-cache' }).then(function(r){ return r.ok ? r.json() : null; })
+          .then(function(m){ if(m && typeof m === 'object'){ for(var k in m){ if(m[k]) LINE_AUDIO[k] = m[k]; } } })
+          .catch(function(){});
+      }catch(e){}
+    })();
+    function sentenceURL(l){
+      if(!l) return '';
+      /* ١) ملف السطر نفسه لو موجود في بنك السطور (data/line-audio.json) */
+      try{
+        var k = LINE_KEY(l.text);
+        if(k && LINE_AUDIO[k]) return LINE_AUDIO[k];
+      }catch(e){}
+      /* ٢) مقطع من الماستر الموضعي، بشرط إن السطر موجود فعلًا (مش 0 = مش موجود) */
+      try{
+        if(window.__accSeqExact){
+          var pos = window.__accSeqExact(String(l.text || ''));
+          if(pos == null) return '';
+          var g = window.__acc.currentGrade ? window.__acc.currentGrade() : null;
+          if(!g) return '';
+          return window.__acc.clipURL(pos, g) || '';
+        }
+      }catch(e){}
+      return '';
     }
     function speakLine(t){
       try{ if(window.__accNativeSpeak) { window.__accNativeSpeak(t); return; } }catch(e){}

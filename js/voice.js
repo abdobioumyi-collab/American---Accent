@@ -1,8 +1,8 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2027-01-05f';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 288;
+  window.__accBuild = '2027-01-05g';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 289;
   window.__accVoiceReady = true;   /* v283: طبقة الملفات جاهزة — اللمسة المبكرة تستناها بدل صوت الموبايل */
   /* ٢٤ ديسمبر: صوت الجهاز (speechSynthesis) ممنوع تمامًا في التطبيق.
      أي كلمة ملهاش تسجيل عندنا بتفضل ساكتة بدل ما تتقال بصوت الموبايل. */
@@ -289,6 +289,26 @@
     }
     return 0;
   }
+  /* نفس البحث بس بيرجّع null لما السطر مش موجود. seqForText بترجّع 0
+     وده رقم مقطع حقيقي، فكان أي سطر مش موجود بيتشغّل على أول مقطع في البنك. */
+  function seqForTextExact(text){
+    var key = norm(text), list;
+    try{ list = currentWordsList; }catch(e){ list = null; }
+    if(!list || !list.length || !key) return null;
+    for(var i = 0; i < list.length; i++){
+      var w = list[i];
+      if(w.word_en && norm(exClean(w.word_en)) === key){
+        var a = IDX[w.lesson_id + '-' + w.id + '-w'] || IDX[w.lesson_id + '-' + w.id + '-p'];
+        if(a != null) return a;
+      }
+      if(w.example_en && norm(exClean(w.example_en)) === key){
+        var b = IDX[w.lesson_id + '-' + w.id + '-e'];
+        if(b != null) return b;
+      }
+    }
+    return null;
+  }
+  window.__accSeqExact = seqForTextExact;
   /* ===== نطق أي كلمة في القصص من ملفات الصوت بتاعتنا (مش صوت الموبايل) =====
      الفهرس بيتبني مرة واحدة من كل كلمات الكورس (كل الدروس) + خريطة الصوت IDX،
      فالكلمة اللي في القصة بتلاقي مقطعها حتى لو مش في درسها. */
