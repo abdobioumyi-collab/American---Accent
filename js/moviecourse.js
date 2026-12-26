@@ -377,6 +377,9 @@
     + '.mc-wrap .mc-numbadge{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#8B5CF6,#A855F7);color:#fff;font-weight:900;font-size:1rem;line-height:1;direction:ltr;box-shadow:0 10px 22px -10px rgba(139,92,246,.9);border:2px solid #fff}'
     + '.mc-wrap .mc-title{font-size:1.3rem!important;font-weight:900!important;letter-spacing:-.3px;color:var(--text-dark);line-height:1.35;text-align:center;max-width:22ch;margin:0 auto}'
     + '.mc-wrap .mc-sub{display:inline-flex;align-items:center;gap:6px;margin:2px auto 0!important;font-size:.72rem!important;font-weight:800!important;color:#6b5a8f!important;background:#F3EEFF;border:1px solid #E6DBFB;border-radius:999px;padding:5px 12px;letter-spacing:0}'
+    + '.mc-lessons .lesson-tab.mc-locked{opacity:.55;filter:grayscale(.5)}'
+    + '.mc-lessons .lesson-tab.mc-locked .mc-lockbadge{color:#8a6d3b!important;background:#FDF3E2!important}'
+    + '.mc-lockmsg{margin:8px 2px 0;padding:10px 14px;border-radius:14px;background:#FDF3E2;border:1px solid #F3E0BF;color:#8a5a12;font-size:.76rem;font-weight:900;text-align:center}'
     + '.mc-lessons .lesson-tab.active{background:linear-gradient(135deg,#8B5CF6,#A855F7)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 12px 24px -12px rgba(139,92,246,.85)!important}'
     + '.mc-lessons .lesson-tab.active span{color:#fff!important}'
     + '.mc-lessons .lesson-tab.active .mc-nocap{color:rgba(255,255,255,.9)!important;background:rgba(255,255,255,.18)!important}'
@@ -1412,6 +1415,36 @@
   }
   window.__mcPrewarmHtml = mcPrewarmHtml;
 
+
+  /* ٢٦ ديسمبر (طلبه): الدروس بالتتابع — الدرس مقفول لحد ما اختبار اللي قبله يعدّي.
+     أول درس في كل كورس مفتوح دايمًا. اللي عدّى بيتخزن على الجهاز. */
+  var MC_PASS_KEY = 'acc_passed_v1';
+  function mcPassedMap(){
+    try{ return JSON.parse(localStorage.getItem(MC_PASS_KEY) || '{}') || {}; }catch(e){ return {}; }
+  }
+  function mcIsPassed(id){ var m = mcPassedMap(); return !!m[String(id)]; }
+  function mcSetPassed(id){
+    try{ var m = mcPassedMap(); m[String(id)] = 1; localStorage.setItem(MC_PASS_KEY, JSON.stringify(m)); }catch(e){}
+  }
+  function mcPrevOf(lesson){
+    try{
+      var cs = COURSES;
+      for(var i = 0; i < cs.length; i++){
+        var ls = cs[i].lessons || [];
+        for(var j = 0; j < ls.length; j++){
+          if(String(ls[j].id) === String(lesson.id)) return j > 0 ? ls[j - 1] : null;
+        }
+      }
+    }catch(e){}
+    return null;
+  }
+  function mcIsLocked(lesson){
+    var prev = mcPrevOf(lesson);
+    if(!prev) return false;                 /* أول درس مفتوح */
+    return !mcIsPassed(prev.id);
+  }
+  window.__mcSetPassed = mcSetPassed;
+
   function renderMovie(lesson){
     /* ٢٤ ديسمبر: لو نفس الدرس مرسوم خلاص، ما نعيدش الرسم — إعادة الرسم بتعمل إطار جديد
        وفيديو يوتيوب بيرجع من الأول (صوت قبل الصورة + الترجمة ترجع لأول سطر). */
@@ -1421,6 +1454,21 @@
        الدرس القديم بيفضل ظاهر لحد ما الجديد يتبدّل مكانه في عملية واحدة. */
     /* ٢٦ ديسمبر: آخر رسم هو اللي يكسب — لو المستر راح لكورس تاني في الوقت ده،
        الرسم المتأخر بيتلغي بدل ما يرسم فوق الشاشة الجديدة. */
+    if(mcIsLocked(lesson)){
+      var prevL = mcPrevOf(lesson);
+      try{
+        var nv0 = document.getElementById('lessonsNav');
+        if(nv0){
+          var old0 = nv0.querySelector('.mc-lockmsg'); if(old0) old0.remove();
+          var d0 = document.createElement('div');
+          d0.className = 'mc-lockmsg';
+          d0.textContent = 'الدرس ده مقفول — عدّي اختبار «' + ((prevL && prevL.name) || 'الدرس اللي قبله') + '» الأول';
+          nv0.parentNode && nv0.parentNode.insertBefore(d0, nv0.nextSibling);
+          setTimeout(function(){ try{ d0.remove(); }catch(e){} }, 4200);
+        }
+      }catch(e){}
+      return;
+    }
     var _tok = (window.__wordsSeq = (window.__wordsSeq || 0) + 1);
     if(window.__ccActive){ try{ window.__ccActive = false; }catch(e){} }
     mcClearTimers();
@@ -1994,6 +2042,14 @@
         + '<div class="mc-sub">تقدر ترجع للفيديو أو تعيد الاختبار</div></div>';
     }
     if(count) count.textContent = '';
+    /* ٢٦ ديسمبر: خلص الاختبار = الدرس اللي بعده بيتفتح فورًا */
+    try{
+      if(_quiz.lesson && _quiz.lesson.id){
+        mcSetPassed(_quiz.lesson.id);
+        var _c = COURSES.filter(function(c){ return (c.lessons || []).some(function(l){ return String(l.id) === String(_quiz.lesson.id); }); })[0];
+        if(_c && typeof renderMovieLessonList === 'function'){ setTimeout(function(){ try{ renderMovieLessonList(_c); }catch(e){} }, 60); }
+      }
+    }catch(e){}
     if(next){ next.textContent = 'إعادة الاختبار'; next.setAttribute('data-ready', '1'); next.onclick = quizRestart; }
   }
   function quizRestart(){
@@ -2074,10 +2130,11 @@
     course.lessons.forEach(function(ls, _li){
       ls.num = _li + 1;
       var btn = document.createElement('div');
-      btn.className = 'unit-tab lesson-tab' + (ls.id === currentLessonId ? ' active' : '');
+      var _locked = mcIsLocked(ls);
+      btn.className = 'unit-tab lesson-tab' + (ls.id === currentLessonId ? ' active' : '') + (_locked ? ' mc-locked' : '');
       var _noCap = !ls.capOff && !(ls.cues && ls.cues.length);
       btn.innerHTML = '<span dir="ltr" style="unicode-bidi:isolate">' + ls.name + '</span>'
-        + (_noCap ? '<span class="mc-nocap">بدون ترجمة</span>' : '');
+        + (_locked ? '<span class="mc-nocap mc-lockbadge">🔒 مقفول</span>' : (_noCap ? '<span class="mc-nocap">بدون ترجمة</span>' : ''));
       btn.onclick = function(){
         currentLessonId = ls.id;
         document.querySelectorAll('.lesson-tab').forEach(function(el){ el.classList.remove('active'); });
