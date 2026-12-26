@@ -9756,9 +9756,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2027-01-05s';
+  window.__accBuild = '2027-01-05t';
   window.__accCode = 'e06efbb';
-  window.__accNo = 299;
+  window.__accNo = 300;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -10354,13 +10354,60 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
       try{
         if('serviceWorker' in navigator){
           var hadCtl = !!navigator.serviceWorker.controller;
-          navigator.serviceWorker.addEventListener('controllerchange', function(){
+          /* ٢٦ ديسمبر: ممنوع ريفريش والطالب في نص شغل — تسجيل شادوينج أو كويز أو امتحان.
+             الريفريش بيتأجل لحد ما مفيش حاجة شغالة، وبنقول له بهدوء إن في تحديث. */
+          function accBusyNow(){
             try{
-              if(sessionStorage.getItem('accSwReloaded') === '1') return;
-              sessionStorage.setItem('accSwReloaded', '1');
+              if(document.querySelector('#shMic.rec, #qzMic.rec')) return true;
+              var sel = ['#examRunOverlay.show', '#examsOverlay.show', '#examCertNameOverlay.show', '#examCheatWarnOverlay.show'];
+              for(var i = 0; i < sel.length; i++){ if(document.querySelector(sel[i])) return true; }
+              var qz = document.getElementById('qzOverlay');
+              if(qz && getComputedStyle(qz).display !== 'none') return true;
+              return false;
+            }catch(e){ return true; }
+          }
+          function accUpdateChip(text){
+            try{
+              var el = document.getElementById('accUpdChip');
+              if(!el){
+                el = document.createElement('div');
+                el.id = 'accUpdChip';
+                el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:120px;z-index:9200;background:#332B24;color:#FFF6E5;font-family:inherit;font-weight:800;font-size:.72rem;line-height:1.4;padding:8px 14px;border-radius:999px;box-shadow:0 8px 22px rgba(51,43,36,.28);display:none;direction:rtl;max-width:88vw;text-align:center';
+                document.body.appendChild(el);
+              }
+              if(text){ el.textContent = text; el.style.display = 'block'; }
+              else { el.style.display = 'none'; }
             }catch(e){}
-            if(!hadCtl){ location.reload(); return; }
-            location.reload();
+          }
+          window.__accBusyNow = accBusyNow;
+          window.__accUpdateChip = accUpdateChip;
+          navigator.serviceWorker.addEventListener('controllerchange', function(){
+            var done = false;
+            try{ done = sessionStorage.getItem('accSwReloaded') === '1'; }catch(e){}
+            if(done) return;
+            function apply(){
+              try{ sessionStorage.setItem('accSwReloaded', '1'); }catch(e){}
+              location.reload();
+            }
+            if(!accBusyNow()){ apply(); return; }
+            accUpdateChip('في تحديث، هيتطبق لما تخلص');
+            var iv = setInterval(function(){
+              if(accBusyNow()) return;
+              clearInterval(iv);
+              apply();
+            }, 4000);
+          });
+          function accCheckPending(){
+            try{
+              navigator.serviceWorker.getRegistration().then(function(reg){
+                if(!reg) return;
+                if(reg.waiting || reg.installing) accUpdateChip('في تحديث، هيتطبق لما تخلص');
+              });
+            }catch(e){}
+          }
+          setInterval(accCheckPending, 60000);
+          document.addEventListener('visibilitychange', function(){
+            if(document.visibilityState === 'visible') accCheckPending();
           });
         }
       }catch(e){}
