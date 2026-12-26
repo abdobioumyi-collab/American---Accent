@@ -430,6 +430,23 @@
     +   '.mc-wrap:not(.mc-noland) .mc-ic{width:30px!important;height:30px!important;flex-basis:30px!important;font-size:11px!important}'
     +   '.mc-wrap:not(.mc-noland) .mc-livecorner{top:6px!important;inset-inline-end:8px!important}'
     + '}'
+    /* ٢٦ ديسمبر (طلبه): زرار قلب واحد في صف الأزرار. الشكل الجانبي: الفيديو في
+       ناحية، كارت الترجمة وصف الأزرار في الناحية التانية. نفس الترتيب في الطولي
+       والعرضي، ومفيش حاجة بتختفي. الحالة كلاس واحد على .mc-wrap اسمه mc-flip،
+       وبيتشال بالكامل فيرجع الشكل المكدّس اللي هو الأساس. */
+    + '.mc-ic.mc-flipbtn{background:#F3EEFF;color:#6B21A8}'
+    + '.mc-ic.mc-flipbtn.on{background:#6B21A8;color:#fff}'
+    + '#wordsContainer .mc-wrap.mc-flip .mc-dark{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;gap:8px 12px!important;align-items:start!important;height:auto!important;overflow:visible!important;max-width:100%!important}'
+    + '#wordsContainer .mc-wrap.mc-flip .mc-player{grid-column:1!important;grid-row:1!important;margin:0!important;width:100%!important;max-width:none!important;height:auto!important;aspect-ratio:16/9!important;border-radius:14px!important;box-shadow:none!important}'
+    + '#wordsContainer .mc-wrap.mc-flip .mc-strip{grid-column:1!important;grid-row:2!important;margin:0!important;width:100%!important;max-width:none!important}'
+    + '#wordsContainer .mc-wrap.mc-flip .mc-live{grid-column:2!important;grid-row:1!important;margin:0!important;min-height:0!important;height:auto!important;max-width:none!important;padding:26px 12px 8px!important;overflow:visible!important;display:block!important}'
+    + '#wordsContainer .mc-wrap.mc-flip .mc-live-en{font-size:.92rem!important;line-height:1.45!important;max-width:100%!important;overflow-wrap:anywhere!important}'
+    + '#wordsContainer .mc-wrap.mc-flip .mc-live-ar{margin:8px auto 0!important;padding:6px 0 0!important;font-size:.74rem!important;line-height:1.55!important;max-width:100%!important;overflow-wrap:anywhere!important}'
+    + '#wordsContainer .mc-wrap.mc-flip .mc-ipacorner{margin:8px auto 0!important;height:18px!important;font-size:.52rem!important}'
+    + '#wordsContainer .mc-wrap.mc-flip .mc-row{grid-column:1/-1!important;grid-row:3!important;margin:10px auto 0!important;width:100%!important;max-width:min(600px,100%)!important;padding:16px 14px 8px!important;gap:4px!important;justify-content:space-between!important}'
+    + '#wordsContainer .mc-wrap.mc-flip .mc-row .mc-ic{width:32px!important;height:32px!important;flex:0 0 32px!important;font-size:11px!important}'
+    + '#wordsContainer .mc-wrap.mc-flip .mc-row .mc-ic.mc-play{margin:-40px 0 -4px!important;width:44px!important;height:44px!important;flex:0 0 44px!important;z-index:3!important}'
+    + '#wordsContainer .mc-wrap.mc-flip .mc-qwrap,#wordsContainer .mc-wrap.mc-flip .mc-qview{grid-column:1/-1!important}'
     + '.mc-exitland{display:none!important}'
 
 
@@ -491,12 +508,17 @@
       + cornerBtns(false)
       + '</div>'
       + '<div class="mc-row">'
+      /* ٢٦ ديسمبر (طلبه): زرار القلب جوّه صف الأزرار نفسه — بره كارت الترجمة،
+         فإعادة رسم الكارت ما تقدرش تمسحه. تلاتة شمال البلاي وتلاتة يمينه. */
       + '<button type="button" class="mc-ic" id="mcPrevLine" title="السطر اللي فات" aria-label="السطر اللي فات"><i class="fa-solid fa-backward-step"></i></button>'
       + '<button type="button" class="mc-ic" id="mcHL" title="شكل تظليل الكلمات" aria-label="شكل تظليل الكلمات"><i class="fa-solid fa-pen"></i></button>'
       + '<button type="button" class="mc-ic mc-spdbtn" id="mcSpd" title="سرعة التشغيل" aria-label="سرعة التشغيل"><i class="fa-solid fa-gauge-high"></i><span class="mc-spdtxt" id="mcSpdTxt">1×</span></button>'
       + '<button type="button" class="mc-ic mc-play" id="mcAutoPause" title="تشغيل / إيقاف (اضغط مطوّل: وقوف عند آخر السطر)" aria-label="تشغيل / إيقاف"><i class="fa-solid fa-play" id="mcPlayIco"></i></button>'
       + '<button type="button" class="mc-ic mc-rep" id="mcRepeat" title="كرّر السطر الحالي" aria-label="كرّر السطر الحالي"><i class="fa-solid fa-rotate-right"></i></button>'
       + '<button type="button" class="mc-ic" id="mcNextLine" title="السطر اللي بعده" aria-label="السطر اللي بعده"><i class="fa-solid fa-forward-step"></i></button>'
+      /* ٢٦ ديسمبر (طلبه): زرار القلب — تالت أيقونة على اليمين في صف الأزرار،
+         بعيد عن كارت الترجمة فإعادة رسم الكارت ما تمسحهوش. */
+      + '<button type="button" class="mc-ic mc-flipbtn" id="mcFlip" title="قلب الشكل" aria-label="قلب الشكل" aria-pressed="false"><i class="fa-solid fa-bars-staggered"></i></button>'
       + '</div>'
       + '<div class="mc-spdtoast" id="mcSpdToast"></div>'
       + (mcIsAdmin() ? ('<div class="mc-syncwrap"><button type="button" class="mc-synctoggle" id="mcSyncToggle">⚙ ضبط توقيت الترجمة (للمعلم)</button>'
@@ -1349,6 +1371,8 @@
     if(!box) return;
     box.innerHTML = movieView(lesson);
     box.classList.add('mc-single');
+    try{ if(window.__mcForceVisible) window.__mcForceVisible(); }catch(e){}
+    try{ if(window.__mcPaintFlip) window.__mcPaintFlip(); }catch(e){}
     var wcs = document.querySelectorAll('.words-container');
     for(var wi = 0; wi < wcs.length; wi++) wcs[wi].classList.add('mc-single');
     wireControls(lesson);
@@ -2162,5 +2186,117 @@
       });
     }catch(e){}
   })();
+
+  /* ٢٦ ديسمبر (طلبه): الدرس مايتخفاش أبدًا. أي حالة محفوظة على الجهاز — وضع قديم،
+     كلاس قديم، أو أي ستايل متخزّن — بتتقري قبلنا؛ بعدها بنثبّت الظهور بإيدينا على
+     الفيديو والكارت وصف الأزرار. مفيش حاجة متخزّنة تقدر تقفل الصفحة. */
+  function mcUnhide(el, fallback){
+    if(!el || el.nodeType !== 1) return;
+    try{ el.removeAttribute('hidden'); }catch(e){}
+    try{ if(el.getAttribute('aria-hidden') === 'true') el.removeAttribute('aria-hidden'); }catch(e){}
+    var cs = null;
+    try{ cs = getComputedStyle(el); }catch(e){ return; }
+    if(cs.display === 'none'){
+      try{ el.style.removeProperty('display'); }catch(e){}
+      try{ cs = getComputedStyle(el); }catch(e){}
+      if(cs.display === 'none'){
+        try{ el.style.setProperty('display', fallback, 'important'); }catch(e){}
+      }
+    }
+    if(cs.visibility === 'hidden'){ try{ el.style.setProperty('visibility','visible','important'); }catch(e){} }
+    if(parseFloat(cs.opacity) === 0){ try{ el.style.setProperty('opacity','1','important'); }catch(e){} }
+    try{
+      if(el.getBoundingClientRect().height === 0 && el.scrollHeight > 0){
+        el.style.setProperty('max-height','none','important');
+        el.style.setProperty('overflow','visible','important');
+      }
+    }catch(e){}
+  }
+  function mcForceVisible(){
+    try{
+      var w = document.querySelector('.mc-wrap');
+      if(!w) return;
+      var stale = ['mc-present','mc-side','mc-noland'];
+      for(var k = 0; k < stale.length; k++){ try{ w.classList.remove(stale[k]); }catch(e){} }
+      try{ document.body.classList.remove('mc-present-on'); }catch(e){}
+      try{ document.documentElement.classList.remove('mc-present-on'); }catch(e){}
+      try{
+        var pcs = getComputedStyle(w);
+        if(pcs.position === 'fixed' || pcs.position === 'absolute'){
+          w.style.setProperty('position','static','important');
+          w.style.setProperty('inset','auto','important');
+          w.style.removeProperty('height');
+          w.style.removeProperty('max-height');
+        }
+      }catch(e){}
+      var list = [
+        ['#wordsContainer','grid'],
+        ['.mc-wrap','block'],
+        ['.mc-card','block'],
+        ['.mc-dark','block'],
+        ['.mc-player','block'],
+        ['.mc-strip','flex'],
+        ['#mcLive','block'],
+        ['.mc-row','flex'],
+        ['.mc-head','block'],
+        ['#unitsNav','flex']
+      ];
+      for(var i = 0; i < list.length; i++){
+        var els = document.querySelectorAll(list[i][0]);
+        for(var j = 0; j < els.length; j++) mcUnhide(els[j], list[i][1]);
+      }
+    }catch(e){}
+  }
+  window.__mcForceVisible = mcForceVisible;
+  try{
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mcForceVisible);
+    else mcForceVisible();
+    window.addEventListener('load', mcForceVisible);
+    window.addEventListener('pageshow', mcForceVisible);
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) mcForceVisible(); });
+    /* أول دقيقة ونص: بنعيد التثبيت كل نص ثانية، بعد كده بنبطّل عشان مفيش شغل مستمر */
+    var _fvN = 0, _fvT = setInterval(function(){
+      mcForceVisible();
+      try{ if(window.__mcPaintFlip) window.__mcPaintFlip(); }catch(e){}
+      if(++_fvN >= 120){ clearInterval(_fvT); }
+    }, 700);
+  }catch(e){}
+  /* ٢٦ ديسمبر (طلبه): زرار القلب — مربوط على مستوى الصفحة (تفويض)، فمهما
+     اتعاد رسم الكارت أو الصف الزرار بيفضل شغال. مفيش أي حفظ في المتصفح:
+     كل درس بيفتح مكدّس، والحالة بتتشال بالكامل مع تاني ضغطة. */
+  function mcPaintFlip(){
+    try{
+      var w = document.querySelector('.mc-wrap');
+      var on = !!(w && w.classList.contains('mc-flip'));
+      var bs = document.querySelectorAll('#mcFlip');
+      for(var i = 0; i < bs.length; i++){
+        var b = bs[i];
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        var ic = b.querySelector('i');
+        if(ic) ic.className = on ? 'fa-solid fa-table-columns' : 'fa-solid fa-bars-staggered';
+        b.title = on ? 'رجّع الشكل المكدّس' : 'قلب الشكل جانبًا';
+        b.setAttribute('aria-label', b.title);
+      }
+    }catch(e){}
+  }
+  window.__mcPaintFlip = mcPaintFlip;
+  try{
+    if(!window.__mcFlipBound){
+      window.__mcFlipBound = true;
+      document.addEventListener('click', function(e){
+        var t = e.target;
+        var b = (t && t.closest) ? t.closest('#mcFlip') : null;
+        if(!b) return;
+        var w = b.closest('.mc-wrap') || document.querySelector('.mc-wrap');
+        if(!w) return;
+        try{ e.preventDefault(); e.stopPropagation(); }catch(_){}
+        w.classList.toggle('mc-flip');
+        mcPaintFlip();
+        try{ if(window.__mcFitCap) window.__mcFitCap(); }catch(_){}
+      }, true);
+    }
+    mcPaintFlip();
+  }catch(e){}
   window.__movieCourse = { courses: COURSES, boot: boot, lesson1: L1 };
 })();
