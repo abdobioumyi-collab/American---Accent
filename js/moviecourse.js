@@ -1406,7 +1406,7 @@
   /* ٢٦ ديسمبر (طلبه): نصوص دروس الفيديو بتتجهّز مرة واحدة عند الفتح في فترات
      خمول — نص جاهز بس، مش نسخة كاملة، عشان ما نفتحش عشر مشغّلات يوتيوب مرة واحدة.
      وقت فتح الدرس مفيش بناء نص، واللحظة اللي يظهر فيها «بيتحمل» مش موجودة. */
-  var MC_HTML = {};
+  var MC_NODES = {};
   function mcPrewarmHtml(){
     var all = [];
     try{ COURSES.forEach(function(c){ (c.lessons || []).forEach(function(l){ if(l && l.id) all.push(l); }); }); }catch(e){}
@@ -1415,7 +1415,13 @@
       var t0 = Date.now();
       while(i < all.length && Date.now() - t0 < 12){
         var l = all[i++];
-        try{ if(!MC_HTML[l.id]) MC_HTML[l.id] = movieView(l); }catch(e){}
+        try{
+          if(!MC_NODES[l.id]){
+            var d0 = document.createElement('div');
+            d0.innerHTML = movieView(l);
+            if(d0.firstElementChild) MC_NODES[l.id] = d0.firstElementChild;
+          }
+        }catch(e){}
       }
       if(i < all.length){
         if(window.requestIdleCallback) requestIdleCallback(step, { timeout: 400 });
@@ -1492,7 +1498,17 @@
     if(!box) return;
     if(_tok !== window.__wordsSeq) return;   /* اترسم حاجة تانية بعدنا — بلاش نرسم فوقها */
     /* ٢٦ ديسمبر: أي كارت محادثة سايب من قبل بيتشال مع الرسم الجديد */
-    box.innerHTML = MC_HTML[lesson.id] || movieView(lesson);
+    /* ٢٦ ديسمبر (شكوى: سطور درس تاني بتظهر مكان الفيديو): الدرس الجاهز بيتحط
+       في عملية واحدة، وكارت الترجمة بتاعه هو نفسه من لحظة البناء — فمستحيل
+       تظهر سطور درس تاني على الشاشة. */
+    var _readyNode = null;
+    try{ if(MC_NODES[lesson.id]) _readyNode = MC_NODES[lesson.id].cloneNode(true); }catch(e){ _readyNode = null; }
+    if(_readyNode){
+      try{ if(box.replaceChildren) box.replaceChildren(_readyNode); else { box.innerHTML = ''; box.appendChild(_readyNode); } }
+      catch(e){ box.innerHTML = movieView(lesson); }
+    } else {
+      box.innerHTML = movieView(lesson);
+    }
     box.classList.add('mc-single');
     try{ if(window.__mcForceVisible) window.__mcForceVisible(); }catch(e){}
     try{ if(window.__mcPaintFlip) window.__mcPaintFlip(); }catch(e){}
