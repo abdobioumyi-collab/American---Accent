@@ -539,7 +539,7 @@
       try{ if(player) player.setPlaybackRate(RATE); }catch(e){}
     };
 
-    var heard = '', recog = null, TAKE_INFO = null;
+    var heard = '', recog = null, TAKE_INFO = null, SR_ERR = '';
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
     function srStart(){
       heard = '';
@@ -554,7 +554,7 @@
           for(var i = 0; i < e.results.length; i++){ t += ' ' + e.results[i][0].transcript; }
           heard = t;
         };
-        recog.onerror = function(){};
+        recog.onerror = function(ev){ SR_ERR = (ev && ev.error) || 'error'; try{ console.warn('[shadow sr]', SR_ERR); }catch(e){} };
         recog.onend = function(){};
         recog.start();
       }catch(e){ recog = null; }
@@ -627,7 +627,7 @@
           for(var i = 0; i < e.results.length; i++){ t += ' ' + e.results[i][0].transcript; }
           if(t.trim()) heard = t;
         };
-        r.onerror = function(ev){ try{ console.error('[shadow sr2]', ev && ev.error); }catch(e){} };
+        r.onerror = function(ev){ SR_ERR = (ev && ev.error) || 'error'; try{ console.warn('[shadow sr2]', SR_ERR); }catch(e){} };
         try{ r.start(); }catch(e){}
         a.onended = function(){ setTimeout(function(){ finish(heard); }, 700); };
         a.play().catch(function(){ finish(''); });
@@ -654,7 +654,7 @@
         if(el){ el.className = 'sh-score tip'; el.textContent = 'بسمع التسجيل…'; }
         transcribeByPlayback(blob, function(txt){
           if(txt && String(txt).trim()){ heard = txt; scoreTake(blob); return; }
-          if(el){ el.className = 'sh-score tip'; el.textContent = 'التسجيل اتحفظ، بس مش قادر أحلله — جرّب تاني، أو قرّب المايك شوية'; }
+          if(el){ el.className = 'sh-score tip'; el.textContent = 'التسجيل اتحفظ، بس مش قادر أحلله — جرّب تاني' + (SR_ERR ? ' (' + SR_ERR + ')' : ''); }
           try{ console.warn('[shadow] analysis failed', { blob: blob ? blob.size : 0, type: blob ? blob.type : '', sr: !!SR, take: TAKE_INFO }); }catch(e){}
         });
         return;
@@ -677,6 +677,7 @@
     window.__shSetHeard = function(t){ heard = t; };
     window.__shScore = function(t){ heard = t; scoreTake(null); };
     window.__shTakeInfo = function(v){ TAKE_INFO = v; };
+    window.__shSrErr = function(){ return SR_ERR; };
 
     var mic = document.getElementById('shMic');
     /* المايك بيتفتح عند أول لمسة من المستخدم (أندرويد بيمنع الصوت قبل كده) ويفضل دافي بعدها */
