@@ -63,6 +63,12 @@
     + '.sh-score.ok{color:#2E9C93}'
     + '.sh-score.no{color:#C2410C}'
     + '.sh-score.tip{color:#7C3AED}'
+    + '.sh-en .mc-w.near{color:#B45309;text-decoration:underline wavy #F59E0B;text-underline-offset:4px}'
+    + '.sh-en .mc-w.bad{color:#B91C1C;text-decoration:underline wavy #EF4444;text-underline-offset:4px;font-weight:900}'
+    + '.sh-fb{display:none;margin-top:9px;font-size:.74rem;font-weight:800;line-height:1.9;color:#7C2D12;background:#FFF7ED;border:1px solid #FED7AA;border-radius:12px;padding:9px 11px;direction:rtl;text-align:right}'
+    + '.sh-fb.on{display:block}'
+    + '.sh-fb b{color:#B91C1C}'
+    + '.sh-fb i{font-style:normal;color:#0F766E}'
     + '.sh-chop{display:none;align-items:center;gap:9px;background:#F5F0FF;border:1px solid #E4D9FF;border-radius:14px;padding:11px 12px;margin-top:10px;color:#5B21B6}'
     + '.sh-chop.on{display:flex}'
     + '.sh-chop .t{flex:1;font-size:.78rem;font-weight:800;line-height:1.65}'
@@ -406,6 +412,7 @@
       + '<div class="sh-bar" id="shBar"><span>اختار أي سطر وسجل عليه</span><i class="fa-solid fa-chevron-down" id="shBarIco"></i></div>'
       + '<div class="sh-rail" id="shRail"></div>'
       + '<div class="sh-line"><div class="sh-en" id="shEn"></div><div class="sh-ar" id="shAr"></div>'
+      + '<div class="sh-fb" id="shFb"></div>'
       + '<button type="button" class="sh-ipa" id="shIpaBtn" aria-label="نطق السطر">IPA<br>/ə/</button></div>'
       + '<div class="sh-row3">'
       + '<button type="button" class="sh-small" id="shSpd"><b id="shSpdV">1×</b><span>السرعة</span></button>'
@@ -610,7 +617,7 @@
         var t = ev.target.closest ? ev.target.closest('.sh-chip') : null;
         if(!t) return;
         var i = parseInt(t.getAttribute('data-i'), 10);
-        show(i); clip(i);
+        show(i);
       };
     }
 
@@ -632,6 +639,7 @@
       if(rail) for(var c = 0; c < rail.children.length; c++) rail.children[c].classList.toggle('on', c === IDX);
       var note = document.getElementById('shNote'); if(note) note.textContent = '';
       var scEl = document.getElementById('shScore'); if(scEl){ scEl.className = 'sh-score'; scEl.textContent = ''; }
+      var fbEl = document.getElementById('shFb'); if(fbEl){ fbEl.className = 'sh-fb'; fbEl.innerHTML = ''; }
       var chopEl = document.getElementById('shChop'); if(chopEl) chopEl.classList.remove('on');
       var ptsEl = document.getElementById('shPts'); if(ptsEl) ptsEl.textContent = totalPts() + ' نقطة';
       setMic('idle');
@@ -661,16 +669,50 @@
     var bar = document.getElementById('shBar');
     if(bar) bar.onclick = function(){ var r = document.getElementById('shRail'); if(r) r.scrollIntoView({ block: 'nearest' }); };
 
+    /* صوت السطر بس: التسجيل الأصلي لو موجود، وإلا صوت الجهاز. الفيديو ديكور ومش بيشغّل حاجة. */
+    function sentenceURL(l){
+      try{
+        if(!l || !window.__acc || !window.__acc.seqForText) return '';
+        var pos = window.__acc.seqForText(String(l.text || ''));
+        if(pos == null) return '';
+        var g = window.__acc.currentGrade ? window.__acc.currentGrade() : null;
+        if(!g) return '';
+        return window.__acc.clipURL(pos, g) || '';
+      }catch(e){ return ''; }
+    }
+    function speakLine(t){
+      try{ if(window.__accNativeSpeak) { window.__accNativeSpeak(t); return; } }catch(e){}
+      try{
+        var u = new SpeechSynthesisUtterance(t);
+        u.lang = 'en-US'; u.rate = (RATE || 1);
+        window.speechSynthesis.speak(u);
+      }catch(e){}
+    }
+    function playLineAudio(i){
+      var l = lines[i];
+      if(!l) return;
+      var u = sentenceURL(l);
+      if(!u){ speakLine(l.text); return; }
+      try{
+        var a = new Audio(u);
+        a.playbackRate = RATE || 1;
+        a.onerror = function(){ speakLine(l.text); };
+        var p = a.play();
+        if(p && p.catch) p.catch(function(){ speakLine(l.text); });
+      }catch(e){ speakLine(l.text); }
+    }
+    window.__shPlayLine = playLineAudio;
+
     var next = document.getElementById('shNext');
-    if(next) next.onclick = function(){ if(IDX + 1 < lines.length){ show(IDX + 1); clip(IDX); } else { var n = document.getElementById('shNote'); if(n) n.textContent = 'ده آخر سطر في الدرس'; } };
+    if(next) next.onclick = function(){ if(IDX + 1 < lines.length){ show(IDX + 1); } else { var n = document.getElementById('shNote'); if(n) n.textContent = 'ده آخر سطر في الدرس'; } };
 
     var again = document.getElementById('shAgain');
-    if(again) again.onclick = function(){ show(IDX); clip(IDX); };
+    if(again) again.onclick = function(){ show(IDX); playLineAudio(IDX); };
 
     var chopPlay = document.getElementById('shChopPlay');
-    if(chopPlay) chopPlay.onclick = function(){ clip(IDX); };
+    if(chopPlay) chopPlay.onclick = function(){ playLineAudio(IDX); };
     var rep = document.getElementById('shRep');
-    if(rep) rep.onclick = function(){ clip(IDX); };
+    if(rep) rep.onclick = function(){ playLineAudio(IDX); };
 
     var spd = document.getElementById('shSpd');
     if(spd) spd.onclick = function(){
@@ -701,6 +743,41 @@
         recog.start();
       }catch(e){ recog = null; }
     }
+    /* كلمة كلمة: الكلمة اللي قربت من الصح بتتعلّم برضه، مش بتعدي في الهدوء */
+    function markWords(res){
+      var en = document.getElementById('shEn');
+      var fb = document.getElementById('shFb');
+      if(!en) return;
+      var spans = en.querySelectorAll('.mc-w');
+      var ws = (res && res.words) || [];
+      for(var i = 0; i < spans.length; i++) spans[i].classList.remove('near', 'bad');
+      if(!ws.length || !spans.length){
+        if(fb){ fb.className = 'sh-fb'; fb.innerHTML = ''; }
+        return;
+      }
+      function flat(x){ return String(x == null ? '' : x).toLowerCase().replace(/[^a-z0-9']/g, ''); }
+      var off = [];
+      for(var k = 0; k < spans.length; k++){
+        var w = ws[k];
+        if(!w) break;
+        var sc = (w.score == null ? 100 : w.score);
+        var same = flat(w.heard) === flat(w.word);
+        /* أي كلمة اتسمعت بشكل مختلف بتتعلّم، حتى لو الفرق حرف واحد */
+        if(!w.heard || w.saidOther || sc < 55 || !same && sc < 70){ spans[k].classList.add('bad'); off.push({word: w.word, heard: w.heard, bad: true}); }
+        else if(!same){ spans[k].classList.add('near'); off.push({word: w.word, heard: w.heard, bad: false}); }
+      }
+      if(!fb) return;
+      if(!off.length){ fb.className = 'sh-fb'; fb.innerHTML = ''; return; }
+      var parts = off.slice(0, 3).map(function(o){
+        if(o.heard && !o.bad) return '«' + esc(o.word) + '» سمعتها <i>«' + esc(o.heard) + '»</i> — قريبة';
+        if(o.heard) return '«' + esc(o.word) + '» قلت مكانها <i>«' + esc(o.heard) + '»</i>';
+        return '<b>«' + esc(o.word) + '»</b> مش مسموعة';
+      });
+      fb.className = 'sh-fb on';
+      fb.innerHTML = 'اللي محتاج تركيز: ' + parts.join(' · ') + (off.length > 3 ? ' · وكمان ' + (off.length - 3) + ' كلمة' : '');
+    }
+    window.__shMark = markWords;
+
     function showScore(sc, pass, add){
       var el = document.getElementById('shScore');
       if(!el) return;
@@ -824,6 +901,7 @@
           var r = window.PronScore.score(l.text, spoken, { sentencePass: passMin() });
           sc = Math.round(r.score || 0);
           pass = sc >= passMin();   /* القاعدة: ٧٠ أو أكتر = نقط ويعدّي، أقل = حاول تاني */
+          markWords(r);
         } else {
           sc = scoreLine(spoken, l.text);
           pass = sc >= passMin();
