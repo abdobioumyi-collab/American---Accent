@@ -997,7 +997,8 @@
     var d = document.createElement('div');
     var host = document.getElementById('wordsContainer');
     if(host && host.className) d.className = host.className;   /* نفس كلاسات الصفحة عشان الستايل يشتغل */
-    d.style.cssText = 'position:fixed;top:0;bottom:0;width:100%;overflow:hidden;background:linear-gradient(160deg,#FBF5E9,#EEF6F3);z-index:55;will-change:transform;padding:14px 12px;box-sizing:border-box;';
+    var r = host ? host.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+    d.style.cssText = 'position:fixed;left:' + Math.round(r.left) + 'px;top:' + Math.round(r.top) + 'px;width:' + Math.round(r.width) + 'px;height:' + Math.round(r.height) + 'px;overflow:hidden;background:linear-gradient(160deg,#FBF5E9,#EEF6F3);z-index:55;will-change:transform;padding:0;box-sizing:border-box;';
     d.style.transform = 'translateX(' + side + '%)';
     var label = dir ? (dir > 0 ? 'الدرس اللي بعده' : 'الدرس اللي فات') : '';
     d.innerHTML = '<div class="acc-layer-in" style="will-change:opacity">' + (label ? '<div style="font-size:.72rem;font-weight:800;color:#8B8073">' + label + '</div>' : '') + html + '</div>';
@@ -1039,8 +1040,7 @@
     if(!SW.A || !SW.B) return;
     SW.A.style.transform = 'translateX(' + dx + 'px)';
     /* الطبقة الخارجة بتخف مع الحركة، فمش بنشوف الجنب الفاضي منها */
-    var ain = SW.A.firstElementChild;
-    if(ain) ain.style.opacity = String(Math.max(0.1, 1 - Math.abs(dx) / w * 0.92));
+    /* الرأس ثابت، فمفيش داعي نبهت المحتوى الخارج */
     SW.B.style.transform = 'translateX(' + (dx > 0 ? -w + dx : w + dx) + 'px)';
     SW._dir = dx > 0 ? 1 : -1;
   }
