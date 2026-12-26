@@ -358,6 +358,20 @@
     + '.mc-wrap .mc-dark .mc-live-ar{margin:18px auto 0;max-width:42ch;padding:14px 0 0;border-top:1px solid rgba(20,30,45,.07);color:#7a828c;font-family:Cairo,system-ui,sans-serif;font-weight:600;font-size:.8rem;line-height:1.9;text-align:center;direction:rtl;display:block;height:auto;max-height:none;-webkit-line-clamp:unset;overflow:visible}'
     + '.mc-ipacorner{position:static;display:block;margin:16px auto 0;width:auto;height:22px;padding:0 9px;border-radius:999px;background:#f4f6f8;border:0;color:#8b95a1;font-size:.56rem;font-weight:900;letter-spacing:.02em;cursor:pointer;font-family:inherit}'
     + '.mc-ipacorner.on{background:#EAF1FB;color:#2B4A86}'
+    /* ٢٦ ديسمبر (طلبه): زرار واحد بدل الاتنين — بيقلب الفيديو على الشكل الجانبي
+       الأبيض: الفيديو في ناحية، الكارت وصف الأزرار في الناحية التانية. مفيش حاجة بتختفي. */
+    + '.mc-cchip.mc-sidechip.on{background:#2B4A86;border-color:#2B4A86;color:#fff}'
+    + '.mc-wrap.mc-side{background:#fff!important}'
+    + '@media (min-width:640px){'
+    +   '.mc-wrap.mc-side .mc-dark{display:grid!important;grid-template-columns:1.05fr 1fr!important;grid-template-rows:auto auto!important;gap:12px 18px!important;align-items:start!important}'
+    +   '.mc-wrap.mc-side .mc-player{grid-column:1!important;grid-row:1!important;margin:0!important;width:100%!important}'
+    +   '.mc-wrap.mc-side .mc-strip{grid-column:1!important;grid-row:2!important;margin:0!important}'
+    +   '.mc-wrap.mc-side .mc-live{grid-column:2!important;grid-row:1!important;margin:0!important;min-height:0!important;height:auto!important}'
+    +   '.mc-wrap.mc-side .mc-row{grid-column:2!important;grid-row:2!important;margin:8px 0 0!important;width:100%!important;padding:18px 14px 10px!important;gap:8px!important;justify-content:center!important}'
+    +   '.mc-wrap.mc-side .mc-row .mc-ic.mc-play{margin:-52px 1px -4px!important;width:52px!important;height:52px!important;flex:0 0 52px!important}'
+    +   '.mc-wrap.mc-side .mc-qwrap,.mc-wrap.mc-side .mc-qview{grid-column:1/-1!important}'
+    + '}'
+    + '@media (max-width:639px){.mc-wrap.mc-side .mc-dark{display:flex!important;flex-direction:column!important}.mc-wrap.mc-side .mc-row{margin:34px 8px 12px!important}}'
     /* ٢٦ ديسمبر (طلبه): زرار رجوع للكورسات جوه الدرس، وضمان إن صف الكورسات ظاهر */
     + '.mc-backbtn{display:inline-flex;align-items:center;gap:6px;background:#F3EEFF;border:1px solid #E6DBFB;color:#6B21A8;font-family:inherit;font-size:.74rem;font-weight:900;padding:7px 14px;border-radius:999px;cursor:pointer;margin-bottom:2px}'
     + '.mc-backbtn i{font-size:.72rem}'
@@ -449,7 +463,7 @@
   function cornerBtns(noCap){
     return '<div class="mc-livecorner">'
       + (noCap ? '' : '<button type="button" class="mc-cchip mc-trchip" id="mcTr" title="الترجمة العربية" aria-label="الترجمة العربية" aria-pressed="false">ترجمة</button>')
-      + '<button type="button" class="mc-cchip mc-preschip" id="mcPresent" title="وضع العرض" aria-label="وضع العرض" aria-pressed="false"><i class="fa-solid fa-tv"></i></button>'
+      + '<button type="button" class="mc-cchip mc-sidechip" id="mcSide" title="الشكل الجانبي" aria-label="الشكل الجانبي" aria-pressed="false"><i class="fa-solid fa-table-columns"></i></button>'
       + '</div>';
   }
 
@@ -485,7 +499,6 @@
       + '<button type="button" class="mc-ic mc-play" id="mcAutoPause" title="تشغيل / إيقاف (اضغط مطوّل: وقوف عند آخر السطر)" aria-label="تشغيل / إيقاف"><i class="fa-solid fa-play" id="mcPlayIco"></i></button>'
       + '<button type="button" class="mc-ic mc-rep" id="mcRepeat" title="كرّر السطر الحالي" aria-label="كرّر السطر الحالي"><i class="fa-solid fa-rotate-right"></i></button>'
       + '<button type="button" class="mc-ic" id="mcNextLine" title="السطر اللي بعده" aria-label="السطر اللي بعده"><i class="fa-solid fa-forward-step"></i></button>'
-      + '<button type="button" class="mc-ic" id="mcRot" title="تدوير الشاشة" aria-label="تدوير الشاشة"><i class="fa-solid fa-mobile-screen-button"></i></button>'
       + '</div>'
       + '<div class="mc-spdtoast" id="mcSpdToast"></div>'
       + (mcIsAdmin() ? ('<div class="mc-syncwrap"><button type="button" class="mc-synctoggle" id="mcSyncToggle">⚙ ضبط توقيت الترجمة (للمعلم)</button>'
@@ -1857,6 +1870,22 @@
       var tx = (r === 1 ? '1' : String(r)) + '×';
       if(v.textContent !== tx) v.textContent = tx;
     }, 600);
+    var _side = document.getElementById('mcSide');
+    var _paintSide = function(){
+      var w = document.querySelector('.mc-wrap');
+      var on = !!(w && w.classList.contains('mc-side'));
+      if(_side){ _side.classList.toggle('on', on); _side.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    };
+    if(_side){
+      if(localStorage.getItem('mc_side') === '1'){ var _w0 = document.querySelector('.mc-wrap'); if(_w0) _w0.classList.add('mc-side'); }
+      _paintSide();
+      _side.onclick = function(){
+        var w = document.querySelector('.mc-wrap'); if(!w) return;
+        var on = w.classList.toggle('mc-side');
+        try{ localStorage.setItem('mc_side', on ? '1' : '0'); }catch(e){}
+        _paintSide();
+      };
+    }
     var _bk = document.getElementById('mcBackCourses');
     if(_bk) _bk.onclick = function(){
       try{ pauseSpeaking(); }catch(e){}
