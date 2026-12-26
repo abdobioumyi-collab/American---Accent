@@ -1415,6 +1415,7 @@
     box.classList.add('mc-single');
     try{ if(window.__mcForceVisible) window.__mcForceVisible(); }catch(e){}
     try{ if(window.__mcPaintFlip) window.__mcPaintFlip(); }catch(e){}
+    try{ if(window.__mcKillPlaceholders) window.__mcKillPlaceholders(); }catch(e){}
     var wcs = document.querySelectorAll('.words-container');
     for(var wi = 0; wi < wcs.length; wi++) wcs[wi].classList.add('mc-single');
     wireControls(lesson);
@@ -2302,6 +2303,7 @@
     var _fvN = 0, _fvT = setInterval(function(){
       if(document.hidden) return;
       mcForceVisible();
+      try{ if(window.__mcKillPlaceholders) window.__mcKillPlaceholders(); }catch(e){}
       try{ if(window.__mcPaintFlip) window.__mcPaintFlip(); }catch(e){}
       if(++_fvN >= 6){ clearInterval(_fvT); }
     }, 1500);
@@ -2343,5 +2345,64 @@
     }
     mcPaintFlip();
   }catch(e){}
+
+  /* ٢٦ ديسمبر (شكوى: «الدرس ده لسه بيتحمل» قعد على الشاشة، والصف فيه عمود فاضي):
+     أي عنصر تحميل أو خلية فاضية جوّه منطقة الدرس بتتشال في نفس اللحظة اللي
+     المحتوى الحقيقي فيها، والمنطقة بتبقى عمود واحد. */
+  function mcKillPlaceholders(){
+    try{
+      var box = document.getElementById('wordsContainer');
+      if(!box) return;
+      var kids = Array.prototype.slice.call(box.children || []);
+      if(!kids.length) return;
+      var real = kids.filter(function(k){
+        return (k.classList && (k.classList.contains('mc-wrap') || k.classList.contains('cc-wrap')))
+            || (k.querySelector && k.querySelector('.mc-wrap,.cc-wrap'));
+      });
+      if(!real.length) return;
+      for(var i = 0; i < kids.length; i++){
+        var k = kids[i];
+        if(real.indexOf(k) >= 0) continue;
+        var t = String(k.textContent || '');
+        if(/بيتحمل/.test(t) || !t.trim()){
+          try{ k.remove(); }catch(e){}
+        }
+      }
+      if(real.length >= 1) box.classList.add('mc-single');
+    }catch(e){}
+  }
+  window.__mcKillPlaceholders = mcKillPlaceholders;
+
+  /* ٢٦ ديسمبر (شكوى: أيقونات صور مكسورة في لوحة الشرف): أي صورة مش بتتحمل
+     بتتشال من غير ما تسيب أيقونة مكسورة، والمكان بيفضل شكله نضيف. */
+  try{
+    if(!window.__mcImgGuard){
+      window.__mcImgGuard = true;
+      document.addEventListener('error', function(e){
+        var t = e.target;
+        if(!t || t.tagName !== 'IMG') return;
+        try{
+          t.style.visibility = 'hidden';
+          var p = t.parentElement;
+          if(p && getComputedStyle(p).position === 'static') p.style.position = 'relative';
+          if(p) p.setAttribute('data-imgfb', '1');
+        }catch(_){}
+      }, true);
+      var sweepImgs = function(){
+        try{
+          var ims = document.querySelectorAll('img');
+          for(var i = 0; i < ims.length; i++){
+            var im = ims[i];
+            if(!im.getAttribute('src')){ im.style.visibility = 'hidden'; continue; }
+            if(im.complete && im.naturalWidth === 0){ im.style.visibility = 'hidden'; }
+          }
+        }catch(e){}
+      };
+      document.addEventListener('DOMContentLoaded', sweepImgs);
+      setTimeout(sweepImgs, 1200);
+      setTimeout(sweepImgs, 3000);
+    }
+  }catch(e){}
+
   window.__movieCourse = { courses: COURSES, boot: boot, lesson1: L1 };
 })();

@@ -443,6 +443,7 @@
       + '</div>';
     box.innerHTML = h;
     box.classList.add('mc-single');
+    try{ if(window.__mcKillPlaceholders) window.__mcKillPlaceholders(); }catch(e){}
     /* ٢٦ ديسمبر (شكوى: التنقل تقيل): الصور بتتحط بعد أول إطار — الشاشة تطلع
        الأول والنص يبقى مقروء، والصور تلحق بعده في نفس اللحظة. */
     var _imgs = box.querySelectorAll('img[data-src]');
