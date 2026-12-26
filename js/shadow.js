@@ -709,12 +709,10 @@
           setMic('idle');
           markTake(true);
           if(note) note.textContent = '';
-          try{ if(recog) recog.stop(); }catch(e){}
           TAKE_INFO = null;
           analyzeTake(blob, function(info){ TAKE_INFO = info; });
           setTimeout(function(){ scoreTake(blob); }, 900);
         };
-        srStart();
         REC.start();
         setMic('rec');
         if(note) note.textContent = 'بنسمعك… اقرأ السطر';
