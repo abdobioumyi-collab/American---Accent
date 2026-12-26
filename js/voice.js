@@ -1,8 +1,8 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2026-12-26ad';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 310;
+  window.__accBuild = '2026-12-26ae';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 311;
   window.__accVoiceReady = true;   /* v283: طبقة الملفات جاهزة — اللمسة المبكرة تستناها بدل صوت الموبايل */
   /* ٢٤ ديسمبر: صوت الجهاز (speechSynthesis) ممنوع تمامًا في التطبيق.
      أي كلمة ملهاش تسجيل عندنا بتفضل ساكتة بدل ما تتقال بصوت الموبايل. */
@@ -985,10 +985,23 @@
     window.__accPreloadState = state;
     try{ if(typeof window.__accOfflineUI === 'function') window.__accOfflineUI(state); }catch(e){}
   }
+  /* ٢٦ ديسمبر (قرار المستر): مقاطع سطور الشادوينج بتتحجز الأول، قبل أي صوت تاني —
+     الدرس اللي الطالب فاتحه لازم يبقى جاهز أوفلاين قبل الـ3542. */
+  var LINE_MAP = null;
+  function lineReady(){ return !!LINE_MAP; }
+  (function(){
+    try{
+      fetch('/data/line-audio.json', { cache: 'force-cache' })
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(m){ LINE_MAP = (m && typeof m === 'object') ? m : {}; })
+        .catch(function(){ LINE_MAP = LINE_MAP || {}; });
+    }catch(e){ LINE_MAP = {}; }
+  })();
   function preloadList(){
     var seen = {}, list = [];
     function add(u){ if(!u) return; u = absURL(u); if(seen[u]) return; seen[u] = 1; list.push(u); }
     var k;
+    if(LINE_MAP){ for(k in LINE_MAP){ if(LINE_MAP[k]) add(LINE_MAP[k]); } }
     for(k in AUDIO_MAN){ var e = AUDIO_MAN[k]; if(e && e.src && e.type === 'word') add(e.src); }
     for(k in AUDIO_MAN){ var e2 = AUDIO_MAN[k]; if(e2 && e2.src && e2.type !== 'word') add(e2.src); }
     var man = AUDIO_MANIFEST || {};
@@ -1045,6 +1058,8 @@
   }
   function preloadQueue(){
     if(_preloadRunning || _preloadComplete || !AUDIO_MAN) return;
+    /* مبنبدأش التحميل قبل ما نعرف مقاطع السطور، عشان تبقى هي الأولى */
+    if(!lineReady()){ setTimeout(function(){ try{ preloadQueue(); }catch(e){} }, 350); return; }
     if(_preloadLastPhase === 'waiting-network' && typeof navigator !== 'undefined' && navigator.onLine === false) return;
     _preloadRunning = true;
     var list;

@@ -9761,9 +9761,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-26ad';
+  window.__accBuild = '2026-12-26ae';
   window.__accCode = 'e06efbb';
-  window.__accNo = 310;
+  window.__accNo = 311;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -10582,8 +10582,11 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     if(LVL.loading) return LVL.loading;
     if(!force && LVL.loaded) return Promise.resolve();
     LVL.loading = (async function(){
+      /* ٢٦ ديسمبر: ممنوع نصفّر الحالة الحالية قبل ما نخلص — أثناء انتظار الشبكة
+         كان أي رسم بيشوف allowed = صفر، فتختفي تبويبات المستوى ويقفل على الطالب
+         بغير حق. بنحسب في متغيرات، وبنكتب بس لما الطلب ينجح. */
       var prevPassed = LVL.passed, prevAllowed = LVL.allowed;
-      LVL.passed = {}; LVL.allowed = {1:0,2:0,3:0};
+      var nextPassed = {}, nextAllowed = {1:0,2:0,3:0};
       var failed = false;
       if(studentCode){
         var pass = passMark();
@@ -10592,29 +10595,30 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
           if(r1.error) throw r1.error;
           (r1.data || []).forEach(function(x){
             if(x.disqualified) return;
-            if((Number(x.percentage) || 0) >= pass) LVL.passed[x.level] = true;
+            if((Number(x.percentage) || 0) >= pass) nextPassed[x.level] = true;
           });
         }catch(e){ console.error('level gate: exam_results', e); failed = true; }
         try{
           var r2 = await _supabase.from('students').select('exam_allowed_1,exam_allowed_2,exam_allowed_3').eq('student_code', studentCode).maybeSingle();
           if(r2.error) throw r2.error;
           if(r2.data){
-            LVL.allowed[1] = r2.data.exam_allowed_1 || 0;
-            LVL.allowed[2] = r2.data.exam_allowed_2 || 0;
-            LVL.allowed[3] = r2.data.exam_allowed_3 || 0;
+            nextAllowed[1] = r2.data.exam_allowed_1 || 0;
+            nextAllowed[2] = r2.data.exam_allowed_2 || 0;
+            nextAllowed[3] = r2.data.exam_allowed_3 || 0;
           }
         }catch(e){ console.error('level gate: exam_allowed', e); failed = true; }
       }
       /* لو الطلب فشل: مانكتبش حالة ناقصة في الكاش - نرجع للحالة القديمة + المخزّن
          فمستوى طالب نجح فيه مايتقفلش بسبب نت وقع لحظة */
       if(failed){
-        LVL.passed = passedUnion(passedUnion(prevPassed, passedStoreRead(studentCode)), LVL.passed);
+        LVL.passed = passedUnion(passedUnion(prevPassed, passedStoreRead(studentCode)), nextPassed);
         LVL.allowed = prevAllowed;
         return;
       }
       /* النجاح عمره ما بيرجع لورا: أي مستوى اتعدّى قبل كده يفضل مفتوح */
-      var merged = passedUnion(passedUnion(passedStoreRead(studentCode), prevPassed), LVL.passed);
+      var merged = passedUnion(passedUnion(passedStoreRead(studentCode), prevPassed), nextPassed);
       LVL.passed = merged;
+      LVL.allowed = nextAllowed;
       passedStoreWrite(merged);
       LVL.loaded = true;
       gateCacheWrite();

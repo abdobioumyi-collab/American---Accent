@@ -27,6 +27,8 @@
     + '.sh-chip{flex:0 0 28px;height:28px;border-radius:9px;background:#160F24;border:1px solid #241839;color:#8f84ab;font-size:.68rem;font-weight:900;display:flex;align-items:center;justify-content:center;font-family:inherit;padding:0;cursor:pointer}'
     + '.sh-chip.on{background:#8B5CF6;border-color:#8B5CF6;color:#fff;box-shadow:0 4px 12px rgba(139,92,246,.5)}'
     + '.sh-chip.done{border-color:#6D4FA8;color:#c4b3e6}'
+    + '.sh-ready{font-size:.66rem;font-weight:800;color:#8f84ab;text-align:center;margin-top:5px;min-height:14px}'
+    + '.sh-ready.ok{color:#5FD08A}'
     + '.sh-line{position:relative;background:#140D22;border:1px solid #241839;border-radius:16px;padding:13px 12px 15px;margin-top:8px}'
     + '.sh-en{direction:ltr;unicode-bidi:isolate;text-align:left;color:#fff;font-size:1.04rem;font-weight:900;line-height:1.7;padding-left:54px}'
     + '.sh-en .mc-w{border-radius:6px;padding:0 1px}'
@@ -130,6 +132,8 @@
   }
   var MSG_OFFLINE_REC = 'التسجيل محتاج نت — وصّل النت الأول وهنسمعك';
   var MSG_OFFLINE_TAKE = 'تسجيلك اتحفظ على الجهاز. هيتقيّم لما النت يرجع.';
+  /* مفيش صوت جهاز مكان تسجيلنا: لو المقطع مش محفوظ نقولها بصراحة */
+  var MSG_NO_CLIP = 'السطر ده مش محفوظ على الجهاز — شغّل النت مرة عشان ينزل';
 
   /* ===== مصدر النص المسموع: دالة واحدة بترجع {text, words, engine} من الصوت.
      المحرك بيتغيّر بمفتاح واحد (acc_stt_engine) من غير ما نلمس التصحيح. ===== */
@@ -463,6 +467,7 @@
       + '</div>'
       + '<div class="sh-bar" id="shBar"><span>اختار أي سطر وسجل عليه</span><i class="fa-solid fa-chevron-down" id="shBarIco"></i></div>'
       + '<div class="sh-rail" id="shRail"></div>'
+      + '<div class="sh-ready" id="shReady"></div>'
       + '<div class="sh-line"><div class="sh-en" id="shEn"></div><div class="sh-ar" id="shAr"></div>'
       + '<div class="sh-hint" id="shHint">دوس على أي كلمة تسمعها لوحدها</div>'
       + '<button type="button" class="sh-ipa" id="shIpaBtn" aria-label="نطق السطر">IPA<br>/ə/</button></div>'
@@ -719,6 +724,31 @@
     }
 
     buildRail();
+    /* جاهز أوفلاين: الدرس بيقول بصراحة كام سطر محفوظ على الجهاز فعلاً */
+    var readyTimer = null;
+    function paintReady(){
+      var el = document.getElementById('shReady');
+      if(!el) return;
+      var urls = [];
+      for(var i = 0; i < lines.length; i++){ var u = sentenceURL(lines[i]); if(u) urls.push(u); }
+      if(!urls.length){
+        /* مانيفست السطور لسه بيوصل: بنعيد المحاولة بدل ما نسيب السطر فاضي */
+        el.textContent = '';
+        if(!readyTimer) readyTimer = setTimeout(function(){ readyTimer = null; paintReady(); }, 1200);
+        return;
+      }
+      var have = {};
+      caches.open('accent-audio-v2').then(function(c){ return c.keys(); }).then(function(keys){
+        (keys || []).forEach(function(r){ have[r.url] = 1; });
+        var n = 0;
+        for(var j = 0; j < urls.length; j++){ if(have[location.origin + urls[j]] || have[urls[j]]) n++; }
+        el.textContent = n >= urls.length ? ('الدرس جاهز أوفلاين ✓ · ' + urls.length + ' سطر') : ('بينزل للجهاز · ' + n + ' من ' + urls.length + ' سطر');
+        el.className = 'sh-ready' + (n >= urls.length ? ' ok' : '');
+        if(n < urls.length && !readyTimer) readyTimer = setInterval(function(){ paintReady(); }, 6000);
+        if(n >= urls.length && readyTimer){ clearInterval(readyTimer); readyTimer = null; }
+      }).catch(function(){});
+    }
+    paintReady();
     show(0);
     var po0 = document.getElementById('shPoster');
     if(po0) po0.onclick = function(){ clip(IDX); };
@@ -848,10 +878,10 @@
         var a = new Audio(u);
         a.playbackRate = RATE || 1;
         CUR = a;
-        a.onerror = function(){ if(CUR === a){ CUR = null; speakLine(fallbackText); } };
+        a.onerror = function(){ if(CUR === a){ CUR = null; lineMissing(); } };
         var p = a.play();
-        if(p && p.catch) p.catch(function(){ if(CUR === a){ CUR = null; speakLine(fallbackText); } });
-      }catch(e){ speakLine(fallbackText); }
+        if(p && p.catch) p.catch(function(){ if(CUR === a){ CUR = null; lineMissing(); } });
+      }catch(e){ lineMissing(); }
     }
     function playBlob(blob, fallbackText){
       try{
@@ -860,21 +890,26 @@
         a.playbackRate = RATE || 1;
         CUR = a;
         a.onended = function(){ try{ URL.revokeObjectURL(u2); }catch(e){} if(CUR === a) CUR = null; };
-        a.onerror = function(){ if(CUR === a){ CUR = null; speakLine(fallbackText); } };
+        a.onerror = function(){ if(CUR === a){ CUR = null; lineMissing(); } };
         var p = a.play();
-        if(p && p.catch) p.catch(function(){ if(CUR === a){ CUR = null; speakLine(fallbackText); } });
-      }catch(e){ speakLine(fallbackText); }
+        if(p && p.catch) p.catch(function(){ if(CUR === a){ CUR = null; lineMissing(); } });
+      }catch(e){ lineMissing(); }
     }
     function markPlaying(on){
       var b = document.getElementById('shRep');
       if(b) b.classList.toggle('play', !!on);
+    }
+    function lineMissing(){
+      var n = document.getElementById('shNote');
+      if(n) n.textContent = MSG_NO_CLIP;
+      try{ console.warn('[shadow] no stored clip for line', IDX + 1); }catch(e){}
     }
     function playLineAudio(i){
       var l = lines[i];
       if(!l) return;
       var u = sentenceURL(l), txt = l.text;
       stopAudio();                    /* صوت واحد بس: أي حاجة شغالة بتقف الأول */
-      if(!u){ speakLine(txt); return; }
+      if(!u){ lineMissing(); return; }   /* مفيش تسجيل للسطر: مفيش صوت جهاز مكانه */
       var rec = PRIME[u];
       if(rec && rec.el){
         try{
@@ -900,7 +935,7 @@
           a.playbackRate = RATE || 1;
           CUR = a;
           markPlaying(true);
-          a.onerror = function(){ if(CUR === a){ CUR = null; markPlaying(false); speakLine(txt); } };
+          a.onerror = function(){ if(CUR === a){ CUR = null; markPlaying(false); lineMissing(); } };
           a.onended = function(){
             if(CUR === a){ CUR = null; markPlaying(false); }
             if(revoke){ try{ URL.revokeObjectURL(src); }catch(e){} }
@@ -908,16 +943,20 @@
           var p = a.play();
           if(p && p.catch) p.catch(function(){ if(CUR === a){ CUR = null; markPlaying(false); } });
           PRIME[u] = { el: a, obj: revoke ? src : null, ready: true, pending: false };
-        }catch(e){ speakLine(txt); }
+        }catch(e){ lineMissing(); }
       }
       try{
         if(window.__acc && window.__acc.getStored){
           window.__acc.getStored(u).then(function(bl){
-            if(bl && bl.size) start(URL.createObjectURL(bl), true); else start(u, false);
-          }, function(){ start(u, false); });
+            if(bl && bl.size){ start(URL.createObjectURL(bl), true); return; }
+            /* أوفلاين ومفيش محفوظ: مبنستناش الشبكة ومبنشغّلش صوت الجهاز */
+            if(accOffline()){ lineMissing(); return; }
+            start(u, false);
+          }, function(){ if(accOffline()){ lineMissing(); return; } start(u, false); });
           return;
         }
       }catch(e){}
+      if(accOffline()){ lineMissing(); return; }
       start(u, false);
     }
     window.__shPlayLine = playLineAudio;
