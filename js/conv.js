@@ -583,8 +583,8 @@
   window.__ccExam = openExam;
 
 
-  /* ٢٦ ديسمبر (طلبه): الدروس بأسماء عربية قصيرة من كلمة أو كلمتين، من غير أرقام */
-  var CC_LABELS = { 1:'أول يوم في الكورس', 2:'في السوبر ماركت', 3:'عشاء عند صاحبك', 4:'رحلة تخييم', 5:'ذكريات الطفولة', 6:'لمة العيلة', 7:'السفر بالطيارة', 8:'إجازة في اليونان', 9:'يوم مطير', 10:'الشغل والمواصلات' };
+  /* ٢٦ ديسمبر (تأكيده): أسماء الدروس بالإنجليزي — كلمتين على الأكثر، من غير أرقام. */
+  var CC_LABELS = { 1:'Learning English', 2:'Supermarket', 3:'Dinner Out', 4:'Camping Trip', 5:'As a Kid', 6:'My Family', 7:'Traveling', 8:'Greece Trip', 9:'Rainy Day', 10:'Daily Routine' };
 
   var skipAutoOpen = false;
   function lessonList(catId){
