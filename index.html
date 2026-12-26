@@ -1145,6 +1145,8 @@ input:checked + .slider-toggle:before{transform:translateX(24px);}
 html.dark-theme .hero,html.s-night .hero{--text-dark:#332B24;--text-light:#8B8073;--card-bg:#FFFDF8;--bg-1:#FBF5E9;--bg-2:#EEF6F3;--bg-3:#FBEEF0;color:#332B24}
 .hero-eyebrow{display:inline-flex;margin:0 0 10px;padding:6px 18px;border:1px solid color-mix(in srgb,var(--primary) 25%,transparent);border-radius:999px;background:color-mix(in srgb,var(--primary) 9%,transparent);font:700 .78rem 'Cairo',sans-serif;color:var(--primary);animation:zFade .7s ease both}
 :root{--hero-h:clamp(460px,128vw,780px)}
+
+}
 html,body{overflow-x:clip;max-width:100%}
 .hero-photo-wrap{width:100%;max-width:760px;margin-inline:auto;height:var(--hero-h);display:flex;align-items:flex-end;justify-content:center;position:relative;z-index:2}
 .hero-photo{width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;font-size:5rem;color:color-mix(in srgb,var(--primary) 30%,transparent)}
@@ -1523,6 +1525,29 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
 
 
 <link rel="preconnect" href="https://lshnoigbdwythysummrn.supabase.co" crossorigin>
+
+<style id="heroCompact">
+/* ٢٦ ديسمبر (طلبه): هيدر قصير على الموبايل — شريط رفيع فيه الصورة مقصوصة والاسم،
+   بحجم خُمس الشاشة تقريبًا، عشان الكورسات تبقى أقرب. نفس الفكرة أوسع على الكبير. */
+@media (max-width:700px){
+  .hero{padding:0 0 2px}
+  .hero-eyebrow{display:none}
+  .hero-photo-wrap{height:104px;max-width:none;border-radius:0 0 18px 18px;overflow:hidden;position:relative}
+  .hero-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 4%;mix-blend-mode:normal;-webkit-mask-image:none;mask-image:none}
+  .hero-card{margin:6px auto 0;padding:0 10px 6px;position:relative;z-index:5}
+  .hero-divider,.motivation-text{display:none}
+  .hero-title{font-size:1.15rem;line-height:1.2;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:none}
+  .hero .social-links{display:none}
+}
+@media (min-width:701px){
+  :root{--hero-h:clamp(200px,22vw,260px)}
+  .hero{padding:18px 0 0}
+  .hero-photo-wrap{border-radius:0 0 26px 26px;overflow:hidden;position:relative}
+  .hero-photo img{object-fit:cover;object-position:50% 16%}
+  .hero-card{margin:-30px auto 0;padding-bottom:16px}
+  .hero-title{font-size:clamp(1.8rem,3.2vw,2.5rem)}
+}
+</style>
 </head>
 <body>
 
@@ -9804,9 +9829,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-26bd';
+  window.__accBuild = '2026-12-26be';
   window.__accCode = 'e06efbb';
-  window.__accNo = 338;
+  window.__accNo = 339;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';

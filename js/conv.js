@@ -66,6 +66,16 @@
       '.cc-note.open .cc-note-body{display:block}',
       '.cc-note-t{font-weight:900;color:#4c1d95;margin-bottom:3px}',
       '.cc-examcard{margin-top:24px;text-align:center}',
+      '.cc-exs{display:flex;flex-direction:column;gap:6px;margin-top:10px}',
+      '.cc-ex{display:flex;align-items:flex-start;gap:8px;border-radius:12px;padding:8px 10px;border:1px solid #ececec;background:#fafafa}',
+      '.cc-ex.ok{border-color:#bbf7d0;background:#f0fdf4}',
+      '.cc-ex.no{border-color:#fecaca;background:#fef2f2}',
+      '.cc-ex i{font-size:.72rem;margin-top:4px;color:#71717a}',
+      '.cc-ex.ok i{color:#16a34a}',
+      '.cc-ex.no i{color:#dc2626}',
+      '.cc-ex-t{flex:1;min-width:0}',
+      '.cc-ex-en{font-size:.8rem;font-weight:800;color:#27272a;direction:ltr;text-align:left;line-height:1.5}',
+      '.cc-ex-ar{font-size:.7rem;font-weight:800;color:#71717a;margin-top:2px}',
       '.lessons-nav.cc-lessons{display:flex !important;flex-wrap:nowrap !important;gap:10px !important;overflow-x:auto !important;overflow-y:hidden !important;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;padding:4px 2px 10px !important;scrollbar-width:none}',
       '.lessons-nav.cc-lessons::-webkit-scrollbar{display:none}',
       '.lessons-nav.cc-lessons .cc-lesson{flex:0 0 126px !important;width:126px !important;height:68px !important;min-height:68px !important;max-height:68px !important;border-radius:16px !important;border:1px solid #E9E9EE !important;background:#fff !important;color:#3f3f46 !important;display:flex !important;align-items:center !important;justify-content:center !important;text-align:center;padding:0 8px !important;margin:0 !important;font-family:Cairo,system-ui,sans-serif !important;font-size:.78rem !important;font-weight:900 !important;line-height:1.35 !important;white-space:normal !important;overflow:hidden !important;word-break:normal;writing-mode:horizontal-tb !important;scroll-snap-align:start;box-shadow:none !important}',
@@ -367,7 +377,13 @@
       if(l.note && l.note.title){
         h += '<div class="cc-note" data-note="' + les.n + ':' + i + '">'
           + '<button type="button" class="cc-note-tab">ملاحظة</button>'
-          + '<div class="cc-note-body"><div class="cc-note-t">' + ar(l.note.title) + '</div>' + ar(l.note.body || '') + '</div></div>';
+          + '<div class="cc-note-body"><div class="cc-note-t">' + ar(l.note.title) + '</div>' + ar(l.note.body || '')
+          + ((l.note.examples || []).length ? '<div class="cc-exs">' + l.note.examples.map(function(ex){
+              return '<div class="cc-ex' + (ex.ok ? ' ok' : ' no') + '"><i class="fa-solid fa-' + (ex.ok ? 'check' : 'xmark') + '"></i>'
+                + '<div class="cc-ex-t"><div class="cc-ex-en">' + esc(ex.en || '') + '</div>'
+                + '<div class="cc-ex-ar">' + ar(ex.ar || '') + '</div></div></div>';
+            }).join('') + '</div>' : '')
+          + '</div></div>';
       }
       h += '</div></div>';
     });
