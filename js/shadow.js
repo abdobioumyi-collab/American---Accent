@@ -428,7 +428,7 @@
       + '<div class="sh-ipabox" id="shIpaBox"><div class="sh-ipah"><b>نطق السطر — كلمة كلمة</b><div class="sh-ipax" id="shIpaX">✕</div></div><div class="sh-ipaw" id="shIpaW"></div></div>'
       + '</div>'
       + '<div class="sh-take"><div class="ic"><i class="fa-solid fa-headphones"></i></div>'
-      + '<div class="tx"><b>تسجيلك محفوظ</b><span id="shTakeSub">اسمع نفسك جانب الأصل · مفيش درجة ولا صح وغلط</span></div>'
+      + '<div class="tx"><b>تسجيلك محفوظ</b><span id="shTakeSub">اسمعه وقارنه بالأصل</span></div>'
       + '<button type="button" class="go" id="shTakePlay">اسمعه</button></div>'
       + '</div>';
     return h;
@@ -755,16 +755,16 @@
         if(fb){ fb.className = 'sh-fb'; fb.innerHTML = ''; }
         return;
       }
-      function flat(x){ return String(x == null ? '' : x).toLowerCase().replace(/[^a-z0-9']/g, ''); }
       var off = [];
       for(var k = 0; k < spans.length; k++){
         var w = ws[k];
         if(!w) break;
         var sc = (w.score == null ? 100 : w.score);
-        var same = flat(w.heard) === flat(w.word);
-        /* أي كلمة اتسمعت بشكل مختلف بتتعلّم، حتى لو الفرق حرف واحد */
-        if(!w.heard || w.saidOther || sc < 55 || !same && sc < 70){ spans[k].classList.add('bad'); off.push({word: w.word, heard: w.heard, bad: true}); }
-        else if(!same){ spans[k].classList.add('near'); off.push({word: w.word, heard: w.heard, bad: false}); }
+        /* المقياس هو تقارب الصوت نفسه: ١٠٠ = نفس النطق بالظبط، ٧٠–٩٩ = قريبة (برتقالي)،
+           أقل من ٧٠ أو الكلمة مش مسموعة = غلط (أحمر). الحروف اللي بتتكتب غير الصوت زي to/too
+           مابتتعلّمش لأن صوتها واحد. */
+        if(!w.heard || w.saidOther || sc < 70){ spans[k].classList.add('bad'); off.push({word: w.word, heard: w.heard, bad: true}); }
+        else if(sc < 100){ spans[k].classList.add('near'); off.push({word: w.word, heard: w.heard, bad: false}); }
       }
       if(!fb) return;
       if(!off.length){ fb.className = 'sh-fb'; fb.innerHTML = ''; return; }
