@@ -1548,6 +1548,23 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
   .hero-title{font-size:clamp(1.8rem,3.2vw,2.5rem)}
 }
 </style>
+
+<style id="ctrlFold">
+/* ٢٦ ديسمبر (طلبه): كارت المستوى بيتطبق على الموبايل — سطر رفيع فيه اسم المستوى
+   وسهم، ودوسة واحدة تفتحه زي ما هو بالظبط. التابلت والكمبيوتر زي ما هما. */
+.cf-head{display:none}
+@media (max-width:700px){
+  .controls-wrapper{margin-bottom:14px}
+  .controls-card.cf-ready{padding:0 14px !important;gap:0 !important}
+  .controls-card.cf-ready > .cf-head{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:none;border:0;padding:14px 2px;margin:0;font-family:inherit;cursor:pointer;text-align:right}
+  .cf-head-l{display:flex;align-items:center;gap:8px;font-size:.86rem;font-weight:900;color:var(--text-dark,#332B24)}
+  .cf-head-l small{font-size:.66rem;font-weight:800;color:var(--text-light,#8B8073)}
+  .cf-head i{font-size:.8rem;color:var(--text-light,#8B8073);transition:transform .18s ease}
+  .controls-card.cf-collapsed > *:not(.cf-head){display:none !important}
+  .controls-card.cf-collapsed .cf-head i{transform:none}
+  .controls-card.cf-ready:not(.cf-collapsed) .cf-head i{transform:rotate(180deg)}
+}
+</style>
 </head>
 <body>
 
@@ -9829,9 +9846,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-26be';
+  window.__accBuild = '2026-12-26bf';
   window.__accCode = 'e06efbb';
-  window.__accNo = 339;
+  window.__accNo = 340;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -11845,6 +11862,45 @@ function closeBookPreview(){
 })();
 </script>
 
+
+<script>
+/* ٢٦ ديسمبر: طي كارت المستوى على الموبايل */
+(function(){
+  function fold(){
+    try{
+      var card = document.querySelector('.controls-wrapper .controls-card');
+      if(!card || card.querySelector('.cf-head')) return;
+      var head = document.createElement('button');
+      head.type = 'button'; head.className = 'cf-head';
+      head.innerHTML = '<span class="cf-head-l"><i class="fa-solid fa-graduation-cap"></i><span id="cfLvl">المستوى</span><small>· اضغط للفتح</small></span><i class="fa-solid fa-chevron-down"></i>';
+      card.insertBefore(head, card.firstChild);
+      card.classList.add('cf-ready');
+      var phone = window.matchMedia('(max-width:700px)');
+      function apply(){
+        if(phone.matches){ if(!card.dataset.cfOpen) card.classList.add('cf-collapsed'); }
+        else card.classList.remove('cf-collapsed');
+      }
+      function label(){
+        var n = document.getElementById('lvlNowName');
+        var t = document.getElementById('cfLvl');
+        if(t && n && n.textContent.trim()) t.textContent = n.textContent.trim();
+      }
+      head.addEventListener('click', function(){
+        var open = card.classList.toggle('cf-collapsed');
+        card.dataset.cfOpen = open ? '' : '1';
+        if(!open) card.dataset.cfOpen = '1'; else delete card.dataset.cfOpen;
+        label();
+      });
+      try{ phone.addEventListener('change', apply); }catch(e){}
+      apply(); label();
+      setInterval(label, 1500);
+    }catch(e){}
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fold);
+  else fold();
+  setTimeout(fold, 1200);
+})();
+</script>
 </body>
 </html>
 
