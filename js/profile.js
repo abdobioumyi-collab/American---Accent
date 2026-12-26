@@ -65,6 +65,8 @@
     s.textContent =
       '#accProfile{position:fixed;inset:0;z-index:210;background:var(--bg,#faf7f5);display:none;flex-direction:column}'
       + '#accProfile.show{display:flex;animation:ppIn .18s ease}'
+      + '.pp-sum{font-size:.76rem;font-weight:800;color:var(--text-dark);line-height:1.7;margin:2px 0 8px}'
+      + '.pp-offline{background:#FFF6E5;border:1px solid #F0DDB8;color:#7a5a1f;font-size:.72rem;font-weight:800;border-radius:12px;padding:8px 11px;margin-bottom:9px;line-height:1.6}'
       + '@keyframes ppIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}'
       + '.pp-h{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid rgba(0,0,0,.07);background:var(--card-bg,#fff);flex:none}'
       + '.pp-x{width:34px;height:34px;border-radius:50%;border:none;cursor:pointer;background:rgba(0,0,0,.06);color:inherit;font-size:1rem;font-weight:900}'
@@ -244,7 +246,7 @@
   function localTakes(code){
     if(!code) return [];
     return idxRead().filter(function(r){ return String(r.code) === String(code); })
-      .map(function(r){ return { path: r.path, lesson: r.lesson, at: r.at, score: r.score, from: 'local', url: '' }; });
+      .map(function(r){ return { path: r.path, lesson: r.lesson, line: r.line || null, at: r.at, score: r.score, from: 'local', url: '' }; });
   }
 
   /* ---------- الصفحة ---------- */
@@ -400,6 +402,45 @@
     }).join('');
   }
 
+  /* ٢٦ ديسمبر (طلب المستر): سطر بالكلام العادي — «سجلت كذا في درس كذا، آخر واحد ...» */
+  function fillSum(rows){
+    var el = document.getElementById('ppTakesSum');
+    if(!el) return;
+    rows = rows || [];
+    if(!rows.length){ el.textContent = 'لسه مسجلتش حاجة.'; return; }
+    var lessons = {}, lines = 0;
+    rows.forEach(function(r){ if(r.lesson && r.lesson !== 'x') lessons[r.lesson] = 1; if(r.line) lines++; });
+    var last = rows[0] && rows[0].at ? dayLabel(rows[0].at) : '';
+    el.textContent = 'سجلت ' + arNum(rows.length) + ' تسجيل في ' + arNum(Object.keys(lessons).length) + ' درس'
+      + (lines ? (' · ' + arNum(lines) + ' سطر') : '') + (last ? (' · آخر واحد ' + last) : '');
+  }
+  /* أوفلاين: البروفايل بيترسم من اللي على الجهاز (تسجيلاتك المحفوظة) من غير نت */
+  function renderLocal(name, code, king){
+    var body = document.getElementById('ppBody');
+    if(!body) return;
+    /* تسجيلات الجهاز ده كلها بتاعة صاحبه — حتى اللي اتسجلت قبل ما يدخل باسمه (unnamed) */
+    var seen = {}, rows = [];
+    localTakes(code).concat(localTakes('unnamed')).forEach(function(r){
+      if(!r || !r.at || seen[r.path]) return;
+      seen[r.path] = 1; rows.push(r);
+    });
+    rows = rows.sort(function(a, b){ return b.at - a.at; }).slice(0, 60);
+    body.innerHTML = heroHtml(name, code, { own: true })
+      + '<div class="pp-sec"><div class="pp-offline">مفيش نت دلوقتي — ده اللي محفوظ على جهازك.</div>'
+      + '<div class="pp-sum" id="ppTakesSum"></div></div>'
+      + '<div class="pp-sec" id="ppTakesSec">' + takesHtml(null) + '</div>';
+    var n = document.getElementById('ppTakesN');
+    if(n) n.textContent = rows.length ? (arNum(rows.length) + ' تسجيل') : '';
+    fillSum(rows);
+    wireTakes(rows);
+  }
+  /* mc-l1-3 -> «درس ٣» بدل الكود الخام */
+  function lessonLabel(id){
+    var m = /^mc-l(\d+)-(\d+)$/.exec(String(id || ''));
+    if(m) return 'درس ' + arNum(m[2]);
+    if(!id || id === 'x') return 'درس';
+    return 'درس ' + String(id);
+  }
   function takesHtml(count){
     return '<div class="pp-sh"><b>التسجيلات</b><span id="ppTakesN">' + (count == null ? '' : (count ? arNum(count) + ' تسجيل' : '')) + '</span></div>'
       + '<div class="pp-player" id="ppPlayer"><div class="pp-ptitle" id="ppPTitle">—</div>'
@@ -407,6 +448,7 @@
       + '<input type="range" class="pp-seek" id="ppSeek" min="0" max="1000" value="0">'
       + '<span class="pp-time" id="ppTime">0:00</span></div>'
       + '<div class="pp-note" id="ppNote"></div></div>'
+      + '<div class="pp-sum" id="ppTakesSum"></div>'
       + '<div id="ppTakes"><div class="pp-empty">بجيب التسجيلات…</div></div>';
   }
   function fmtT(s){
@@ -435,7 +477,7 @@
     box.innerHTML = rows.map(function(r, i){
       var sc = (r.score == null) ? '' : ('<span class="pp-chipv' + (r.score < 60 ? ' bad' : '') + '">' + arNum(r.score) + '</span>');
       return '<div class="pp-row tap" data-i="' + i + '"><div class="pp-av">' + ic('play', 12, '#1E6B49') + '</div>'
-        + '<div class="pp-main"><div class="pp-nm">درس ' + esc(r.lesson) + '</div>'
+        + '<div class="pp-main"><div class="pp-nm">' + esc(lessonLabel(r.lesson)) + (r.line ? (' · سطر ' + arNum(r.line)) : '') + '</div>'
         + '<div class="pp-meta">' + esc(dayLabel(r.at)) + '</div></div>' + sc + '</div>';
     }).join('');
     box.onclick = async function(e){
@@ -447,7 +489,7 @@
       if(!url){ var blob = await idbGet(r.path); if(blob){ try{ url = URL.createObjectURL(blob); }catch(x){ url = ''; } } }
       if(!url){ note.textContent = 'التسجيل ده مش متاح للتشغيل دلوقتي.'; player.classList.add('show'); return; }
       CUR_URL = url;
-      title.textContent = 'درس ' + r.lesson + ' · ' + dayLabel(r.at);
+      title.textContent = lessonLabel(r.lesson) + (r.line ? (' · سطر ' + arNum(r.line)) : '') + ' · ' + dayLabel(r.at);
       note.textContent = (r.score == null) ? '' : ('الدرجة: ' + arNum(r.score) + ' / 100');
       player.classList.add('show');
       try{ au.src = url; au.play(); }catch(x){}
@@ -507,6 +549,8 @@
       st = (r && r.data && r.data[0]) || null;
     }catch(e){ st = null; }
     if(!st){
+      /* مفيش نت أو مفيش صف للطالب: صاحب الحساب بيشوف تسجيلاته المحفوظة على الجهاز */
+      if(mine || king){ renderLocal(name, mine ? myCode() : '', king); return; }
       body.innerHTML = '<div class="pp-lock"><div class="pp-emoji">🤷</div><p>مفيش بيانات للطالب ده.</p></div>';
       return;
     }
@@ -594,6 +638,7 @@
     rows = rows.filter(function(r){ return r.at; }).sort(function(a, b){ return b.at - a.at; }).slice(0, 60);
     var n = document.getElementById('ppTakesN');
     if(n) n.textContent = rows.length ? (arNum(rows.length) + ' تسجيل') : '';
+    fillSum(rows);
     wireTakes(rows);
   }
 
