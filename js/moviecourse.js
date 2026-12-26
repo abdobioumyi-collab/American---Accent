@@ -354,6 +354,8 @@
     + '.mc-wrap .mc-dark .mc-live-ar{margin:18px auto 0;max-width:42ch;padding:14px 0 0;border-top:1px solid rgba(20,30,45,.07);color:#7a828c;font-family:Cairo,system-ui,sans-serif;font-weight:600;font-size:.8rem;line-height:1.9;text-align:center;direction:rtl;display:block;height:auto;max-height:none;-webkit-line-clamp:unset;overflow:visible}'
     + '.mc-ipacorner{position:static;display:block;margin:16px auto 0;width:auto;height:22px;padding:0 9px;border-radius:999px;background:#f4f6f8;border:0;color:#8b95a1;font-size:.56rem;font-weight:900;letter-spacing:.02em;cursor:pointer;font-family:inherit}'
     + '.mc-ipacorner.on{background:#EAF1FB;color:#2B4A86}'
+    + '.mc-wrap .mc-dark .mc-live-ar:empty{display:none!important;min-height:0!important;height:auto!important;padding:0!important;margin:0!important;border:0!important}'
+    + '.mc-wrap .mc-dark .mc-live-en:empty{display:none!important}'
     /* ٢٦ ديسمبر (طلبه): زرار الترجمة وزرار وضع العرض خرجوا من صف الأزرار
        وراحوا ركن الكارت فوق — الترجمة بكلمة عربي قصيرة بدل أيقونة مش بتترسم. */
     + '.mc-livecorner{position:absolute;top:8px;inset-inline-end:10px;display:flex;align-items:center;gap:6px;z-index:4}'
