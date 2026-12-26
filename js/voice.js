@@ -1,8 +1,9 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2027-01-04z';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 282;
+  window.__accBuild = '2027-01-05a';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 283;
+  window.__accVoiceReady = true;   /* v283: طبقة الملفات جاهزة — اللمسة المبكرة تستناها بدل صوت الموبايل */
   /* ٢٤ ديسمبر: صوت الجهاز (speechSynthesis) ممنوع تمامًا في التطبيق.
      أي كلمة ملهاش تسجيل عندنا بتفضل ساكتة بدل ما تتقال بصوت الموبايل. */
   /* ٢٥ ديسمبر: صوت الجهاز بقى خيار الطالب (Classic Voice) وبديل فوري لما الملف مش جاهز.
@@ -889,20 +890,50 @@
       if(rep < want){ setTimeout(function(){ if(myGen === directGen) playDirect(cands, idx, text, cardEl, rep + 1, onFinish); }, 380); }
       else { if(cardEl) cardEl.classList.remove('playing'); if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} } }
     };
+    var _settled = false, _retried = false;
     au.onerror = function(){ if(myGen === directGen) next(); };
     au.src = url;
     var rec = {src: url.slice(-46), text: String(text).slice(0, 34), act: (function(){ try{ return navigator.userActivation ? navigator.userActivation.isActive : null; }catch(e){ return null; } })()};
     alog(rec);
     var pr;
     try{ pr = au.play(); }catch(e){ rec.throwName = String(e && e.name); next(); return; }
-    if(pr && pr.then) pr.then(function(){ rec.ok = 1; }, function(err){ rec.err = String(err && err.name); rec.msg = String(err && err.message).slice(0, 70); if(myGen === directGen) next(); });
-    function next(){
+    if(pr && pr.then) pr.then(function(){ rec.ok = 1; _settled = true; }, function(err){
+      rec.err = String(err && err.name); rec.msg = String(err && err.message).slice(0, 70);
       if(myGen !== directGen) return;
+      /* v283: AbortError معناها التشغيل اتقطع (تغيير src/فتح القناة) مش إن الملف وحش.
+         بنعيد نفس المرشّح مرة واحدة بدل ما نعدّيه ونخسر ملف سليم ونقع لصوت الموبايل. */
+      if(rec.err === 'AbortError' && !_retried){
+        _retried = true;
+        setTimeout(function(){ if(myGen === directGen && !_settled){ var p2; try{ p2 = au.play(); }catch(e){ next(); return; }
+          if(p2 && p2.then) p2.then(function(){ _settled = true; }, function(){ next(); }); } }, 120);
+        return;
+      }
+      next();
+    });
+    function next(){
+      /* v283: onerror ورفض play() بييجوا مع بعض لنفس الفشل، فمن غير الحارس ده
+         كنا بنعدّي مرشّحين اتنين كل مرة ونخلّص القائمة ونقع لصوت الموبايل رغم وجود ملف سليم */
+      if(_settled || myGen !== directGen) return;
+      _settled = true;
       if(idx + 1 < cands.length){ playDirect(cands, idx + 1, text, cardEl, rep, onFinish); return; }
       deviceLast();
     }
     function deviceLast(){
       if(myGen !== directGen) return;
+      /* v283: قبل صوت الموبايل، آخر محاولة حقيقية من المخزن المحلي (أونلاين وأوفلاين).
+         صوت الموبايل وقت الأزمة بس: مفيش ملف مرشّح محفوظ ولا قابل للتشغيل فعلًا. */
+      var _ci = 0;
+      (function _stored(){
+        if(myGen !== directGen) return;
+        if(_ci >= cands.length){ _device(); return; }
+        getStored(cands[_ci++]).then(function(blob){
+          if(myGen !== directGen) return;
+          if(blob){ try{ mem[absURL(cands[_ci-1])] = URL.createObjectURL(blob); }catch(e){}
+            playURI(mem[absURL(cands[_ci-1])], cardEl, rep, onFinish, null); }
+          else _stored();
+        }, _stored);
+      })();
+      function _device(){
       if(hasDeviceVoice()) sayDevice(text, function(){
         if(cardEl) cardEl.classList.remove('playing');
         if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
@@ -910,6 +941,7 @@
       else {
         if(cardEl) cardEl.classList.remove('playing');
         if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
+      }
       }
     }
   }

@@ -4474,6 +4474,21 @@ function cleanForSpeech(text){
 }
 
 function speakText(text, cardEl, currentRepeat = 1, onFinish = null){
+  /* v283: اللمسة قبل ما طبقة ملفات الصوت تتحمّل كانت بتروح لصوت الموبايل.
+     في وضع Natural بنستنى الطبقة لحظات ونشغّل من الملفات، وصوت الموبايل آخر حل. */
+  if(!window.__accVoiceReady){
+    var _mode = 'natural'; try{ _mode = localStorage.getItem('accVoiceMode') || 'natural'; }catch(e){}
+    if(_mode !== 'classic'){
+      var _t0 = Date.now(), _args = arguments;
+      (function _wait(){
+        if(window.__accVoiceReady){ window.speakText.apply(null, _args); return; }
+        if(Date.now() - _t0 < 4000){ setTimeout(_wait, 80); return; }
+        /* الطبقة ما وصلتش خالص: صوت الموبايل وقت الأزمة بس */
+        window.__accVoiceReady = true; speakText.apply(null, _args);
+      })();
+      return;
+    }
+  }
   synth.cancel();
   document.querySelectorAll('.word-card').forEach(c => c.classList.remove('playing'));
   if(cardEl) cardEl.classList.add('playing');
@@ -9741,9 +9756,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2027-01-04z';
+  window.__accBuild = '2027-01-05a';
   window.__accCode = 'e06efbb';
-  window.__accNo = 282;
+  window.__accNo = 283;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -11324,7 +11339,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 /* الأجزاء اللي مش محتاجة تتحمّل قبل أول رسم: الإدارة، القواعد، الامتحان، الصوت، القصص.
    بتتحمّل بالترتيب بعد ما التطبيق يرسم أول شاشة، فالشاشة الأولى مش مستنياها. */
 (function(){
-  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js'); },function(){ return S('js/voice.js'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },function(){ return S('js/grammar.js'); }];
+  var Q=[function(){ return S('js/voice.js'); },function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },function(){ return S('js/grammar.js'); }];
   /* v227: كورس الفيديوهات كان آخر الطابور التسلسلي، فعلى نت بطيء ممكن ياخد
      وقت طويل قبل ما يظهر في الشريط. بيتحمّل دلوقتي بالتوازي مع باقي الإضافات،
      وboot بتاعه بيعيد رسم الشريط أول ما يوصل. */
