@@ -433,6 +433,33 @@
     return h;
   }
 
+  /* ٢٦ ديسمبر (طلبه): كل الدروس بتتجهّز مرة واحدة عند الفتح في فترات خمول،
+     وبتتخزن كعقدة جاهزة. وقت السحب: نسخة من عقدة جاهزة — مفيش بناء ولا تحليل
+     ولا فك صور، فاللحظة اللي بيظهر فيها «بيتحمل» مش موجودة. */
+  var CC_NODES = {};
+  function ccBuildNode(les){
+    var d = document.createElement('div');
+    d.innerHTML = lessonHtml(les);
+    return d.firstElementChild;
+  }
+  function ccPrewarm(){
+    var i = 0, n = LS.length;
+    if(!n) return;
+    var step = function(){
+      var t0 = Date.now();
+      while(i < n && Date.now() - t0 < 12){
+        var les = LS[i++];
+        try{ if(les && les.n != null && !CC_NODES[les.n]) CC_NODES[les.n] = ccBuildNode(les); }catch(e){}
+      }
+      if(i < n){
+        if(window.requestIdleCallback) requestIdleCallback(step, { timeout: 400 });
+        else setTimeout(step, 60);
+      }
+    };
+    step();
+  }
+  window.__ccPrewarm = ccPrewarm;
+
   function renderLesson(n, opts){
     css();
     var les = lessonByN(n); var box = document.getElementById('wordsContainer');
@@ -446,8 +473,15 @@
       var stray = box.querySelectorAll('.mc-wrap');
       for(var si = 0; si < stray.length; si++){ try{ stray[si].remove(); }catch(e){} }
     }catch(e){}
-    var h = lessonHtml(les);
-    box.innerHTML = h;
+    var ready = CC_NODES[les.n];
+    if(ready){
+      box.innerHTML = '';
+      try{ box.appendChild(ready.cloneNode(true)); }
+      catch(e){ box.innerHTML = lessonHtml(les); }
+      try{ var cw = box.querySelector('.cc-wrap'); if(cw) cw.classList.toggle('no-ar', !showAr); }catch(e){}
+    } else {
+      box.innerHTML = lessonHtml(les);
+    }
     box.classList.add('mc-single');
     try{ if(window.__mcKillPlaceholders) window.__mcKillPlaceholders(); }catch(e){}
     /* ٢٦ ديسمبر (شكوى: التنقل تقيل): الصور بتتحط بعد أول إطار — الشاشة تطلع
@@ -753,6 +787,8 @@
       }
     }catch(e){}
     try{ if(typeof window.renderCategoryNav === 'function') window.renderCategoryNav(); }catch(e){}
+    /* ٢٦ ديسمبر: التجهيز المسبق بعد ما الصفحة تبقى جاهزة — في فترات خمول */
+    try{ setTimeout(function(){ try{ ccPrewarm(); }catch(e){} }, 900); }catch(e){}
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(boot, 0); });
   else setTimeout(boot, 0);
