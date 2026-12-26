@@ -4543,8 +4543,15 @@ window.accPlaySentences = function(list, cardEl){
     window.__accSeqOnce = true;
     var advanced = false;
     var next = function(){ if(advanced) return; advanced = true; clear(); setTimeout(step, 280); };
-    /* لو الصوت وقف من غير ما يبلّغ، كمّل بعد ١٢ ثانية بدل ما السلسلة تقف */
-    guard = setTimeout(next, 12000);
+    /* v280: كل جزء يكمّل لآخره قبل اللي بعده — الحارس ما يقطعش صوت شغال */
+    var _guardMs = Math.max(12000, String(t).length * 300);
+    var _arm = function(){
+      guard = setTimeout(function(){
+        if(window.__accIsPlaying && window.__accIsPlaying()){ _arm(); return; }
+        next();
+      }, _guardMs);
+    };
+    _arm();
     speakText(t, cardEl, 1, next);
   }
   step();
@@ -9735,9 +9742,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2027-01-04w';
+  window.__accBuild = '2027-01-04x';
   window.__accCode = 'e06efbb';
-  window.__accNo = 279;
+  window.__accNo = 280;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';

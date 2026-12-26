@@ -1,8 +1,8 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2027-01-04w';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 279;
+  window.__accBuild = '2027-01-04x';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 280;
   /* ٢٤ ديسمبر: صوت الجهاز (speechSynthesis) ممنوع تمامًا في التطبيق.
      أي كلمة ملهاش تسجيل عندنا بتفضل ساكتة بدل ما تتقال بصوت الموبايل. */
   /* ٢٥ ديسمبر: صوت الجهاز بقى خيار الطالب (Classic Voice) وبديل فوري لما الملف مش جاهز.
@@ -674,6 +674,7 @@
     });
   }catch(e){}
   window.__accUnlockAudio = unlockAudio;
+  window.__accIsPlaying = function(){ try{ return !!(au && !au.paused && !au.ended); }catch(e){ return false; } };
 
   var origSpeak = window.speakText;
   var origPause = window.pauseSpeaking;
@@ -693,7 +694,10 @@
     var pr = au.play();
     if(pr && pr.catch) pr.catch(function(){
       /* الملف مش موجود: لو الجهاز عنده صوت إنجليزي ننطقها، وإلا نسيبها ساكتة */
-      if(sayText && hasDeviceVoice()) sayDevice(sayText);
+      if(sayText && hasDeviceVoice()){ sayDevice(sayText, function(){
+        if(cardEl) cardEl.classList.remove('playing');
+        if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
+      }); return; }
       if(cardEl) cardEl.classList.remove('playing');
       if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
     });
@@ -727,28 +731,33 @@
     });
   }
   /* ===== جسر مؤقت (٢٤ ديسمبر): صوت الجهاز لحد ما نصلّح ملفات التسجيل ===== */
-  function sayDevice(text){
+  function sayDevice(text, onDone){
+    var _done=false; var _fin=function(){ if(_done) return; _done=true; if(typeof onDone==='function'){ try{ onDone(); }catch(e){} } };
     try{
-      if(!text || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return false;
+      if(!text || !window.speechSynthesis || !window.SpeechSynthesisUtterance){ _fin(); return false; }
       var t = String(text).replace(/[*_#\[\]]/g,' ').replace(/\s+/g,' ').trim();
-      if(!t) return false;
+      if(!t){ _fin(); return false; }
       var ar = /[\u0600-\u06FF]/.test(t);
       var u = new SpeechSynthesisUtterance(t);
       u.lang = ar ? 'ar-EG' : 'en-US';
       u.rate = ar ? 0.95 : 0.92; u.pitch = 1; u.volume = 1;
       var pick = deviceVoice(ar ? 'ar' : 'en');
       if(pick) u.voice = pick;
+      /* v280: التسلسل يستنى صوت الجهاز يخلّص الكلمة لآخرها قبل اللي بعدها */
+      u.onend = _fin; u.onerror = _fin;
       try{ if(NATIVE) NATIVE.cancel(); }catch(e){}
-      if(!window.__accNativeSpeak(u)) return false;
+      if(!window.__accNativeSpeak(u)){ _fin(); return false; }
+      setTimeout(_fin, Math.max(4000, t.length * 220)); /* أمان لو onend ما جاش */
       return true;
-    }catch(e){ return false; }
+    }catch(e){ _fin(); return false; }
   }
   window.__sayDevice = sayDevice;
   function fallback(text, cardEl, rep, onFinish){
     /* جسر مؤقت: لو مفيش تسجيل أو الملف ٤٠٤، بننطقها بصوت الجهاز بدل السكوت */
-    sayDevice(text);
-    if(cardEl) cardEl.classList.remove('playing');
-    if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
+    sayDevice(text, function(){
+      if(cardEl) cardEl.classList.remove('playing');
+      if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
+    });
   }
 
   /* ٢٤ ديسمبر: القصص بقى ليها تسجيل طبيعي واحد لكل فقرة (Gacrux، أمريكاني، بمشاعر).
@@ -789,9 +798,10 @@
     if(__mode === 'classic' && __dev){
       try{ if(window.__accStopAll) window.__accStopAll(); }catch(e){}
       if(cardEl) cardEl.classList.add('playing');
-      sayDevice(text);
-      if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
-      if(cardEl) setTimeout(function(){ try{ cardEl.classList.remove('playing'); }catch(e){} }, 900);
+      sayDevice(text, function(){
+        if(cardEl) cardEl.classList.remove('playing');
+        if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
+      });
       return undefined;
     }
     /* ٢٤ ديسمبر: كلمة واحدة = ملفها بالظبط بس. ممنوع مقطع موضعي أو كلمة جارة. */
@@ -825,8 +835,8 @@
     if(!cands.length){
       /* نقص حقيقي: مفيش أي ملف لهذا النص */
       try{ window.__accGaps = window.__accGaps || []; if(window.__accGaps.indexOf(text) < 0) window.__accGaps.push(text); }catch(e){}
-      if(__dev) sayDevice(text);
-      if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
+      if(__dev) sayDevice(text, onFinish);
+      else if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
       return undefined;
     }
 
@@ -837,6 +847,25 @@
     for(var pi=0; pi<cands.length; pi++){ var pv = peekReady(cands[pi]); if(pv){ pre = pv; break; } }
     if(pre){
       playURI(pre, cardEl, rep, onFinish, text);
+      return undefined;
+    }
+    /* v280 أوفلاين: الملفات المحمّلة هي الأساس دايمًا. بنبص في المخزن المحلي
+       (Cache Storage + IndexedDB) لكل المرشّحين ونشغّل أول ملف موجود بلوب،
+       وصوت الموبايل آخر حل بس لو مفيش أي ملف محفوظ فعلًا. */
+    if(typeof navigator !== 'undefined' && navigator.onLine === false){
+      var _tryStored = function(ci){
+        if(ci >= cands.length){
+          if(__dev) sayDevice(text, onFinish);
+          else if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
+          return;
+        }
+        getStored(cands[ci]).then(function(blob){
+          if(blob){ try{ mem[absURL(cands[ci])] = URL.createObjectURL(blob); }catch(e){}
+            playURI(mem[absURL(cands[ci])], cardEl, rep, onFinish, null); }
+          else _tryStored(ci + 1);
+        }, function(){ _tryStored(ci + 1); });
+      };
+      _tryStored(0);
       return undefined;
     }
     /* ← هنا التشغيل المتزامن: مفيش أي await قبله */
@@ -874,9 +903,14 @@
     }
     function deviceLast(){
       if(myGen !== directGen) return;
-      if(cardEl) cardEl.classList.remove('playing');
-      if(hasDeviceVoice()) sayDevice(text);
-      if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
+      if(hasDeviceVoice()) sayDevice(text, function(){
+        if(cardEl) cardEl.classList.remove('playing');
+        if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
+      });
+      else {
+        if(cardEl) cardEl.classList.remove('playing');
+        if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
+      }
     }
   }
   /* ٢٤ ديسمبر: قبل ما إيده تلمس الكارت، أول كلمات الدرس بتتحمّل في الخلفية بأولوية عالية */
