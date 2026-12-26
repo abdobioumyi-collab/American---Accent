@@ -985,7 +985,10 @@
     var trBtn = document.getElementById('mcTr');
     /* ٢٦ ديسمبر (الكارت اختفى على تليفونه): الكارت مايتشالش من الصفحة أبدًا.
        لو الدرس مالوش كابشن، بيفضل مكانه ظاهر وبقول الحقيقة بدل ما الصفحة تبقى فاضية. */
-    if(lesson.capOff || !cues || !cues.length){
+    /* ٢٦ ديسمبر: من ملف (file://) الفيديو والـ API مش بيشتغلوا، فالكارت لازم
+       يفضل ظاهر بنص حقيقي وسطر صريح — مش كارت أبيض فاضي. */
+    var _fromFile = (location.protocol === 'file:');
+    if(lesson.capOff || _fromFile || !cues || !cues.length){
       /* الكارت بيفضل مكانه، ولو الدرس ليه سطور مكتوبة بنعرض أول سطر منها
          بدل ما الكارت يبقى فاضي — نص الدرس نفسه، مش نص مخترع. */
       var box0 = document.getElementById('mcLive');
@@ -995,7 +998,7 @@
         box0.innerHTML = '<div class="mc-live-en" id="mcLiveEn">'
             + (firstLine ? String(firstLine.en || '').replace(/&/g,'&amp;').replace(/</g,'&lt;') : '—') + '</div>'
           + (firstLine && firstLine.ar ? '<div class="mc-live-ar" id="mcLiveAr">' + firstLine.ar + '</div>' : '')
-          + '<div class="mc-live-empty">الترجمة الموقوتة للدرس ده لسه مش جاهزة</div>'
+          + '<div class="mc-live-empty">' + (_fromFile ? 'الفيديو مش بيشتغل من ملف — الترجمة محتاجة الفيديو يشتغل' : 'الترجمة الموقوتة للدرس ده لسه مش جاهزة') + '</div>'
           + cornerBtns(true);
       }
       if(trBtn) trBtn.style.display = 'none';
