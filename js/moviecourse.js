@@ -1967,6 +1967,14 @@
       var un = document.getElementById('unitsNav');
       if(un){ un.style.display = ''; if(un.parentElement) un.parentElement.style.display = ''; }
       if(typeof window.renderCategoryNav === 'function') window.renderCategoryNav();
+      /* الكارت المفتوح يبان في صف الكورسات من غير ما الصفحة تتنطّ — سكرول الصف بس */
+      setTimeout(function(){
+        try{
+          var u2 = document.getElementById('unitsNav'); if(!u2) return;
+          var a2 = u2.querySelector('.unit-tab.active'); if(!a2) return;
+          u2.scrollLeft = Math.max(0, a2.offsetLeft - 18);
+        }catch(e){}
+      }, 60);
     }catch(e){}
     course.lessons.forEach(function(ls, _li){
       ls.num = _li + 1;
