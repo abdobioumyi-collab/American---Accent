@@ -1115,33 +1115,7 @@
     var wcs = document.querySelectorAll('.words-container');
     for(var wi = 0; wi < wcs.length; wi++) wcs[wi].classList.add('mc-single');
     wireControls(lesson);
-    /* ٢٦ ديسمبر: سحب بين الدروس على صفحة الفيديو كمان */
-    try{
-      if(window.__accSwipe){
-        var co = null;
-        COURSES.forEach(function(c){
-          if(c.__shadow) return;   /* كورس Shadowing بيشارك نفس الدروس — مش هو اللي بنسحب فيه هنا */
-          (c.lessons || []).forEach(function(l){ if(l.id === lesson.id && !co) co = c; });
-        });
-        if(co && !co.__shadow){
-          var idx = -1;
-          co.lessons.forEach(function(l, i){ if(l.id === lesson.id) idx = i; });
-          var jumpTo = function(i){
-            if(i < 0 || i >= co.lessons.length) return;
-            var tabs = document.querySelectorAll('#lessonsNav .lesson-tab');
-            if(tabs[i]) tabs[i].click();
-          };
-          window.__accSwipe(box.querySelector('.mc-wrap'), {
-            onNext: function(){ jumpTo(idx + 1); },
-            onPrev: function(){ jumpTo(idx - 1); },
-            getEl: function(){ return document.querySelector('.mc-wrap'); }
-          });
-          [co.lessons[idx - 1], co.lessons[idx + 1]].forEach(function(l){
-            if(l && l.videoId){ var im = new Image(); im.src = 'https://i.ytimg.com/vi/' + l.videoId + '/hqdefault.jpg'; }
-          });
-        }
-      }
-    }catch(e){}
+
     var poster = document.getElementById('mcPoster');
     if(poster) poster.onclick = function(){
       poster.classList.add('hide');

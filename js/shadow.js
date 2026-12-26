@@ -97,7 +97,7 @@
   var STT = { engines: {}, order: ['cloud', 'vosk', 'browser'] };
   STT.register = function(name, fn){ STT.engines[name] = fn; };
   STT.engine = function(){
-    try{ return localStorage.getItem('acc_stt_engine') || 'browser'; }catch(e){ return 'browser'; }
+    try{ return localStorage.getItem('acc_stt_engine') || 'vosk'; }catch(e){ return 'vosk'; }
   };
   STT.setEngine = function(name){ try{ localStorage.setItem('acc_stt_engine', name); }catch(e){} };
   STT.transcribe = function(blob, opts){
@@ -119,6 +119,70 @@
     }
     return tryAt(0);
   };
+  /* ===== Vosk: موديل إنجليزي صغير (٤٠ ميجا) بيتحمّل من ملفات الموقع نفسه،
+     بيقرا التسجيل المسجّل مباشرة — مفيش مايك ومفيش حساب ولا إنترنت بعد أول تحميل ===== */
+  var VOSK_URL = '/vendor/vosk/model.tar.gz';
+  var VOSK_JS = '/vendor/vosk/vosk.js';
+  var VOSK_P = null;
+  function loadVosk(){
+    if(VOSK_P) return VOSK_P;
+    VOSK_P = new Promise(function(res, rej){
+      function boot(){
+        try{
+          var p = window.Vosk.createModel(VOSK_URL);
+          Promise.resolve(p).then(function(m){ res(m); }, function(e){ VOSK_P = null; rej(e || new Error('model')); });
+        }catch(e){ VOSK_P = null; rej(e); }
+      }
+      if(window.Vosk && window.Vosk.createModel) return boot();
+      var sc = document.createElement('script');
+      sc.src = VOSK_JS;
+      sc.onload = boot;
+      sc.onerror = function(){ VOSK_P = null; rej(new Error('vosk-load')); };
+      document.head.appendChild(sc);
+    });
+    return VOSK_P;
+  }
+  STT.warmVosk = function(){ try{ loadVosk().catch(function(){}); }catch(e){} };
+  STT.register('vosk', function(blob){
+    if(!blob || !blob.size) return Promise.reject(new Error('no-audio'));
+    return loadVosk().then(function(model){
+      return new Promise(function(res, rej){
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if(!AC) return rej(new Error('no-audiocontext'));
+        var ac;
+        try{ ac = new AC({ sampleRate: 16000 }); }catch(e){ ac = new AC(); }
+        var fr = new FileReader();
+        fr.onload = function(){
+          ac.decodeAudioData(fr.result, function(buf){
+            try{
+              var rec = new model.KaldiRecognizer(16000);
+              var text = '', words = [];
+              try{ if(rec.setWords) rec.setWords(true); }catch(e){}
+              rec.on('result', function(m){
+                var r = (m && m.result) || {};
+                if(r.text) text += ' ' + r.text;
+                (r.result || []).forEach(function(w){ words.push({ word: w.word, start: w.start, end: w.end, conf: w.conf }); });
+              });
+              rec.acceptWaveform(buf);
+              Promise.resolve().then(function(){ return rec.retrieveFinalResult(); }).then(function(fin){
+                if(fin && fin.result){
+                  if(fin.result.text) text += ' ' + fin.result.text;
+                  (fin.result.result || []).forEach(function(w){ words.push({ word: w.word, start: w.start, end: w.end, conf: w.conf }); });
+                }
+                try{ ac.close(); }catch(e){}
+                res({ text: String(text).trim(), words: words });
+              }, function(){
+                try{ ac.close(); }catch(e){}
+                res({ text: String(text).trim(), words: words });
+              });
+            }catch(e){ try{ ac.close(); }catch(e2){} rej(e); }
+          }, function(){ try{ ac.close(); }catch(e){} rej(new Error('decode')); });
+        };
+        fr.onerror = function(){ try{ ac.close(); }catch(e){} rej(new Error('read')); };
+        fr.readAsArrayBuffer(blob);
+      });
+    });
+  });
   window.__accSTT = STT;
 
   /* ===== النقط: ١٠ لكل سطر عدّي، و٥٠ بونس لما يخلص ١٠ سطور في الدرس.
@@ -411,39 +475,8 @@
     var wcs = document.querySelectorAll('.words-container');
     for(var wi = 0; wi < wcs.length; wi++) wcs[wi].classList.add('mc-single');
     wireSh(lesson);
-    try{
-      var all = [];
-      (window.__movieCourse && window.__movieCourse.courses || []).forEach(function(c){
-        if(c && c.__shadow) c.lessons.forEach(function(l){ all.push({ id: l.id, level: c.level }); });
-      });
-      var at = -1;
-      for(var ai = 0; ai < all.length; ai++){ if(all[ai].id === lesson.id){ at = ai; break; } }
-      accSwipe(box.querySelector('.sh-wrap'), {
-        onNext: function(){
-          if(at < 0 || at + 1 >= all.length) return;
-          var nx = all[at + 1];
-          if(nx.level !== (lesson.level || nx.level) && typeof window.chooseLevel === 'function'){
-            window.chooseLevel(nx.level);
-            setTimeout(function(){ var t = [...document.querySelectorAll('#unitsNav .unit-tab')].find(function(x){ return x.textContent.indexOf('Shadowing') >= 0; }); if(t) t.click(); }, 350);
-            return;
-          }
-          var btn = document.querySelectorAll('#lessonsNav .lesson-tab')[at + 1];
-          if(btn) btn.click();
-        },
-        onPrev: function(){
-          if(at <= 0) return;
-          var pv = all[at - 1];
-          if(pv.level !== (lesson.level || pv.level) && typeof window.chooseLevel === 'function'){
-            window.chooseLevel(pv.level);
-            setTimeout(function(){ var t = [...document.querySelectorAll('#unitsNav .unit-tab')].find(function(x){ return x.textContent.indexOf('Shadowing') >= 0; }); if(t) t.click(); }, 350);
-            return;
-          }
-          var btn = document.querySelectorAll('#lessonsNav .lesson-tab')[at - 1];
-          if(btn) btn.click();
-        },
-        getEl: function(){ return document.querySelector('.sh-wrap'); }
-      });
-    }catch(e){}
+    setTimeout(function(){ try{ window.__accSTT && window.__accSTT.warmVosk(); }catch(e){} }, 1200);
+
     /* تسخين الدرس اللي جنبه: صورة الفيديو بتتحمّل قبل السحب */
     try{
       var lss = (window.__movieCourse && window.__movieCourse.courses || []).reduce(function(a, c){ return a.concat(c.__shadow ? c.lessons : []); }, []);
@@ -907,70 +940,140 @@
     if(mNext) mNext.onclick = function(){ show(IDX + 1); clip(IDX); if(menu) menu.classList.remove('on'); };
   }
 
-  /* ===== سحب بين الدروس: transform و opacity بس، من غير أي إعادة رسم أثناء الحركة ===== */
-  function accSwipe(el, opts){
-    if(!el || el.__swBound) return;
-    el.__swBound = true;
-    var IGN = '.sh-rail,.mc-strip,.sh-menu,.mc-moremenu,input,textarea,select';
-    var sx = 0, sy = 0, dx = 0, active = false, ignore = false, decided = false;
-    function horiz(t){
-      var n = t;
-      while(n && n !== el){
-        if(n.matches && n.matches('.sh-rail,.mc-strip,.mc-moremenu,.sh-menu')) return true;
-        if(n.scrollWidth && n.clientWidth && n.scrollWidth > n.clientWidth + 4 && getComputedStyle(n).overflowX !== 'visible') return true;
-        n = n.parentElement;
-      }
-      return false;
-    }
-    el.addEventListener('touchstart', function(e){
+  /* ===== سحب بين الدروس على كل صفحات الدروس =====
+     الصفحة بتتبع الصباع ١:١، والدرس اللي جنبها بيدخل من الناحية الصح،
+     وبنكمّل الحركة عند السيب أو نرجّعها. transform و opacity بس. */
+  var SW = { bound: false, prev: null, next: null, panel: null };
+  function swLessons(){
+    var tabs = document.querySelectorAll('#lessonsNav .lesson-tab');
+    if(!tabs.length) return null;
+    var idx = -1;
+    for(var i = 0; i < tabs.length; i++){ if(tabs[i].classList.contains('active')){ idx = i; break; } }
+    return { tabs: tabs, idx: idx };
+  }
+  function swInfo(i){
+    var L = swLessons();
+    if(!L || i < 0 || i >= L.tabs.length) return null;
+    var name = (L.tabs[i].textContent || '').replace(/\d+\/10|تم/g, '').trim();
+    var first = '';
+    try{
+      var id = null;
+      var cur = document.querySelector('.sh-wrap, .mc-wrap');
+      var all = (window.__movieCourse && window.__movieCourse.courses) || [];
+      var act = L.tabs[i].textContent.trim();
+      all.forEach(function(c){
+        (c.lessons || []).forEach(function(l){
+          var nm = (l.num ? l.num + '. ' : '') + l.name;
+          if(act.indexOf(nm) === 0 && !first){ first = ((l.lines || [])[0] || {}).en || ''; }
+        });
+      });
+    }catch(e){}
+    return { name: name, first: first };
+  }
+  function swPanel(){
+    if(SW.panel) return SW.panel;
+    var d = document.createElement('div');
+    d.id = 'accSwPanel';
+    d.style.cssText = 'position:fixed;top:0;bottom:0;width:86%;background:linear-gradient(160deg,#FBF5E9,#EEF6F3);z-index:60;display:none;padding:28px 20px;box-sizing:border-box;box-shadow:0 0 40px rgba(0,0,0,.18);will-change:transform';
+    d.innerHTML = '<div style="font-size:.72rem;font-weight:800;color:#8B8073">الدرس اللي بعده</div><div id="accSwName" style="font-size:1.15rem;font-weight:900;color:#332B24;margin-top:8px;direction:ltr;text-align:right"></div><div id="accSwFirst" style="font-size:.9rem;font-weight:700;color:#5b5147;margin-top:12px;line-height:1.7;direction:ltr;text-align:left"></div>';
+    document.body.appendChild(d);
+    SW.panel = d;
+    return d;
+  }
+  function swBind(){
+    if(SW.bound) return;
+    var host = document.getElementById('wordsContainer');
+    if(!host) return;
+    SW.bound = true;
+    var sx = 0, sy = 0, dx = 0, active = false, ignore = false, decided = false, curEl = null, dir = 0, info = null;
+    host.addEventListener('touchstart', function(e){
       if(!e.touches || e.touches.length !== 1) return;
       var t = e.target;
-      ignore = !!(t.closest && t.closest(IGN)) || horiz(t);
-      sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; active = true; decided = false;
+      ignore = !!(t.closest && t.closest('.sh-rail,.mc-strip,.sh-menu,.mc-moremenu,input,textarea,select,.sh-ipaw,.mc-ipaw'));
+      if(!ignore){
+        var n = t;
+        while(n && n !== host){
+          if(n.scrollWidth && n.clientWidth && n.scrollWidth > n.clientWidth + 4 && getComputedStyle(n).overflowX !== 'visible'){ ignore = true; break; }
+          n = n.parentElement;
+        }
+      }
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; active = !ignore; decided = false; dir = 0;
+      curEl = host.querySelector('.sh-wrap, .mc-wrap') || host.firstElementChild;
     }, { passive: true });
-    el.addEventListener('touchmove', function(e){
-      if(!active || ignore) return;
-      var x = e.touches[0].clientX, y = e.touches[0].clientY;
-      var mx = x - sx, my = y - sy;
+    host.addEventListener('touchmove', function(e){
+      if(!active || !curEl) return;
+      var mx = e.touches[0].clientX - sx, my = e.touches[0].clientY - sy;
       if(!decided){
-        if(Math.abs(mx) < 10 && Math.abs(my) < 10) return;
+        if(Math.abs(mx) < 8 && Math.abs(my) < 8) return;
         decided = true;
         if(Math.abs(my) > Math.abs(mx)){ active = false; return; }
       }
       if(e.cancelable) e.preventDefault();
-      dx = Math.max(-160, Math.min(160, mx));
-      el.style.transition = 'none';
-      el.style.transform = 'translateX(' + dx + 'px)';
-      el.style.opacity = String(Math.max(.55, 1 - Math.abs(dx) / 420));
-    }, { passive: false });
-    function end(){
-      if(!active || ignore) return;
-      active = false;
-      var go = dx <= -60 ? 'next' : dx >= 60 ? 'prev' : '';
-      if(!go){
-        el.style.transition = '';
-        el.style.transform = '';
-        el.style.opacity = '';
-        return;
+      dx = mx;
+      /* سحب لليمين = الدرس اللي قبل (بيدخل من الشمال)، وسحب للشمال = اللي بعده */
+      var d = dx > 0 ? -1 : 1;
+      if(d !== dir){
+        dir = d;
+        var L = swLessons();
+        var target = L ? L.idx + d : -1;
+        info = (L && target >= 0 && target < L.tabs.length) ? swInfo(target) : null;
+        if(info){
+          var pn = swPanel();
+          document.getElementById('accSwName').textContent = info.name;
+          document.getElementById('accSwFirst').textContent = info.first || '';
+          pn.style.display = 'block';
+        } else if(SW.panel){ SW.panel.style.display = 'none'; }
       }
-      var dir = go === 'next' ? -1 : 1;
-      el.style.transition = 'transform .16s cubic-bezier(.22,.61,.36,1), opacity .16s linear';
-      el.style.transform = 'translateX(' + (dir * 34) + '%)';
-      el.style.opacity = '.4';
-      setTimeout(function(){
-        try{ go === 'next' ? opts.onNext() : opts.onPrev(); }catch(e){}
-        var nx = opts.getEl && opts.getEl();
-        if(nx){
-          nx.classList.add(dir < 0 ? 'in-r' : 'in-l');
-          void nx.offsetWidth;
-          nx.classList.remove('in-r'); nx.classList.remove('in-l');
-        }
-      }, 120);
+      curEl.style.transition = 'none';
+      curEl.style.transform = 'translateX(' + dx + 'px)';
+      curEl.style.opacity = String(Math.max(.6, 1 - Math.abs(dx) / 900));
+      if(info && SW.panel){
+        var w = window.innerWidth;
+        SW.panel.style.transition = 'none';
+        SW.panel.style.transform = 'translateX(' + (dx > 0 ? -w : w) + 'px) translateX(' + dx + 'px)';
+      }
+    }, { passive: false });
+    function finish(){
+      if(!active || !curEl){ active = false; return; }
+      active = false;
+      var go = Math.abs(dx) > 70 && info;
+      var w = window.innerWidth;
+      if(go){
+        curEl.style.transition = 'transform .18s cubic-bezier(.22,.61,.36,1), opacity .18s linear';
+        curEl.style.transform = 'translateX(' + (dx > 0 ? w : -w) + 'px)';
+        curEl.style.opacity = '.3';
+        if(SW.panel){ SW.panel.style.transition = 'transform .18s cubic-bezier(.22,.61,.36,1)'; SW.panel.style.transform = 'translateX(0)'; }
+        var d = dir;
+        setTimeout(function(){
+          var L = swLessons();
+          var target = L ? L.idx + d : -1;
+          if(L && target >= 0 && target < L.tabs.length){ L.tabs[target].click(); }
+          if(SW.panel){ SW.panel.style.display = 'none'; SW.panel.style.transform = ''; }
+          var nx = host.querySelector('.sh-wrap, .mc-wrap') || host.firstElementChild;
+          if(nx){
+            nx.style.transition = 'none';
+            nx.style.transform = 'translateX(' + (d > 0 ? '28%' : '-28%') + ')';
+            nx.style.opacity = '.55';
+            void nx.offsetWidth;
+            nx.style.transition = 'transform .18s cubic-bezier(.22,.61,.36,1), opacity .18s linear';
+            nx.style.transform = 'translateX(0)';
+            nx.style.opacity = '1';
+          }
+        }, 160);
+      } else {
+        curEl.style.transition = 'transform .18s cubic-bezier(.22,.61,.36,1), opacity .18s linear';
+        curEl.style.transform = 'translateX(0)';
+        curEl.style.opacity = '1';
+        if(SW.panel){ SW.panel.style.transition = 'transform .18s ease'; SW.panel.style.transform = 'translateX(' + (dx > 0 ? '-100%' : '100%') + ')'; setTimeout(function(){ if(SW.panel){ SW.panel.style.display = 'none'; SW.panel.style.transform = ''; } }, 180); }
+      }
+      dx = 0; dir = 0; info = null;
     }
-    el.addEventListener('touchend', end, { passive: true });
-    el.addEventListener('touchcancel', function(){ active = false; }, { passive: true });
+    host.addEventListener('touchend', finish, { passive: true });
+    host.addEventListener('touchcancel', finish, { passive: true });
   }
-  window.__accSwipe = accSwipe;
+  window.__accSwipeGlobal = swBind;
+  document.addEventListener('DOMContentLoaded', function(){ setTimeout(swBind, 800); });
+  if(document.readyState !== 'loading') setTimeout(swBind, 800);
 
   window.__shadowList = shList;
   window.__shRender = shRender;
