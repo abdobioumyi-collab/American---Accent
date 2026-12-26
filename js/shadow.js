@@ -63,6 +63,10 @@
     + '.sh-score.ok{color:#2E9C93}'
     + '.sh-score.no{color:#C2410C}'
     + '.sh-score.tip{color:#7C3AED}'
+    + '.sh-chop{display:none;align-items:center;gap:9px;background:#F5F0FF;border:1px solid #E4D9FF;border-radius:14px;padding:11px 12px;margin-top:10px;color:#5B21B6}'
+    + '.sh-chop.on{display:flex}'
+    + '.sh-chop .t{flex:1;font-size:.78rem;font-weight:800;line-height:1.65}'
+    + '.sh-chop .b{background:#7C3AED;color:#fff;border:0;border-radius:11px;padding:9px 12px;font-family:inherit;font-weight:900;font-size:.72rem;cursor:pointer;white-space:nowrap}'
     + '.sh-done{display:inline-block;margin-inline-start:6px;font-size:.6rem;font-weight:800;color:#8B8073;background:rgba(139,128,115,.12);border-radius:999px;padding:1px 7px;vertical-align:middle}'
     + '.sh-done.ok{color:#2E9C93;background:rgba(46,156,147,.14)}'
     + '.sh-empty{background:var(--card-bg);border:1px solid color-mix(in srgb,var(--text-light) 14%,transparent);border-radius:18px;padding:22px;text-align:center;font-weight:800;color:var(--text-light)}';
@@ -264,6 +268,8 @@
       + '<button type="button" class="sh-mic" id="shMic" aria-label="سجّل"><i class="fa-solid fa-microphone" id="shMicIco"></i></button>'
       + '<button type="button" class="sh-small" id="shRep"><b>↻</b><span>اسمعه تاني</span></button>'
       + '</div>'
+      + '<div class="sh-chop" id="shChop"><div class="t">حاول تسمعها تاني وتربطها أكتر عشان تبان زي الـnative speaker</div>'
+      + '<button type="button" class="b" id="shChopPlay">اسمع الأصل</button></div>'
       + '<div class="sh-row2"><button type="button" class="sh-next" id="shNext">السطر اللي بعده</button>'
       + '<button type="button" class="sh-again" id="shAgain">جرّب تاني</button></div>'
       + '<div class="sh-note" id="shNote"></div>'
@@ -407,7 +413,7 @@
       var n = passedList(lesson.id).length;
       if(sub){
         var head = n >= DONE_MIN ? 'الدرس خلص (' + n + ' سطر)' : ('عدّيت ' + n + ' من ' + DONE_MIN + ' سطور');
-        sub.textContent = head + (has ? ' · اسمع نفسك جانب الأصل' : ' · النقط على الأداء مش على الشكل');
+        sub.textContent = head + (has ? ' · اسمع نفسك جانب الأصل' : ' · النقط على الأداء');
       }
       var ptsEl = document.getElementById('shPts');
       if(ptsEl) ptsEl.textContent = totalPts() + ' نقطة';
@@ -460,6 +466,7 @@
       if(rail) for(var c = 0; c < rail.children.length; c++) rail.children[c].classList.toggle('on', c === IDX);
       var note = document.getElementById('shNote'); if(note) note.textContent = '';
       var scEl = document.getElementById('shScore'); if(scEl){ scEl.className = 'sh-score'; scEl.textContent = ''; }
+      var chopEl = document.getElementById('shChop'); if(chopEl) chopEl.classList.remove('on');
       var ptsEl = document.getElementById('shPts'); if(ptsEl) ptsEl.textContent = totalPts() + ' نقطة';
       setMic('idle');
       loadTake();
@@ -494,6 +501,8 @@
     var again = document.getElementById('shAgain');
     if(again) again.onclick = function(){ show(IDX); clip(IDX); };
 
+    var chopPlay = document.getElementById('shChopPlay');
+    if(chopPlay) chopPlay.onclick = function(){ clip(IDX); };
     var rep = document.getElementById('shRep');
     if(rep) rep.onclick = function(){ clip(IDX); };
 
@@ -586,7 +595,9 @@
       if(TAKE_INFO){
         var ratio = TAKE_INFO.len / clipLen;
         if(ratio > CHOPPY_RATIO || TAKE_INFO.gaps >= CHOPPY_GAPS){
-          if(el){ el.className = 'sh-score tip'; el.textContent = 'حاول تربط الكلام أكتر شوية عشان تبان زي الـnative speaker — جرّب تاني، إنت قريب'; }
+          var card = document.getElementById('shChop');
+          if(card) card.classList.add('on');
+          if(el){ el.className = 'sh-score'; el.textContent = ''; }
           return;   /* مفيش نقط ومفيش درجة قبل ما يربط الكلام */
         }
       }
