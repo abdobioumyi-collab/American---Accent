@@ -9756,9 +9756,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2027-01-05h';
+  window.__accBuild = '2027-01-05i';
   window.__accCode = 'e06efbb';
-  window.__accNo = 290;
+  window.__accNo = 291;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -10021,6 +10021,17 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
         else if(window.__acc.markDead) window.__acc.markDead(g);
       }catch(e){}
     }
+    /* السطور المتسجلة الأول، لأنها اللي بتتفتح في الدرس */
+    var linesReady = fetch('/data/line-audio.json', { cache: 'force-cache' })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(m){
+        var add = [];
+        if(m && typeof m === 'object'){
+          for(var k in m){ if(m[k]) add.push({ url: m[k], line: 1 }); }
+        }
+        return add;
+      }, function(){ return []; });
+    return linesReady.then(function(lineItems){
     return listOne('g2').then(function(a){ out = out.concat(a.items); note('g2', a); return listOne('g3'); })
       .then(function(b){ out = out.concat(b.items); note('g3', b); return listOne('g4'); })
       .then(function(c){ out = out.concat(c.items); note('g4', c); return listOne('g1'); })
@@ -10032,7 +10043,8 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
           });
         }
         return out;
-      });
+      }).then(function(bucketItems){ return lineItems.concat(bucketItems); });
+    });
   }
 
   function markDone(url){
@@ -10044,7 +10056,8 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
      then read it back and check the size. A zero-byte entry is not a stored clip. */
   function oneClip(it, tries){
     tries = tries || 0;
-    var url = BUCKET + '/' + it.grade + '/' + it.name;
+    /* some items carry a ready url (the sentence masters under /audio/lines/) */
+    var url = it.url || (BUCKET + '/' + it.grade + '/' + it.name);
     if(!window.__acc || !window.__acc.getStored || !window.__acc.saveStored){ state.failed++; return Promise.resolve(4); }
     return window.__acc.getStored(url).then(function(b){
       if(b && b.size > 0){ state.had++; markDone(url); return 2; }

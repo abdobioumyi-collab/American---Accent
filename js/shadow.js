@@ -187,6 +187,9 @@
               }
               function finish(){
                 if(finished) return; finished = true;
+                /* بنفضي الـ recognizer بعد كل تسجيل: لو قعدوا متراكمين في الوركر
+                   التسجيل اللي بعده بيبطأ (شفنا تسجيل وصل ٢٠ ثانية) */
+                try{ rec.remove(); }catch(e){}
                 try{ ac.close(); }catch(e){}
                 res({ text: String(text).trim(), words: words });
               }
@@ -741,17 +744,31 @@
         if(p && p.catch) p.catch(function(){ speakLine(fallbackText); });
       }catch(e){ speakLine(fallbackText); }
     }
+    function playBlob(blob, fallbackText){
+      try{
+        var u2 = URL.createObjectURL(blob);
+        var a = new Audio(u2);
+        a.playbackRate = RATE || 1;
+        a.onended = function(){ try{ URL.revokeObjectURL(u2); }catch(e){} };
+        a.onerror = function(){ speakLine(fallbackText); };
+        var p = a.play();
+        if(p && p.catch) p.catch(function(){ speakLine(fallbackText); });
+      }catch(e){ speakLine(fallbackText); }
+    }
     function playLineAudio(i){
       var l = lines[i];
       if(!l) return;
       var u = sentenceURL(l), txt = l.text;
       if(!u){ speakLine(txt); return; }
-      if(lineOK[u] === true){ playClipURL(u, txt); return; }
-      if(lineOK[u] === false){ speakLine(txt); return; }
-      fetch(u, { method: 'HEAD', cache: 'no-store' }).then(function(r){
-        lineOK[u] = !!r.ok;
-        if(r.ok) playClipURL(u, txt); else speakLine(txt);
-      }, function(){ lineOK[u] = false; speakLine(txt); });
+      /* من الملف المحفوظ على الجهاز الأول — الشغل من غير نت */
+      try{
+        if(window.__acc && window.__acc.getStored){
+          window.__acc.getStored(u).then(function(bl){ if(bl && bl.size) playBlob(bl, txt); else playClipURL(u, txt); },
+            function(){ playClipURL(u, txt); });
+          return;
+        }
+      }catch(e){}
+      playClipURL(u, txt);
     }
     window.__shPlayLine = playLineAudio;
 
