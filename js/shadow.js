@@ -166,11 +166,16 @@
       prev = cur;
       var arTxt = String((c && c[3]) || (arList && arList[i]) || '').trim();
       if(!delta.length){
-        if(W.length && arTxt) W[W.length - 1].ar = (W[W.length - 1].ar ? W[W.length - 1].ar + ' ' : '') + arTxt;
+        /* مقطع مالوش كلام جديد: عربيه بيلزق في آخر كلمة اتسجلت */
+        if(W.length && arTxt){
+          var lastW = W[W.length - 1];
+          lastW.ar = (lastW.ar || []).concat(arTxt.split(/\s+/).filter(Boolean));
+        }
         continue;
       }
+      var arW = arTxt ? arTxt.split(/\s+/).filter(Boolean) : [];
       for(var d = 0; d < delta.length; d++){
-        W.push({ w: delta[d], s: c[0], e: c[1], ar: d === 0 ? arTxt : '' });
+        W.push({ w: delta[d], s: c[0], e: c[1], ci: i, dp: d, dl: delta.length, ar: arW });
       }
     }
     if(!W.length) return [];
@@ -204,11 +209,37 @@
       }
       keep.push(ws);
     });
+    /* العربي لكل سطر: بناخد من عربي كل مقطع الجزء اللي السطر بيستخدمه بس،
+       فالسطر مايبدأش ولا يخلص في نص جملة عربي. */
+    function arForGroup(ws){
+      var byCue = {}, order = [];
+      ws.forEach(function(x){
+        if(!byCue[x.ci]){ byCue[x.ci] = { ar: x.ar || [], ps: [], dl: x.dl || 1 }; order.push(x.ci); }
+        byCue[x.ci].ps.push(x.dp);
+      });
+      var out = [];
+      order.forEach(function(ci){
+        var g = byCue[ci], L = g.ar.length;
+        if(!L) return;
+        var a = Math.min.apply(null, g.ps), b = Math.max.apply(null, g.ps) + 1;
+        var i0 = Math.floor(a / g.dl * L), i1 = Math.ceil(b / g.dl * L);
+        if(i1 <= i0) i1 = Math.min(L, i0 + 1);
+        var piece = g.ar.slice(i0, i1).join(' ');
+        if(piece) out.push(piece);
+      });
+      return out.join(' ');
+    }
+
     var out = keep.map(function(ws){
       var text = ws.map(function(x){ return x.w; }).join(' ');
-      var ar = ws.map(function(x){ return x.ar; }).filter(Boolean).join(' ');
+      var ar = arForGroup(ws);
       /* العربي في الكابشن متقطّع غير الإنجليزي: لو السطر الإنجليزي جملة كاملة،
          بنقطع العربي عند آخر نقطة له عشان مايجيبش أول كلمة من الجملة اللي بعدها */
+      /* لو العربي بيبدأ بجزء قصير من الجملة اللي قبلها، بنشيله — السطر بيبدأ بجملة كاملة */
+      if(ar){
+        var lead = ar.match(/^([^.؟!۔]{1,40}[.؟!۔])\s+/);
+        if(lead && lead[1].length < ar.length * 0.35) ar = ar.slice(lead[0].length);
+      }
       if(/[.!?]["')\]”’]?$/.test(text) && ar){
         var m = ar.match(/^[\s\S]*[.؟!۔]/);
         if(m && m[0].trim().length >= Math.max(6, ar.length * 0.35)) ar = m[0].trim();
