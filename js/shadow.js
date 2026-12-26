@@ -705,18 +705,29 @@
         window.speechSynthesis.speak(u);
       }catch(e){}
     }
-    function playLineAudio(i){
-      var l = lines[i];
-      if(!l) return;
-      var u = sentenceURL(l);
-      if(!u){ speakLine(l.text); return; }
+    /* مش بنشغّل رابط مش موجود: بنتأكد منه مرة واحدة، ولو مش موجود بننطق بالصوت
+       بدل ما الدوسة تطلع ساكتة أو تعلّق على 400 */
+    var lineOK = {};
+    function playClipURL(u, fallbackText){
       try{
         var a = new Audio(u);
         a.playbackRate = RATE || 1;
-        a.onerror = function(){ speakLine(l.text); };
+        a.onerror = function(){ speakLine(fallbackText); };
         var p = a.play();
-        if(p && p.catch) p.catch(function(){ speakLine(l.text); });
-      }catch(e){ speakLine(l.text); }
+        if(p && p.catch) p.catch(function(){ speakLine(fallbackText); });
+      }catch(e){ speakLine(fallbackText); }
+    }
+    function playLineAudio(i){
+      var l = lines[i];
+      if(!l) return;
+      var u = sentenceURL(l), txt = l.text;
+      if(!u){ speakLine(txt); return; }
+      if(lineOK[u] === true){ playClipURL(u, txt); return; }
+      if(lineOK[u] === false){ speakLine(txt); return; }
+      fetch(u, { method: 'HEAD', cache: 'no-store' }).then(function(r){
+        lineOK[u] = !!r.ok;
+        if(r.ok) playClipURL(u, txt); else speakLine(txt);
+      }, function(){ lineOK[u] = false; speakLine(txt); });
     }
     window.__shPlayLine = playLineAudio;
 
