@@ -58,7 +58,9 @@
     if(document.getElementById('cc-css')) return;
     var st = document.createElement('style'); st.id = 'cc-css';
     st.textContent = [
-      '.cc-wrap{direction:rtl;max-width:760px;margin:0 auto;padding:6px 4px 30px;font-family:Cairo,system-ui,sans-serif}',
+      '.cc-wrap{direction:rtl;max-width:760px;margin:0 auto;padding:6px 4px 30px;font-family:Cairo,system-ui,sans-serif;width:100%;box-sizing:border-box;overflow-x:clip}',
+      '.cc-photo img{max-width:100%!important;height:auto!important;display:block}',
+      '#wordsContainer{overflow-x:clip}',
       '.cc-head{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:0 2px 14px}',
       '.cc-h1{font-size:1.05rem;font-weight:900;color:#1a1a1a;margin:0}',
       '.cc-sub{font-size:.72rem;color:#8b8b8b;font-weight:700;margin-top:2px}',
@@ -379,6 +381,15 @@
     css();
     var les = lessonByN(n); var box = document.getElementById('wordsContainer');
     if(!les || !box) return;
+    /* ٢٦ ديسمبر (شكوى: صفحة الفيديو فضلت مرسومة تحت المحادثة): أول حاجة بناخد
+       الشاشة — بنلغي أي رسم متأخر، وبنشيل أي كارت فيديو أو نص قديم. */
+    window.__wordsSeq = (window.__wordsSeq || 0) + 1;
+    window.__ccActive = true;
+    try{ if(window.__mcClearStaleCaption) window.__mcClearStaleCaption(); }catch(e){}
+    try{
+      var stray = box.querySelectorAll('.mc-wrap');
+      for(var si = 0; si < stray.length; si++){ try{ stray[si].remove(); }catch(e){} }
+    }catch(e){}
     var h = '<div class="cc-wrap' + (showAr ? '' : ' no-ar') + '" data-cc="' + les.n + '">'
       + '<div class="cc-head"><div><div class="cc-h1">' + esc(les.title) + '</div>'
       + '<div class="cc-sub">' + (function(){
@@ -407,7 +418,7 @@
         + '<div class="cc-ar">' + ar(l.ar) + '</div>';
       if(l.photo && (l.photo.uri || l.photo.file)){
         var src = l.photo.uri || ('photos/' + l.photo.file);
-        h += '<div class="cc-photo"><img src="' + src + '" alt="' + esc(l.photo.alt || '') + '"></div>'
+        h += '<div class="cc-photo"><img data-src="' + src + '" loading="lazy" decoding="async" alt="' + esc(l.photo.alt || '') + '"></div>'
           + (l.photo.caption ? '<div class="cc-cap">' + ar(l.photo.caption) + '</div>' : '');
       }
       if(l.note && l.note.title){
@@ -432,6 +443,19 @@
       + '</div>';
     box.innerHTML = h;
     box.classList.add('mc-single');
+    /* ٢٦ ديسمبر (شكوى: التنقل تقيل): الصور بتتحط بعد أول إطار — الشاشة تطلع
+       الأول والنص يبقى مقروء، والصور تلحق بعده في نفس اللحظة. */
+    var _imgs = box.querySelectorAll('img[data-src]');
+    var _fill = function(){
+      for(var ii = 0; ii < _imgs.length; ii++){
+        var im = _imgs[ii]; if(!im || im.getAttribute('src')) continue;
+        im.setAttribute('src', im.getAttribute('data-src'));
+      }
+    };
+    if(_imgs.length){
+      if(window.requestAnimationFrame) requestAnimationFrame(function(){ requestAnimationFrame(_fill); });
+      else setTimeout(_fill, 0);
+    }
 
     box.querySelectorAll('.cc-play').forEach(function(b){
       if(b.hasAttribute('data-chunks')){
@@ -467,7 +491,14 @@
     var tr = document.getElementById('ccTr');
     if(tr) tr.onclick = function(){ showAr = !showAr; renderLesson(n); };
     var bk = document.getElementById('ccBack');
-    if(bk) bk.onclick = function(){ skipAutoOpen = true; try{ window.loadLessonsForCategory && window.loadLessonsForCategory(CID); }catch(e){} };
+    if(bk) bk.onclick = function(){
+      skipAutoOpen = true;
+      try{ window.loadLessonsForCategory && window.loadLessonsForCategory(CID); }catch(e){}
+      /* ٢٦ ديسمبر: «رجوع» بيرجّعه لصف الدروس فوق، مش يسيب الدرس مفتوح تحت */
+      setTimeout(function(){
+        try{ var nv = document.getElementById('lessonsNav'); if(nv && nv.scrollIntoView) nv.scrollIntoView({ block: 'start' }); }catch(e){}
+      }, 40);
+    };
     box.querySelectorAll('.cc-note').forEach(function(nd){
       var k = nd.getAttribute('data-note');
       if(openNotes[k]) nd.classList.add('open');
@@ -626,6 +657,14 @@
   function lessonList(catId){
     if(!isConvCat(catId)) return false;
     CID = catId;
+    /* ٢٦ ديسمبر: القسم بياخد الشاشة — مفيش صفحة درس فيديو تفضل مرسومة تحته */
+    window.__wordsSeq = (window.__wordsSeq || 0) + 1;
+    window.__ccActive = true;
+    try{ if(window.__mcClearStaleCaption) window.__mcClearStaleCaption(); }catch(e){}
+    try{
+      var w0 = document.getElementById('wordsContainer');
+      if(w0){ var stray0 = w0.querySelectorAll('.mc-wrap'); for(var s0 = 0; s0 < stray0.length; s0++){ try{ stray0[s0].remove(); }catch(e){} } }
+    }catch(e){}
     try{
       lessons = LS.map(function(l){ return { id: 'cc-' + l.n, name: l.n + '. ' + l.title, is_active: true, __cc: true }; });
       var nav = document.getElementById('lessonsNav');

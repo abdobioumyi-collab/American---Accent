@@ -1367,11 +1367,38 @@
     tick();
   }
 
+  /* ٢٦ ديسمبر (شكوى: سطور الدرس اللي فات بتفضل على الشاشة لحد ما الجديدة توصل):
+     أول حاجة بتحصل عند فتح أي درس هي مسح الكارت والإيبا وأي سطر قديم — قبل أي
+     شغل تاني. مفيش نص درس تاني بيقعد على الشاشة ولا للحظة. */
+  function mcClearStaleCaption(){
+    try{
+      var en = document.getElementById('mcLiveEn'); if(en) en.innerHTML = '';
+      var ar2 = document.getElementById('mcLiveAr'); if(ar2) ar2.innerHTML = '';
+      var live = document.getElementById('mcLive');
+      if(live){
+        live.classList.remove('fade');
+        var empty = live.querySelector('.mc-live-empty'); if(empty) empty.remove();
+      }
+      var ipa = document.getElementById('mcIpaBox'); if(ipa){ ipa.classList.remove('on'); ipa.innerHTML = ''; }
+      var ipaBtn = document.getElementById('mcIpaBtn'); if(ipaBtn) ipaBtn.classList.remove('on');
+      var caps = document.getElementById('mcCaps'); if(caps) caps.innerHTML = '';
+      var box2 = document.getElementById('mcCapsBox'); if(box2){ box2.classList.remove('on'); box2.innerHTML = ''; }
+      window.__mcLineIdx = -1; window.__mcLastShown = -1; window.__mcLinesRef = null;
+    }catch(e){}
+  }
+  window.__mcClearStaleCaption = mcClearStaleCaption;
+
   function renderMovie(lesson){
     /* ٢٤ ديسمبر: لو نفس الدرس مرسوم خلاص، ما نعيدش الرسم — إعادة الرسم بتعمل إطار جديد
        وفيديو يوتيوب بيرجع من الأول (صوت قبل الصورة + الترجمة ترجع لأول سطر). */
     var already = document.querySelector('.mc-wrap');
     if(already && already.getAttribute('data-lesson') === String(lesson.id) && document.getElementById('mcFrame')) return;
+    /* ٢٦ ديسمبر: مفيش نص قديم — المسح قبل أي رسم جديد */
+    mcClearStaleCaption();
+    /* ٢٦ ديسمبر: آخر رسم هو اللي يكسب — لو المستر راح لكورس تاني في الوقت ده،
+       الرسم المتأخر بيتلغي بدل ما يرسم فوق الشاشة الجديدة. */
+    var _tok = (window.__wordsSeq = (window.__wordsSeq || 0) + 1);
+    if(window.__ccActive){ try{ window.__ccActive = false; }catch(e){} }
     mcClearTimers();
     injectCSS();
     _mcInfo = { t: null, d: 0, at: 0, state: null };
@@ -1380,6 +1407,10 @@
     mcHookMessages();
     var box = document.getElementById('wordsContainer');
     if(!box) return;
+    if(_tok !== window.__wordsSeq) return;   /* اترسم حاجة تانية بعدنا — بلاش نرسم فوقها */
+    /* ٢٦ ديسمبر: أي كارت محادثة سايب من قبل بيتشال مع الرسم الجديد */
+    var strayCC = box.querySelectorAll('.cc-wrap');
+    for(var si = 0; si < strayCC.length; si++){ try{ strayCC[si].remove(); }catch(e){} }
     box.innerHTML = movieView(lesson);
     box.classList.add('mc-single');
     try{ if(window.__mcForceVisible) window.__mcForceVisible(); }catch(e){}
@@ -2266,11 +2297,14 @@
     window.addEventListener('pageshow', mcForceVisible);
     document.addEventListener('visibilitychange', function(){ if(!document.hidden) mcForceVisible(); });
     /* أول دقيقة ونص: بنعيد التثبيت كل نص ثانية، بعد كده بنبطّل عشان مفيش شغل مستمر */
+    /* ٢٦ ديسمبر (شكوى: التنقل تقيل): الفحص الدوري خف — أول ٨ ثواني بس وكل
+       ١.٥ ثانية، وبيتخطى وهو في الخلفية. مش شغل مستمر على كل تنقلة. */
     var _fvN = 0, _fvT = setInterval(function(){
+      if(document.hidden) return;
       mcForceVisible();
       try{ if(window.__mcPaintFlip) window.__mcPaintFlip(); }catch(e){}
-      if(++_fvN >= 120){ clearInterval(_fvT); }
-    }, 700);
+      if(++_fvN >= 6){ clearInterval(_fvT); }
+    }, 1500);
   }catch(e){}
   /* ٢٦ ديسمبر (طلبه): زرار القلب — مربوط على مستوى الصفحة (تفويض)، فمهما
      اتعاد رسم الكارت أو الصف الزرار بيفضل شغال. مفيش أي حفظ في المتصفح:
