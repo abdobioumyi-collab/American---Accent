@@ -1008,8 +1008,14 @@
     var r = host ? host.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
     d.style.cssText = 'position:fixed;left:' + Math.round(r.left) + 'px;top:' + Math.round(r.top) + 'px;width:' + Math.round(r.width) + 'px;height:' + Math.round(r.height) + 'px;overflow:hidden;background:linear-gradient(160deg,#FBF5E9,#EEF6F3);z-index:55;will-change:transform;padding:0;box-sizing:border-box;';
     d.style.transform = 'translateX(' + side + '%)';
-    var label = dir ? (dir > 0 ? 'الدرس اللي بعده' : 'الدرس اللي فات') : '';
-    d.innerHTML = '<div class="acc-layer-in" style="will-change:opacity">' + (label ? '<div style="font-size:.72rem;font-weight:800;color:#8B8073">' + label + '</div>' : '') + html + '</div>';
+    if(side !== 0){
+      /* الصفحة الجديدة شيت لوحده: أضيق سنة عن الصفحة اللي تحتها وظل على حرفها */
+      d.style.left = (Math.round(r.left) + 8) + 'px';
+      d.style.width = (Math.round(r.width) - 16) + 'px';
+      d.style.borderRadius = '18px';
+      d.style.boxShadow = (side < 0 ? '14px 0 30px rgba(26,14,40,.22), 0 0 0 1px rgba(26,14,40,.05)' : '-14px 0 30px rgba(26,14,40,.22), 0 0 0 1px rgba(26,14,40,.05)');
+    }
+    d.innerHTML = '<div class="acc-layer-in" style="will-change:opacity">' + html + '</div>';
     document.body.appendChild(d);
     return d;
   }
@@ -1023,8 +1029,7 @@
     var curHtml = '<div style="font-size:1.05rem;font-weight:900;color:#332B24;margin:8px 0 12px;direction:ltr;text-align:right">'
       + ((swTabs()[i] || {}).textContent || '').replace(/\d+\/10|تم/g, '').trim() + '</div>' + host.innerHTML;
     SW.A = swMakeLayer(curHtml, 0, dir);
-    SW.B = swMakeLayer('<div style="font-size:1.05rem;font-weight:900;color:#332B24;margin:8px 0 12px;direction:ltr;text-align:right">' + n.name + '</div>'
-      + '<div id="accSwCards"></div>', dir > 0 ? -100 : 100, dir);
+    SW.B = swMakeLayer('<div id="accSwCards"></div>', dir > 0 ? -100 : 100, dir);
     host.style.visibility = 'hidden';
     /* محتوى الدرس الجاي: كروت حقيقية من بياناته */
     swFetchWords(n.id).then(function(rows){
@@ -1046,9 +1051,7 @@
   }
   function swMove(dx, w){
     if(!SW.A || !SW.B) return;
-    SW.A.style.transform = 'translateX(' + dx + 'px)';
-    /* الطبقة الخارجة بتخف مع الحركة، فمش بنشوف الجنب الفاضي منها */
-    /* الرأس ثابت، فمفيش داعي نبهت المحتوى الخارج */
+    /* الصفحة الحالية ثابتة في مكانها والشيت الجديد هو اللي بيتحرك فوقها */
     SW.B.style.transform = 'translateX(' + (dx > 0 ? -w + dx : w + dx) + 'px)';
     SW._dir = dx > 0 ? 1 : -1;
   }
@@ -1057,9 +1060,7 @@
     SW.A = SW.B = SW.host = null;
     if(!A || !B){ if(host) host.style.visibility = ''; return; }
     if(commit){
-      A.style.transition = 'transform .18s cubic-bezier(.22,.61,.36,1)';
-      B.style.transition = 'transform .18s cubic-bezier(.22,.61,.36,1)';
-      A.style.transform = 'translateX(' + (dir > 0 ? w : -w) + 'px)';
+      B.style.transition = 'transform .2s cubic-bezier(.22,.61,.36,1)';
       B.style.transform = 'translateX(0)';
       setTimeout(function(){
         var t = swTabs()[idx];
@@ -1068,9 +1069,7 @@
         A.remove(); B.remove();
       }, 180);
     } else {
-      A.style.transition = 'transform .18s cubic-bezier(.22,.61,.36,1)';
-      B.style.transition = 'transform .18s cubic-bezier(.22,.61,.36,1)';
-      A.style.transform = 'translateX(0)';
+      B.style.transition = 'transform .2s cubic-bezier(.22,.61,.36,1)';
       B.style.transform = 'translateX(' + (dir > 0 ? -w : w) + 'px)';
       setTimeout(function(){ A.remove(); B.remove(); if(host) host.style.visibility = ''; }, 180);
     }
