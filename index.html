@@ -11851,42 +11851,8 @@ function closeBookPreview(){
 
 
 <script>
-/* ٢٦ ديسمبر: طي كارت المستوى على الموبايل */
-(function(){
-  function fold(){
-    try{
-      var card = document.querySelector('.controls-wrapper .controls-card');
-      if(!card || card.querySelector('.cf-head')) return;
-      var head = document.createElement('button');
-      head.type = 'button'; head.className = 'cf-head';
-      head.innerHTML = '<span class="cf-head-l"><i class="fa-solid fa-graduation-cap"></i><span id="cfLvl">المستوى</span><small>· اضغط للفتح</small></span><i class="fa-solid fa-chevron-down"></i>';
-      card.insertBefore(head, card.firstChild);
-      card.classList.add('cf-ready');
-      var phone = window.matchMedia('(max-width:700px)');
-      function apply(){
-        if(phone.matches){ if(!card.dataset.cfOpen) card.classList.add('cf-collapsed'); }
-        else card.classList.remove('cf-collapsed');
-      }
-      function label(){
-        var n = document.getElementById('lvlNowName');
-        var t = document.getElementById('cfLvl');
-        if(t && n && n.textContent.trim()) t.textContent = n.textContent.trim();
-      }
-      head.addEventListener('click', function(){
-        var open = card.classList.toggle('cf-collapsed');
-        card.dataset.cfOpen = open ? '' : '1';
-        if(!open) card.dataset.cfOpen = '1'; else delete card.dataset.cfOpen;
-        label();
-      });
-      try{ phone.addEventListener('change', apply); }catch(e){}
-      apply(); label();
-      setInterval(label, 1500);
-    }catch(e){}
-  }
-  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fold);
-  else fold();
-  setTimeout(fold, 1200);
-})();
+/* ٢٦ ديسمبر (طلبه): مفيش طي لكارت المستوى — المستويات ١ و٢ و٣ ظاهرة دايمًا
+   بشكلها الدائري، من غير تاب ولا زرار فتح. */
 </script>
 </body>
 </html>
