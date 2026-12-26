@@ -220,6 +220,24 @@ self.addEventListener('fetch', (e) => {
   /* ٢٥ ديسمبر: السكربتات والبيانات (js/css/json و data/) بقت network-first.
      قبل كده كانت cache-first، فالصفحة الجديدة كانت بتشتغل بكود قديم محفوظ
      (voice.js القديم = البوابة القديمة = سكوت) من غير ما حد يحس. */
+  /* v279: مانيفست الصوت من الكاش فورًا والتحديث وراه — انتظار الشبكة هنا
+     كان بيأخر أول لمسة صوت ثانية-ثانيتين */
+  if (url.pathname.slice(-21) === '/audio-manifest.json') {
+    e.respondWith((async () => {
+      const c = await caches.open(SHELL);
+      const key = new Request(url.origin + url.pathname);
+      const hit = await c.match(key, { ignoreSearch: true });
+      const net = fetch(req).then((r) => {
+        if (r && r.ok) { try { c.put(key, r.clone()); } catch (err) {} }
+        return r;
+      }).catch(() => null);
+      if (hit) { e.waitUntil(net); return hit; }
+      const r = await net;
+      return r || Response.error();
+    })());
+    return;
+  }
+
   const dyn = /\.(?:js|css|json)$/i.test(url.pathname) || url.pathname.indexOf('/data/') >= 0;
   if (dyn) {
     e.respondWith((async () => {

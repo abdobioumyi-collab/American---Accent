@@ -127,6 +127,14 @@
       /* المانيفست مربوط بنسخة البيلد. أونلاين السيرفس وركر بيجيب الجديد،
          وأوفلاين بيرجع للنسخة المحفوظة بدل ما الصوت يختفي. */
       var MV = (window.__accBuild || '0');
+      /* v279: المانيفست المحفوظ الأول فورًا (من غير انتظار شبكة) عشان أول لمسة
+         تلاقي عنوان الملف جاهز، والجديد بييجي وراه ويحدّثه */
+      if('caches' in window){
+        caches.match('/data/audio-manifest.json', { ignoreSearch:true })
+          .then(function(hit){ return hit ? hit.json() : null; })
+          .then(function(d){ if(d) useManifest(d); })
+          .catch(function(){});
+      }
       fetch('/data/audio-manifest.json?v=' + encodeURIComponent(MV))
         .then(function(r){ return r.ok ? r.json() : null; })
         .then(function(d){
@@ -1089,7 +1097,73 @@
     else window.addEventListener('load', function(){ startPreloadOnce(1500); });
   }catch(e){}
 
+  /* v279 (طلب المستر: أي كلمة وأي جملة تشتغل فورًا في لحظتها):
+     بنسخّن نفس العنوان اللي اللمسة هتشغّله بالحرف (أول مرشّح) ونحطه بلوب
+     جاهز في الذاكرة، فاللمسة تلاقيه peekReady وتشغّل من غير شبكة ولا كاش.
+     التسخين القديم كان بيجهّز عنوان تاني غير عنوان اللمسة، فكانت اللمسة
+     تبدأ تحميل من الصفر وتاخد ثانية-ثانيتين. */
+  var _warmQ = [], _warmActive = 0, _warmSeen = {};
+  function warmURL(u){
+    u = absURL(u);
+    if(!u || peekReady(u) || _warmSeen[u]) return;
+    _warmSeen[u] = 1;
+    _warmQ.push(u);
+    pumpWarm();
+  }
+  function pumpWarm(){
+    while(_warmActive < 3 && _warmQ.length){
+      (function(u){
+        _warmActive++;
+        var done = function(){ _warmActive--; pumpWarm(); };
+        getStored(u).then(function(stored){
+          if(stored) return stored;
+          return acquire(true).then(function(){
+            return fetchRetry(u).then(function(res){ return res.blob(); }).then(function(blob){
+              release();
+              if(!realClip(blob)) throw new Error('http 404');
+              saveStored(u, blob);
+              return blob;
+            }, function(err){ release(); throw err; });
+          });
+        }).then(function(blob){
+          try{ mem[u] = URL.createObjectURL(blob); }catch(e){}
+          done();
+        }, function(){ delete _warmSeen[u]; done(); });
+      })(_warmQ.shift());
+    }
+  }
+  function warmText(txt){
+    try{
+      if(!txt) return;
+      var cs = accCandsFor(txt);
+      if(cs.length) warmURL(cs[0]);
+    }catch(e){}
+  }
+  window.__accWarmText = warmText;
+  /* أول ما الإصبع يلمس الكارت (قبل الكليك) نبدأ تجهيز صوته */
+  try{
+    document.addEventListener('pointerdown', function(e){
+      try{
+        var card = e.target && e.target.closest ? e.target.closest('.word-card') : null;
+        if(!card) return;
+        card.querySelectorAll('.word-en, .example-en').forEach(function(el){
+          warmText((el.textContent || '').replace(/[\u2197\u2198]/g, '').trim());
+        });
+      }catch(err){}
+    }, { capture:true, passive:true });
+  }catch(e){}
+
   window.accPrefetchWords = function(list){
+    (list || []).slice(0, 80).forEach(function(item){
+      /* v279: نسخّن الكلمة وجملتها بنفس عناوين اللمسة */
+      try{
+        if(item && typeof item === 'object'){
+          warmText(item.en || item.word_en || item.text_en || item.word || item.text || '');
+          var ex = String(item.example_en || '');
+          if(ex) ex.split(/\s*\/\s*/).forEach(function(p){ warmText(p.replace(/\[\[|\]\]/g, '').trim()); });
+        } else warmText(item);
+      }catch(e){}
+    });
     (list || []).slice(0, 80).forEach(function(txt){   /* الدرس كله، مش أول ١٦ كلمة */
       try{
         if(!txt) return;
@@ -1178,6 +1252,11 @@
         card.querySelectorAll('.word-en, .example-en').forEach(function(el){ add(seqForText(el.textContent || '')); });
       });
     }
+    /* v279: نسخّن نصوص الكروت الظاهرة بنفس عناوين اللمسة (كلمة + جملة) */
+    try{
+      document.querySelectorAll('#wordsContainer .word-card .word-en, #wordsContainer .word-card .example-en')
+        .forEach(function(el){ warmText((el.textContent || '').replace(/[\u2197\u2198]/g, '').trim()); });
+    }catch(e){}
     warm(q, grade);
     /* الملفات المستضافة للدرس الحالي: نجهزها في الخلفية برضه */
     var hq = [];
@@ -1233,7 +1312,7 @@
     window.renderWordsGrid = function(){
       origRender.apply(null, arguments);
       try{ decorate(); }catch(e){ console.error(e); }
-      setTimeout(function(){ try{ prefetchSoon(0); }catch(e){} }, 600);
+      try{ prefetchSoon(0); }catch(e){}   /* v279: التسخين فورًا مع رسم الدرس */
     };
   }
 
