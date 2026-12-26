@@ -358,20 +358,9 @@
     + '.mc-wrap .mc-dark .mc-live-ar{margin:18px auto 0;max-width:42ch;padding:14px 0 0;border-top:1px solid rgba(20,30,45,.07);color:#7a828c;font-family:Cairo,system-ui,sans-serif;font-weight:600;font-size:.8rem;line-height:1.9;text-align:center;direction:rtl;display:block;height:auto;max-height:none;-webkit-line-clamp:unset;overflow:visible}'
     + '.mc-ipacorner{position:static;display:block;margin:16px auto 0;width:auto;height:22px;padding:0 9px;border-radius:999px;background:#f4f6f8;border:0;color:#8b95a1;font-size:.56rem;font-weight:900;letter-spacing:.02em;cursor:pointer;font-family:inherit}'
     + '.mc-ipacorner.on{background:#EAF1FB;color:#2B4A86}'
-    /* ٢٦ ديسمبر (طلبه): زرار واحد بدل الاتنين — بيقلب الفيديو على الشكل الجانبي
-       الأبيض: الفيديو في ناحية، الكارت وصف الأزرار في الناحية التانية. مفيش حاجة بتختفي. */
-    + '.mc-cchip.mc-sidechip.on{background:#2B4A86;border-color:#2B4A86;color:#fff}'
-    + '.mc-wrap.mc-side{background:#fff!important}'
-    + '@media (min-width:640px){'
-    +   '#wordsContainer .mc-wrap.mc-side .mc-dark{display:grid!important;grid-template-columns:1.05fr 1fr!important;grid-template-rows:auto auto!important;gap:12px 18px!important;align-items:start!important}'
-    +   '#wordsContainer .mc-wrap.mc-side .mc-player{grid-column:1!important;grid-row:1!important;margin:0!important;width:100%!important;height:auto!important;aspect-ratio:16/9!important}'
-    +   '#wordsContainer .mc-wrap.mc-side .mc-strip{grid-column:1!important;grid-row:2!important;margin:0!important}'
-    +   '#wordsContainer .mc-wrap.mc-side .mc-live{grid-column:2!important;grid-row:1!important;margin:0!important;min-height:0!important;height:auto!important}'
-    +   '#wordsContainer .mc-wrap.mc-side .mc-row{grid-column:2!important;grid-row:2!important;margin:8px 0 0!important;width:100%!important;padding:18px 14px 10px!important;gap:8px!important;justify-content:center!important}'
-    +   '#wordsContainer .mc-wrap.mc-side .mc-row .mc-ic.mc-play{margin:-52px 1px -4px!important;width:52px!important;height:52px!important;flex:0 0 52px!important}'
-    +   '#wordsContainer .mc-wrap.mc-side .mc-qwrap,#wordsContainer .mc-wrap.mc-side .mc-qview{grid-column:1/-1!important}'
-    + '}'
-    + '@media (max-width:639px){.mc-wrap.mc-side .mc-dark{display:flex!important;flex-direction:column!important}.mc-wrap.mc-side .mc-row{margin:34px 8px 12px!important}}'
+    /* ٢٦ ديسمبر (قراره النهائي): اتشال زرار القلب وكل قواعد الشكل الجانبي.
+       الشكل بيمشي على اتجاه الشاشة زي الأصل: طولي = فيديو فوق، كارت الترجمة
+       تحته، صف الأزرار البنفسجي تحتهم. عرضي = نفس الترتيب بعرض الشاشة. */
     /* ٢٦ ديسمبر (طلبه): زرار رجوع للكورسات جوه الدرس، وضمان إن صف الكورسات ظاهر */
     + '.mc-backbtn{display:inline-flex;align-items:center;gap:6px;background:#F3EEFF;border:1px solid #E6DBFB;color:#6B21A8;font-family:inherit;font-size:.74rem;font-weight:900;padding:7px 14px;border-radius:999px;cursor:pointer;margin-bottom:2px}'
     + '.mc-backbtn i{font-size:.72rem}'
@@ -417,20 +406,29 @@
        الشاشة على dvh مش vh عشان شريط المتصفح ما يبلعش صف الأزرار، والدرس
        بيسكرول جوّاه لو مالقاش مساحة، فمفيش حاجة تختفي. */
     + '@media (orientation:landscape) and (max-height:520px){'
-    +   '.mc-wrap:not(.mc-noland) .mc-head{display:none!important}'
-    +   '.mc-wrap:not(.mc-noland) .mc-card{padding:0!important}'
-    +   '.mc-wrap:not(.mc-noland) .mc-dark{display:flex!important;flex-direction:column!important;height:calc(100vh - 8px)!important;height:calc(100dvh - 8px)!important;gap:5px!important;justify-content:flex-start!important;overflow:auto!important}'
-    +   '.mc-wrap:not(.mc-noland) .mc-dark .mc-player{height:calc(100vh - 312px)!important;height:calc(100dvh - 312px)!important;width:calc((100vh - 312px) * 16 / 9)!important;width:calc((100dvh - 312px) * 16 / 9)!important;max-width:96vw!important;margin:0 auto!important;flex:0 0 auto!important;box-shadow:none!important;border-radius:14px!important}'
-    +   '.mc-wrap:not(.mc-noland) .mc-strip{max-width:calc(100vw - 24px)!important;height:30px!important;margin:0 auto!important;flex:0 0 auto!important}'
-    +   '.mc-wrap:not(.mc-noland) .mc-cbtn{width:28px!important;height:28px!important;flex-basis:28px!important;font-size:12px!important}'
-    +   '.mc-wrap:not(.mc-noland) .mc-live{max-width:min(700px,96vw)!important;min-height:0!important;margin:0 auto!important;padding:30px 16px 8px!important;flex:0 1 auto!important;overflow:auto!important;display:flex!important;flex-direction:column!important;justify-content:center!important;box-shadow:none!important}'
-    +   '.mc-wrap:not(.mc-noland) .mc-live-en{font-size:.95rem!important;line-height:1.45!important;max-width:60ch!important}'
-    +   '.mc-wrap:not(.mc-noland) .mc-live-ar{margin:8px auto 0!important;padding:7px 0 0!important;font-size:.72rem!important;line-height:1.5!important;max-width:60ch!important}'
-    +   '.mc-wrap:not(.mc-noland) .mc-ipacorner{display:none!important}'
-    +   '.mc-wrap:not(.mc-noland) .mc-row{margin:44px auto 0!important;width:min(600px,96vw)!important;max-width:none!important;padding:18px 30px 10px!important;border-radius:20px!important;gap:10px!important;justify-content:space-between!important;flex:0 0 auto!important}'
-    +   '.mc-wrap:not(.mc-noland) .mc-row .mc-ic.mc-play{margin:-60px 1px -4px!important;width:52px!important;height:52px!important;flex:0 0 52px!important;border-width:3px!important;font-size:1rem!important;border-radius:50%!important;z-index:3!important}'
-    +   '.mc-wrap:not(.mc-noland) .mc-ic{width:36px!important;height:36px!important;flex-basis:36px!important;font-size:12px!important}'
-    +   '.mc-wrap:not(.mc-noland) .mc-exitland{display:inline-flex!important}'
+    /* ٢٦ ديسمبر (قراره النهائي): الشكل العرضي بيمشي على اتجاه الشاشة لوحده،
+       ومن غير أي وضع مفروض. الترتيب نفسه: عنوان الدرس في سطر واحد مع زرار
+       الكورسات، الفيديو فوق، كارت الترجمة تحته، وصف الأزرار البنفسجي تحتهم —
+       الأربعة جوّه الشاشة، مفيش حاجة مخفية ومفيش حاجة متقطوعة. */
+    +   '.mc-wrap:not(.mc-noland) .mc-card{padding:6px 10px!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-head{display:block!important;margin:0 0 6px!important;flex:0 0 auto!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-headin{flex-direction:row!important;align-items:center!important;gap:8px!important;flex-wrap:nowrap!important;width:100%!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-backbtn{margin:0!important;padding:4px 9px!important;font-size:.62rem!important;flex:0 0 auto!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-numbadge{width:24px!important;height:24px!important;font-size:.74rem!important;flex:0 0 24px!important;border-width:2px!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-title{font-size:.8rem!important;text-align:left!important;max-width:none!important;margin:0!important;flex:1 1 auto!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-sub{font-size:.56rem!important;padding:2px 7px!important;margin:0!important;flex:0 0 auto!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-dark{display:flex!important;flex-direction:column!important;height:calc(100dvh - 44px)!important;gap:4px!important;justify-content:flex-start!important;overflow:hidden!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-dark .mc-player{height:min(calc(100dvh - 254px),46vh)!important;width:auto!important;aspect-ratio:16/9!important;max-width:92vw!important;margin:0 auto!important;flex:0 0 auto!important;box-shadow:none!important;border-radius:12px!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-strip{max-width:min(760px,94vw)!important;width:min(760px,94vw)!important;height:26px!important;margin:0 auto!important;flex:0 0 auto!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-cbtn{width:24px!important;height:24px!important;flex-basis:24px!important;font-size:10px!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-live{max-width:min(760px,94vw)!important;min-height:0!important;margin:0 auto!important;padding:10px 12px 4px!important;flex:0 0 auto!important;overflow:visible!important;display:flex!important;flex-direction:column!important;justify-content:center!important;box-shadow:none!important;border-radius:14px!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-live-en{font-size:.82rem!important;line-height:1.3!important;max-width:70ch!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-live-ar{margin:3px auto 0!important;padding:3px 0 0!important;font-size:.64rem!important;line-height:1.35!important;max-width:70ch!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-ipacorner{margin:5px auto 0!important;height:16px!important;font-size:.5rem!important;padding:0 7px!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-row{margin:18px auto 0!important;width:min(600px,94vw)!important;max-width:none!important;padding:12px 24px 4px!important;border-radius:18px!important;gap:8px!important;justify-content:space-between!important;flex:0 0 auto!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-row .mc-ic.mc-play{margin:-44px 1px -4px!important;width:44px!important;height:44px!important;flex:0 0 44px!important;border-width:3px!important;z-index:3!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-ic{width:30px!important;height:30px!important;flex-basis:30px!important;font-size:11px!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-livecorner{top:6px!important;inset-inline-end:8px!important}'
     + '}'
     + '.mc-exitland{display:none!important}'
 
@@ -461,9 +459,10 @@
   }
 
   function cornerBtns(noCap){
+    /* ٢٦ ديسمبر (قراره النهائي): مفيش زرار وضع ومفيش كلاس وضع.
+       الشكل بيتبع اتجاه الشاشة نفسه — طولي أو عرضي — من غير أي قلب يدوي. */
     return '<div class="mc-livecorner">'
       + (noCap ? '' : '<button type="button" class="mc-cchip mc-trchip" id="mcTr" title="الترجمة العربية" aria-label="الترجمة العربية" aria-pressed="false">ترجمة</button>')
-      + '<button type="button" class="mc-cchip mc-sidechip" id="mcSide" title="الشكل الجانبي" aria-label="الشكل الجانبي" aria-pressed="false"><i class="fa-solid fa-table-columns"></i></button>'
       + '</div>';
   }
 
@@ -482,7 +481,6 @@
       /* ٢٦ ديسمبر (طلبه): الشكل الأبيض اللي كان قبل v244 — فيديو صغير في النص،
          كارت أبيض للسطر، وتحته صف أزرار مدوّرة. مفيش قائمة ⋯ فوق الفيديو. */
       + '<div class="mc-strip">'
-      + '<button type="button" class="mc-cbtn mc-exitland" id="mcExitLand" title="الشكل العادي" aria-label="الشكل العادي"><i class="fa-solid fa-rotate-left"></i></button>'
       + '<button type="button" class="mc-cbtn" id="mcExp" aria-label="تكبير"><i class="fa-solid fa-expand"></i></button>'
       + '<span class="mc-time" id="mcTime">0:00</span>'
       + '<div class="mc-prog" id="mcProg"><i id="mcProgFill"></i></div>'
@@ -796,13 +794,7 @@
     var prog = document.getElementById('mcProg');
     var fill = document.getElementById('mcProgFill');
     var time = document.getElementById('mcTime');
-    /* ٢٦ ديسمبر: زرار «الشكل العادي» ظاهر دايمًا بالعرض وبيرجّع الشكل العادي فورًا */
-    var exitLand = document.getElementById('mcExitLand');
-    if(exitLand) exitLand.onclick = function(ev){
-      try{ ev.preventDefault(); ev.stopPropagation(); }catch(e){}
-      var w = document.querySelector('.mc-wrap');
-      if(w) w.classList.toggle('mc-noland');
-    };
+    /* ٢٦ ديسمبر (قراره النهائي): مفيش زرار يغيّر الشكل يدويًا — الشكل بيتبع اتجاه الشاشة */
     var exp = document.getElementById('mcExp');
     var lfill = document.getElementById('mcLockFill');
     var lpct = document.getElementById('mcLockPct');
@@ -1435,43 +1427,11 @@
     /* ٢٤ ديسمبر: مفيش استرجاع لحالة التكرار/الوقوف من التخزين — التشغيل بيتغيّر بدوسة المستر بس */
     window.__mcAutoPause = false;
     window.__mcLoop = false;
-    /* وضع العرض: بيقلب الدرس لعرض مناسب للفصل (فيديو متوسط + ترجمة كبيرة) ويرجع تاني */
-    var presBtn = document.getElementById('mcPresent');
-    var paintPresent = function(){
-      var w = document.querySelector('.mc-wrap');
-      var on = !!(w && w.classList.contains('mc-present'));
-      if(presBtn){ presBtn.classList.toggle('on', on); presBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
-    };
-    window.__mcPresent = localStorage.getItem('mc_present') === '1';
-    (function(){
-      var w = document.querySelector('.mc-wrap');
-      if(w && window.__mcPresent){ w.classList.add('mc-present'); document.body.classList.add('mc-present-on'); try{ document.documentElement.classList.add('mc-present-on'); }catch(e){} }
-    })();
-    if(presBtn) presBtn.onclick = function(){
-      var w = document.querySelector('.mc-wrap');
-      if(!w) return;
-      var goingOn = !w.classList.contains('mc-present');
-      /* ٢٤ ديسمبر: وضع العرض بيلفّ الشاشة نفسها — fullscreen ثم قفل الاتجاه أفقي (أندرويد)، ولو المتصفح رفض نكمل بالشكل بس */
-      try{
-        if(goingOn){
-          var de = document.documentElement;
-          if(!document.fullscreenElement && de.requestFullscreen) { var pr = de.requestFullscreen(); if(pr && pr.catch) pr.catch(function(){}); }
-          setTimeout(function(){
-            try{ if(screen.orientation && screen.orientation.lock){ var lk = screen.orientation.lock('landscape'); if(lk && lk.catch) lk.catch(function(){}); } }catch(e){}
-          }, 120);
-        } else {
-          try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
-          if(document.fullscreenElement && document.exitFullscreen){ var ex = document.exitFullscreen(); if(ex && ex.catch) ex.catch(function(){}); }
-        }
-      }catch(e){}
-      var on = w.classList.toggle('mc-present');
-      document.body.classList.toggle('mc-present-on', on);
-      try{ document.documentElement.classList.toggle('mc-present-on', on); }catch(e){}
-      window.__mcPresent = on;
-      try{ localStorage.setItem('mc_present', on ? '1' : '0'); }catch(e){}
-      paintPresent();
-      setTimeout(function(){ try{ if(window.__mcFitCap) window.__mcFitCap(); }catch(e){} }, 60);
-    };
+    /* ٢٦ ديسمبر (قراره النهائي): وضع العرض القديم اتشال بالكامل. كان بيترجّع
+       من التخزين لوحده (mc_present=1) على أي درس يتفتح، والزرار اللي كان بيطلّع
+       منه اتشال — يعني اللي كان متخزّن عنده كان بيتقفل في وضع مفيهوش خروج.
+       مفيش وضع مفروض بقى: الصفحة بتتظبط على اتجاه الشاشة وبس. */
+    window.__mcPresent = false;
     /* ٢٥ ديسمبر (طلب المستر): زرار تدوير — يلفّ الشاشة نفسها بالعرض ويرجعها طولي */
     var rotBtn = document.getElementById('mcRot');
     if(rotBtn) rotBtn.onclick = function(){
@@ -1558,7 +1518,6 @@
       paintHL();
     };
     paintHL();
-    paintPresent();
     paintToggles();
     /* ٢٤ ديسمبر (تصحيح المستر): الزرار الأصفر في النص = تشغيل/إيقاف حقيقي.
        الضغط المطوّل (٠.٦ ث) بيأرم/بيلغي «الوقوف عند آخر السطر» وبيظهر نقطة كهرمانية. */
@@ -1870,22 +1829,8 @@
       var tx = (r === 1 ? '1' : String(r)) + '×';
       if(v.textContent !== tx) v.textContent = tx;
     }, 600);
-    var _side = document.getElementById('mcSide');
-    var _paintSide = function(){
-      var w = document.querySelector('.mc-wrap');
-      var on = !!(w && w.classList.contains('mc-side'));
-      if(_side){ _side.classList.toggle('on', on); _side.setAttribute('aria-pressed', on ? 'true' : 'false'); }
-    };
-    if(_side){
-      if(localStorage.getItem('mc_side') === '1'){ var _w0 = document.querySelector('.mc-wrap'); if(_w0) _w0.classList.add('mc-side'); }
-      _paintSide();
-      _side.onclick = function(){
-        var w = document.querySelector('.mc-wrap'); if(!w) return;
-        var on = w.classList.toggle('mc-side');
-        try{ localStorage.setItem('mc_side', on ? '1' : '0'); }catch(e){}
-        _paintSide();
-      };
-    }
+    /* ٢٦ ديسمبر: مفيش زرار وضع ومفيش حفظ حالة — الدرس بيفتح على الشكل الافتراضي دايمًا */
+    try{ localStorage.removeItem('mc_side'); localStorage.removeItem('mc_present'); localStorage.removeItem('mc_wide'); }catch(e){}
     var _bk = document.getElementById('mcBackCourses');
     if(_bk) _bk.onclick = function(){
       try{ pauseSpeaking(); }catch(e){}
