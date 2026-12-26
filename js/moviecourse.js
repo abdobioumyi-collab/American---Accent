@@ -333,7 +333,7 @@
     + '.mc-wrap .mc-dark .mc-prog{flex:1 1 auto;height:5px;border-radius:999px;background:#eceff3;margin:0}'
     + '.mc-wrap .mc-dark .mc-prog i{height:100%;border-radius:999px;background:#F26B3A;display:block}'
     + '.mc-wrap .mc-dark .mc-time{font-size:.72rem;font-weight:800;color:#7b8794;flex:0 0 auto;font-family:inherit}'
-    + '.mc-wrap .mc-dark .mc-live{max-width:560px!important;margin:14px auto 0!important;background:#fff!important;border:1px solid rgba(20,30,45,.08)!important;border-radius:20px!important;box-shadow:0 14px 34px -26px rgba(20,30,45,.5)!important;padding:20px 20px 18px!important;height:auto!important;min-height:0!important;max-height:none!important;display:block!important;text-align:left!important;position:relative;align-items:stretch!important;justify-content:flex-start!important;overflow:visible!important;flex:0 0 auto!important}'
+    + '.mc-wrap .mc-dark .mc-live{min-height:104px!important;max-width:560px!important;margin:14px auto 0!important;background:#fff!important;border:1px solid rgba(20,30,45,.08)!important;border-radius:20px!important;box-shadow:0 14px 34px -26px rgba(20,30,45,.5)!important;padding:20px 20px 18px!important;height:auto!important;min-height:0!important;max-height:none!important;display:block!important;text-align:left!important;position:relative;align-items:stretch!important;justify-content:flex-start!important;overflow:visible!important;flex:0 0 auto!important}'
     + '.mc-wrap .mc-dark .mc-live-en{color:#0f1419!important;font-weight:900!important;font-size:1.08rem!important;line-height:1.62!important;text-align:left!important;margin:0!important;padding:0!important;display:block!important;height:auto!important;min-height:0!important;max-height:none!important;max-width:none!important;overflow:visible!important;-webkit-line-clamp:unset!important;-webkit-box-orient:unset!important}'
     + '.mc-wrap .mc-dark .mc-live-en .mc-w{color:#b7bec8;background:none!important;text-shadow:none!important;box-shadow:none!important;border:0!important;opacity:1;font-weight:900}'
     + '.mc-wrap .mc-dark .mc-live-en .mc-w.done{color:#8f98a4}'
@@ -907,15 +907,15 @@
     var en = document.getElementById('mcLiveEn'), ar = document.getElementById('mcLiveAr');
     var cues = lesson.cues || null;
     var trBtn = document.getElementById('mcTr');
-    if(lesson.capOff){
-      var boxOff = document.getElementById('mcLive');
-      if(boxOff){ boxOff.style.display = 'none'; boxOff.innerHTML = ''; }
-      if(trBtn) trBtn.style.display = 'none';
-      return;
-    }
-    if(!cues || !cues.length){
+    /* ٢٦ ديسمبر (الكارت اختفى على تليفونه): الكارت مايتشالش من الصفحة أبدًا.
+       لو الدرس مالوش كابشن، بيفضل مكانه ظاهر وبقول الحقيقة بدل ما الصفحة تبقى فاضية. */
+    if(lesson.capOff || !cues || !cues.length){
       var box0 = document.getElementById('mcLive');
-      if(box0) box0.innerHTML = '<div class="mc-live-empty">الترجمة الموقوتة للدرس ده لسه مش جاهزة</div>';
+      if(box0){
+        box0.style.display = '';
+        box0.innerHTML = '<div class="mc-live-en" id="mcLiveEn">—</div>'
+          + '<div class="mc-live-empty">الترجمة الموقوتة للدرس ده لسه مش جاهزة</div>';
+      }
       if(trBtn) trBtn.style.display = 'none';
       return;
     }
