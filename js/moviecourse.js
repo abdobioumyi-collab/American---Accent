@@ -853,6 +853,16 @@
         }).catch(function(){ if(cb) cb(); });
     }catch(e){ if(cb) cb(); }
   }
+  /* سرعات محفوظة لكل درس: { "mc-l2-1": 1.12, ... } — بتتحسب من مدة المقطع ÷ مدة الكابشن */
+  var LESSON_RATES = {};
+  (function(){
+    try{
+      fetch('/data/line-rate.json', { cache: 'force-cache' })
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(m){ if(m && typeof m === 'object'){ for(var k in m){ if(m[k]) LESSON_RATES[k] = Number(m[k]); } } })
+        .catch(function(){});
+    }catch(e){}
+  })();
   function mcSaveGlobalLead(ms, cb){
     var v = mcClampLead(ms);
     window.__mcLeadMs = v;
@@ -1253,11 +1263,12 @@
       if(toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(function(){ toastEl.classList.remove('on'); }, 900);
     };
-    var setRate = function(r){
+    var setRate = function(r, noSave){
       if(!isFinite(r) || r <= 0) r = 1;
       r = Math.max(0.5, Math.min(1.5, Math.round(r * 100) / 100));
       window.__mcRate = r;
-      try{ localStorage.setItem('mc_speed', String(r)); }catch(e){}
+      /* noSave: سرعة الدرس المحفوظة ما تكتبش فوق سرعة المستر العامة */
+      if(!noSave){ try{ localStorage.setItem('mc_speed', String(r)); }catch(e){} }
       var p = mcPlayerRef();
       if(p && p.setPlaybackRate){ try{ p.setPlaybackRate(r); }catch(e){} }
       paintSpeed(r);
@@ -1269,6 +1280,16 @@
     if(!isFinite(savedRate) || savedRate <= 0) savedRate = 1;
     window.__mcRate = savedRate;
     setRate(savedRate);
+    /* ٢٦ ديسمبر (شكوى المستر: الصوت مش ماشي مع الفيديو في المستويين ٢ و٣):
+       السرعة مش رقم واحد لكل المستويات. السرعة اللي بتخلّي الفيديو يمشي مع
+       مقطع السطر هي مدة الكابشن ÷ مدة المقطع، وبتتخزن لكل درس في
+       data/line-rate.json بدل ما تتحسب كل مرة. المستوى ١ سايبينه على ١٫٥
+       اللي المستر ظبّطه، وبيتطبق المحفوظ على أي درس ليه رقم في الملف. */
+    try{
+      var wEl = document.querySelector('.mc-wrap[data-lesson]');
+      var lid = wEl ? wEl.getAttribute('data-lesson') : '';
+      if(lid && LESSON_RATES[lid]) setRate(LESSON_RATES[lid], true);
+    }catch(e){}
     if(spdBtn) spdBtn.onclick = function(){
       rateIdx += rateDir;
       if(rateIdx > SPEEDS.length - 1){ rateIdx = SPEEDS.length - 2; rateDir = -1; }
