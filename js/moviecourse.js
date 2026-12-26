@@ -158,6 +158,11 @@
        فلازم النص يبقى غامق. قبل كده كان أبيض على أبيض (١:١) والعربي ٢٫٤:١. */
     + '.mc-wrap.mc-present .mc-live-en{font-size:22px!important;line-height:1.35!important;font-weight:700!important;color:#141024!important}'
     + '.mc-wrap.mc-present .mc-live-ar{color:#4A3F66!important}'
+    /* الكلمات نفسها ليها لونها الأبيض (لون كارت الشادوينج الغامق) — في وضع العرض
+       الكارت أبيض، فالكلمات كانت أبيض على أبيض. اللون بيتحدد هنا للكلمات كلها. */
+    + '.mc-wrap.mc-present .mc-live-en .mc-w{color:#141024!important;opacity:1!important}'
+    + '.mc-wrap.mc-present .mc-live-en .mc-w.done{color:#2A2438!important}'
+    + '.mc-wrap.mc-present .mc-live-en .mc-w.cur{color:#5B21B6!important;text-shadow:none!important}'
     /* الشريط السفلي في وضع العرض كان بيتزحلق تحت الشاشة على الموبايل (١٠٠vh أكبر من الشاشة الظاهرة) */
     + '.mc-wrap.mc-present{height:100dvh!important;max-height:100dvh!important}'
     + '.mc-wrap.mc-present .mc-row3{flex:0 0 auto!important;width:100%!important;max-width:820px!important;margin:6px auto 2px!important;justify-content:center!important;gap:16px!important}'
