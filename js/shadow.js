@@ -1000,7 +1000,7 @@
     d.style.cssText = 'position:fixed;top:0;bottom:0;width:100%;overflow:hidden;background:linear-gradient(160deg,#FBF5E9,#EEF6F3);z-index:55;will-change:transform;padding:14px 12px;box-sizing:border-box;';
     d.style.transform = 'translateX(' + side + '%)';
     var label = dir ? (dir > 0 ? 'الدرس اللي بعده' : 'الدرس اللي فات') : '';
-    d.innerHTML = (label ? '<div style="font-size:.72rem;font-weight:800;color:#8B8073">' + label + '</div>' : '') + html;
+    d.innerHTML = '<div class="acc-layer-in" style="will-change:opacity">' + (label ? '<div style="font-size:.72rem;font-weight:800;color:#8B8073">' + label + '</div>' : '') + html + '</div>';
     document.body.appendChild(d);
     return d;
   }
@@ -1039,7 +1039,8 @@
     if(!SW.A || !SW.B) return;
     SW.A.style.transform = 'translateX(' + dx + 'px)';
     /* الطبقة الخارجة بتخف مع الحركة، فمش بنشوف الجنب الفاضي منها */
-    SW.A.style.opacity = String(Math.max(0.06, 1 - Math.abs(dx) / w * 0.92));
+    var ain = SW.A.firstElementChild;
+    if(ain) ain.style.opacity = String(Math.max(0.1, 1 - Math.abs(dx) / w * 0.92));
     SW.B.style.transform = 'translateX(' + (dx > 0 ? -w + dx : w + dx) + 'px)';
     SW._dir = dx > 0 ? 1 : -1;
   }
