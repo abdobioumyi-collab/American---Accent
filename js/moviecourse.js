@@ -307,10 +307,41 @@
     + '.mc-why{font-size:.74rem;font-weight:700;color:var(--text-light);margin-top:6px;direction:ltr;unicode-bidi:isolate;text-align:left}'
     + '.mc-empty{padding:26px 10px;text-align:center;font-weight:800;color:var(--text-light);font-size:.9rem}';
 
+  /* ٢٦ ديسمبر: الشكل الجديد — منطقة المشغّل غامقة، سطر في كارت، تلات أزرار، والباقي في ⋯ */
+  var CSS2 = ''
+    + '.mc-dark{position:relative;background:#0B0713;border-radius:22px;padding:10px 10px 12px;box-shadow:0 16px 34px rgba(20,10,35,.28);margin-top:2px}'
+    + '.mc-wrap .mc-dark .mc-player{border-radius:14px;box-shadow:none}'
+    + '.mc-wrap .mc-dark .mc-strip.mc-thin{padding:0;margin-top:10px;height:4px;gap:0}'
+    + '.mc-dark .mc-prog{height:4px;border-radius:999px;background:rgba(255,255,255,.14);margin:0}'
+    + '.mc-wrap .mc-dark .mc-live{background:#140D22;border:1px solid #241839;box-shadow:none;height:auto;min-height:96px;max-height:none;padding:13px 12px 15px;border-radius:16px;margin-top:10px;align-items:stretch;justify-content:center;text-align:left;position:relative}'
+    + '.mc-wrap .mc-dark .mc-live-en{color:#fff;font-weight:900;font-size:1.04rem;line-height:1.7;text-align:left;padding-left:54px;margin:0}'
+    + '.mc-wrap .mc-dark .mc-live-ar{color:#a99ec4;font-weight:700;font-size:.85rem;line-height:1.85;text-align:right;padding-left:54px;margin-top:6px}'
+    + '.mc-ipacorner{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:#2A1C42;border:1px solid #4C3A6E;color:#c4b3e6;font-size:.58rem;font-weight:900;line-height:1.1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;font-family:inherit;text-align:center}'
+    + '.mc-ipacorner.on{background:#3B2A5C;border-color:#7C5BC0;color:#e9defb}'
+    + '.mc-row3{display:flex;align-items:center;gap:9px;margin-top:12px}'
+    + '.mc-small{flex:1;background:#140D22;border:1px solid #241839;border-radius:14px;padding:8px 6px;text-align:center;color:#fff;font-family:inherit;cursor:pointer}'
+    + '.mc-small b{display:block;font-size:.82rem;font-weight:900;color:#fff}'
+    + '.mc-small span{display:block;font-size:.6rem;font-weight:700;color:#8f84ab;margin-top:1px}'
+    + '.mc-big{width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#C084FC,#8B5CF6 65%);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(139,92,246,.5);flex:0 0 72px;border:0;color:#fff;cursor:pointer;padding:0;font-size:22px}'
+    + '.mc-morebtn{position:absolute;top:20px;left:20px;z-index:5;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:1rem;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}'
+    + '.mc-moremenu{position:absolute;top:60px;left:20px;z-index:6;background:#150E22;border:1px solid #2C1F45;border-radius:14px;padding:6px;display:none;min-width:196px;box-shadow:0 18px 40px rgba(0,0,0,.5)}'
+    + '.mc-moremenu.on{display:block}'
+    + '.mc-mrow{display:flex;align-items:center;gap:9px;width:100%;background:none;border:0;color:#e7e0f5;font-family:inherit;font-size:.78rem;font-weight:800;padding:9px 10px;border-radius:9px;text-align:right;cursor:pointer}'
+    + '.mc-mrow i{color:#b39ddb;width:16px;text-align:center}'
+    + '.mc-mrow.on{background:rgba(168,85,247,.18)}'
+    + '.mc-wrap .mc-dark .mc-live-en .mc-w{color:#fff}'
+    + '.mc-wrap .mc-dark .mc-live-en .mc-w.done{color:#cbbfe6;opacity:.95}'
+    + '.mc-wrap .mc-dark .mc-live-en .mc-w.cur{color:#fff;background:rgba(168,85,247,.36);border-radius:6px;text-shadow:none}'
+    + '.mc-ipabox{margin-top:10px}';
   function injectCSS(){
-    if(document.getElementById('mc-css')) return;
-    var st = document.createElement('style'); st.id = 'mc-css'; st.textContent = CSS;
-    document.head.appendChild(st);
+    if(!document.getElementById('mc-css')){
+      var st = document.createElement('style'); st.id = 'mc-css'; st.textContent = CSS;
+      document.head.appendChild(st);
+    }
+    if(!document.getElementById('mc-css2')){
+      var s2 = document.createElement('style'); s2.id = 'mc-css2'; s2.textContent = CSS2;
+      document.head.appendChild(s2);
+    }
   }
 
   function levelCourses(){ return COURSES.filter(function(c){ return c.level === (selectedLevel || 1) || c.level === 0; }); }
@@ -333,25 +364,30 @@
       + '<div class="mc-head"><div><div class="mc-title" dir="ltr" style="unicode-bidi:isolate">' + (lesson.num ? lesson.num + '. ' : '') + lesson.name + '</div>'
       + '<div class="mc-sub">فيديو بترجمة — المدة ' + lesson.dur + '</div></div>'
       + '</div>'
+      + '<div class="mc-dark">'
       + '<div class="mc-player" id="mcPlayer"><iframe id="mcFrame" src="https://www.youtube.com/embed/' + lesson.videoId + '?rel=0&modestbranding=1&playsinline=1&enablejsapi=1&cc_load_policy=0&cc=0&origin=' + encodeURIComponent(location.origin) + '" title="' + lesson.name + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
       + '<div class="mc-poster" id="mcPoster" style="background-image:url(https://i.ytimg.com/vi/' + lesson.videoId + '/hqdefault.jpg)"><i class="fa-solid fa-play"></i></div></div>'
-      + '<div class="mc-strip"><button type="button" class="mc-cbtn" id="mcPlay" aria-label="تشغيل/إيقاف"><i class="fa-solid fa-play"></i></button>'
-      + '<div class="mc-prog" id="mcProg"><i id="mcProgFill"></i></div>'
-      + '<span class="mc-time" id="mcTime">0:00</span>'
-      + '<button type="button" class="mc-cbtn" id="mcExp" aria-label="تكبير"><i class="fa-solid fa-expand"></i></button></div>'
-      + '<div class="mc-live" id="mcLive"><div class="mc-live-en" id="mcLiveEn"></div><div class="mc-live-ar" id="mcLiveAr"></div></div>'
-      + '<div class="mc-toolbar">'
-      + '<button type="button" class="mc-ic mc-pres" id="mcPresent" title="وضع العرض" aria-label="وضع العرض" aria-pressed="false"><i class="fa-solid fa-tv"></i></button>'
-      + '<button type="button" class="mc-ic mc-rot" id="mcRot" title="تدوير الشاشة" aria-label="تدوير الشاشة"><i class="fa-solid fa-mobile-screen-button"></i></button>'
-      + '<button type="button" class="mc-ic mc-spdbtn" id="mcSpd" title="سرعة التشغيل" aria-label="سرعة التشغيل"><i class="fa-solid fa-gauge-high"></i><span class="mc-dots" id="mcDots"><b></b><b></b><b></b><b></b><b></b></span></button>'
-      + '<button type="button" class="mc-ic mc-nav" id="mcPrevLine" title="السطر السابق" aria-label="السطر السابق"><i class="fa-solid fa-backward-step"></i></button>'
-      + '<button type="button" class="mc-ic mc-rep" id="mcRepeat" title="كرّر السطر الحالي" aria-label="كرّر السطر الحالي"><i class="fa-solid fa-rotate-right"></i></button>'
-      + '<button type="button" class="mc-ic mc-ipa" id="mcIpaBtn" title="نطق السطر بالـ IPA" aria-label="IPA">IPA /ə/</button>'
-      + '<button type="button" class="mc-ic mc-readbtn" id="mcReadBtn" title="سجّل واقرأ">سجّل واقرأ</button>'
-      + '<button type="button" class="mc-ic mc-hlbtn" id="mcHL" title="شكل تظليل الكلمات" aria-label="شكل تظليل الكلمات"><i class="fa-solid fa-highlighter"></i></button>'
-      + '<button type="button" class="mc-ic mc-pause mc-tgl" id="mcAutoPause" title="تشغيل / إيقاف (اضغط مطوّل: وقوف عند آخر السطر)" aria-label="تشغيل / إيقاف"><i class="fa-solid fa-play" id="mcPlayIco"></i></button>'
-      + '<button type="button" class="mc-ic mc-nav" id="mcNextLine" title="السطر التالي" aria-label="السطر التالي"><i class="fa-solid fa-forward-step"></i></button>'
-      + '<button type="button" class="mc-ic mc-tr" id="mcTr" title="الترجمة العربية" aria-label="الترجمة العربية"><i class="fa-solid fa-language"></i></button>'
+      /* ٢٦ ديسمبر: الصفحة اتنضفت — سطر + IPA + تلات أزرار، وكل الباقي جوه ⋯ */
+      + '<div class="mc-strip mc-thin"><div class="mc-prog" id="mcProg"><i id="mcProgFill"></i></div></div>'
+      + '<button type="button" id="mcPlay" aria-label="تشغيل/إيقاف" style="display:none"><i class="fa-solid fa-play"></i></button>'
+      + '<span class="mc-time" id="mcTime" style="display:none">0:00</span>'
+      + '<div class="mc-live" id="mcLive"><div class="mc-live-en" id="mcLiveEn"></div><div class="mc-live-ar" id="mcLiveAr"></div>'
+      + '<button type="button" class="mc-ipacorner" id="mcIpaBtn" title="نطق السطر بالـ IPA" aria-label="IPA">IPA<br>/ə/</button></div>'
+      + '<div class="mc-row3">'
+      + '<button type="button" class="mc-small" id="mcSpd" title="سرعة التشغيل" aria-label="سرعة التشغيل"><b id="mcSpdV">1×</b><span>السرعة</span><span class="mc-dots" id="mcDots" style="display:none"><b></b><b></b><b></b><b></b><b></b></span></button>'
+      + '<button type="button" class="mc-big" id="mcAutoPause" title="تشغيل / إيقاف (اضغط مطوّل: وقوف عند آخر السطر)" aria-label="تشغيل / إيقاف"><i class="fa-solid fa-play" id="mcPlayIco"></i></button>'
+      + '<button type="button" class="mc-small" id="mcRepeat" title="كرّر السطر الحالي" aria-label="كرّر السطر الحالي"><b>↻</b><span>اسمعه تاني</span></button>'
+      + '</div>'
+      + '<button type="button" class="mc-morebtn" id="mcMoreBtn" aria-label="أدوات تانية">⋯</button>'
+      + '<div class="mc-moremenu" id="mcMoreMenu">'
+      + '<button type="button" class="mc-mrow" id="mcPresent"><i class="fa-solid fa-tv"></i> وضع العرض</button>'
+      + '<button type="button" class="mc-mrow" id="mcRot"><i class="fa-solid fa-mobile-screen-button"></i> تدوير الشاشة</button>'
+      + '<button type="button" class="mc-mrow" id="mcPrevLine"><i class="fa-solid fa-backward-step"></i> السطر اللي فات</button>'
+      + '<button type="button" class="mc-mrow" id="mcNextLine"><i class="fa-solid fa-forward-step"></i> السطر اللي بعده</button>'
+      + '<button type="button" class="mc-mrow" id="mcHL"><i class="fa-solid fa-highlighter"></i> شكل تظليل الكلمات</button>'
+      + '<button type="button" class="mc-mrow" id="mcTr"><i class="fa-solid fa-language"></i> الترجمة العربية</button>'
+      + '<button type="button" class="mc-mrow" id="mcExp"><i class="fa-solid fa-expand"></i> تكبير</button>'
+      + '</div>'
       + '</div>'
       + '<div class="mc-spdtoast" id="mcSpdToast"></div>'
       + (mcIsAdmin() ? ('<div class="mc-syncwrap"><button type="button" class="mc-synctoggle" id="mcSyncToggle">⚙ ضبط توقيت الترجمة (للمعلم)</button>'
@@ -366,13 +402,6 @@
         }).join('')
       + '</div></div>'
       + '</div>'
-      + '<div class="mc-readbox" id="mcReadBox"><div class="mc-ipah"><b id="mcReadH">سجّل واقرأ</b><div class="mc-ipax" id="mcReadX">✕</div></div>'
-      + '<div class="mc-readen" id="mcReadEn" dir="ltr"></div><div class="mc-readar" id="mcReadAr"></div>'
-      + '<div class="mc-readrow"><button type="button" class="mc-readb" id="mcReadPlay">اسمع السطر</button>'
-      + '<button type="button" class="mc-readb mic" id="mcReadMic">سجّل</button>'
-      + '<button type="button" class="mc-readb" id="mcReadMine">سمعت نفسي</button></div>'
-      + '<div class="mc-readnote" id="mcReadNote"></div>'
-      + '<div class="mc-readrow"><button type="button" class="mc-readb ghost" id="mcReadSkip">عدِّي السطر</button></div></div>'
       + '<div class="mc-ipabox" id="mcIpaBox"><div class="mc-ipah"><b>نطق السطر — كلمة كلمة</b><div class="mc-ipax" id="mcIpaX">✕</div></div><div class="mc-ipaw" id="mcIpaW"></div></div>'
       + '<div class="mc-card mc-qwrap"><div class="mc-quizhead">اختبار الدرس</div>'
       + '<button type="button" class="mc-quizbtn locked" id="mcQuizBtn" aria-disabled="true"><i class="fa-solid fa-lock"></i> اختبار الدرس</button>'
@@ -412,6 +441,7 @@
       document.head.appendChild(sc);
     }
   }
+  window.__mcLoadYT = loadYT;
   var _mcHooks = 0, _mcLastHookTry = 0;
   function hookPlayer(lesson){
     _mcLastHookTry = Date.now();
@@ -1555,6 +1585,24 @@
       t.textContent = show ? 'إخفاء الترجمة' : 'إظهار الترجمة';
       t.classList.toggle('off', !show);
     };
+    var moreBtn = document.getElementById('mcMoreBtn'), moreMenu = document.getElementById('mcMoreMenu');
+    if(moreBtn && moreMenu){
+      moreBtn.onclick = function(ev){ ev.stopPropagation(); moreMenu.classList.toggle('on'); };
+      document.addEventListener('click', function(e){
+        if(moreMenu.classList.contains('on') && !moreMenu.contains(e.target) && e.target !== moreBtn) moreMenu.classList.remove('on');
+      });
+      var rows = moreMenu.querySelectorAll('.mc-mrow');
+      for(var mi = 0; mi < rows.length; mi++){
+        rows[mi].addEventListener('click', function(){ setTimeout(function(){ moreMenu.classList.remove('on'); }, 120); });
+      }
+    }
+    mcEvery(function(){
+      var v = document.getElementById('mcSpdV');
+      if(!v) return;
+      var r = (typeof window.__mcRate === 'number' && window.__mcRate) ? window.__mcRate : 1;
+      var tx = (r === 1 ? '1' : String(r)) + '×';
+      if(v.textContent !== tx) v.textContent = tx;
+    }, 600);
     wireQuiz(lesson);
   }
 
@@ -1726,6 +1774,8 @@
             injectCSS();
             lessons = c.lessons.map(function(l){ return { id: l.id, name: l.name, is_active: true, __mc: true }; });
             document.getElementById('lessonsNav').style.display = '';
+            if(c.__shadow && window.__shadowList){ window.__shActive = true; window.__shadowList(c); return Promise.resolve(); }
+            window.__shActive = false;
             renderMovieLessonList(c);
             return Promise.resolve();
           }
@@ -1742,7 +1792,7 @@
         var rw = function(){
           var ls = null;
           COURSES.forEach(function(c){ c.lessons.forEach(function(l){ if(l.id === currentLessonId) ls = l; }); });
-          if(ls){ renderMovie(ls); return; }
+          if(ls){ if(window.__shActive && window.__shRender){ window.__shRender(ls); return; } renderMovie(ls); return; }
           try{
             document.getElementById('wordsContainer') && document.getElementById('wordsContainer').classList.remove('mc-single');
             var ws = document.querySelectorAll('.words-container');
@@ -1828,5 +1878,17 @@
       c.lessons.forEach(function(l, i){ l.num = i + 1; });
     });
   }catch(e){}
+  /* ٢٦ ديسمبر: كورس Shadowing — نفس الـ٤٥ درس، والسطور بتتبني من كابشن كل درس */
+  (function(){
+    try{
+      var sh = { id: 'mc-sh', name: 'Shadowing', level: 0, __shadow: true, lessons: [] };
+      ['mc-l1','mc-l2','mc-l3'].forEach(function(id){
+        var c = COURSES.filter(function(x){ return x.id === id; })[0];
+        if(!c) return;
+        c.lessons.forEach(function(l){ if(l && l.cues && l.cues.length) sh.lessons.push(l); });
+      });
+      if(sh.lessons.length && !COURSES.some(function(x){ return x.id === 'mc-sh'; })) COURSES.push(sh);
+    }catch(e){}
+  })();
   window.__movieCourse = { courses: COURSES, boot: boot, lesson1: L1 };
 })();

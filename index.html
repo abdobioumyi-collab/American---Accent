@@ -9733,9 +9733,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2027-01-03i';
+  window.__accBuild = '2027-01-03j';
   window.__accCode = 'e06efbb';
-  window.__accNo = 243;
+  window.__accNo = 244;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -11292,7 +11292,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   var mcStarted = false;
   function startMovieCourse(){
     if(mcStarted) return; mcStarted = true;
-    S('js/mc-ipa.js').then(function(){ return S('js/mc-videos.js'); }).then(function(){ return S('js/moviecourse.js'); });
+    S('js/mc-ipa.js').then(function(){ return S('js/mc-videos.js'); }).then(function(){ return S('js/moviecourse.js'); }).then(function(){ return S('js/shadow.js'); });
   }
   var i=0;
   function C(u){ return new Promise(function(res){ var l=document.createElement('link'); l.rel='stylesheet'; l.href=u; l.onload=res; l.onerror=res; document.head.appendChild(l); }); }

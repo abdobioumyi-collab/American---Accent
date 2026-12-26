@@ -1,0 +1,460 @@
+/* ٢٦ ديسمبر: كورس Shadowing — فيديو، سطر إنجليزي وعربي، مايك، والطالب هو اللي بيختار السطر.
+   مفيش درجة، مفيش صح وغلط، التسجيل بيتحفظ، والتخطي ظاهر دايمًا. */
+(function(){
+  var CSS = ''
+    + '.sh-wrap{width:100%;max-width:100%;margin:0 auto 26px;box-sizing:border-box}'
+    + '.sh-head{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:0 14px}'
+    + '.sh-head .sh-t{flex:1;min-width:0}'
+    + '.sh-head .sh-t b{display:block;font-size:1.02rem;font-weight:900;color:var(--text-dark);direction:ltr;text-align:right;unicode-bidi:isolate}'
+    + '.sh-head .sh-t span{display:block;font-size:.72rem;font-weight:700;color:var(--text-light);margin-top:2px}'
+    + '.sh-pill{background:rgba(139,92,246,.14);color:#7C3AED;font-weight:900;font-size:.7rem;padding:6px 11px;border-radius:999px;white-space:nowrap}'
+    + '.sh-dark{background:#0B0713;border-radius:22px;padding:10px 10px 12px;box-shadow:0 16px 34px rgba(20,10,35,.28);position:relative}'
+    + '.sh-vid{position:relative;border-radius:14px;overflow:hidden;background:#160f22;aspect-ratio:16/9}'
+    + '.sh-vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}'
+    + '.sh-poster{position:absolute;inset:0;z-index:2;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;cursor:pointer}'
+    + '.sh-poster.hide{display:none}'
+    + '.sh-poster i{width:56px;height:56px;border-radius:50%;background:rgba(168,85,247,.92);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 8px 20px rgba(168,85,247,.45)}'
+    + '.sh-more{position:absolute;top:16px;left:16px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);color:#d9cff0;font-size:1rem;letter-spacing:1px;z-index:6;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;line-height:1}'
+    + '.sh-menu{position:absolute;top:56px;left:16px;z-index:7;background:#150E22;border:1px solid #2C1F45;border-radius:14px;padding:6px;display:none;min-width:186px;box-shadow:0 18px 40px rgba(0,0,0,.5)}'
+    + '.sh-menu.on{display:block}'
+    + '.sh-menu button{display:flex;align-items:center;gap:9px;width:100%;background:none;border:0;color:#e7e0f5;font-family:inherit;font-size:.78rem;font-weight:800;padding:9px 10px;border-radius:9px;text-align:right;cursor:pointer}'
+    + '.sh-menu button:active{background:rgba(168,85,247,.18)}'
+    + '.sh-menu i{color:#b39ddb;width:16px;text-align:center}'
+    + '.sh-bar{display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,#8B5CF6,#A855F7);border-radius:12px;padding:8px 11px;margin-top:10px;color:#fff;font-size:.73rem;font-weight:900;cursor:pointer}'
+    + '.sh-bar span{flex:1}'
+    + '.sh-rail{display:flex;gap:5px;margin-top:8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding-bottom:2px}'
+    + '.sh-rail::-webkit-scrollbar{display:none}'
+    + '.sh-chip{flex:0 0 28px;height:28px;border-radius:9px;background:#160F24;border:1px solid #241839;color:#8f84ab;font-size:.68rem;font-weight:900;display:flex;align-items:center;justify-content:center;font-family:inherit;padding:0;cursor:pointer}'
+    + '.sh-chip.on{background:#8B5CF6;border-color:#8B5CF6;color:#fff;box-shadow:0 4px 12px rgba(139,92,246,.5)}'
+    + '.sh-chip.done{border-color:#6D4FA8;color:#c4b3e6}'
+    + '.sh-line{position:relative;background:#140D22;border:1px solid #241839;border-radius:16px;padding:13px 12px 15px;margin-top:8px}'
+    + '.sh-en{direction:ltr;unicode-bidi:isolate;text-align:left;color:#fff;font-size:1.04rem;font-weight:900;line-height:1.7;padding-left:54px}'
+    + '.sh-en .mc-w{border-radius:6px;padding:0 1px}'
+    + '.sh-en .mc-w.on{background:rgba(168,85,247,.34);color:#fff}'
+    + '.sh-ar{color:#a99ec4;font-size:.85rem;font-weight:700;line-height:1.85;margin-top:6px;padding-left:54px;text-align:right}'
+    + '.sh-ar.off{display:none}'
+    + '.sh-ipa{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:#2A1C42;border:1px solid #4C3A6E;color:#c4b3e6;font-size:.6rem;font-weight:900;display:flex;align-items:center;justify-content:center;line-height:1.1;text-align:center;padding:0;cursor:pointer;font-family:inherit}'
+    + '.sh-ipa.on{background:#3B2A5C;border-color:#7C5BC0;color:#e9defb}'
+    + '.sh-row3{display:flex;align-items:center;gap:9px;margin-top:11px}'
+    + '.sh-small{flex:1;background:#140D22;border:1px solid #241839;border-radius:14px;padding:8px 6px;text-align:center;color:#fff;font-family:inherit;cursor:pointer}'
+    + '.sh-small b{display:block;font-size:.8rem;font-weight:900}'
+    + '.sh-small span{display:block;font-size:.6rem;font-weight:700;color:#8f84ab;margin-top:1px}'
+    + '.sh-mic{width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#C084FC,#8B5CF6 65%);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(139,92,246,.5);flex:0 0 72px;border:0;cursor:pointer;color:#fff;padding:0}'
+    + '.sh-mic.rec{background:radial-gradient(circle at 30% 25%,#FB7185,#E11D48 65%);box-shadow:0 10px 26px rgba(225,29,72,.45)}'
+    + '.sh-row2{display:flex;gap:9px;margin-top:11px}'
+    + '.sh-next{flex:2;background:#FACC15;color:#241a02;border:0;border-radius:14px;padding:13px 10px;font-size:.85rem;font-weight:900;font-family:inherit;cursor:pointer}'
+    + '.sh-again{flex:1;background:transparent;color:#e7e0f5;border:1px solid #3B2B57;border-radius:14px;padding:13px 10px;font-size:.82rem;font-weight:900;font-family:inherit;cursor:pointer}'
+    + '.sh-note{font-size:.68rem;font-weight:800;color:#b39ddb;text-align:center;margin-top:9px;min-height:16px}'
+    + '.sh-take{background:var(--card-bg);border:1px solid color-mix(in srgb,var(--text-light) 14%,transparent);border-radius:16px;padding:11px 12px;margin-top:11px;display:flex;align-items:center;gap:9px}'
+    + '.sh-take .ic{width:30px;height:30px;border-radius:10px;background:rgba(139,92,246,.12);display:flex;align-items:center;justify-content:center;font-size:.9rem;color:#7C3AED}'
+    + '.sh-take .tx{flex:1;min-width:0}.sh-take .tx b{display:block;font-size:.78rem;font-weight:900;color:var(--text-dark)}.sh-take .tx span{font-size:.66rem;color:var(--text-light);font-weight:700}'
+    + '.sh-take .go{background:#8B5CF6;color:#fff;border:0;border-radius:11px;padding:9px 13px;font-family:inherit;font-size:.72rem;font-weight:900;cursor:pointer}'
+    + '.sh-ipabox{margin-top:9px;background:#FBF8FF;border:1px solid #E8E1F6;border-radius:14px;padding:10px 11px;display:none}'
+    + '.sh-ipabox.on{display:block}'
+    + '.sh-ipah{display:flex;align-items:center;justify-content:space-between;font-size:.68rem;font-weight:900;color:#6f57a8;margin-bottom:8px}'
+    + '.sh-ipax{cursor:pointer;padding:0 4px}'
+    + '.sh-ipaw{display:flex;flex-wrap:wrap;gap:6px;direction:ltr}'
+    + '.sh-ipaw span{background:#fff;border:1px solid #EDE7F8;border-radius:10px;padding:5px 8px;text-align:center;min-width:48px}'
+    + '.sh-ipaw b{display:block;font-size:.72rem;font-weight:900;color:var(--text-dark)}'
+    + '.sh-ipaw i{display:block;font-style:normal;font-size:.72rem;font-weight:700;color:#7a63b3;margin-top:2px}'
+    + '.sh-ipaw span.unk i{color:#b08a2e}'
+    + '.sh-done{display:inline-block;margin-inline-start:6px;font-size:.6rem;font-weight:800;color:#8B8073;background:rgba(139,128,115,.12);border-radius:999px;padding:1px 7px;vertical-align:middle}'
+    + '.sh-done.ok{color:#2E9C93;background:rgba(46,156,147,.14)}'
+    + '.sh-empty{background:var(--card-bg);border:1px solid color-mix(in srgb,var(--text-light) 14%,transparent);border-radius:18px;padding:22px;text-align:center;font-weight:800;color:var(--text-light)}';
+
+  function inject(){
+    if(document.getElementById('sh-css')) return;
+    var s = document.createElement('style'); s.id = 'sh-css'; s.textContent = CSS; document.head.appendChild(s);
+  }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  /* قواعد كورس Shadowing: ٤٥ درس زي الـ٤٥ فيديو، والدرس بيتحسب خلص لما يتسجل ١٠ سطور منه. */
+  var DONE_MIN = 10;
+  function openDB(cb){
+    try{
+      var req = indexedDB.open('accRec', 1);
+      req.onupgradeneeded = function(){ try{ req.result.createObjectStore('takes'); }catch(e){} };
+      req.onsuccess = function(){ cb(req.result); };
+      req.onerror = function(){ cb(null); };
+    }catch(e){ cb(null); }
+  }
+  function lessonDone(lessonId, cb){
+    openDB(function(db){
+      if(!db || !db.transaction){ cb(0); return; }
+      var n = 0, pre = 'sh:' + lessonId + ':';
+      try{
+        var cur = db.transaction('takes', 'readonly').objectStore('takes').openKeyCursor();
+        cur.onsuccess = function(e){
+          var c = e.target.result;
+          if(!c){ cb(n); return; }
+          if(String(c.key).indexOf(pre) === 0) n++;
+          try{ c.continue(); }catch(err){ cb(n); }
+        };
+        cur.onerror = function(){ cb(n); };
+      }catch(e){ cb(0); }
+    });
+  }
+
+  /* سطور الدرس: بنلم الكابشن في جمل — نفس قاعدة الصفحة القديمة (نقطة، أو ٦٠ حرف، أو سكتة ٠٫٤ ثانية) */
+  function buildLines(lesson){
+    /* الكابشن المشترك هو المصدر: هو اللي اتبنى عليه سطور الفيديو، ومابيتكررش فيه النص.
+       لو الدرس مالوش كابشن مشترك (زي Cooking) بنرجع لكابشن الدرس نفسه. */
+    var vid = lesson && lesson.videoId;
+    var shared = (vid && window.MC_CAPTIONS && window.MC_CAPTIONS[vid]) || null;
+    var sharedAr = (vid && window.MC_CAPTIONS_AR && window.MC_CAPTIONS_AR[vid]) || null;
+    var cues = (shared && shared.length) ? shared : ((lesson && lesson.cues) || []);
+    var lns = (lesson && lesson.lines) || [];
+    var out = [], buf = '', arBuf = '', st = null, en = null;
+    for(var i = 0; i < cues.length; i++){
+      var c = cues[i], t = String((c && c[2]) || '').trim();
+      if(!t) continue;
+      if(st === null) st = c[0];
+      buf = buf ? buf + ' ' + t : t;
+      en = c[1];
+      var a = String((c && c[3]) || (sharedAr && sharedAr[i]) || (lns[i] && lns[i].ar) || '').trim();
+      if(a) arBuf = arBuf ? arBuf + ' ' + a : a;
+      var gap = (i + 1 < cues.length) ? (cues[i + 1][0] - c[1]) : 99;
+      if(/[.!?]["')\]]?$/.test(t) || buf.length >= 60 || gap >= 0.4){
+        out.push({ start: st, end: en, text: buf, ar: arBuf });
+        buf = ''; arBuf = ''; st = null;
+      }
+    }
+    if(buf) out.push({ start: st, end: en, text: buf, ar: arBuf });
+    return out;
+  }
+
+  function shView(lesson){
+    var lines = buildLines(lesson);
+    window.__shLines = lines;
+    var h = '<div class="sh-wrap" data-lesson="' + esc(lesson.id) + '">'
+      + '<div class="sh-head"><div class="sh-t"><b>' + esc(lesson.name) + '</b><span>Shadowing · المستوى ' + (lesson.level || '') + '</span></div>'
+      + '<div class="sh-pill" id="shPill">سطر 1 من ' + lines.length + '</div></div>'
+      + '<div class="sh-dark">'
+      + '<div class="sh-vid"><div class="sh-poster" id="shPoster" style="background-image:url(https://i.ytimg.com/vi/' + esc(lesson.videoId) + '/hqdefault.jpg)"><i class="fa-solid fa-play"></i></div><iframe id="shFrame" src="https://www.youtube.com/embed/' + esc(lesson.videoId) + '?rel=0&modestbranding=1&playsinline=1&enablejsapi=1&cc_load_policy=0&cc=0&origin=' + encodeURIComponent(location.origin) + '" title="' + esc(lesson.name) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>'
+      + '<button type="button" class="sh-more" id="shMore" aria-label="أدوات تانية">⋯</button>'
+      + '<div class="sh-menu" id="shMenu">'
+      + '<button type="button" id="shMFull"><i class="fa-solid fa-expand"></i> تكبير الشاشة</button>'
+      + '<button type="button" id="shMMute"><i class="fa-solid fa-volume-high"></i> كتم الصوت</button>'
+      + '<button type="button" id="shMAr"><i class="fa-solid fa-language"></i> الترجمة العربية</button>'
+      + '<button type="button" id="shMPrev"><i class="fa-solid fa-backward-step"></i> السطر اللي فات</button>'
+      + '<button type="button" id="shMNext"><i class="fa-solid fa-forward-step"></i> السطر اللي بعده</button>'
+      + '</div>'
+      + '<div class="sh-bar" id="shBar"><span>اختار أي سطر وسجل عليه</span><span id="shBarIco">▾</span></div>'
+      + '<div class="sh-rail" id="shRail"></div>'
+      + '<div class="sh-line"><div class="sh-en" id="shEn"></div><div class="sh-ar" id="shAr"></div>'
+      + '<button type="button" class="sh-ipa" id="shIpaBtn" aria-label="نطق السطر">IPA<br>/ə/</button></div>'
+      + '<div class="sh-row3">'
+      + '<button type="button" class="sh-small" id="shSpd"><b id="shSpdV">1×</b><span>السرعة</span></button>'
+      + '<button type="button" class="sh-mic" id="shMic" aria-label="سجّل"><i class="fa-solid fa-microphone" id="shMicIco"></i></button>'
+      + '<button type="button" class="sh-small" id="shRep"><b>↻</b><span>اسمعه تاني</span></button>'
+      + '</div>'
+      + '<div class="sh-row2"><button type="button" class="sh-next" id="shNext">السطر اللي بعده</button>'
+      + '<button type="button" class="sh-again" id="shAgain">جرّب تاني</button></div>'
+      + '<div class="sh-note" id="shNote"></div>'
+      + '<div class="sh-ipabox" id="shIpaBox"><div class="sh-ipah"><b>نطق السطر — كلمة كلمة</b><div class="sh-ipax" id="shIpaX">✕</div></div><div class="sh-ipaw" id="shIpaW"></div></div>'
+      + '</div>'
+      + '<div class="sh-take"><div class="ic"><i class="fa-solid fa-headphones"></i></div>'
+      + '<div class="tx"><b>تسجيلك محفوظ</b><span id="shTakeSub">اسمع نفسك جانب الأصل · مفيش درجة ولا صح وغلط</span></div>'
+      + '<button type="button" class="go" id="shTakePlay">اسمعه</button></div>'
+      + '</div>';
+    return h;
+  }
+
+  function shList(course){
+    var nav = document.getElementById('lessonsNav');
+    if(!nav) return;
+    nav.style.display = '';
+    nav.innerHTML = '';
+    if(!course.lessons.length){
+      document.getElementById('wordsContainer').innerHTML = '<div class="sh-wrap"><div class="sh-empty">🎧 دروس الـ Shadowing جاية قريب.</div></div>';
+      return;
+    }
+    course.lessons.forEach(function(ls){
+      var btn = document.createElement('div');
+      btn.className = 'unit-tab lesson-tab' + (ls.id === currentLessonId ? ' active' : '');
+      btn.innerHTML = '<span dir="ltr" style="unicode-bidi:isolate">' + (ls.num ? ls.num + '. ' : '') + esc(ls.name) + '</span>';
+      btn.onclick = function(){
+        currentLessonId = ls.id;
+        document.querySelectorAll('.lesson-tab').forEach(function(el){ el.classList.remove('active'); });
+        btn.classList.add('active');
+        try{ pauseSpeaking(); }catch(e){}
+        shRender(ls);
+      };
+      nav.appendChild(btn);
+    });
+    course.lessons.forEach(function(ls, i){
+      var el = nav.children[i];
+      lessonDone(ls.id, function(n){
+        if(!el) return;
+        var b = document.createElement('span');
+        b.className = 'sh-done' + (n >= DONE_MIN ? ' ok' : '');
+        b.textContent = n >= DONE_MIN ? 'تم' : (n + '/' + DONE_MIN);
+        el.appendChild(b);
+      });
+    });
+    var first = course.lessons[0];
+    currentLessonId = first.id;
+    var t = nav.querySelector('.lesson-tab'); if(t) t.classList.add('active');
+    shRender(first);
+  }
+
+  function shRender(lesson){
+    inject();
+    window.__shActive = true;
+    var already = document.querySelector('.sh-wrap');
+    if(already && already.getAttribute('data-lesson') === String(lesson.id) && document.getElementById('shFrame')) return;
+    try{ if(window.__mcPlayer && window.__mcPlayer.pauseVideo) window.__mcPlayer.pauseVideo(); }catch(e){}
+    var box = document.getElementById('wordsContainer');
+    if(!box) return;
+    box.innerHTML = shView(lesson);
+    box.classList.add('mc-single');
+    var wcs = document.querySelectorAll('.words-container');
+    for(var wi = 0; wi < wcs.length; wi++) wcs[wi].classList.add('mc-single');
+    wireSh(lesson);
+  }
+
+  /* ===== تشغيل السطر، التسجيل، والـ IPA ===== */
+  var REC = null, CHUNKS = [], URLM = null, IDX = 0, RATE = 1;
+  var RATES = [0.75, 0.85, 1, 1.25];
+
+  function wireSh(lesson){
+    var lines = window.__shLines || [];
+    var player = null, stopTimer = 0;
+
+    function yt(cb){
+      if(window.__mcLoadYT) window.__mcLoadYT(cb);
+      else if(window.YT && window.YT.Player) cb();
+    }
+    yt(function(){
+      try{ if(window.__shPlayer && window.__shPlayer.destroy) window.__shPlayer.destroy(); }catch(e){}
+      try{
+        window.__shPlayer = new window.YT.Player(document.getElementById('shFrame'), { events: {
+          onReady: function(ev){ player = ev.target; try{ player.setPlaybackRate(RATE); }catch(e){} },
+          onStateChange: function(ev){}
+        }});
+      }catch(e){}
+    });
+
+    function clip(i){
+      var l = lines[i];
+      if(!l) return;
+      if(!player){ yt(function(){ clip(i); }); return; }
+      var po = document.getElementById('shPoster'); if(po) po.classList.add('hide');
+      try{
+        player.seekTo(l.start, true);
+        try{ player.setPlaybackRate(RATE); }catch(e){}
+        player.playVideo();
+        clearTimeout(stopTimer);
+        var ms = Math.max(700, (l.end - l.start) * 1000 / RATE + 150);
+        stopTimer = setTimeout(function(){ try{ player.pauseVideo(); }catch(e){} }, ms);
+      }catch(e){}
+    }
+
+    function setMic(state){
+      var b = document.getElementById('shMic'), ico = document.getElementById('shMicIco');
+      if(!b) return;
+      b.classList.toggle('rec', state === 'rec');
+      if(ico) ico.className = state === 'rec' ? 'fa-solid fa-stop' : 'fa-solid fa-microphone';
+    }
+    function idb(cb){
+      try{
+        var req = indexedDB.open('accRec', 1);
+        req.onupgradeneeded = function(){ try{ req.result.createObjectStore('takes'); }catch(e){} };
+        req.onsuccess = function(){ cb(req.result); };
+        req.onerror = function(){ cb(null); };
+      }catch(e){ cb(null); }
+    }
+    function takeKey(){ return 'sh:' + lesson.id + ':' + IDX; }
+    function saveTake(blob){
+      idb(function(db){ if(!db) return; try{ db.transaction('takes', 'readwrite').objectStore('takes').put(blob, takeKey()); }catch(e){} });
+    }
+    function markTake(has){
+      var sub = document.getElementById('shTakeSub'), go = document.getElementById('shTakePlay');
+      if(go){ go.disabled = !has; go.style.opacity = has ? '1' : '.45'; }
+      lessonDone(lesson.id, function(n){
+        if(!sub) return;
+        var head = n >= DONE_MIN ? 'الدرس خلص (' + n + ' سطر)' : ('سجلت ' + n + ' من ' + DONE_MIN + ' سطور');
+        sub.textContent = head + (has ? ' · اسمع نفسك جانب الأصل' : ' · مفيش درجة ولا صح وغلط');
+      });
+    }
+    function loadTake(){
+      if(URLM){ try{ URL.revokeObjectURL(URLM); }catch(e){} URLM = null; }
+      idb(function(db){
+        if(!db){ markTake(false); return; }
+        try{
+          var g = db.transaction('takes', 'readonly').objectStore('takes').get(takeKey());
+          g.onsuccess = function(){
+            var has = !!g.result;
+            if(has){ try{ URLM = URL.createObjectURL(g.result); }catch(e){} }
+            markTake(has);
+          };
+          g.onerror = function(){ markTake(false); };
+        }catch(e){ markTake(false); }
+      });
+    }
+
+    function buildRail(){
+      var rail = document.getElementById('shRail');
+      if(!rail) return;
+      var h = '';
+      for(var i = 0; i < lines.length; i++) h += '<button type="button" class="sh-chip" data-i="' + i + '">' + (i + 1) + '</button>';
+      rail.innerHTML = h;
+      rail.onclick = function(ev){
+        var t = ev.target.closest ? ev.target.closest('.sh-chip') : null;
+        if(!t) return;
+        var i = parseInt(t.getAttribute('data-i'), 10);
+        show(i); clip(i);
+      };
+    }
+
+    function show(i){
+      if(!lines.length) return;
+      IDX = Math.max(0, Math.min(i, lines.length - 1));
+      var l = lines[IDX];
+      var en = document.getElementById('shEn'), ar = document.getElementById('shAr');
+      if(en){
+        en.innerHTML = String(l.text).split(/\s+/).filter(Boolean).map(function(w){
+          var k = w.toLowerCase().replace(/[^a-z0-9']/g, '');
+          return '<span class="mc-w" data-k="' + k + '">' + esc(w) + '</span>';
+        }).join(' ');
+      }
+      if(ar) ar.textContent = l.ar || '';
+      var pill = document.getElementById('shPill');
+      if(pill) pill.textContent = 'سطر ' + (IDX + 1) + ' من ' + lines.length;
+      var rail = document.getElementById('shRail');
+      if(rail) for(var c = 0; c < rail.children.length; c++) rail.children[c].classList.toggle('on', c === IDX);
+      var note = document.getElementById('shNote'); if(note) note.textContent = '';
+      setMic('idle');
+      loadTake();
+      var box = document.getElementById('shIpaBox');
+      if(box && box.classList.contains('on')) ipaFill();
+    }
+
+    function ipaFill(){
+      var host = document.getElementById('shEn'), wrap = document.getElementById('shIpaW');
+      if(!host || !wrap) return;
+      var spans = host.querySelectorAll('.mc-w'), html = '';
+      for(var q = 0; q < spans.length; q++){
+        var w = spans[q].textContent || '';
+        var k = String(spans[q].getAttribute('data-k') || '').toLowerCase();
+        var ipa = (window.MC_IPA && k && window.MC_IPA[k]) || '';
+        html += '<span class="' + (ipa ? '' : 'unk') + '"><b>' + esc(w) + '</b><i>' + (ipa || '—') + '</i></span>';
+      }
+      wrap.innerHTML = html || '<span class="unk"><b>—</b><i>—</i></span>';
+    }
+
+    buildRail();
+    show(0);
+    var po0 = document.getElementById('shPoster');
+    if(po0) po0.onclick = function(){ clip(IDX); };
+
+    var bar = document.getElementById('shBar');
+    if(bar) bar.onclick = function(){ var r = document.getElementById('shRail'); if(r) r.scrollIntoView({ block: 'nearest' }); };
+
+    var next = document.getElementById('shNext');
+    if(next) next.onclick = function(){ if(IDX + 1 < lines.length){ show(IDX + 1); clip(IDX); } else { var n = document.getElementById('shNote'); if(n) n.textContent = 'ده آخر سطر في الدرس'; } };
+
+    var again = document.getElementById('shAgain');
+    if(again) again.onclick = function(){ show(IDX); clip(IDX); };
+
+    var rep = document.getElementById('shRep');
+    if(rep) rep.onclick = function(){ clip(IDX); };
+
+    var spd = document.getElementById('shSpd');
+    if(spd) spd.onclick = function(){
+      var i = RATES.indexOf(RATE);
+      RATE = RATES[(i + 1) % RATES.length];
+      var v = document.getElementById('shSpdV');
+      if(v) v.textContent = (RATE === 1 ? '1' : RATE) + '×';
+      try{ if(player) player.setPlaybackRate(RATE); }catch(e){}
+    };
+
+    var mic = document.getElementById('shMic');
+    if(mic) mic.onclick = function(){
+      var note = document.getElementById('shNote');
+      if(REC && REC.state === 'recording'){ try{ REC.stop(); }catch(e){} return; }
+      if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){
+        if(note) note.textContent = 'المايك مش متاح على الجهاز ده';
+        return;
+      }
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
+        CHUNKS = [];
+        REC = new MediaRecorder(stream);
+        REC.ondataavailable = function(e){ if(e.data && e.data.size) CHUNKS.push(e.data); };
+        REC.onstop = function(){
+          try{ stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
+          var blob = new Blob(CHUNKS, { type: CHUNKS[0] ? CHUNKS[0].type : 'audio/webm' });
+          saveTake(blob);
+          if(URLM){ try{ URL.revokeObjectURL(URLM); }catch(e){} }
+          URLM = URL.createObjectURL(blob);
+          setMic('idle');
+          markTake(true);
+          if(note) note.textContent = 'تمام عليك — التسجيل محفوظ';
+        };
+        REC.start();
+        setMic('rec');
+        if(note) note.textContent = 'بنسمعك… اقرأ السطر';
+      }).catch(function(){ if(note) note.textContent = 'مش قادر أوصل للمايك'; });
+    };
+
+    var takePlay = document.getElementById('shTakePlay');
+    if(takePlay) takePlay.onclick = function(){
+      var note = document.getElementById('shNote');
+      if(URLM){ try{ new Audio(URLM).play(); }catch(e){} return; }
+      idb(function(db){
+        if(!db) return;
+        var g = db.transaction('takes', 'readonly').objectStore('takes').get(takeKey());
+        g.onsuccess = function(){
+          if(!g.result){ if(note) note.textContent = 'مفيش تسجيل للسطر ده لسّة'; return; }
+          try{ URLM = URL.createObjectURL(g.result); new Audio(URLM).play(); }catch(e){}
+        };
+      });
+    };
+
+    var ipaBtn = document.getElementById('shIpaBtn'), ipaBox = document.getElementById('shIpaBox');
+    function ipaOpen(on){
+      if(!ipaBox) return;
+      ipaBox.classList.toggle('on', !!on);
+      if(ipaBtn) ipaBtn.classList.toggle('on', !!on);
+      if(on) ipaFill();
+    }
+    if(ipaBtn) ipaBtn.onclick = function(){ ipaOpen(!(ipaBox && ipaBox.classList.contains('on'))); };
+    var ipaX = document.getElementById('shIpaX');
+    if(ipaX) ipaX.onclick = function(){ ipaOpen(false); };
+
+    /* ⋯: كل الأدوات الصغيرة جوه */
+    var more = document.getElementById('shMore'), menu = document.getElementById('shMenu');
+    if(more) more.onclick = function(ev){ ev.stopPropagation(); if(menu) menu.classList.toggle('on'); };
+    document.addEventListener('click', function(e){
+      if(menu && menu.classList.contains('on') && !menu.contains(e.target) && e.target !== more) menu.classList.remove('on');
+    });
+    var mFull = document.getElementById('shMFull');
+    if(mFull) mFull.onclick = function(){
+      var v = document.querySelector('.sh-vid');
+      try{ if(document.fullscreenElement) document.exitFullscreen(); else if(v && v.requestFullscreen) v.requestFullscreen(); }catch(e){}
+      if(menu) menu.classList.remove('on');
+    };
+    var mMute = document.getElementById('shMMute');
+    if(mMute) mMute.onclick = function(){
+      try{ if(player && player.isMuted && player.isMuted()) player.unMute(); else if(player) player.mute(); }catch(e){}
+      if(menu) menu.classList.remove('on');
+    };
+    var mAr = document.getElementById('shMAr');
+    if(mAr) mAr.onclick = function(){
+      var ar = document.getElementById('shAr');
+      if(ar) ar.classList.toggle('off');
+      if(menu) menu.classList.remove('on');
+    };
+    var mPrev = document.getElementById('shMPrev');
+    if(mPrev) mPrev.onclick = function(){ show(IDX - 1); clip(IDX); if(menu) menu.classList.remove('on'); };
+    var mNext = document.getElementById('shMNext');
+    if(mNext) mNext.onclick = function(){ show(IDX + 1); clip(IDX); if(menu) menu.classList.remove('on'); };
+  }
+
+  window.__shadowList = shList;
+  window.__shRender = shRender;
+  window.__shBuildLines = buildLines;
+  window.__shView = shView;
+})();

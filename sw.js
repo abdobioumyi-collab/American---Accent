@@ -1,4 +1,4 @@
-const SHELL = 'acc-shell-v329';   /* ⬅️ زوّد الرقم ده في كل نشرة: كده النسخة القديمة بتتمسح والجديدة بتتحمّل */
+const SHELL = 'acc-shell-v330';   /* ⬅️ زوّد الرقم ده في كل نشرة: كده النسخة القديمة بتتمسح والجديدة بتتحمّل */
 /* ٢٥ ديسمبر: v2 — الكاش القديم كان بيحفظ ردود 404 كمان، فالكلمة اللي كانت ناقصة
    وقتها تفضل ساكتة للأبد حتى بعد ما الملف يتحط. النسخة الجديدة بتحفظ الردود الناجحة بس. */
 const AUDIO = 'accent-audio-v2';
@@ -12,6 +12,8 @@ const SHELL_FILES = [
   './assets/teacher.jpg',
   './assets/fa/all.min.css',
   './js/moviecourse.js',
+  './js/shadow.js',
+  './js/mc-ipa.js',
   './js/mc-videos.js',
   './js/mc-cap-off.js',
   './js/mc-captions.js',
