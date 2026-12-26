@@ -31,7 +31,13 @@
       '.cc-thread{direction:ltr;display:flex;flex-direction:column;gap:10px;margin-top:6px}',
       '.cc-row{display:flex;justify-content:flex-start}',
       '.cc-row.me{justify-content:flex-end}',
-      '.cc-bub{max-width:78%;background:#fff;border:1px solid #ececec;border-radius:16px;padding:10px 13px 9px;box-shadow:0 2px 6px rgba(0,0,0,.03)}',
+      '.cc-bub{position:relative;max-width:78%;background:#fff;border:1px solid #ececec;border-radius:16px;padding:10px 13px 9px;box-shadow:0 2px 6px rgba(0,0,0,.03)}',
+      '.cc-en{padding-left:34px}',
+      '.cc-ar{padding-left:34px}',
+      '.cc-play{position:absolute;top:8px;left:8px;width:26px;height:26px;border-radius:50%;border:1px solid #e6e6e6;background:#fff;color:#6b21a8;font-size:11px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}',
+      '.cc-row.me .cc-play{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff}',
+      '.cc-w{cursor:pointer;border-radius:4px}',
+      '.cc-w:active{background:#ede9fe}',
       '.cc-row.me .cc-bub{background:#6D28D9;border-color:#6D28D9}',
       '.cc-en{direction:ltr;text-align:left;font-size:17.5px;font-weight:600;line-height:1.45;color:#111}',
       '.cc-row.me .cc-en{color:#fff}',
@@ -46,16 +52,47 @@
       '.cc-note-body{display:none;margin-top:7px;background:#faf8ff;border:1px dashed #ddd0f7;border-radius:12px;padding:9px 11px;font-size:.78rem;line-height:2;color:#3f3f46;direction:rtl;text-align:right}',
       '.cc-note.open .cc-note-body{display:block}',
       '.cc-note-t{font-weight:900;color:#4c1d95;margin-bottom:3px}',
-      '.cc-q{margin-top:22px;background:#fff;border:1px solid #ececec;border-radius:16px;padding:14px}',
-      '.cc-qh{font-size:.86rem;font-weight:900;color:#111;margin-bottom:4px}',
+      '.cc-examcard{margin-top:24px;text-align:center}',
+      '.cc-exam{position:fixed;inset:0;z-index:9999;background:#fff;overflow:auto;direction:rtl;-webkit-overflow-scrolling:touch}',
+      '.cc-exam-in{max-width:560px;margin:0 auto;padding:16px 16px 28px}',
+      '.cc-exam-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}',
+      '.cc-exam-x{width:34px;height:34px;border-radius:50%;border:1px solid #ececec;background:#fff;color:#52525b;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}',
+      '.cc-exam-h{flex:1;font-size:.95rem;font-weight:900;color:#111}',
+      '.cc-exam-c{font-size:.74rem;font-weight:900;color:#9ca3af}',
+      '.cc-exam-bar{height:6px;border-radius:99px;background:#f1f1f1;overflow:hidden;margin-bottom:16px}',
+      '.cc-exam-bar i{display:block;height:100%;background:#6b21a8;border-radius:99px;transition:width .2s ease}',
+      '.cc-exam-prompt{font-size:.95rem;font-weight:900;color:#111;line-height:1.7;margin-bottom:8px}',
+      '.cc-exam-line{font-size:1rem;font-weight:800;color:#18181b;direction:ltr;text-align:left;margin:6px 0 14px;line-height:1.6}',
+      '.cc-exam-said{font-size:.95rem;font-weight:800;color:#3f3f46;direction:ltr;text-align:left;background:#F7F5FF;border:1px solid #EDE9FE;border-radius:12px;padding:10px 12px;margin:4px 0 14px}',
+      '.cc-exam-opts{display:flex;flex-direction:column;gap:9px}',
+      '.cc-exam-built{min-height:56px;display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;border:1px dashed #d8d2c2;border-radius:14px;padding:10px;margin:4px 0 12px;background:#FDFCF8;direction:ltr}',
+      '.cc-exam-built.ok{border-color:#86efac;background:#f0fdf4}',
+      '.cc-exam-built.no{border-color:#fca5a5;background:#fef2f2}',
+      '.cc-exam-ph{font-size:.76rem;font-weight:800;color:#a1a1aa}',
+      '.cc-exam-pool{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;direction:ltr}',
+      '.cc-exam-chip{border:1px solid #E7E1D2;background:#fff;border-radius:11px;padding:9px 13px;font-family:inherit;font-size:.86rem;font-weight:800;color:#3f3f46;cursor:pointer}',
+      '.cc-exam-chip.lock{cursor:default}',
+      '.cc-exam-opt{width:100%;text-align:center;border:1px solid #E7E1D2;background:#fff;border-radius:14px;padding:14px 12px;font-family:inherit;font-size:.92rem;font-weight:800;color:#3f3f46;cursor:pointer}',
+      '.cc-exam-opt.ok{background:#dcfce7;border-color:#86efac;color:#166534}',
+      '.cc-exam-opt.no{background:#fee2e2;border-color:#fca5a5;color:#991b1b}',
+      '.cc-exam-exp{margin-top:14px;background:#FFFBEF;border:1px solid #F1E3C4;border-radius:14px;padding:12px;font-size:.82rem;font-weight:800;color:#5b4a22;line-height:1.8}',
+      '.cc-exam-next{width:100%;margin-top:16px;border:none;border-radius:16px;padding:15px;font-family:inherit;font-weight:900;font-size:.95rem;color:#fff;background:#6b21a8;cursor:pointer}',
+      '.cc-exam-back{width:100%;margin-top:10px;border:1px solid #ececec;border-radius:16px;padding:13px;font-family:inherit;font-weight:900;font-size:.9rem;color:#52525b;background:#fff;cursor:pointer}',
+      '.cc-exam-res{text-align:center;padding:26px 0 8px}',
+      '.cc-exam-big{font-size:2.2rem;font-weight:900;color:#111}',
+      '.cc-exam-pc{font-size:.9rem;font-weight:900;color:#6b21a8;margin-top:4px}',
+      '.cc-exam-note{font-size:.84rem;font-weight:800;color:#71717a;margin-top:10px;line-height:1.8}',
+      '.cc-q{margin-top:26px;background:#FFFBF0;border:1px solid #F1E3C4;border-radius:18px;padding:16px 14px 18px;box-shadow:0 10px 24px -20px rgba(120,90,20,.5)}',
+      '.cc-qh{font-size:1rem;font-weight:900;color:#3a2e18;text-align:center;margin-bottom:2px}',
+      '.cc-qsub{font-size:.7rem;font-weight:800;color:#9a8a63;text-align:center;margin-bottom:10px}',
       '.cc-score{height:8px;background:#f1f1f1;border-radius:999px;overflow:hidden;margin:8px 0 4px}',
       '.cc-score i{display:block;height:100%;width:0;background:#6D28D9;transition:width .25s}',
       '.cc-score-t{font-size:.7rem;color:#777;font-weight:800}',
-      '.cc-qi{margin-top:14px;padding-top:12px;border-top:1px solid #f1f1f1}',
+      '.cc-qi{background:#fff;border:1px solid #F3E9D6;border-radius:14px;padding:12px;margin-top:12px}',
       '.cc-prompt{font-size:.8rem;font-weight:800;color:#27272a;line-height:1.9;direction:rtl;text-align:right}',
       '.cc-gap{direction:ltr;text-align:left;font-size:.95rem;font-weight:700;color:#111;margin:6px 0}',
       '.cc-opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;direction:rtl}',
-      '.cc-opt{border:1px solid #e4e4e7;background:#fff;border-radius:12px;padding:8px 12px;font-family:inherit;font-size:.8rem;font-weight:800;color:#3f3f46;cursor:pointer}',
+      '.cc-opt{flex:1 1 100%;text-align:center;border:1px solid #E7E1D2;background:#fff;border-radius:12px;padding:10px 12px;font-family:inherit;font-size:.84rem;font-weight:800;color:#3f3f46;cursor:pointer}',
       '.cc-opt.ok{background:#dcfce7;border-color:#86efac;color:#166534}',
       '.cc-opt.no{background:#fee2e2;border-color:#fca5a5;color:#991b1b}',
       '.cc-exp{display:none;margin-top:8px;font-size:.75rem;line-height:1.95;color:#52525b;background:#fafafa;border-radius:10px;padding:8px 10px;direction:rtl;text-align:right}',
@@ -65,6 +102,33 @@
     ].join('\n');
     document.head.appendChild(st);
   }
+
+
+  /* ٢٦ ديسمبر (طلبه): كل سطر وكل كلمة ليها تسجيل، ومفيش صوت جهاز أبدًا.
+     المانيفست لسه مش موجود — لو الملف مش موجود بنعمل لا شيء بهدوء. */
+  function convAudio(){ return window.CONV_AUDIO || { lines: {}, words: {} }; }
+  var convAu = null;
+  function playClip(url){
+    if(!url) return;
+    try{
+      if(!convAu){ convAu = new Audio(); convAu.preload = 'auto'; }
+      try{ window.__accStopAllAudio && window.__accStopAllAudio(); }catch(e){}
+      convAu.pause(); convAu.src = url; convAu.currentTime = 0;
+      var p = convAu.play(); if(p && p.catch) p.catch(function(){});
+    }catch(e){}
+  }
+  function playLine(n, i){
+    var m = convAudio(); var k = n + ':' + i;
+    var url = (m.lines && (m.lines[k] || m.lines[n + '-' + i])) || '';
+    playClip(url);          /* مفيش ملف = مفيش صوت، ومفيش صوت جهاز */
+  }
+  function wordKey(w){ return String(w || '').toLowerCase().replace(/[^a-z']/g, ''); }
+  function playWord(w){
+    var m = convAudio(); var url = (m.words && (m.words[wordKey(w)] || m.words[w])) || '';
+    playClip(url);
+  }
+  window.__ccPlayLine = playLine;
+  window.__ccPlayWord = playWord;
 
   function lessonByN(n){ for(var i=0;i<LS.length;i++){ if(String(LS[i].n) === String(n)) return LS[i]; } return null; }
 
@@ -80,8 +144,13 @@
       + '<div class="cc-cols"><div><div class="cc-thread">';
     les.lines.forEach(function(l, i){
       var mine = String(l.who) === 'me';
+      var words = String(l.en || '').split(/(\s+)/).map(function(w){
+        if(!w.trim()) return w;
+        return '<span class="cc-w" data-w="' + esc(w) + '">' + esc(w) + '</span>';
+      }).join('');
       h += '<div class="cc-row' + (mine ? ' me' : '') + '"><div class="cc-bub">'
-        + '<div class="cc-en">' + esc(l.en) + '</div>'
+        + '<div class="cc-en">' + words + '</div>'
+        + '<button type="button" class="cc-play" data-line="' + les.n + ':' + i + '" aria-label="اسمع السطر"><i class="fa-solid fa-volume-high"></i></button>'
         + '<div class="cc-ar">' + ar(l.ar) + '</div>';
       if(l.photo && (l.photo.uri || l.photo.file)){
         var src = l.photo.uri || ('photos/' + l.photo.file);
@@ -95,25 +164,24 @@
       }
       h += '</div></div>';
     });
-    h += '</div></div><div class="cc-q"><div class="cc-qh">أسئلة الدرس</div>'
-      + '<div class="cc-score"><i id="ccScoreBar"></i></div><div class="cc-score-t" id="ccScoreT">0 من ' + (les.questions||[]).length + '</div>';
-    (les.questions || []).forEach(function(q, qi){
-      var key = les.n + ':' + qi;
-      h += '<div class="cc-qi" data-q="' + key + '"><div class="cc-prompt">' + ar(q.prompt || '') + '</div>';
-      if(q.kind === 'gap'){
-        h += '<div class="cc-gap">' + esc(q.before || '') + ' ______ ' + esc(q.after || '') + '</div>';
-      } else if(q.kind === 'jumble'){
-        h += '<div class="cc-gap">' + (q.words || []).map(function(w){ return '<span class="cc-opt" style="cursor:default">' + esc(w) + '</span>'; }).join(' ') + '</div>';
-      }
-      h += '<div class="cc-opts">' + (q.options || []).map(function(o){
-        return '<button type="button" class="cc-opt" data-a="' + esc(o) + '">' + esc(o) + '</button>';
-      }).join('') + '</div>'
-        + '<div class="cc-exp" id="ccexp-' + key + '">' + ar(q.explain || '') + '</div></div>';
-    });
-    h += '</div></div></div>';
+    var qn = (les.questions || []).length;
+    h += '</div></div><div class="mc-card cc-examcard">'
+      + '<div class="mc-quizhead">اختبار المحادثة</div>'
+      + '<button type="button" class="mc-quizbtn" id="ccExamBtn"><i class="fa-solid fa-pen-to-square"></i> '
+      + (qn ? 'ابدأ اختبار المحادثة' : 'مفيش أسئلة للدرس ده') + '</button>'
+      + '<div class="mc-quizmeta" id="ccExamMeta">' + (qn ? qn + ' أسئلة · سؤال ورا سؤال' : '') + '</div>'
+      + '</div>';
     box.innerHTML = h;
     box.classList.add('mc-single');
 
+    box.querySelectorAll('.cc-play').forEach(function(b){
+      b.onclick = function(ev){ ev.stopPropagation(); var k = String(b.getAttribute('data-line')||'').split(':'); playLine(k[0], k[1]); };
+    });
+    box.querySelectorAll('.cc-w').forEach(function(w){
+      w.onclick = function(ev){ ev.stopPropagation(); playWord(w.getAttribute('data-w')); };
+    });
+    var eb = document.getElementById('ccExamBtn');
+    if(eb) eb.onclick = function(){ openExam(n); };
     var tr = document.getElementById('ccTr');
     if(tr) tr.onclick = function(){ showAr = !showAr; renderLesson(n); };
     var bk = document.getElementById('ccBack');
@@ -150,6 +218,123 @@
     try{ box.scrollIntoView({ block: 'start' }); }catch(e){}
   }
   window.__ccRender = renderLesson;
+
+
+  /* ===== اختبار المحادثة: نفس شكل اختبار الدرس — سؤال ورا سؤال ===== */
+  var examState = { n: null, idx: 0, picked: [], order: {}, res: {}, right: 0, done: false };
+  function optLabel(o){ return (o && typeof o === 'object') ? String(o.text || '') : String(o || ''); }
+  function optOk(o, q){ return (o && typeof o === 'object') ? !!o.ok : (optLabel(o) === String(q.answer || '')); }
+  function closeExam(){
+    var el = document.getElementById('ccExam'); if(el) el.remove();
+    document.body.style.overflow = '';
+    try{ renderLesson(examState.n); }catch(e){}
+  }
+  function drawExam(){
+    var les = lessonByN(examState.n); if(!les) return;
+    var qs = les.questions || [];
+    var el = document.getElementById('ccExam');
+    if(!el){ el = document.createElement('div'); el.id = 'ccExam'; el.className = 'cc-exam'; document.body.appendChild(el); }
+    document.body.style.overflow = 'hidden';
+    if(examState.done){
+      var pc = qs.length ? Math.round(examState.right * 100 / qs.length) : 0;
+      el.innerHTML = '<div class="cc-exam-in"><div class="cc-exam-top"><button type="button" class="cc-exam-x" id="ccExamX" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>'
+        + '<div class="cc-exam-h">نتيجة اختبار المحادثة</div></div>'
+        + '<div class="cc-exam-res"><div class="cc-exam-big">' + examState.right + ' / ' + qs.length + '</div>'
+        + '<div class="cc-exam-pc">' + pc + '%</div>'
+        + '<div class="cc-exam-note">' + (pc >= 80 ? 'تمام كده — الدرس ده داخل دماغك.' : pc >= 50 ? 'كويس، راجع الشرح اللي فات وكرر الاختبار.' : 'راجع المحادثة تاني وجرب من جديد.') + '</div></div>'
+        + '<button type="button" class="cc-exam-next" id="ccExamAgain">أعد الاختبار</button>'
+        + '<button type="button" class="cc-exam-back" id="ccExamDone">رجوع للدرس</button></div>';
+      el.querySelector('#ccExamX').onclick = closeExam;
+      el.querySelector('#ccExamDone').onclick = closeExam;
+      el.querySelector('#ccExamAgain').onclick = function(){ examState = { n: examState.n, idx: 0, picked: [], order: {}, res: {}, right: 0, done: false }; drawExam(); };
+      return;
+    }
+    var q = qs[examState.idx] || {};
+    var opts = (q.options || []).map(function(o, oi){
+      var lb = optLabel(o), cls = 'cc-exam-opt';
+      if(examState.picked[examState.idx] !== undefined){
+        if(optOk(o, q)) cls += ' ok'; else if(examState.picked[examState.idx] === oi) cls += ' no';
+      }
+      return '<button type="button" class="' + cls + '" data-o="' + oi + '">' + esc(lb) + '</button>';
+    }).join('');
+    var orderHtml = '';
+    if(q.kind === 'order'){
+      var words = q.words || [];
+      var pickedW = examState.order[examState.idx] || [];
+      var answeredO = examState.res[examState.idx] !== undefined;
+      var builtCls = 'cc-exam-built' + (answeredO ? (examState.res[examState.idx] ? ' ok' : ' no') : '');
+      orderHtml = '<div class="' + builtCls + '">' + (pickedW.length
+          ? pickedW.map(function(wi, pi){ return '<button type="button" class="cc-exam-chip' + (answeredO ? ' lock' : '') + '" data-rm="' + pi + '">' + esc(words[wi]) + '</button>'; }).join('')
+          : '<span class="cc-exam-ph">دوس على الكلمات بالترتيب</span>') + '</div>'
+        + '<div class="cc-exam-pool">' + words.map(function(w, wi){
+            return pickedW.indexOf(wi) > -1 ? '' : '<button type="button" class="cc-exam-chip" data-add="' + wi + '">' + esc(w) + '</button>';
+          }).join('') + '</div>';
+    }
+    var lead = '';
+    if(q.kind === 'gap') lead = '<div class="cc-exam-line">' + esc(q.before || '') + ' ______ ' + esc(q.after || '') + '</div>';
+    else if(q.kind === 'reply') lead = '<div class="cc-exam-said"><i class="fa-solid fa-comment-dots"></i> ' + esc(q.said || '') + '</div>';
+    else if(q.kind === 'jumble') lead = '<div class="cc-exam-line">' + (q.words || []).map(esc).join(' ') + '</div>';
+    var answered = examState.picked[examState.idx] !== undefined || examState.res[examState.idx] !== undefined;
+    el.innerHTML = '<div class="cc-exam-in"><div class="cc-exam-top"><button type="button" class="cc-exam-x" id="ccExamX" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>'
+      + '<div class="cc-exam-h">اختبار المحادثة</div><div class="cc-exam-c" dir="ltr">' + (examState.idx + 1) + ' / ' + qs.length + '</div></div>'
+      + '<div class="cc-exam-bar"><i style="width:' + Math.round((examState.idx) * 100 / qs.length) + '%"></i></div>'
+      + '<div class="cc-exam-prompt">' + ar(q.prompt || '') + '</div>' + lead
+      + (q.kind === 'order' ? orderHtml : '<div class="cc-exam-opts">' + opts + '</div>')
+      + (!answered && q.kind === 'order' && (examState.order[examState.idx] || []).length === (q.words || []).length
+          ? '<button type="button" class="cc-exam-next" id="ccExamCheck">تحقق</button>' : '')
+      + (answered ? '<div class="cc-exam-exp">' + ar(q.explain || '') + '</div>' : '')
+      + (answered ? '<button type="button" class="cc-exam-next" id="ccExamNext">' + (examState.idx + 1 === qs.length ? 'خلص الاختبار' : 'التالي') + '</button>' : '')
+      + '</div>';
+    el.querySelector('#ccExamX').onclick = closeExam;
+    el.querySelectorAll('[data-add]').forEach(function(b){
+      b.onclick = function(){
+        if(examState.res[examState.idx] !== undefined) return;
+        var wi = Number(b.getAttribute('data-add'));
+        var arr = examState.order[examState.idx] || (examState.order[examState.idx] = []);
+        if(arr.indexOf(wi) > -1) return;
+        arr.push(wi); drawExam();
+      };
+    });
+    el.querySelectorAll('[data-rm]').forEach(function(b){
+      b.onclick = function(){
+        if(examState.res[examState.idx] !== undefined) return;
+        var pi = Number(b.getAttribute('data-rm'));
+        var arr = examState.order[examState.idx] || [];
+        arr.splice(pi, 1); examState.order[examState.idx] = arr; drawExam();
+      };
+    });
+    var ck = el.querySelector('#ccExamCheck');
+    if(ck) ck.onclick = function(){
+      var arr = examState.order[examState.idx] || [];
+      var built = arr.map(function(wi){ return (q.words || [])[wi]; }).join(' ').replace(/\s+/g, ' ').trim().toLowerCase();
+      var target = String(q.answer || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      var ok = built === target;
+      examState.res[examState.idx] = ok;
+      if(ok) examState.right++;
+      drawExam();
+    };
+    el.querySelectorAll('.cc-exam-opt').forEach(function(b){
+      b.onclick = function(){
+        if(examState.picked[examState.idx] !== undefined) return;
+        var oi = Number(b.getAttribute('data-o'));
+        examState.picked[examState.idx] = oi;
+        if(optOk((q.options || [])[oi], q)) examState.right++;
+        drawExam();
+      };
+    });
+    var nx = el.querySelector('#ccExamNext');
+    if(nx) nx.onclick = function(){
+      if(examState.idx + 1 === qs.length){ examState.done = true; }
+      else examState.idx++;
+      drawExam();
+    };
+  }
+  function openExam(n){
+    var les = lessonByN(n); if(!les || !(les.questions || []).length) return;
+    examState = { n: n, idx: 0, picked: [], order: {}, res: {}, right: 0, done: false };
+    drawExam();
+  }
+  window.__ccExam = openExam;
 
   function lessonList(catId){
     if(catId !== CID) return false;
