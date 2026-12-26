@@ -1456,6 +1456,12 @@
     return null;
   }
   function mcIsLocked(lesson){
+    /* ٢٦ ديسمبر (قراره): كورس التظليل مفتوح دايمًا — القفل على الفيديوهات والمحادثة بس */
+    try{
+      var sh = COURSES.filter(function(c){ return (c.lessons || []).some(function(l){ return String(l.id) === String(lesson.id); }); })[0];
+      if(sh && sh.__shadow) return false;
+      if(sh && /shadow/i.test(String(sh.id) + ' ' + String(sh.name))) return false;
+    }catch(e){}
     var prev = mcPrevOf(lesson);
     if(!prev) return false;                 /* أول درس مفتوح */
     return !mcIsPassed(prev.id);
