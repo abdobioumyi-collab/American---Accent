@@ -999,7 +999,7 @@
         box0.style.display = '';
         box0.innerHTML = '<div class="mc-live-en" id="mcLiveEn">'
             + (firstLine ? String(firstLine.en || '').replace(/&/g,'&amp;').replace(/</g,'&lt;') : '—') + '</div>'
-          + (firstLine && firstLine.ar ? '<div class="mc-live-ar" id="mcLiveAr">' + firstLine.ar + '</div>' : '')
+          + (firstLine && firstLine.ar ? '<div class="mc-live-ar on" id="mcLiveAr">' + firstLine.ar + '</div>' : '')
           + '<div class="mc-live-empty">' + (_fromFile ? 'الفيديو مش بيشتغل من ملف — الترجمة محتاجة الفيديو يشتغل' : 'الترجمة الموقوتة للدرس ده لسه مش جاهزة') + '</div>'
           + cornerBtns(true);
       }
