@@ -2372,9 +2372,8 @@
         COURSES.push({ id: sid, name: 'Shadowing', level: i + 1, __shadow: true, lessons: ls });
       });
     }catch(e){}
-  }
-  window.__mcApplyExtraQ = mcApplyExtraQ;
-  try{ mcApplyExtraQ(); }catch(e){}
+  })();
+  try{ if(window.__mcApplyExtraQ) window.__mcApplyExtraQ(); }catch(e){}
 
   /* ٢٦ ديسمبر (طلبه): الدرس مايتخفاش أبدًا. أي حالة محفوظة على الجهاز — وضع قديم،
      كلاس قديم، أو أي ستايل متخزّن — بتتقري قبلنا؛ بعدها بنثبّت الظهور بإيدينا على
@@ -2586,7 +2585,8 @@
         });
       });
     }catch(e){}
-  })();
+  }
+  window.__mcApplyExtraQ = mcApplyExtraQ;
 
   window.__movieCourse = { courses: COURSES, boot: boot, lesson1: L1 };
 })();
