@@ -9734,9 +9734,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2027-01-04r';
+  window.__accBuild = '2027-01-04s';
   window.__accCode = 'e06efbb';
-  window.__accNo = 274;
+  window.__accNo = 275;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -9746,6 +9746,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   var CONCURRENCY = 2;          /* low priority: two fetches at a time, never four */
   /* التحميل في الخلفية ممنوع يزاحم المستخدم: أي لمسة أو سحب بيوقفوه شوية،
      والبطارية الواطية بتوقفه خالص، وكل الدفعات بتتبني في وقت الفراغ */
+  window.__accUiUntil = 0;
+  /* أي لمسة أو سحب في الواجهة بينادي الدالة دي، والتحميل بيستنى لحد ما تخلص */
+  window.__accUiBusy = function(ms){ window.__accUiUntil = Date.now() + (ms || 400); };
   var BATT = { ok: true };
   try{
     if(navigator.getBattery){
