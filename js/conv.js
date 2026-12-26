@@ -377,19 +377,8 @@
 
   function lessonByN(n){ for(var i=0;i<LS.length;i++){ if(String(LS[i].n) === String(n)) return LS[i]; } return null; }
 
-  function renderLesson(n, opts){
-    css();
-    var les = lessonByN(n); var box = document.getElementById('wordsContainer');
-    if(!les || !box) return;
-    /* ٢٦ ديسمبر (شكوى: صفحة الفيديو فضلت مرسومة تحت المحادثة): أول حاجة بناخد
-       الشاشة — بنلغي أي رسم متأخر، وبنشيل أي كارت فيديو أو نص قديم. */
-    window.__wordsSeq = (window.__wordsSeq || 0) + 1;
-    window.__ccActive = true;
-    try{ if(window.__mcClearStaleCaption) window.__mcClearStaleCaption(); }catch(e){}
-    try{
-      var stray = box.querySelectorAll('.mc-wrap');
-      for(var si = 0; si < stray.length; si++){ try{ stray[si].remove(); }catch(e){} }
-    }catch(e){}
+  /* ٢٦ ديسمبر: بناء نص الدرس في دالة لوحده — عشان يتجهّز مرة واحدة عند الفتح */
+  function lessonHtml(les){
     var h = '<div class="cc-wrap' + (showAr ? '' : ' no-ar') + '" data-cc="' + les.n + '">'
       + '<div class="cc-head"><div><div class="cc-h1">' + esc(les.title) + '</div>'
       + '<div class="cc-sub">' + (function(){
@@ -441,6 +430,23 @@
       + (qn ? 'ابدأ اختبار المحادثة' : 'مفيش أسئلة للدرس ده') + '</button>'
       + '<div class="mc-quizmeta" id="ccExamMeta">' + (qn ? qn + ' أسئلة · سؤال ورا سؤال' : '') + '</div>'
       + '</div>';
+    return h;
+  }
+
+  function renderLesson(n, opts){
+    css();
+    var les = lessonByN(n); var box = document.getElementById('wordsContainer');
+    if(!les || !box) return;
+    /* ٢٦ ديسمبر (شكوى: صفحة الفيديو فضلت مرسومة تحت المحادثة): أول حاجة بناخد
+       الشاشة — بنلغي أي رسم متأخر، وبنشيل أي كارت فيديو أو نص قديم. */
+    window.__wordsSeq = (window.__wordsSeq || 0) + 1;
+    window.__ccActive = true;
+    try{ if(window.__mcClearStaleCaption) window.__mcClearStaleCaption(); }catch(e){}
+    try{
+      var stray = box.querySelectorAll('.mc-wrap');
+      for(var si = 0; si < stray.length; si++){ try{ stray[si].remove(); }catch(e){} }
+    }catch(e){}
+    var h = lessonHtml(les);
     box.innerHTML = h;
     box.classList.add('mc-single');
     try{ if(window.__mcKillPlaceholders) window.__mcKillPlaceholders(); }catch(e){}
