@@ -530,6 +530,13 @@
       b.onclick = function(ev){ ev.stopPropagation(); playTake(k); };
     });
     var eb = document.getElementById('ccExamBtn');
+    try{
+      if(ccLocked(n)){
+        var _eb = document.getElementById('ccExamBtn');
+        if(_eb){ _eb.classList.add('locked'); _eb.setAttribute('disabled','disabled'); _eb.innerHTML = '<i class="fa-solid fa-lock"></i> الاختبار مقفول — عدّي الدرس اللي قبله'; }
+      }
+    }catch(e){}
+
     if(eb) eb.onclick = function(){ openExam(n); };
     var tr = document.getElementById('ccTr');
     if(tr) tr.onclick = function(){ showAr = !showAr; renderLesson(n); };
