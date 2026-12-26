@@ -314,7 +314,11 @@
     + '.mc-qtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}'
     + '.mc-qback{border:none;background:transparent;color:var(--text-light);font:inherit;font-size:.78rem;font-weight:900;cursor:pointer;display:flex;align-items:center;gap:6px}'
     + '.mc-qcount{font-size:.76rem;font-weight:900;color:var(--accent)}'
-    + '.mc-qbody .mc-q{margin-top:0;opacity:0;animation:mcRise .3s cubic-bezier(.2,.8,.3,1) forwards}'
+    /* ٢٦ ديسمبر: السؤال كان مخفي بـ opacity:0 وبيظهر بأنيميشن. على سفاري الأنيميشن
+       مابيبدأش لو العنصر اتكتب وهو جوّه حاوية مخفية، فالسؤال يفضل مخفي والشاشة تبان
+       فاضية. بقى ظاهر من أول لحظة، من غير أنيميشن. */
+    + '.mc-qbody .mc-q{margin-top:0;opacity:1!important;animation:none!important;transform:none!important}'
+    + '.mc-qbody .mc-opt,.mc-qbody .mc-why{opacity:1!important;animation:none!important}'
     + '.mc-qnav{margin-top:14px;display:flex;justify-content:flex-end}'
     + '.mc-qnext{border:none;border-radius:12px;padding:12px 22px;font:inherit;font-weight:900;color:#fff;background:var(--accent);cursor:pointer;opacity:.5}'
     + '.mc-qnext[data-ready="1"]{opacity:1}'
