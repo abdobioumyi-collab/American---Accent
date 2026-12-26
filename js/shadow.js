@@ -646,7 +646,16 @@
     function transcribeByPlayback(blob, cb){
       if(!SR || !blob){ cb(''); return; }
       var url = null, r = null, a = null, done = false;
-      function finish(v){ if(done) return; done = true; try{ if(r) r.stop(); }catch(e){} try{ if(url) URL.revokeObjectURL(url); }catch(e){} cb(v || ''); }
+      function finish(v){
+        if(done) return; done = true;
+        try{ if(r) r.stop(); }catch(e){}
+        try{ if(url) URL.revokeObjectURL(url); }catch(e){}
+        cb(v || '');
+        /* بعد ما التعرف يخلص، بنرجع نجهز المايك للتسجيل اللي بعده */
+        setTimeout(function(){ warmMic(function(){}); }, 400);
+      }
+      /* المايك لازم يبقى فاضي للتعرف على الكلام: بنقفل الستريم الدافي الأول */
+      try{ dropWarm(); }catch(e){}
       try{
         url = URL.createObjectURL(blob);
         a = new Audio(url);
