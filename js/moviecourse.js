@@ -870,7 +870,9 @@
        فبنربط كل سطر مدموج بأقرب سطر إنجليزي من عندنا بدل ما نستنى إن العربي
        يقع على نفس رقم المقطع. لو فيه ملف ترجمة مشترك بنسيب الترتيب زي ما هو. */
     var handPairs = (lesson.lines || []).filter(function(x){ return x && x.en && x.ar; });
-    var trustHand = (!_arList || !_arList.length) && handPairs.length >= 5;
+    /* قائمة العربي ممكن تتكوّن فاضية كلها (مفيش أي مقطع اتطابق) — دي مش ترجمة، فبنرجع للسطور اليدوية */
+    var _arHas = !!_arList && _arList.some(function(x){ return x && String(x).trim(); });
+    var trustHand = !_arHas && handPairs.length >= 5;
     lines.forEach(function(ln){
       if(trustHand){
         var best = '', bs = 0;
