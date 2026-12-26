@@ -74,6 +74,8 @@
     + '.sh-fb .t{font-size:.72rem;font-weight:900;color:#8B8073;margin-bottom:6px}'
     + '.sh-fb b{color:#B91C1C}'
     + '.sh-fb i{font-style:normal;color:#0F766E}'
+    + '.sh-fb .sh-w{cursor:pointer;-webkit-tap-highlight-color:transparent;border-bottom:1px dashed rgba(124,58,237,.45)}'
+    + '.sh-fb .sh-w.tap{background:rgba(124,58,237,.18);border-radius:6px}'
     + '.sh-scorebox{display:none;align-items:center;gap:14px;margin-top:10px;padding:13px 16px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}'
     + '.sh-scorebox.on{display:flex}'
     + '.sh-num{font-size:3rem;font-weight:900;line-height:.95;letter-spacing:-1.5px;direction:ltr;color:#fff}'
@@ -774,9 +776,10 @@
     }
     window.__shPlayWord = playWordTap;
     document.addEventListener('click', function(ev){
-      var t = ev.target && ev.target.closest ? ev.target.closest('#shEn .mc-w') : null;
+      if(!ev.target || !ev.target.closest) return;
+      var t = ev.target.closest('#shEn .mc-w, #shFb .sh-w');
       if(!t) return;
-      var w = (t.textContent || '').trim();
+      var w = t.getAttribute('data-w') || (t.textContent || '').trim();
       if(!w) return;
       t.classList.add('tap');
       setTimeout(function(){ t.classList.remove('tap'); }, 260);
@@ -848,10 +851,15 @@
       }
       if(!fb) return;
       if(!off.length){ fb.className = 'sh-fb'; fb.innerHTML = ''; return; }
+      function W(w, cls){
+        var clean = String(w == null ? '' : w).replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g, '');
+        if(!clean) return esc(w);
+        return '<span class="sh-w ' + (cls || '') + '" data-w="' + esc(clean) + '">' + esc(w) + '</span>';
+      }
       var parts = off.slice(0, 3).map(function(o){
-        if(o.heard && !o.bad) return '«' + esc(o.word) + '» سمعتها <i>«' + esc(o.heard) + '»</i> — قريبة';
-        if(o.heard) return '«' + esc(o.word) + '» قلت مكانها <i>«' + esc(o.heard) + '»</i>';
-        return '<b>«' + esc(o.word) + '»</b> مش مسموعة';
+        if(o.heard && !o.bad) return '«' + W(o.word) + '» سمعتها <i>«' + W(o.heard) + '»</i> — قريبة';
+        if(o.heard) return '«' + W(o.word) + '» قلت مكانها <i>«' + W(o.heard) + '»</i>';
+        return '<b>«' + W(o.word) + '»</b> مش مسموعة';
       });
       fb.className = 'sh-fb on';
       fb.innerHTML = '<div class="t">اللي محتاج تركيز</div>' + parts.join('<br>') + (off.length > 3 ? '<br>وكمان ' + (off.length - 3) + ' كلمة' : '');
@@ -962,7 +970,10 @@
       var el = document.getElementById('shScore');
       if(!l) return;
       var spoken = heard;
-      var clipLen = Math.max(0.6, (l.end || 0) - (l.start || 0));
+      /* طول القراءة المتوقع من عدد كلمات السطر — مش من توقيت الفيديو
+         (توقيتات الفيديو بتتقاطع وبتبوّظ الحكم على التسجيل التاني) */
+      var _words = String(l.text || '').split(/\s+/).filter(Boolean).length;
+      var clipLen = Math.max(1.2, _words / 2.4);
       if(TAKE_INFO){
         var ratio = TAKE_INFO.len / clipLen;
         if(ratio > CHOPPY_RATIO || TAKE_INFO.gaps >= CHOPPY_GAPS){
@@ -1036,6 +1047,11 @@
           analyzeTake(blob, function(info){ TAKE_INFO = info; });
           setTimeout(function(){ scoreTake(blob); }, 900);
         };
+        /* كل تسجيل بيبدأ نضيف: مفيش نص قديم ولا درجة قديمة ولا قياس قديم */
+        heard = ''; TAKE_INFO = null; SR_ERR = '';
+        var _sb = document.getElementById('shScoreBox'); if(_sb){ _sb.className = 'sh-scorebox'; }
+        var _fb = document.getElementById('shFb'); if(_fb){ _fb.className = 'sh-fb'; _fb.innerHTML = ''; }
+        var _sc = document.getElementById('shScore'); if(_sc){ _sc.className = 'sh-score'; _sc.textContent = ''; _sc.style.display = 'none'; }
         REC.start();
         setMic('rec');
         if(note) note.textContent = 'بنسمعك… اقرأ السطر';
@@ -1102,9 +1118,9 @@
       if(menu) menu.classList.remove('on');
     };
     var mPrev = document.getElementById('shMPrev');
-    if(mPrev) mPrev.onclick = function(){ show(IDX - 1); clip(IDX); if(menu) menu.classList.remove('on'); };
+    if(mPrev) mPrev.onclick = function(){ show(IDX - 1); playLineAudio(IDX); if(menu) menu.classList.remove('on'); };
     var mNext = document.getElementById('shMNext');
-    if(mNext) mNext.onclick = function(){ show(IDX + 1); clip(IDX); if(menu) menu.classList.remove('on'); };
+    if(mNext) mNext.onclick = function(){ show(IDX + 1); playLineAudio(IDX); if(menu) menu.classList.remove('on'); };
   }
 
   /* ===== سحب بين الدروس: طبقتين كاملتين بيتحركوا مع الصباع =====
