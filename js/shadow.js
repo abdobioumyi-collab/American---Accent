@@ -208,8 +208,23 @@
     var out = keep.map(function(ws){
       var text = ws.map(function(x){ return x.w; }).join(' ');
       var ar = ws.map(function(x){ return x.ar; }).filter(Boolean).join(' ');
+      /* العربي في الكابشن متقطّع غير الإنجليزي: لو السطر الإنجليزي جملة كاملة،
+         بنقطع العربي عند آخر نقطة له عشان مايجيبش أول كلمة من الجملة اللي بعدها */
+      if(/[.!?]["')\]”’]?$/.test(text) && ar){
+        var m = ar.match(/^[\s\S]*[.؟!۔]/);
+        if(m && m[0].trim().length >= Math.max(6, ar.length * 0.35)) ar = m[0].trim();
+      }
       return { start: ws[0].s, end: ws[ws.length - 1].e, text: text, ar: ar };
     });
+    /* لو عندنا ترجمة عربية، بنقطّعها هي كمان لجمل ونربطها بالجملة الإنجليزية اللي في نفس الترتيب.
+       ده بيمنع إن العربي يبدأ أو يخلص في نص الجملة لأن تقطيع الكابشن مختلف. */
+    if(arList && arList.length){
+      var arAll = arList.map(function(x){ return String(x || '').trim(); }).filter(Boolean).join(' ');
+      var arSent = arAll.split(/(?<=[.؟!۔])\s+/).map(function(x){ return x.trim(); }).filter(Boolean);
+      if(arSent.length && Math.abs(arSent.length - out.length) <= Math.max(2, Math.round(out.length * 0.15))){
+        for(var ai = 0; ai < out.length && ai < arSent.length; ai++){ out[ai].ar = arSent[ai]; }
+      }
+    }
     /* الدروس القديمة: العربي محفوظ بتقطيع تاني — بنربط بأقرب سطر إنجليزي */
     if(pairs && pairs.length >= 5){
       out.forEach(function(o){
