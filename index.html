@@ -3239,6 +3239,11 @@ function shuffleArray(arr){
 let pendingExamLevel = null;
 
 async function startExam(level){
+  /* قاعدة الأوفلاين (قرار المستر): الامتحان والشهادة محتاجين نت — مفيش امتحان أوفلاين */
+  if(navigator.onLine === false){
+    showExamNotice('📶', 'محتاج نت', 'الامتحان والشهادة محتاجين نت. وصّل النت وجرّب تاني.');
+    return;
+  }
   if(!studentCode){
     showExamNotice('🔑', 'محتاج تسجّل الدخول الأول', 'ادخل برقم الطالب بتاعك الأول عشان تقدر تدخل الاختبار وتاخد شهادتك. 🎓');
     return;
@@ -9756,9 +9761,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 <script id="acc-offline">/* ================= OFFLINE ALL + PWA: silent background fill ================= */
 (function(){
   'use strict';
-  window.__accBuild = '2026-12-26ac';
+  window.__accBuild = '2026-12-26ad';
   window.__accCode = 'e06efbb';
-  window.__accNo = 309;
+  window.__accNo = 310;
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';

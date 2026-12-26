@@ -118,6 +118,19 @@
       req.onerror = function(){ cb(null); };
     }catch(e){ cb(null); }
   }
+  /* ===== قاعدة الأوفلاين (قرار المستر، ٢٦ ديسمبر، وبتتطبق على كل منصاته) =====
+     الأوفلاين للاستماع والتنقل بس: يفتح البرنامج، يتنقل بين الدروس والمستويات،
+     يسمع كل جملة، يشوف الأمثلة، يدوس كلمة. أي حاجة بتسجّل نشاط الطالب — التسجيل
+     والتقييم، الامتحانات، الشهادات — لازم نت، لأنها لازم تطلع صح وتوصل للسيرفر.
+     مفيش تقييم أوفلاين ومفيش درجة ضعيفة من مسار بديل: لو مش قادر يقيّم بالمحرك
+     الحقيقي، مفيش تقييم خالص. التسجيل اللي بدأ والنت قطع بيتحفظ على الجهاز
+     وبيتقول للطالب إنه محفوظ وهيتقيّم لما النت يرجع. */
+  function accOffline(){
+    try{ return navigator.onLine === false; }catch(e){ return false; }
+  }
+  var MSG_OFFLINE_REC = 'التسجيل محتاج نت — وصّل النت الأول وهنسمعك';
+  var MSG_OFFLINE_TAKE = 'تسجيلك اتحفظ على الجهاز. هيتقيّم لما النت يرجع.';
+
   /* ===== مصدر النص المسموع: دالة واحدة بترجع {text, words, engine} من الصوت.
      المحرك بيتغيّر بمفتاح واحد (acc_stt_engine) من غير ما نلمس التصحيح. ===== */
   var STT = { engines: {}, order: ['cloud', 'vosk', 'browser'] };
@@ -139,7 +152,8 @@
     var want = opts.engine || STT.engine();
     var offline = false;
     try{ offline = (navigator.onLine === false); }catch(e){ offline = false; }
-    var list = [want].concat(STT.order.filter(function(x){ return x !== want && !(offline && x === 'cloud'); }));
+    /* أوفلاين: المحرك الحقيقي بس — مفيش سحابة ومفيش مسار بديل بيدي درجة ضعيفة */
+    var list = offline ? [want] : [want].concat(STT.order.filter(function(x){ return x !== want; }));
     var lastErr = '', tries = {};
     function tryAt(i){
       if(i >= list.length) return Promise.resolve({ text: '', words: null, engine: 'none', error: lastErr || 'no-engine' });
@@ -1124,6 +1138,16 @@
       var l = lines[IDX];
       var el = document.getElementById('shScore');
       if(!l) return;
+      /* قاعدة الأوفلاين: التسجيل بيتحفظ، ومفيش درجة من غير نت.
+         لو النت رجع والصفحة لسه مفتوحة على نفس السطر، بنقيّمه ساعتها (رخيص: البلوب في الإيد).
+         لو قفل الصفحة قبل كده، التسجيل بيفضل محفوظ من غير درجة. */
+      if(accOffline()){
+        if(el){ el.className = 'sh-score tip'; el.style.display = ''; el.textContent = MSG_OFFLINE_TAKE; }
+        var nb = document.getElementById('shNote'); if(nb) nb.textContent = '';
+        var sbx = document.getElementById('shScoreBox'); if(sbx) sbx.className = 'sh-scorebox';
+        try{ if(blob){ PENDING = { blob: blob, line: IDX }; } }catch(e){}
+        return;
+      }
       var spoken = heard;
       /* طول القراءة المتوقع من عدد كلمات السطر — مش من توقيت الفيديو
          (توقيتات الفيديو بتتقاطع وبتبوّظ الحكم على التسجيل التاني) */
@@ -1163,6 +1187,18 @@
       showScore(sc, pass, add);
       if(pass){ markTake(true); }
     }
+    /* لما النت يرجع: بنقيّم التسجيل المعلّق لو الصفحة لسه على نفس السطر */
+    var PENDING = null;
+    try{
+      window.addEventListener('online', function(){
+        try{
+          if(!PENDING || !PENDING.blob) return;
+          if(PENDING.line !== IDX) return;
+          var b = PENDING.blob; PENDING = null;
+          scoreTake(b);
+        }catch(e){}
+      });
+    }catch(e){}
     window.__shSetHeard = function(t){ heard = t; };
     window.__shScore = function(t){ heard = t; scoreTake(null); };
     window.__shTakeInfo = function(v){ TAKE_INFO = v; };
@@ -1224,6 +1260,8 @@
     if(mic) mic.onclick = function(){
       var note = document.getElementById('shNote');
       if(REC && REC.state === 'recording'){ try{ REC.stop(); }catch(e){} return; }
+      /* قاعدة الأوفلاين: مفيش تسجيل من غير نت */
+      if(accOffline()){ if(note) note.textContent = MSG_OFFLINE_REC; return; }
       if(!window.MediaRecorder){ if(note) note.textContent = 'المايك مش متاح على الجهاز ده'; return; }
       if(WARM && WARM.active){ beginWith(WARM); return; }
       if(note) note.textContent = 'بنجهز المايك…';
