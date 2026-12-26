@@ -584,7 +584,7 @@
 
 
   /* ٢٦ ديسمبر (تأكيده): أسماء الدروس بالإنجليزي — كلمتين على الأكثر، من غير أرقام. */
-  var CC_LABELS = { 1:'Learning English', 2:'Supermarket', 3:'Dinner Out', 4:'Camping Trip', 5:'As a Kid', 6:'My Family', 7:'Traveling', 8:'Greece Trip', 9:'Rainy Day', 10:'Daily Routine' };
+  var CC_LABELS = { 1:"Learning English together", 2:"At the supermarket", 3:"Dinner at a friend's house", 4:"A family camping trip", 5:"What did you do as a kid?", 6:"My international family", 7:"Traveling with kids", 8:"Planning a trip to Greece", 9:"A rainy day at home", 10:"My daily routine" };
 
   var skipAutoOpen = false;
   function lessonList(catId){
