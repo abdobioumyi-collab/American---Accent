@@ -354,6 +354,7 @@
     + '.mc-wrap .mc-dark .mc-live-ar{margin:18px auto 0;max-width:42ch;padding:14px 0 0;border-top:1px solid rgba(20,30,45,.07);color:#7a828c;font-family:Cairo,system-ui,sans-serif;font-weight:600;font-size:.8rem;line-height:1.9;text-align:center;direction:rtl;display:block;height:auto;max-height:none;-webkit-line-clamp:unset;overflow:visible}'
     + '.mc-ipacorner{position:static;display:block;margin:16px auto 0;width:auto;height:22px;padding:0 9px;border-radius:999px;background:#f4f6f8;border:0;color:#8b95a1;font-size:.56rem;font-weight:900;letter-spacing:.02em;cursor:pointer;font-family:inherit}'
     + '.mc-ipacorner.on{background:#EAF1FB;color:#2B4A86}'
+    + '.mc-qempty{font-size:.8rem;font-weight:700;color:#7a828c;line-height:1.8;margin-top:8px}'
     /* ٢٦ ديسمبر: الكارت وصف الأزرار مايتخفوش على أي مقاس — أي إخفاء كان بيضيّعهم على الموبايل */
     + '.mc-wrap .mc-dark .mc-live{display:block!important;visibility:visible!important;opacity:1!important}'
     + '.mc-wrap .mc-row{display:flex!important;visibility:visible!important;opacity:1!important}'
@@ -1855,7 +1856,14 @@
     var lesson = _quiz.lesson, qs = (lesson && lesson.questions) || [];
     var body = document.getElementById('mcQBody'), next = document.getElementById('mcQNext'), count = document.getElementById('mcQCount');
     var q = qs[_quiz.idx];
-    if(!body || !q) return;
+    if(!body) return;
+    if(!q){
+      body.innerHTML = '<div class="mc-q"><h4>أسئلة الدرس ده لسه مش جاهزة</h4>'
+        + '<div class="mc-qempty">الاختبار هيفتح أول ما أسئلته تتحمّل. الفيديو والسطور شغالين عادي.</div></div>';
+      if(count) count.textContent = '';
+      if(next){ next.setAttribute('data-ready', '0'); next.textContent = 'التالي'; }
+      return;
+    }
     if(count) count.textContent = 'سؤال ' + (_quiz.idx + 1) + ' من ' + qs.length;
     var html = '<div class="mc-q"><h4>' + (_quiz.idx + 1) + '. ' + q.q + '</h4>';
     for(var oi = 0; oi < q.options.length; oi++){
@@ -2084,6 +2092,15 @@
     function mk(prefix, list, existing){
       var out = (existing || []).slice(), have = {};
       out.forEach(function(l){ if(l && l.videoId) have[l.videoId] = 1; });
+      /* ٢٦ ديسمبر: الدروس الجاية من القائمة كانت بتتبني بأسئلة فاضية، فالاختبار
+         كان بيفتح على شاشة بيضا. بناخد أسئلة نفس الفيديو من الدروس المكتوبة. */
+      var _qByVid = {};
+      COURSES.forEach(function(c){ (c.lessons || []).forEach(function(l){
+        if(l && l.videoId && l.questions && l.questions.length) _qByVid[l.videoId] = l.questions;
+      }); });
+      ((window.MC_VIDEOS && window.MC_VIDEOS.questions) || []).forEach(function(q){
+        if(q && q.videoId && q.questions && q.questions.length) _qByVid[q.videoId] = q.questions;
+      });
       var n = out.length;
       (list || []).forEach(function(v){
         if(!v || !v.videoId || have[v.videoId]) return;
@@ -2102,7 +2119,8 @@
           }
         }
         out.push({ id: prefix + '-' + n, num: n, name: v.name || ('Lesson ' + n), dur: v.dur || '',
-                   videoId: v.videoId, lines: lns, cues: cap, capOff: capOff ? 1 : 0, questions: [] });
+                   videoId: v.videoId, lines: lns, cues: cap, capOff: capOff ? 1 : 0,
+                   questions: (v.questions && v.questions.length ? v.questions : (_qByVid[v.videoId] || [])) });
       });
       out.forEach(function(l, i){ if(!l.num) l.num = i + 1; });
       return out;
