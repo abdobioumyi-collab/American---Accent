@@ -11,6 +11,42 @@
   var openNotes = {};
   var answers = {};   /* "n:qi" -> {picked, right} */
 
+  /* ٢٦ ديسمبر (شكوى: القسم فاضي على تليفونه): المعرّف كان بيتلقط مرة واحدة وقت
+     الإقلاع. لو الأقسام لسه ما وصلتش من السيرفر في اللحظة دي، المعرّف يفضل فاضي
+     والدروس ما تترسمش أبدًا. بقى بنطابق بالاسم وقت الفتح نفسه — مش وقت الإقلاع. */
+  function catNameOf(id){
+    try{
+      var lists = [];
+      if(typeof categories !== 'undefined' && categories) lists.push(categories);
+      try{ if(typeof window.getVisibleCategories === 'function'){ var v = window.getVisibleCategories(); if(v) lists.push(v); } }catch(e){}
+      for(var k=0;k<lists.length;k++){
+        for(var i=0;i<lists[k].length;i++){
+          var c = lists[k][i];
+          if(c && String(c.id) === String(id)) return String(c.name || c.title || '');
+        }
+      }
+    }catch(e){}
+    return '';
+  }
+  function isConvCat(id){
+    if(id === null || id === undefined) return false;
+    if(CID !== null && String(id) === String(CID)) return true;
+    return /محادث/.test(catNameOf(id));
+  }
+  function findHisCourse(){
+    try{
+      var list = [];
+      if(typeof categories !== 'undefined' && categories && categories.length) list = categories;
+      else if(typeof window.getVisibleCategories === 'function') list = window.getVisibleCategories() || [];
+      for(var i=0;i<list.length;i++){
+        var c = list[i];
+        var nm = String((c && (c.name || c.title)) || '');
+        if(/محادث/i.test(nm) && c.id !== undefined) return c.id;
+      }
+    }catch(e){}
+    return null;
+  }
+
   function esc(s){
     return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   }
@@ -588,7 +624,8 @@
 
   var skipAutoOpen = false;
   function lessonList(catId){
-    if(catId !== CID) return false;
+    if(!isConvCat(catId)) return false;
+    CID = catId;
     try{
       lessons = LS.map(function(l){ return { id: 'cc-' + l.n, name: l.n + '. ' + l.title, is_active: true, __cc: true }; });
       var nav = document.getElementById('lessonsNav');
@@ -626,26 +663,26 @@
 
   /* ٢٦ ديسمبر (طلبه: كورس واحد مش اتنين): مبنضيفش كورس جديد خالص.
      بنلقط كورس المحادثة اللي عنده أصلاً ونحط الدروس جواه. */
-  function findHisCourse(){
-    try{
-      var list = [];
-      if(typeof categories !== 'undefined' && categories && categories.length) list = categories;
-      else if(typeof window.getVisibleCategories === 'function') list = window.getVisibleCategories() || [];
-      for(var i=0;i<list.length;i++){
-        var c = list[i];
-        var nm = String((c && (c.name || c.title)) || '');
-        if(/محادث/i.test(nm) && c.id !== undefined) return c.id;
-      }
-    }catch(e){}
-    return null;
-  }
   function boot(){
+    /* ٢٦ ديسمبر: لو ملف البيانات اتقرأ بعدنا (ترتيب التحميل)، بنلقطه هنا */
+    if(!LS.length && window.CONV_COURSE && (window.CONV_COURSE.lessons || []).length){
+      D = window.CONV_COURSE; LS = D.lessons.slice();
+    }
     CID = findHisCourse();
+    /* ٢٦ ديسمبر: لو الأقسام لسه ما وصلتش، بنفضل نجرّب نلقط المعرّف بدل ما نسيب
+       القسم فاضي للأبد. المطابقة بالاسم وقت الفتح هي اللي بتشغّل الدروس فعليًا. */
+    if(CID === null){
+      var tries = 0;
+      var t = setInterval(function(){
+        CID = findHisCourse();
+        if(CID !== null || ++tries > 60){ clearInterval(t); }
+      }, 500);
+    }
     try{
       var ol = window.loadLessonsForCategory;
       if(typeof ol === 'function' && !ol.__ccWrapped){
         var lw = function(catId){
-          if(catId === CID){ lessonList(catId); return Promise.resolve(); }
+          if(isConvCat(catId)){ lessonList(catId); return Promise.resolve(); }
           try{ var nv = document.getElementById('lessonsNav'); if(nv) nv.classList.remove('cc-lessons'); }catch(e){}
           return ol.apply(this, arguments);
         };
