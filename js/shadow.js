@@ -972,14 +972,22 @@
     return { idx: i, id: swLessonId(i), name: (t[i].textContent || '').replace(/\d+\/10|تم/g, '').trim() };
   }
   function swCards(rows){
-    return (rows || []).slice(0, 8).map(function(w){
-      var en = String(w.word_en || w.english || w.en || w.word || '').replace(/\[\[/g, '').replace(/\]\]/g, '');
-      var ar = w.word_ar || w.arabic || w.ar || '';
+    /* نفس شكل كارت التطبيق بالظبط (نفس الكلاسات) عشان الشكل مايختلفش */
+    return (rows || []).slice(0, 8).map(function(w, i){
+      var en = String(w.word_en || '').replace(/\[\[/g, '').replace(/\]\]/g, '');
+      var ar = String(w.word_ar || '').replace(/\[\[/g, '').replace(/\]\]/g, '');
       var ex = String(w.example_en || '').replace(/\[\[/g, '').replace(/\]\]/g, '');
-      return '<div style="background:#fff;border:1px solid #efe7db;border-radius:16px;padding:13px 14px;margin-bottom:10px;box-shadow:0 6px 16px rgba(51,43,36,.06)">'
-        + '<div style="direction:ltr;text-align:right;font-weight:900;color:#332B24;font-size:1rem">' + en + '</div>'
-        + (ar ? '<div style="direction:rtl;text-align:right;font-weight:700;color:#8B8073;font-size:.85rem;margin-top:5px">' + ar + '</div>' : '')
-        + (ex ? '<div style="direction:ltr;text-align:right;font-weight:600;color:#b0a396;font-size:.78rem;margin-top:6px">' + ex + '</div>' : '')
+      var exAr = String(w.example_ar || '').replace(/\[\[/g, '').replace(/\]\]/g, '');
+      return '<div class="word-card has-eye">'
+        + '<i class="fas fa-star star-btn"></i>'
+        + '<div class="word-block">'
+        + '<div class="word-en ltr-run" dir="ltr" style="unicode-bidi: isolate;">' + en + '</div>'
+        + '<div class="word-ar">' + ar + '</div>'
+        + '</div>'
+        + '<div class="example-block">'
+        + (ex ? '<div class="example-en ltr-run" dir="ltr" style="unicode-bidi: isolate;">' + ex + '</div>' : '')
+        + (exAr ? '<div class="example-ar">' + exAr + '</div>' : '')
+        + '</div>'
         + '</div>';
     }).join('');
   }
