@@ -92,6 +92,33 @@
       req.onerror = function(){ cb(null); };
     }catch(e){ cb(null); }
   }
+  /* ===== مصدر النص المسموع: دالة واحدة بترجع {text, words, engine} من الصوت.
+     المحرك بيتغيّر بمفتاح واحد (acc_stt_engine) من غير ما نلمس التصحيح. ===== */
+  var STT = { engines: {}, order: ['cloud', 'vosk', 'browser'] };
+  STT.register = function(name, fn){ STT.engines[name] = fn; };
+  STT.engine = function(){
+    try{ return localStorage.getItem('acc_stt_engine') || 'browser'; }catch(e){ return 'browser'; }
+  };
+  STT.setEngine = function(name){ try{ localStorage.setItem('acc_stt_engine', name); }catch(e){} };
+  STT.transcribe = function(blob, opts){
+    opts = opts || {};
+    var want = opts.engine || STT.engine();
+    var list = [want].concat(STT.order.filter(function(x){ return x !== want; }));
+    function tryAt(i){
+      if(i >= list.length) return Promise.resolve({ text: '', words: null, engine: 'none', error: 'no-engine' });
+      var name = list[i], fn = STT.engines[name];
+      if(!fn) return tryAt(i + 1);
+      return Promise.resolve().then(function(){ return fn(blob, opts); })
+        .then(function(r){
+          if(r && r.text && String(r.text).trim()){ r.engine = name; return r; }
+          return tryAt(i + 1);
+        })
+        .catch(function(err){ return tryAt(i + 1); });
+    }
+    return tryAt(0);
+  };
+  window.__accSTT = STT;
+
   /* ===== النقط: ١٠ لكل سطر عدّي، و٥٠ بونس لما يخلص ١٠ سطور في الدرس.
      أول تسجيل ناجح للسطر في اليوم بس هو اللي بياخد نقط (اليوم بتوقيت القاهرة). ===== */
   var PASS_DEFAULT = 70;
@@ -721,6 +748,14 @@
       }catch(e){ finish(''); }
     }
 
+    STT.register('browser', function(blob){
+      return new Promise(function(res){
+        transcribeByPlayback(blob, function(txt){
+          res({ text: txt || '', words: null, engine: 'browser', error: txt ? '' : (SR_ERR || 'empty') });
+        });
+      });
+    });
+
     function scoreTake(blob){
       var l = lines[IDX];
       var el = document.getElementById('shScore');
@@ -738,10 +773,10 @@
       }
       if(!spoken || !String(spoken).trim()){
         if(el){ el.className = 'sh-score tip'; el.textContent = 'بسمع التسجيل…'; }
-        transcribeByPlayback(blob, function(txt){
-          if(txt && String(txt).trim()){ heard = txt; scoreTake(blob); return; }
-          if(el){ el.className = 'sh-score tip'; el.textContent = 'التسجيل اتحفظ، بس مش قادر أحلله — جرّب تاني' + (SR_ERR ? ' (' + SR_ERR + ')' : ''); }
-          try{ console.warn('[shadow] analysis failed', { blob: blob ? blob.size : 0, type: blob ? blob.type : '', sr: !!SR, take: TAKE_INFO }); }catch(e){}
+        window.__accSTT.transcribe(blob, {}).then(function(r){
+          if(r && r.text && String(r.text).trim()){ heard = r.text; scoreTake(blob); return; }
+          if(el){ el.className = 'sh-score tip'; el.textContent = 'التسجيل اتحفظ، بس مش قادر أحلله — جرّب تاني' + ((r && r.error) ? ' (' + r.error + ')' : ''); }
+          try{ console.warn('[shadow] analysis failed', { engine: r && r.engine, error: r && r.error, blob: blob ? blob.size : 0, type: blob ? blob.type : '' }); }catch(e){}
         });
         return;
       }
