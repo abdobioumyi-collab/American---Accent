@@ -1,5 +1,5 @@
-const SHELL = 'acc-shell-v502';
-const BUILD = 417; /* v416: أرضية النسخة — أي صفحة/مانيفست أقدم من الرقم ده يترفض تخزينه وعرضه أونلاين */   /* ⬅️ زوّد الرقم ده في كل نشرة: كده النسخة القديمة بتتمسح والجديدة بتتحمّل */
+const SHELL = 'acc-shell-v504';
+const BUILD = 419; /* v416: أرضية النسخة — أي صفحة/مانيفست أقدم من الرقم ده يترفض تخزينه وعرضه أونلاين */   /* ⬅️ زوّد الرقم ده في كل نشرة: كده النسخة القديمة بتتمسح والجديدة بتتحمّل */
 /* ٢٥ ديسمبر: v2 — الكاش القديم كان بيحفظ ردود 404 كمان، فالكلمة اللي كانت ناقصة
    وقتها تفضل ساكتة للأبد حتى بعد ما الملف يتحط. النسخة الجديدة بتحفظ الردود الناجحة بس. */
 const AUDIO = 'accent-audio-v2';
@@ -213,21 +213,30 @@ async function fillShellOnce() {
   }
 
 self.addEventListener('install', (e) => {
-  self.skipWaiting();
+  /* v419: التثبيت ما يفعّلش شيل فاضي. قبل كده skipWaiting كانت فورية، ولو الحافة
+     رجّعت صفحة قديمة اترفض تخزينها واتفعّل الشيل الجديد فاضي واخد التحكم،
+     وبعدين مسارات الرجوع ممكن تعرض القديمة. دلوقتي: محاولات متكررة برابط كاسر
+     للكاش، وskipWaiting بس بعد تخزين صفحة >= BUILD فعلًا، ولو فشلت كل المحاولات
+     التثبيت بيتلغي (السيرفس وركر القديم يفضل) والمتصفح يعيد المحاولة الفتحة الجاية. */
   e.waitUntil((async () => {
     const cache = await caches.open(SHELL);
-    for (const u of ['./index.html', './manifest.json']) {
+    let stored = (await cachedBuild(cache)) >= BUILD;
+    for (let attempt = 0; attempt < 4 && !stored; attempt++) {
       try {
-        const r = await fetchT(new Request(u, { cache: 'reload' }), 8000);
-        if (r && r.ok) {
-          if (u === './index.html') await storeIndexIfNewer(cache, r);
-          else await storeManifestIfNewer(cache, r);
-        }
+        const r = await fetchT(new Request('./index.html?accfresh=' + Date.now() + attempt, { cache: 'no-store' }), 8000);
+        if (r && r.ok) stored = await storeIndexIfNewer(cache, r);
       } catch (err) {}
+      if (!stored) await new Promise((res) => setTimeout(res, 700));
     }
+    try {
+      const r = await fetchT(new Request('./manifest.json?accfresh=' + Date.now(), { cache: 'no-store' }), 8000);
+      if (r && r.ok) await storeManifestIfNewer(cache, r);
+    } catch (err) {}
     const idx = await cache.match('./index.html');
     if (idx) { try { await cache.put(new Request('./'), idx.clone()); } catch (err) {} }
-  })().catch(() => {}));
+    if (!stored) throw new Error('acc: shell index older than BUILD, abort install');
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (e) => {
@@ -363,17 +372,27 @@ self.addEventListener('fetch', (e) => {
             const keep = await c.match(key);
             if (keep && (await cachedBuild(c)) >= BUILD) return keep;
             if (attempt === 1 && self.navigator && self.navigator.onLine !== false) {
+              /* v419: ممنوع عرض صفحة أقدم أونلاين نهائيًا — قبل كده بعد 5 محاولات
+                 كنا بنرجّع الصفحة القديمة نفسها. دلوقتي بنفضل نعيد المحاولة
+                 بمهلة بتكبر، والطالب شايف دائرة تحميل بس لحد ما الجديد يوصل. */
               const tries = parseInt((url.searchParams.get('accr') || '0'), 10) || 0;
-              if (tries < 5) {
-                return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="background:#FBF5E9"><script>setTimeout(function(){location.replace(location.pathname+"?accr=' + (tries + 1) + '&accfresh="+Date.now())},1500)</' + 'script>',
-                  { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
-              }
-              return fresh;
+              const wait = Math.min(1500 + tries * 1000, 8000);
+              return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="background:#FBF5E9;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0"><div style="width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#E1654B;animation:s .8s linear infinite"></div><style>@keyframes s{to{transform:rotate(360deg)}}</style><script>setTimeout(function(){location.replace(location.pathname+"?accr=' + (tries + 1) + '&accfresh="+Date.now())},' + wait + ')</' + 'script>',
+                { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
             }
           }
         } catch (err) { break; }
       }
+      /* v419: الرجوع للكاش أونلاين بس لو الصفحة المخزنة >= BUILD؛
+         الأقدم منها بتتعرض أوفلاين بس (أحسن من شاشة فاضية في الحصة). */
       const hit = (await c.match(key)) || (await c.match('./')) || (await c.match(req, { ignoreSearch: true }));
+      if (hit && ((await cachedBuild(c)) >= BUILD || (self.navigator && self.navigator.onLine === false))) return hit;
+      if (self.navigator && self.navigator.onLine !== false) {
+        const tries = parseInt((url.searchParams.get('accr') || '0'), 10) || 0;
+        const wait = Math.min(1500 + tries * 1000, 8000);
+        return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="background:#FBF5E9;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0"><div style="width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#E1654B;animation:s .8s linear infinite"></div><style>@keyframes s{to{transform:rotate(360deg)}}</style><script>setTimeout(function(){location.replace(location.pathname+"?accr=' + (tries + 1) + '&accfresh="+Date.now())},' + wait + ')</' + 'script>',
+          { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+      }
       if (hit) return hit;
       return fetch(req);
     })());
