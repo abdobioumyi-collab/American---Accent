@@ -1,4 +1,4 @@
-const SHELL = 'acc-shell-v498';   /* ⬅️ زوّد الرقم ده في كل نشرة: كده النسخة القديمة بتتمسح والجديدة بتتحمّل */
+const SHELL = 'acc-shell-v499';   /* ⬅️ زوّد الرقم ده في كل نشرة: كده النسخة القديمة بتتمسح والجديدة بتتحمّل */
 /* ٢٥ ديسمبر: v2 — الكاش القديم كان بيحفظ ردود 404 كمان، فالكلمة اللي كانت ناقصة
    وقتها تفضل ساكتة للأبد حتى بعد ما الملف يتحط. النسخة الجديدة بتحفظ الردود الناجحة بس. */
 const AUDIO = 'accent-audio-v2';
@@ -100,9 +100,10 @@ async function pool(items, limit, fn) {
   await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
 }
 
-self.addEventListener('install', (e) => {
-  self.skipWaiting();
-  e.waitUntil((async () => {
+/* v414: تفعيل السيرفس وركر الجديد ما يستناش تنزيل ملفات الشيل كلها (~70 ملف) —
+   ده كان بيخلي النسخة القديمة تفضل شغالة دقيقة أو اتنين على النت البطيء.
+   التثبيت بيجيب الصفحة والمانيفست بس، والباقي بيتملى في الخلفية بعد التفعيل. */
+async function fillShell() {
     const cache = await caches.open(SHELL);
     const oldNames = (await caches.keys()).filter((k) => k.indexOf('acc-shell-') === 0 && k !== SHELL);
     const oldCaches = [];
@@ -120,7 +121,7 @@ self.addEventListener('install', (e) => {
         }
       }
       try {
-        const response = await fetchT(new Request(u), 8000);
+        const response = await fetchT(new Request(u, { cache: 'reload' }), 8000);
         if (response && response.ok) { await cache.put(new Request(u), response.clone()); return; }
         throw new Error('bad response');
       } catch (err) {
@@ -131,6 +132,20 @@ self.addEventListener('install', (e) => {
         }
       }
     });
+    const idx = await cache.match('./index.html');
+    if (idx) { try { await cache.put(new Request('./'), idx.clone()); } catch (err) {} }
+  }
+
+self.addEventListener('install', (e) => {
+  self.skipWaiting();
+  e.waitUntil((async () => {
+    const cache = await caches.open(SHELL);
+    for (const u of ['./index.html', './manifest.json']) {
+      try {
+        const r = await fetchT(new Request(u, { cache: 'reload' }), 8000);
+        if (r && r.ok) await cache.put(new Request(u), r.clone());
+      } catch (err) {}
+    }
     const idx = await cache.match('./index.html');
     if (idx) { try { await cache.put(new Request('./'), idx.clone()); } catch (err) {} }
   })().catch(() => {}));
@@ -164,6 +179,21 @@ self.addEventListener('message', (e) => {
   const d = e.data || {};
   if (d.type === 'version') {
     try { if (e.ports && e.ports[0]) e.ports[0].postMessage({ shell: SHELL }); } catch (err) {}
+    return;
+  }
+  if (d.type === 'fill-shell') {
+    e.waitUntil((async () => {
+      await fillShell();
+      /* بعد اكتمال الشيل الجديد نمسح الشيلات القديمة (الصوت والكتب ما يتلمسوش) */
+      const c = await caches.open(SHELL);
+      const core = ['./index.html', './js/voice.js', './js/moviecourse.js', './js/shadow.js', './data/audio-manifest.json'];
+      let complete = true;
+      for (const u of core) { if (!(await c.match(u, { ignoreSearch: true }))) { complete = false; break; } }
+      if (complete) {
+        const keys = await caches.keys();
+        await Promise.all(keys.filter((k) => k.indexOf('acc-shell-') === 0 && k !== SHELL).map((k) => caches.delete(k)));
+      }
+    })().catch(() => {}));
     return;
   }
   if (d.type === 'refresh-shell') {
@@ -222,17 +252,18 @@ self.addEventListener('fetch', (e) => {
           if (mb && mb[1]) {
             let vj = null;
             try {
-              const vr = await fetchT(new Request('manifest.json?ts=' + Date.now(), { cache: 'no-store' }), 2500);
+              const vr = await fetchT(new Request('manifest.json?ts=' + Date.now(), { cache: 'no-store' }), 4000);
               if (vr && vr.ok) vj = await vr.json();
             } catch (err) {}
-            /* مفيش رد من السيرفر (نت بطيء/أوفلاين): افتح من الكاش بدل ما نستنى صفحة كاملة */
-            if (!vj || !vj.version) return cachedDoc;
-            if (String(vj.version) === String(mb[1])) return cachedDoc;
+            /* v414: أونلاين وفحص النسخة ما ردّش؟ ما نرجعش للصفحة القديمة —
+               نكمّل لتحت ونجيب الصفحة من الشبكة. الكاش القديم للأوفلاين بس. */
+            if ((!vj || !vj.version) && self.navigator && self.navigator.onLine === false) return cachedDoc;
+            if (vj && vj.version && String(vj.version) === String(mb[1])) return cachedDoc;
           }
         }
       } catch (err) {}
       try {
-        const fresh = await fetchT(new Request(req), 6000);
+        const fresh = await fetchT(new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' }), 8000);
         if (fresh && fresh.ok) {
           if (fresh.type === 'basic') { try { await c.put(new Request(key), fresh.clone()); } catch (err) {} }
           return fresh;
@@ -257,8 +288,10 @@ self.addEventListener('fetch', (e) => {
           return fresh;
         }
       } catch (err) {}
-      const alt = await c.match(new Request(url.origin + url.pathname), { ignoreSearch: true });
-      if (alt) return alt;
+      if (self.navigator && self.navigator.onLine === false) {
+        const alt = await c.match(new Request(url.origin + url.pathname), { ignoreSearch: true });
+        if (alt) return alt;
+      }
       return fetch(req);
     })());
     return;
