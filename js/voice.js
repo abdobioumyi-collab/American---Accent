@@ -1116,11 +1116,31 @@
         .catch(function(){ LINE_MAP = LINE_MAP || {}; });
     }catch(e){ LINE_MAP = {}; }
   })();
+  /* ٢٧ ديسمبر (طلبه): صوت الحوارات كمان أوفلاين من أول فتحة.
+     القايمة في data/conv-audio.json وبتتحمّل مع خريطة السطور بالتوازي،
+     فالحوارات بتتجهز قبل بنوك الدرجات الكبيرة. */
+  var CONV_LIST = null;
+  (function(){
+    try{
+      Promise.race([fetch('/data/conv-audio.json', { cache: 'force-cache' }), new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('timeout')); }, 4000); })])
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(a){ CONV_LIST = (a && a.length) ? a : []; })
+        .catch(function(){ CONV_LIST = CONV_LIST || []; });
+    }catch(e){ CONV_LIST = []; }
+  })();
   function preloadList(){
     var seen = {}, list = [];
     function add(u){ if(!u) return; u = absURL(u); if(seen[u]) return; seen[u] = 1; list.push(u); }
     var k;
     if(LINE_MAP){ for(k in LINE_MAP){ if(LINE_MAP[k]) add(LINE_MAP[k]); } }
+    /* صوت الحوارات بعد السطور مباشرة: سطح كامل لازم يشتغل أوفلاين، وحجمه صغير */
+    if(CONV_LIST && CONV_LIST.length){ for(k = 0; k < CONV_LIST.length; k++) add(CONV_LIST[k]); }
+    else {
+      try{
+        var ca = window.CONV_AUDIO && window.CONV_AUDIO.lines;
+        if(ca){ for(k in ca){ if(ca[k]) add(ca[k]); } }
+      }catch(e){}
+    }
     for(k in AUDIO_MAN){ var e = AUDIO_MAN[k]; if(e && e.src && e.type === 'word') add(e.src); }
     for(k in AUDIO_MAN){ var e2 = AUDIO_MAN[k]; if(e2 && e2.src && e2.type !== 'word') add(e2.src); }
     var man = AUDIO_MANIFEST || {};
