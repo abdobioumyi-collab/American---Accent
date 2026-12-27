@@ -404,7 +404,7 @@
       + '<div class="cc-sub">' + (function(){
           var m = window.CONV_AUDIO;
           var has = !!(m && m.lines && (m.lines[les.n + ':0'] || m.lines[les.n + '-0']));
-          return 'اقرأ المحادثة · المستوى الأول · ' + (has ? 'اسمع السطر أو سجّل صوتك' : 'مفيش صوت للدرس ده لسه');
+          return 'اقرأ المحادثة · ' + ({1:'المستوى الأول',2:'المستوى الثاني',3:'المستوى الثالث'}[CLVL] || 'المستوى الأول') + ' · ' + (has ? 'اسمع السطر أو سجّل صوتك' : 'مفيش صوت للدرس ده لسه');
         })() + '</div></div>'
       + '<div style="display:flex;gap:8px"><button type="button" class="cc-toggle' + (showAr ? ' on' : '') + '" id="ccTr">' + (showAr ? 'الترجمة ظاهرة' : 'الترجمة مخفية') + '</button>'
       + '<button type="button" class="cc-back" id="ccBack">رجوع</button></div></div>'
