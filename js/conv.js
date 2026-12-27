@@ -758,7 +758,15 @@
   var PASS_KEY = 'acc_passed_v1';
   function ccPassed(id){ try{ var m = JSON.parse(localStorage.getItem(PASS_KEY) || '{}') || {}; return !!m[String(id)]; }catch(e){ return false; } }
   function ccSetPassed(id){ try{ var m = JSON.parse(localStorage.getItem(PASS_KEY) || '{}') || {}; m[String(id)] = 1; localStorage.setItem(PASS_KEY, JSON.stringify(m)); }catch(e){} }
-  function ccLocked(n){ return Number(n) > 1 && !ccPassed('cc-' + (Number(n) - 1)); }
+  /* ٢٧ ديسمبر (قاعدته): القفل بيمشي على الوضع. ملك في وضعه = الاختبار مفتوح،
+     وفي «عرض كطالب» بيتقفل زي أي طالب. مفيش استثناء مكتوب بالاسم. */
+  function ccLocked(n){
+    try{
+      var _adminView = (typeof qgIsAdminView === 'function') ? !!qgIsAdminView() : document.body.classList.contains('is-king');
+      if(_adminView) return false;
+    }catch(e){}
+    return Number(n) > 1 && !ccPassed('cc-' + (Number(n) - 1));
+  }
   window.__ccSetPassed = ccSetPassed;
 
   var skipAutoOpen = false;
