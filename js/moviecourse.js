@@ -237,7 +237,8 @@
     + '.mc-live-en{position:relative}'
     /* ٢٥ ديسمبر (طلب المستر): شكل التظليل بيتحكم فيه من إعداداته — أسود/رمادي أو ظل بلونه */
     + '.mc-hlpop{position:absolute;z-index:60;background:#fff;border:1px solid rgba(20,30,45,.1);border-radius:16px;box-shadow:0 12px 30px rgba(20,30,45,.18);padding:12px;display:none;min-width:230px;direction:rtl}'
-    + '.mc-hlpop.on{display:block}'
+    + '.mc-hlpop.on{display:block;z-index:90}'
+    + '.mc-hlpop{max-height:none!important}'
     + '.mc-hlpop .mc-hlp-t{font-weight:900;font-size:.82rem;color:#2b3440;margin-bottom:8px;text-align:center}'
     + '.mc-hlpop .mc-hlp-row{display:flex;gap:8px}'
     + '.mc-hlpop .mc-hlp-b{flex:1;border:1px solid rgba(20,30,45,.1);background:#f7f9fb;color:#41505f;border-radius:12px;padding:9px 6px;font:800 .78rem inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}'
@@ -2152,12 +2153,25 @@
       if(!hlPop) buildHL();
       var on = !hlPop.classList.contains('on');
       if(on){
+        /* ٢٧ ديسمبر (طلبه): اللوحة بتتثبت فوق الشريط بالظبط، فمهما كان طولها
+           ما بتغطيش الشريط ولا بتطلع بره الشاشة. */
         var r = hlBtn.getBoundingClientRect();
+        var stripEl = document.querySelector('.mc-row');
+        var anchorTop = stripEl ? stripEl.getBoundingClientRect().top : r.top;
         hlPop.style.left = Math.max(8, Math.min(window.innerWidth - 250, r.left + r.width / 2 - 115)) + 'px';
-        hlPop.style.top = (r.top + window.scrollY - 8) + 'px';
+        hlPop.style.top = (anchorTop + window.scrollY - 8) + 'px';
         hlPop.style.transform = 'translateY(-100%)';
       }
       hlPop.classList.toggle('on', on);
+      /* ٢٧ ديسمبر: لو اللوحة هتطلع بره الشاشة من فوق، بتتحط تحت الشريط بدل ما تختفي */
+      if(on){
+        var rr = hlPop.getBoundingClientRect();
+        if(rr.top < 8){
+          var rb = hlBtn.getBoundingClientRect();
+          hlPop.style.top = (rb.bottom + 8 + window.scrollY) + 'px';
+          hlPop.style.transform = 'none';
+        }
+      }
       paintHL();
     };
     paintHL();
