@@ -1408,6 +1408,13 @@
         ln.ar = hitAr || '';
       }
       if(arByLine){ ln.ar = arByLine[lines.indexOf(ln)] || ''; }
+      else if(ln.ar){
+        /* ٢٧ ديسمبر (شكوى المستر: العربي بيتجمع من كذا سطر): العربي بيتقص على عدد
+           جمل الإنجليزي في نفس السطر. سطر إنجليزي بجملة واحدة = جملة عربي واحدة. */
+        var enS = String(ln.text || '').split(/(?<=[.!?])\s+/).filter(function(x){ return x && x.trim(); }).length || 1;
+        var arParts = String(ln.ar).split(/(?<=[.!?؟۔])\s+/).map(function(x){ return x.trim(); }).filter(Boolean);
+        ln.ar = arParts.slice(0, enS).join(' ');
+      }
       arMap[ln.text] = ln.ar || '';
     });
     if(ar) ar.classList.toggle('on', wantAr);
