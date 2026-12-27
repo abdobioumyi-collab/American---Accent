@@ -244,6 +244,16 @@
     + '#mcExitPresent i{font-size:.8rem}'
     + '.mc-wrap:fullscreen{background:#FDF8F0!important;overflow:auto!important;padding:10px 8px!important;box-sizing:border-box!important}'
     + '.mc-wrap:fullscreen .mc-card{max-width:900px!important;margin:0 auto!important}'
+    /* ٢٧ ديسمبر (طلبه): احتفال سريع بعد عدّي اختبار الفيديو، وبعده الدرس اللي بعده على طول */
+    + '.mc-cele{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(17,24,39,.42);opacity:0;transition:opacity .18s ease;z-index:2147483200;pointer-events:none}'
+    + '.mc-cele.on{opacity:1}'
+    + '.mc-cele-card{background:#fff;border-radius:22px;padding:20px 26px;text-align:center;box-shadow:0 24px 60px -24px rgba(0,0,0,.5);transform:scale(.86);transition:transform .22s cubic-bezier(.2,1.4,.4,1)}'
+    + '.mc-cele.on .mc-cele-card{transform:scale(1)}'
+    + '.mc-cele-ico{font-size:2.4rem;animation:mcPop .55s ease both}'
+    + '.mc-cele-t{font-weight:900;font-size:1.05rem;color:#141024;margin-top:6px;font-family:Cairo,system-ui,sans-serif}'
+    + '.mc-cele-s{font-weight:900;color:#8B5CF6;font-size:1.3rem;margin-top:2px;direction:ltr}'
+    + '.mc-cele-next{font-size:.72rem;color:#6b7280;margin-top:6px;font-family:Cairo,system-ui,sans-serif}'
+    + '@keyframes mcPop{0%{transform:scale(.4) rotate(-12deg)}60%{transform:scale(1.15) rotate(6deg)}100%{transform:scale(1)}}'
     + '.mc-hlpop.on{display:block;z-index:90}'
     + '.mc-hlpop{max-height:none!important}'
     + '.mc-hlpop .mc-hlp-t{font-weight:900;font-size:.82rem;color:#2b3440;margin-bottom:8px;text-align:center}'
@@ -439,6 +449,9 @@
     + '.mc-fsheet .mc-sw.on{box-shadow:0 0 0 2px #2B4A86}'
     + '.mc-trpill{height:26px;padding:0 12px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #D9DEE7;color:#6b7280;font-family:Cairo,system-ui,sans-serif;font-size:.7rem;font-weight:800;line-height:1;cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.04)}'
     + '.mc-trpill i{font-size:.62rem}'
+    + '.mc-ipapill{height:26px;padding:0 12px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #D9DEE7;color:#6b7280;font-family:Cairo,system-ui,sans-serif;font-size:.7rem;font-weight:800;line-height:1;cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.04)}'
+    + '.mc-ipapill i{font-size:.62rem}'
+    + '.mc-ipapill.on{background:#EAF1FB;border-color:#BBD3F5;color:#2B4A86}'
     + '.mc-trpill.on{background:#F26B3A;border-color:#F26B3A;color:#fff;box-shadow:0 6px 14px -8px rgba(242,107,58,.9)}'
     + '.mc-lessons .lesson-tab.mc-locked{opacity:.55;filter:grayscale(.5)}'
     + '.mc-lessons .lesson-tab.mc-locked .mc-lockbadge{color:#8a6d3b!important;background:#FDF3E2!important}'
@@ -618,6 +631,7 @@
       + '<div class="mc-numbadge">' + (lesson.num || '') + '</div>'
       + '<div class="mc-title" dir="ltr" style="unicode-bidi:isolate">' + lesson.name + '</div>'
       + '<div class="mc-chiprow"><div class="mc-sub"><i class="fa-solid fa-closed-captioning"></i> فيديو بترجمة · ' + lesson.dur + '</div>'
+      + '<button type="button" class="mc-ipapill" id="mcIpaBtn" title="نطق السطر بالـ IPA" aria-label="IPA"><i class="fa-solid fa-spell-check"></i><span>IPA</span></button></div>'
       /* ٢٧ ديسمبر (طلبه): زرار «ترجمة» طلع من الفيديو ومن كارت السطر، وبقى بيل
          صغير جنب شارة «فيديو بترجمة» فوق الفيديو — ظاهر من غير تمرير، ولاله علاقة بالصوت. */
       + '</div>'
@@ -634,7 +648,6 @@
       + '<button type="button" class="mc-cbtn" id="mcPlay" aria-label="تشغيل/إيقاف"><i class="fa-solid fa-play"></i></button>'
       + '</div>'
       + '<div class="mc-live" id="mcLive"><div class="mc-live-en" id="mcLiveEn"></div><div class="mc-live-ar" id="mcLiveAr"></div>'
-      + '<button type="button" class="mc-ipacorner" id="mcIpaBtn" title="نطق السطر بالـ IPA" aria-label="IPA">IPA</button>'
       /* ٢٧ ديسمبر (أمر المستر): زرار «ترجمة» مكانه بقى في الكارت تحت الفيديو — مش على الفيديو —
          وبيعرض/بيخفي الترجمة بس، ومش بيعمل أي صوت ولا مشغّل تاني. */
       + cornerBtns(false)
@@ -2747,7 +2760,36 @@
       }
     }catch(e){}
     if(next){ next.textContent = 'إعادة الاختبار'; next.setAttribute('data-ready', '1'); next.onclick = quizRestart; }
+    try{ mcCelebrate(_quiz.lesson); }catch(e){}
   }
+  /* ٢٧ ديسمبر (طلبه): احتفال قصير على الشاشة بعد عدّي الاختبار، وبعده بيدخل الدرس اللي بعده */
+  function mcCelebrate(lesson){
+    try{
+      var wrap = document.querySelector('.mc-wrap');
+      if(!wrap || !lesson) return;
+      var qn = (lesson.questions || []).length || 1;
+      var ov = document.createElement('div');
+      ov.className = 'mc-cele';
+      ov.id = 'mcCele';
+      ov.innerHTML = '<div class="mc-cele-card"><div class="mc-cele-ico">🎉</div>'
+        + '<div class="mc-cele-t">برافو! عدّيت الدرس</div>'
+        + '<div class="mc-cele-s">' + _quiz.right + ' / ' + qn + '</div>'
+        + '<div class="mc-cele-next">الدرس اللي بعده جاي…</div></div>';
+      wrap.appendChild(ov);
+      requestAnimationFrame(function(){ ov.classList.add('on'); });
+      setTimeout(function(){
+        ov.classList.remove('on');
+        setTimeout(function(){ try{ if(ov.parentNode) ov.parentNode.removeChild(ov); }catch(e){} }, 240);
+        try{
+          var tabs = [].slice.call(document.querySelectorAll('#lessonsNav .lesson-tab'));
+          var act = tabs.filter(function(t){ return t.classList.contains('active'); })[0];
+          var i = tabs.indexOf(act);
+          if(i >= 0 && tabs[i + 1] && !tabs[i + 1].classList.contains('mc-locked')) tabs[i + 1].click();
+        }catch(e){}
+      }, 1400);
+    }catch(e){}
+  }
+  window.__mcCelebrate = mcCelebrate;
   function quizRestart(){
     var next = document.getElementById('mcQNext');
     _quiz.idx = 0; _quiz.right = 0; _quiz.answers = {};
