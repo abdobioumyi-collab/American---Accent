@@ -9881,9 +9881,42 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   /* ٢٦ ديسمبر (طلبه): تنظيف أي وضع عرض قديم متخزّن على الجهاز قبل أي رسم —
      المفاتيح دي كانت بتقفل الدرس في شكل قديم ومفيش زرار بيطلّع منه. */
   try{ ['mc_present','mc_side','mc_flip','mc_noland'].forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
-  window.__accBuild = '2026-12-27a5';
+  window.__accBuild = '2026-12-27a6';
   window.__accCode = 'e06efbb';
-  window.__accNo = 409;
+  window.__accNo = 410;
+  /* ٢٧ ديسمبر (المستر شاف نسخة قديمة بعد التحديث): الموديولات كانت بتتحمّل من كاش
+     السيرفس وركر القديم، فالصفحة تبقى جديدة والمحتوى يفضل قديم.
+     ١) كل ملف بيتحمّل بشورت نسخة (?v=رقم البناء) فالكاش القديم ما يمسكهوش.
+     ٢) أول ما رقم البناء يتغيّر، بنمسح كاش البرنامج مرة واحدة ونعمل ريفريش واحد،
+        فالمحتوى الجديد بيوصل من غير أي حاجة يعملها المستخدم. الأوفلاين زي ما هو. */
+  function accV(u){
+    try{
+      if(!u || /^(https?:)?\/\//.test(u) || u.indexOf('data:') === 0) return u;
+      return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=' + (window.__accNo || 1);
+    }catch(e){ return u; }
+  }
+  window.accV = accV;
+  (function(){
+    try{
+      var K = 'acc_seen_no', now = window.__accNo || 0, seen = parseInt(localStorage.getItem(K) || '0', 10);
+      if(seen && now && seen < now && navigator.onLine !== false){
+        localStorage.setItem(K, String(now));
+        if(window.caches && caches.keys){
+          caches.keys().then(function(ks){
+            return Promise.all(ks.map(function(k){
+              return /^acc-shell-/.test(k) ? caches.delete(k) : Promise.resolve(false);
+            }));
+          }).then(function(){
+            var flag = 'acc_purged_' + now;
+            if(!sessionStorage.getItem(flag)){
+              sessionStorage.setItem(flag, '1');
+              location.reload();
+            }
+          }).catch(function(){});
+        }
+      } else if(now){ localStorage.setItem(K, String(now)); }
+    }catch(e){}
+  })();
   var BUCKET = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/public/accent-audio';
   var LISTURL = 'https://lshnoigbdwythysummrn.supabase.co/storage/v1/object/list/accent-audio';
   var ANON = 'sb_publishable_6sNauvDaOh2YgUhV4IF71w_VnZhgBze';
@@ -11538,9 +11571,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     S('js/mc-ipa.js').then(function(){ return S('js/mc-videos.js'); }).then(function(){ return S('js/moviecourse.js'); }).then(function(){ return S('js/shadow.js'); }).then(function(){ return S('js/conv-data.js'); }).then(function(){ return S('js/conv-audio.js'); }).then(function(){ return S('js/conv.js'); });
   }
   var i=0;
-  function C(u){ return new Promise(function(res){ var l=document.createElement('link'); l.rel='stylesheet'; l.href=u; l.onload=res; l.onerror=res; document.head.appendChild(l); }); }
-  function J(u){ return fetch(u).then(function(r){return r.json();}).then(function(d){ window.__SQ_DATA=d; }).catch(function(){}); }
-  function S(u){ return new Promise(function(res){ var el=document.createElement('script'); el.src=u; el.async=false; el.onload=res; el.onerror=res; document.body.appendChild(el); }); }
+  function C(u){ return new Promise(function(res){ var l=document.createElement('link'); l.rel='stylesheet'; l.href=accV(u); l.onload=res; l.onerror=res; document.head.appendChild(l); }); }
+  function J(u){ return fetch(accV(u)).then(function(r){return r.json();}).then(function(d){ window.__SQ_DATA=d; }).catch(function(){}); }
+  function S(u){ return new Promise(function(res){ var el=document.createElement('script'); el.src=accV(u); el.async=false; el.onload=res; el.onerror=res; document.body.appendChild(el); }); }
   function step(){ startMovieCourse(); if(i>=Q.length){ try{ window.dispatchEvent(new Event('accExtReady')); }catch(e){} warmBookPages(); return; } Promise.resolve(Q[i++]()).then(step, step); }
   function warmBookPages(){
     try{
