@@ -1445,7 +1445,20 @@
       var t = null;
       try{ t = mcNow(); }catch(e){ t = null; }
       if(t == null) t = window.__mcT;
-      if(t == null) return;
+      if(t == null){
+        /* ٢٧ ديسمبر: أوفلاين (أو الفيديو مش شغال) مفيش وقت من المشغّل، وكان الكارت
+           يفضل فاضي تمامًا لأن الرسم كله جوه المؤقت ده. بنعرض أول سطر مرة واحدة
+           بدل الفراغ، والمؤقت يكمل شغله عادي أول ما الوقت يوصل. */
+        if(_liveIdx !== 0 && lines && lines.length){
+          _liveIdx = 0;
+          window.__mcLineIdx = 0;
+          window.__mcLastShown = 0;
+          window.__mcLinesRef = lines;
+          try{ apply(lines[0].text); }catch(e){}
+          try{ moveHL(0); }catch(e){}
+        }
+        return;
+      }
       var lo = 0, hi = lines.length - 1, hit = -1;
       while(lo <= hi){
         var mid = (lo + hi) >> 1;
