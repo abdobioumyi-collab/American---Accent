@@ -1,65 +1,55 @@
-<script src="js/mc-captions.js?v=20261229a"></script><script src="js/mc-captions-ar.js?v=20261231a"></script><script src="js/mc-cap-off.js?v=20261231a"></script>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="412">
+<meta name="acc-build" content="413">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
-#accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:14px;background:#FBF5E9;font-family:Cairo,system-ui,sans-serif;visibility:visible!important}
+#accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
 #accVerSplash .sp{width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#E1654B;animation:accSpin .8s linear infinite}
-#accVerSplash .tx{font-size:.95rem;font-weight:800;color:#4A4038}
 @keyframes accSpin{to{transform:rotate(360deg)}}</style>
 <script>
-/* ٢٧ ديسمبر (طلبه): بوابة نسخة قبل أي رسم — لو رقم البناء اللي في الملف أحدث من اللي
-   الجهاز رسمه آخر مرة، بنمسح كاش البرنامج ونعمل ريفريش فورًا، والشاشة مغطاة بسبلاش.
-   مفيش لحظة بيظهر فيها محتوى قديم، ومفيش انتظار دقيقة. */
+/* ٢٧ ديسمبر (طلبه: مفيش تحميل مرتين ومفيش نص عن الكاش أو التحديث):
+   فحص النسخة بيحصل هنا قبل أي ملف محتوى، وبيسجّل الرقم بس — من غير أي ريفريش.
+   الصفحة نفسها بتيجي من الشبكة على طول، وكل ملفات المحتوى بشورت نسخة (?v=رقم البناء)،
+   فالمحتوى القديم مستحيل يتحمّل أو يتعرض. لو البناء أحدث من اللي الجهاز رسمه آخر مرة،
+   بنغطّي الشاشة بدائرة تحميل بسيطة (بدون أي كلام) لحد أول رسم، وبس. */
 (function(){
   try{
     var m = document.querySelector('meta[name="acc-build"]');
     var n = m ? parseInt(m.content || '0', 10) : 0;
     var seen = parseInt(localStorage.getItem('acc_seen_no') || '0', 10);
-    /* أول مرة بعد تحديث: مفيش رقم متسجّل، والسيرفس وركر القديم لسه مسيطر —
-       يعني الكاش فيه ملفات من بناء قديم. بنمسح مرة واحدة ونعمل ريفريش. */
-    var controlled = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-    var stale = (seen && n && seen < n) || (!seen && n && controlled);
-    /* حارس: محاولة تحديث واحدة بس في الجلسة — مستحيل يحصل ريفريش لا نهائي */
-    var tries = parseInt(sessionStorage.getItem('acc_gate_tries') || '0', 10);
-    if(stale && navigator.onLine !== false && tries < 2){
-      sessionStorage.setItem('acc_gate_tries', String(tries + 1));
-      localStorage.setItem('acc_seen_no', String(n));
-      try{ sessionStorage.setItem('acc_gate_at', String(Date.now())); }catch(e){}
-      var de = document.documentElement;
-      de.className += ' acc-verwait';
-      try{
-        var sp = document.createElement('div');
-        sp.id = 'accVerSplash';
-        sp.setAttribute('style','position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;' +
-          'align-items:center;justify-content:center;gap:14px;background:#FBF5E9;visibility:visible!important;' +
-          'font-family:Cairo,system-ui,sans-serif');
-        sp.innerHTML = '<div style="width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;' +
-          'border-top-color:#E1654B;animation:accSpin .8s linear infinite"></div>' +
-          '<div style="font-size:.95rem;font-weight:800;color:#4A4038">بنحدّث البرنامج…</div>';
-        (document.body || de).appendChild(sp);
-      }catch(e){}
-      var done = false;
-      var go = function(){ if(done) return; done = true; try{ location.reload(); }catch(e){} };
-      var hard = setTimeout(go, 2500);
-      if(window.caches && caches.keys){
-        caches.keys().then(function(ks){
-          return Promise.all(ks.map(function(k){
-            return /^acc-shell-/.test(k) ? caches.delete(k) : Promise.resolve(false);
-          }));
-        }).then(function(){ clearTimeout(hard); go(); })
-          .catch(function(){ clearTimeout(hard); go(); });
-      } else { clearTimeout(hard); go(); }
-      return;
-    }
     if(n) localStorage.setItem('acc_seen_no', String(n));
-    try{ document.addEventListener('DOMContentLoaded', function(){ sessionStorage.setItem('acc_boot_at', String(Date.now())); }); }catch(e){}
+    var controlled = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+    var stale = !!(n && ((seen && seen < n) || (!seen && controlled)));
+    window.__accStaleBuild = stale ? n : 0;
+    try{ sessionStorage.setItem('acc_gate_tries', '0'); }catch(e){}
+    if(!stale) return;
+    try{ sessionStorage.setItem('acc_gate_at', String(Date.now())); }catch(e){}
+    var de = document.documentElement;
+    var sp = null;
+    de.className += ' acc-verwait';
+    try{
+      sp = document.createElement('div');
+      sp.id = 'accVerSplash';
+      sp.setAttribute('style','position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;' +
+        'justify-content:center;background:#FBF5E9;visibility:visible!important');
+      sp.innerHTML = '<div style="width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;' +
+        'border-top-color:#E1654B;animation:accSpin .8s linear infinite"></div>';
+      (document.body || de).appendChild(sp);
+    }catch(e){}
+    var t0 = Date.now();
+    var iv = setInterval(function(){
+      if(window.__accFirstPaint || (Date.now() - t0) > 2600){
+        clearInterval(iv);
+        try{ de.className = de.className.replace(/\s*acc-verwait/g, ''); }catch(e){}
+        try{ if(sp && sp.parentNode) sp.parentNode.removeChild(sp); }catch(e){}
+        try{ sessionStorage.setItem('acc_gate_ms', String(Date.now() - t0)); }catch(e){}
+      }
+    }, 40);
   }catch(e){}
 })();
 </script>
+<script src="js/mc-captions.js?v=413"></script><script src="js/mc-captions-ar.js?v=413"></script><script src="js/mc-cap-off.js?v=413"></script>
 <script>/* ٢٤ ديسمبر: مفيش أي قفل اتجاه على مستوى الصفحة — نسيب النظام يعرض زرار اللف زي أي موقع */
 try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}</script>
 <title>منصة مستر عبد الرحمن بيومي - تعلم مع المرح! 🎓</title>
@@ -9940,9 +9930,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   /* ٢٦ ديسمبر (طلبه): تنظيف أي وضع عرض قديم متخزّن على الجهاز قبل أي رسم —
      المفاتيح دي كانت بتقفل الدرس في شكل قديم ومفيش زرار بيطلّع منه. */
   try{ ['mc_present','mc_side','mc_flip','mc_noland'].forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
-  window.__accBuild = '2026-12-27a8';
+  window.__accBuild = '2026-12-27a9';
   window.__accCode = 'e06efbb';
-  window.__accNo = 412;
+  window.__accNo = 413;
   /* ٢٧ ديسمبر (المستر شاف نسخة قديمة بعد التحديث): الموديولات كانت بتتحمّل من كاش
      السيرفس وركر القديم، فالصفحة تبقى جديدة والمحتوى يفضل قديم.
      ١) كل ملف بيتحمّل بشورت نسخة (?v=رقم البناء) فالكاش القديم ما يمسكهوش.
@@ -10499,44 +10489,17 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
     }
   }catch(e){}
   window.__accReady = withTimeout(restoreContent(), 3500, false);
-  /* ---- فرض التحديث: لو النسخة اللي شغالة أقدم من اللي على السيرفر، نعمل ريلود واحد بس ---- */
+  /* v413 (طلبه): مفيش أي ريفريش تلقائي في البرنامج. الصفحة بتتفتح من الشبكة على طول
+     (السيرفس وركر بيسأل السيرفر، والسيرفر بيرد 304 لو مفيش جديد)، وكل ملفات المحتوى
+     بشورت نسخة (?v=رقم البناء) — فمستحيل تتحمّل نسخة قديمة أو تتحمّل الصفحة مرتين.
+     الفحص هنا بيسجّل رقم نسخة السيرفر للمقارنة، وبس. */
   (function(){
     try{
-      var last = parseInt(sessionStorage.getItem('accForcedReload') || '0', 10);
-      if(Date.now() - last < 10 * 60 * 1000) return;
-      if(typeof navigator !== 'undefined' && navigator.onLine === false) return; /* v226: أوفلاين مفيش فحص نسخة ولا ريلود */
+      if(typeof navigator !== 'undefined' && navigator.onLine === false) return;
       fetch('manifest.json?ts=' + Date.now(), { cache: 'no-store' })
         .then(function(r){ return r.ok ? r.json() : null; })
-        .then(function(m){
-          if(!m || !m.version || !window.__accBuild) return;
-          if(String(m.version) !== String(window.__accBuild)){
-            /* التحديث بيتفعّل مع أول فتحة: لو لسه في أول 3 ثواني والطالب مالمسش حاجة،
-               ريفريش واحد بس من الشبكة. لو بيستخدم البرنامج خلاص، مفيش ريفريش قدامه. */
-            var touched = false;
-            try{
-              ['pointerdown','touchstart','keydown','scroll'].forEach(function(t){
-                window.addEventListener(t, function(){ touched = true; }, { once:true, passive:true });
-              });
-            }catch(e){}
-            var early = (performance.now() < 3000) && !touched;
-            var didReload = false;
-            try{
-              var last = parseInt(sessionStorage.getItem('accUpdateReload') || '0', 10);
-              if(early && Date.now() - last > 60000){
-                sessionStorage.setItem('accUpdateReload', String(Date.now()));
-                didReload = true;
-              }
-            }catch(e){}
-            if(didReload){
-              try{ location.replace(location.pathname + '?u=' + encodeURIComponent(m.version)); return; }catch(e){}
-            }
-            try{
-              if(navigator.serviceWorker && navigator.serviceWorker.controller){
-                navigator.serviceWorker.controller.postMessage({ type:'refresh-shell' });
-              }
-            }catch(e){}
-          }
-        }).catch(function(){});
+        .then(function(m){ if(m && m.version) window.__accServerBuild = String(m.version); })
+        .catch(function(){});
     }catch(e){}
   })();
   kvGet(FILL_KEY).then(function(v){ fillInfo = v || null; });
@@ -10578,34 +10541,8 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
           }
           window.__accBusyNow = accBusyNow;
           window.__accUpdateChip = accUpdateChip;
-          navigator.serviceWorker.addEventListener('controllerchange', function(){
-            var done = false;
-            try{ done = sessionStorage.getItem('accSwReloaded') === '1'; }catch(e){}
-            if(done) return;
-            function apply(){
-              try{ sessionStorage.setItem('accSwReloaded', '1'); }catch(e){}
-              location.reload();
-            }
-            if(!accBusyNow()){ apply(); return; }
-            accUpdateChip('في تحديث، هيتطبق لما تخلص');
-            var iv = setInterval(function(){
-              if(accBusyNow()) return;
-              clearInterval(iv);
-              apply();
-            }, 4000);
-          });
-          function accCheckPending(){
-            try{
-              navigator.serviceWorker.getRegistration().then(function(reg){
-                if(!reg) return;
-                if(reg.waiting || reg.installing) accUpdateChip('في تحديث، هيتطبق لما تخلص');
-              });
-            }catch(e){}
-          }
-          setInterval(accCheckPending, 60000);
-          document.addEventListener('visibilitychange', function(){
-            if(document.visibilityState === 'visible') accCheckPending();
-          });
+          /* v413: شيلنا الريفريش التلقائي وعنصر «في تحديث». مش محتاجينهم خلاص:
+             الصفحة والملفات بتيجي بنفس رقم البناء في كل فتحة، فمفيش خلطة نسختين. */
         }
       }catch(e){}
     }

@@ -1,4 +1,4 @@
-const SHELL = 'acc-shell-v496';   /* ⬅️ زوّد الرقم ده في كل نشرة: كده النسخة القديمة بتتمسح والجديدة بتتحمّل */
+const SHELL = 'acc-shell-v498';   /* ⬅️ زوّد الرقم ده في كل نشرة: كده النسخة القديمة بتتمسح والجديدة بتتحمّل */
 /* ٢٥ ديسمبر: v2 — الكاش القديم كان بيحفظ ردود 404 كمان، فالكلمة اللي كانت ناقصة
    وقتها تفضل ساكتة للأبد حتى بعد ما الملف يتحط. النسخة الجديدة بتحفظ الردود الناجحة بس. */
 const AUDIO = 'accent-audio-v2';
@@ -108,6 +108,8 @@ self.addEventListener('install', (e) => {
     const oldCaches = [];
     for (const name of oldNames) oldCaches.push(await caches.open(name));
     await pool(SHELL_FILES, 4, async (u) => {
+      /* v413: './' و './index.html' نفس الصفحة بالظبط — تنزيل واحد بس. */
+      if (u === './') return;
       /* الأصول الثابتة (خطوط/أيقونات/صور) بتتنسخ من الشيل القديم بدل إعادة تنزيلها.
          الكود والبيانات بس هي اللي بتتطلب من الشبكة في كل تحديث. */
       const dynamic = /\.(?:html|js|css|json)$/i.test(u) || u === './';
@@ -118,7 +120,7 @@ self.addEventListener('install', (e) => {
         }
       }
       try {
-        const response = await fetchT(new Request(u, { cache: 'reload' }), 6000);
+        const response = await fetchT(new Request(u), 8000);
         if (response && response.ok) { await cache.put(new Request(u), response.clone()); return; }
         throw new Error('bad response');
       } catch (err) {
@@ -129,6 +131,8 @@ self.addEventListener('install', (e) => {
         }
       }
     });
+    const idx = await cache.match('./index.html');
+    if (idx) { try { await cache.put(new Request('./'), idx.clone()); } catch (err) {} }
   })().catch(() => {}));
 });
 
@@ -165,7 +169,7 @@ self.addEventListener('message', (e) => {
   if (d.type === 'refresh-shell') {
     e.waitUntil(caches.open(SHELL).then((c) =>
       Promise.all(['./', './index.html', './manifest.json', './sw.js', './fonts.css'].map((u) =>
-        fetchT(new Request(u, { cache: 'reload' }), 4000)
+        fetchT(new Request(u), 6000)
           .then((r) => (r && r.ok ? c.put(new Request(u), r.clone()) : null))
           .catch(() => {})
       ))
@@ -196,23 +200,84 @@ self.addEventListener('fetch', (e) => {
   const _sameOrigin = url.origin === self.location.origin;
   const _isNav = req.mode === 'navigate' || (_sameOrigin && (/^\/$/.test(url.pathname) || /\/index\.html$/.test(url.pathname)));
   const _isCode = _sameOrigin && /\.(?:js|css|json)$/i.test(url.pathname) && url.pathname.indexOf('/data/') !== 0;
-  if (_isNav || _isCode) {
+  /* v413 (طلبه: مفيش تحميل مرتين ومفيش دقيقة انتظار):
+     ١) الصفحة بتتفتح من الشبكة على طول، بطلب شرطي عادي (من غير cache:'reload')
+        — سيرفر فيرسل 304 لو مفيش جديد، فالفتحة بتبقى سريعة والنسخة محدثة دايماً.
+     ٢) ملفات المحتوى بقت بشورت نسخة (?v=رقم البناء)، فأي ملف في الكاش بيخص بناء
+        معيّن — فالكاش الأول بقى آمن وسريع، وما فيش تنزيل كامل مع كل فتحة.
+        الملفات اللي من غير شورت (قليلة) بتفضل الشبكة الأول زي ما كانت. */
+  const _versioned = /[?&]v=/.test(url.search);
+  if (_isNav) {
+    e.respondWith((async () => {
+      const c = await caches.open(SHELL);
+      const key = './index.html';
+      /* v413: نفس البناء اللي متخزّن؟ الفتحة بتتم من الكاش فورًا — والشبكة بتتسأل
+         عن ملف صغير (manifest.json) أقل من كيلو، فمفيش تنزيل صفحة مع كل فتحة.
+         لو رقم البناء على السيرفر مختلف، بننزّل الصفحة الجديدة زي الأول. */
+      try {
+        const cachedDoc = await c.match(key);
+        if (cachedDoc) {
+          const txt = await cachedDoc.clone().text();
+          const mb = /name="acc-build"\s+content="(\d+)"/.exec(txt);
+          if (mb && mb[1]) {
+            let vj = null;
+            try {
+              const vr = await fetchT(new Request('manifest.json?ts=' + Date.now(), { cache: 'no-store' }), 2500);
+              if (vr && vr.ok) vj = await vr.json();
+            } catch (err) {}
+            /* مفيش رد من السيرفر (نت بطيء/أوفلاين): افتح من الكاش بدل ما نستنى صفحة كاملة */
+            if (!vj || !vj.version) return cachedDoc;
+            if (String(vj.version) === String(mb[1])) return cachedDoc;
+          }
+        }
+      } catch (err) {}
+      try {
+        const fresh = await fetchT(new Request(req), 6000);
+        if (fresh && fresh.ok) {
+          if (fresh.type === 'basic') { try { await c.put(new Request(key), fresh.clone()); } catch (err) {} }
+          return fresh;
+        }
+      } catch (err) {}
+      const hit = (await c.match(key)) || (await c.match('./')) || (await c.match(req, { ignoreSearch: true }));
+      if (hit) return hit;
+      return fetch(req);
+    })());
+    return;
+  }
+  if (_versioned && _sameOrigin && /\.(?:js|css|json)$/i.test(url.pathname) && url.pathname.indexOf('/audio-manifest.json') < 0) {
+    e.respondWith((async () => {
+      const c = await caches.open(SHELL);
+      const key = new Request(url.origin + url.pathname + url.search);
+      const hit = await c.match(key);
+      if (hit) return hit;
+      try {
+        const fresh = await fetchT(new Request(req), 10000);
+        if (fresh && fresh.ok) {
+          if (fresh.type === 'basic') { try { await c.put(key, fresh.clone()); } catch (err) {} }
+          return fresh;
+        }
+      } catch (err) {}
+      const alt = await c.match(new Request(url.origin + url.pathname), { ignoreSearch: true });
+      if (alt) return alt;
+      return fetch(req);
+    })());
+    return;
+  }
+  if (_isCode) {
     e.respondWith((async () => {
       try {
-        const fresh = await fetchT(new Request(req, { cache: 'reload' }), _isNav ? 3500 : 2500);
+        const fresh = await fetchT(new Request(req), 2500);
         if (fresh && fresh.ok) {
-          if (_sameOrigin && fresh.type === 'basic') {
+          if (fresh.type === 'basic') {
             const c = await caches.open(SHELL);
-            const key = _isNav ? './index.html' : new Request(url.origin + url.pathname);
-            try { await c.put(key, fresh.clone()); } catch (err) {}
+            try { await c.put(new Request(url.origin + url.pathname), fresh.clone()); } catch (err) {}
           }
           return fresh;
         }
       } catch (err) {}
       const c = await caches.open(SHELL);
       const hit = (await c.match(req, { ignoreSearch: true }))
-        || (await c.match(new Request(url.origin + url.pathname), { ignoreSearch: true }))
-        || (_isNav ? await c.match('./index.html', { ignoreSearch: true }) : null);
+        || (await c.match(new Request(url.origin + url.pathname), { ignoreSearch: true }));
       if (hit) return hit;
       return fetch(req);
     })());
