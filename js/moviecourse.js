@@ -541,13 +541,18 @@
           '.mc-wrap[data-lesson]{height:100dvh!important;max-height:100dvh!important;overflow:hidden!important}',
           '.mc-wrap[data-lesson] .mc-dark{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important}',
           '.mc-wrap[data-lesson] .mc-dark .mc-player{flex:1 1 auto!important;height:auto!important;min-height:48px!important;max-height:none!important}',
-          '.mc-wrap[data-lesson] .mc-row{margin:54px auto 0!important;flex:0 0 auto!important}',
+          '.mc-wrap[data-lesson] .mc-row{margin:50px auto 0!important;flex:0 0 auto!important}',
           /* الدرس بيتعرض جوّه #wordsContainer، والقواعد اللي بالـid بتغلب اللي بالكلاس —
              فالنزول والمساحة بيتكتبوا هنا كمان بنفس الـid. */
           '#wordsContainer .mc-wrap[data-lesson]{height:100dvh!important;max-height:100dvh!important;overflow:hidden!important}',
           '#wordsContainer .mc-wrap[data-lesson] .mc-dark{flex:1 1 0!important;height:auto!important;min-height:0!important;overflow:hidden!important}',
           '#wordsContainer .mc-wrap[data-lesson] .mc-dark .mc-player{flex:1 1 auto!important;height:auto!important;min-height:28px!important;max-height:none!important}',
-          '#wordsContainer .mc-wrap[data-lesson] .mc-row{margin:54px auto 0!important;flex:0 0 auto!important}'
+          '#wordsContainer .mc-wrap[data-lesson] .mc-row{margin:50px auto 0!important;flex:0 0 auto!important}',
+          /* ٢٧ ديسمبر (طلبه: الفيديو ما يبقاش صغير ولا وحش): شريط التقدم أنحف وحشو الصف أقل،
+             فالفيديو بياخد حوالي ٢٧px زيادة والتكوين يبان متوازن. */
+          '.mc-wrap[data-lesson] .mc-strip{height:22px!important;margin-top:0!important}',
+          '.mc-wrap[data-lesson] .mc-live{margin-top:8px!important}',
+          '.mc-wrap[data-lesson] .mc-row{padding-top:5px!important;padding-bottom:5px!important}'
         ];
         return '@media (orientation:landscape) and (max-height:600px){' + R.join('') + '}'
              + R.map(function(r){ return 'body.mc-land ' + r; }).join('');
@@ -1254,30 +1259,27 @@
           + (stripEl ? stripEl.getBoundingClientRect().height : 0)
           + (liveEl ? liveEl.getBoundingClientRect().height : 0)
           + (rowEl ? rowEl.getBoundingClientRect().height : 0)
-          + 54    /* نزول الصف بقدر بروز زرار البلاي فوق حرفه + مسافة عادية */
-          + 10;   /* المسافات بين الأجزاء */
+          + 50    /* نزول الصف بقدر بروز زرار البلاي فوق حرفه + مسافة عادية */
+          + 16;   /* المسافات بين الأجزاء (تنفّس بين الكارت والصف) */
         var h = Math.round(window.innerHeight - fixed);
         h = Math.max(28, Math.min(h, Math.round((window.innerWidth - 40) * 9 / 16)));
         var putH = function(hh){
+          /* ٢٧ ديسمبر (طلبه: تكوين متوازن مش صورة صغيرة في نص أبيض): الفيديو بياخد
+             نفس عرض الشريط والكارت، والارتفاع اللي فاضل — بيبان كلوح واحد مش صورة معلّقة. */
           pl.style.setProperty('width', Math.round(hh * 16 / 9) + 'px', 'important');
           pl.style.setProperty('height', hh + 'px', 'important');
         };
-        if(rowEl){ rowEl.style.removeProperty('margin-top'); rowEl.style.removeProperty('padding-top'); rowEl.style.removeProperty('padding-bottom'); }
+        if(rowEl){ rowEl.style.removeProperty('padding-top'); rowEl.style.removeProperty('padding-bottom'); rowEl.style.setProperty('margin-top','50px','important'); }
         putH(h);
-        /* لو الشاشة ضيّقة أوي (زي 320px) بنقرّب الصف من الكارت على قد ما ينفع،
-           وبنضغط حشوه، وبعد كده الفيديو ينقص بالفرق — الصف عمره ما يتقطع من تحت. */
+        /* ٢٧ ديسمبر (طلبه: تكوين متوازن): الهامش بين الكارت والصف ثابت ٥٠px (مسافة ٩px
+           بعد بروز الزرار)، والفيديو هو اللي بينقص لحد ما الصف يستقر جوّه الشاشة. */
         if(rowEl){
-          var over = Math.round(rowEl.getBoundingClientRect().bottom - (window.innerHeight - 6));
-          if(over > 0){
-            rowEl.style.setProperty('margin-top', '44px', 'important');
-            over = Math.round(rowEl.getBoundingClientRect().bottom - (window.innerHeight - 6));
+          for(var _it = 0; _it < 4; _it++){
+            var over = Math.round(rowEl.getBoundingClientRect().bottom - (window.innerHeight - 6));
+            if(over <= 0) break;
+            h = Math.max(16, h - over);
+            putH(h);
           }
-          if(over > 0){
-            rowEl.style.setProperty('padding-top', '3px', 'important');
-            rowEl.style.setProperty('padding-bottom', '3px', 'important');
-            over = Math.round(rowEl.getBoundingClientRect().bottom - (window.innerHeight - 6));
-          }
-          if(over > 0){ h = Math.max(28, h - over); putH(h); }
         }
       };
       window.__mcFit = fit;
