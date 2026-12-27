@@ -1671,10 +1671,26 @@
       var x1 = _wordRects[end].x + _wordRects[end].w;
       var hl = _hostEl.querySelector('.mc-hl');
       if(!hl) return;
-      var padX = 4, padY = 2;
+      var padX = 4;
+      /* ٢٧ ديسمبر (قاعدته): الشريط بارتفاع صفه بالظبط — مش بيلامس اللي فوقه ولا اللي تحته،
+         ومتنفّس فوق وتحت بالتساوي. ارتفاع الصف بيتقاس من مسافة الصف اللي بعده،
+         فيشتغل صح على أي حجم خط. */
+      var rowTop = Infinity, rowBot = -Infinity;
+      for(var wi = start; wi <= end; wi++){
+        rowTop = Math.min(rowTop, _wordRects[wi].y);
+        rowBot = Math.max(rowBot, _wordRects[wi].y + _wordRects[wi].h);
+      }
+      var pitch = 0;
+      for(var wj = end + 1; wj < n; wj++){
+        if(_wordRects[wj].y > rowTop + 1){ pitch = _wordRects[wj].y - rowTop; break; }
+      }
+      if(!pitch) pitch = rowBot - rowTop;
+      var gap = Math.max(2, Math.round(pitch * 0.09));
+      var bandH = Math.max(10, Math.round(pitch - gap * 2));
+      var bandTop = Math.round(rowTop + (pitch - bandH) / 2);
       hl.style.width = Math.max(0, x1 - x0 + padX * 2) + 'px';
-      hl.style.height = Math.max(0, _wordRects[start].h + padY * 2) + 'px';
-      hl.style.transform = 'translate(' + Math.max(0, x0 - padX) + 'px,' + (y0 - padY) + 'px)';
+      hl.style.height = bandH + 'px';
+      hl.style.transform = 'translate(' + Math.max(0, x0 - padX) + 'px,' + bandTop + 'px)';
       hl.classList.add('on');
       /* ٢٦ ديسمبر (قاعدته): التظليل على السطر كله — مفيش تقسيم جوّه السطر.
          السطر اللي بيتكلم دلوقتي كامل غامق، وأي سطر تاني رمادي. */
