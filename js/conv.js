@@ -756,6 +756,31 @@
   window.__ccSetPassed = ccSetPassed;
 
   var skipAutoOpen = false;
+  /* ٢٧ ديسمبر (قاعدة صارمة): عنوان الدرس في سطر واحد دايمًا — لو مش داخل، الخط يصغر
+     بدل ما ينزل سطر تاني. بيتنادى بعد كل رسمة وعند تغيير المقاس. */
+  function ccFitTabs(){
+    try{
+      var nav = document.getElementById('lessonsNav');
+      if(!nav) return;
+      var bs = nav.querySelectorAll('.cc-lesson');
+      for(var i = 0; i < bs.length; i++){
+        var b = bs[i];
+        b.style.whiteSpace = 'nowrap';
+        var f = 12, guard = 0;
+        b.style.fontSize = '';
+        var cs = window.getComputedStyle ? window.getComputedStyle(b) : null;
+        f = cs ? (parseFloat(cs.fontSize) || 12) : 12;
+        /* بنقيس قبل أي إخفاء: scrollWidth الحقيقي بيبان بس لما مفيش overflow:hidden */
+        while(b.scrollWidth > b.clientWidth + 1 && f > 7.5 && guard < 20){ f -= 0.5; b.style.fontSize = f + 'px'; guard++; }
+      }
+    }catch(e){}
+  }
+  window.__ccFitTabs = ccFitTabs;
+  if(!window.__ccFitBound){
+    window.__ccFitBound = true;
+    window.addEventListener('resize', function(){ setTimeout(ccFitTabs, 60); });
+    window.addEventListener('orientationchange', function(){ setTimeout(ccFitTabs, 260); });
+  }
   function lessonList(catId){
     if(!isConvCat(catId)) return false;
     CID = catId;
@@ -779,6 +804,8 @@
           return '<button type="button" class="lesson-tab cc-lesson' + (_lk ? ' mc-locked' : '') + '" data-ccn="' + n + '" title="' + esc(l.name) + '" aria-label="' + esc(l.name) + '">' + esc(lab)
             + (_lk ? '<span class="mc-nocap mc-lockbadge">🔒 مقفول</span>' : '') + '</button>';
         }).join('');
+        try{ ccFitTabs(); }catch(e){}
+        setTimeout(ccFitTabs, 60); setTimeout(ccFitTabs, 300);
         nav.querySelectorAll('.cc-lesson').forEach(function(b){
           b.onclick = function(){
             var _n0 = b.getAttribute('data-ccn');
