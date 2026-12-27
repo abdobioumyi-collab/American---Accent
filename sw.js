@@ -10,7 +10,7 @@
    وهي بتسجّل السيرفس وركر الحقيقي باسم جديد sw2.js من الصفر.
    لو أوفلاين أو السيرفر لسه قديم: ما يمسحش حاجة، ويخدم من الشيل القديم
    كطوارئ لحد ما النت يرجع. */
-const TARGET = 422;
+const TARGET = 423;
 self.addEventListener('install', (e) => { e.waitUntil(self.skipWaiting()); });
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {

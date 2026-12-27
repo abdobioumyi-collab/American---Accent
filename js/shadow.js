@@ -1459,26 +1459,6 @@
     if(i < 0 || i >= t.length) return null;
     return { idx: i, id: swLessonId(i), name: (t[i].textContent || '').replace(/\d+\/10|تم/g, '').trim() };
   }
-  function swCards(rows){
-    /* نفس شكل كارت التطبيق بالظبط (نفس الكلاسات) عشان الشكل مايختلفش */
-    return (rows || []).slice(0, 8).map(function(w, i){
-      var en = String(w.word_en || '').replace(/\[\[/g, '').replace(/\]\]/g, '');
-      var ar = String(w.word_ar || '').replace(/\[\[/g, '').replace(/\]\]/g, '');
-      var ex = String(w.example_en || '').replace(/\[\[/g, '').replace(/\]\]/g, '');
-      var exAr = String(w.example_ar || '').replace(/\[\[/g, '').replace(/\]\]/g, '');
-      return '<div class="word-card has-eye">'
-        + '<i class="fas fa-star star-btn"></i>'
-        + '<div class="word-block">'
-        + '<div class="word-en ltr-run" dir="ltr" style="unicode-bidi: isolate;">' + en + '</div>'
-        + '<div class="word-ar">' + ar + '</div>'
-        + '</div>'
-        + '<div class="example-block">'
-        + (ex ? '<div class="example-en ltr-run" dir="ltr" style="unicode-bidi: isolate;">' + ex + '</div>' : '')
-        + (exAr ? '<div class="example-ar">' + exAr + '</div>' : '')
-        + '</div>'
-        + '</div>';
-    }).join('');
-  }
   function swFetchWords(id){
     if(!id) return Promise.resolve([]);
     if(SW.cache[id]) return Promise.resolve(SW.cache[id]);
@@ -1491,52 +1471,6 @@
         .then(function(r){ var rows = (r && r.data) || []; SW.cache[id] = rows; return rows; }, function(){ return []; });
     }catch(e){ return Promise.resolve([]); }
   }
-  function swMakeLayer(html, side){
-    var d = document.createElement('div');
-    var host = document.getElementById('wordsContainer');
-    if(host && host.className) d.className = host.className;   /* نفس كلاسات الصفحة عشان الستايل يشتغل */
-    var r = host ? host.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
-    /* v422: الشيت بعرض الشاشة كله ومن تحت شريط الدروس لآخر الشاشة — مفيش قص ولا لوحة جانبية */
-    var _top = Math.max(0, Math.min(Math.round(r.top), window.innerHeight - 120));
-    d.style.cssText = 'position:fixed;left:0;top:' + _top + 'px;width:100vw;height:calc(100dvh - ' + _top + 'px);overflow:hidden;background:linear-gradient(160deg,#FBF5E9,#EEF6F3);z-index:55;will-change:transform;transform:translateZ(0);contain:layout paint style;padding:0 15px;box-sizing:border-box;';
-    d.style.transform = 'translate3d(' + side + '%,0,0)';
-    if(side !== 0){
-      d.style.boxShadow = (side < 0 ? '14px 0 30px rgba(26,14,40,.22)' : '-14px 0 30px rgba(26,14,40,.22)');
-    }
-    d.innerHTML = '<div class="acc-layer-in" style="will-change:opacity">' + html + '</div>';
-    document.body.appendChild(d);
-    return d;
-  }
-  /* جسم الدرس الجاي من الكاش بس — مفيش شبكة ولا حساب وقت السحب */
-  function swBody(n){
-    var rows = SW.cache[n.id];
-    if(!rows || !rows.length){
-      try{ if(window.DC && DC.ready){ rows = DC.wordsFor(n.id); if(rows && rows.length) SW.cache[n.id]=rows; } }catch(e){}
-    }
-    if(rows && rows.length) return swCards(rows);
-    var lns = [];
-    try{
-      (window.__movieCourse && window.__movieCourse.courses || []).forEach(function(c){
-        (c.lessons || []).forEach(function(l){ if(l.id === n.id) lns = (l.lines || []).slice(0, 8); });
-      });
-    }catch(e){}
-    if(!lns.length){
-      /* v422: دروس المحادثة محلية ومجهزة من أول البرنامج — سطورها جاهزة فورًا */
-      try{
-        var cn = String(n.id).replace('cc-','');
-        ((window.CONV_COURSE && window.CONV_COURSE.lessons) || []).forEach(function(l){
-          if(String(l.n) === cn) lns = (l.lines || []).slice(0, 8);
-        });
-      }catch(e){}
-    }
-    var html = lns.map(function(l){
-      return '<div style="background:#fff;border:1px solid #efe7db;border-radius:16px;padding:13px 14px;margin-bottom:10px"><div style="direction:ltr;text-align:left;font-weight:900;color:#332B24">' + (l.en || '') + '</div>'
-        + (l.ar ? '<div style="direction:rtl;text-align:right;font-weight:700;color:#8B8073;margin-top:5px">' + l.ar + '</div>' : '') + '</div>';
-    }).join('');
-    if(html) return html;
-    /* v422: رسالة التحميل ممنوعة نهائيًا — عنوان الدرس بس لحد ما المحتوى يوصل في الخلفية */
-    return '<div style="background:#fff;border:1px solid #efe7db;border-radius:16px;padding:18px 14px;text-align:center;font-weight:900;color:#332B24">' + (n.name || '') + '</div>';
-  }
   /* بنجهز الدرس اللي قبل واللي بعد في وقت الفراغ، قبل أي لمسة */
   function swWarm(){
     /* v422: كل دروس الكورس الحالي بتتجهز في الخلفية من أول ما الشريط يظهر،
@@ -1546,10 +1480,9 @@
       (function(idx){
         var n = swNeighbour(idx);
         if(!n) return;
-        var put = function(){ SW.pre[idx] = { idx: idx, html: swBody(n) }; };
-        if(SW.cache[n.id] || String(n.id).indexOf('cc-') === 0 || String(n.id).indexOf('mc-') === 0){ put(); return; }
-        try{ if(window.DC && DC.ready && DC.wordsFor(n.id).length){ put(); return; } }catch(e){}
-        swFetchWords(n.id).then(put, function(){});
+        if(SW.cache[n.id] || String(n.id).indexOf('cc-') === 0 || String(n.id).indexOf('mc-') === 0) return;
+        try{ if(window.DC && DC.ready && DC.wordsFor(n.id).length) return; }catch(e){}
+        swFetchWords(n.id).then(function(){}, function(){});
       })(i);
     }
   }
@@ -1559,6 +1492,11 @@
       else setTimeout(fn, 400);
     }catch(e){ setTimeout(fn, 400); }
   }
+  /* v423: مفيش شيت معاينة وهمي. الشيت القديم كان بيعرض سطور نص بس
+     (كلام غريب غير الدرس) لأن دروس الفيديو/المحادثة شكلها الحقيقي
+     مش كروت كلمات. دلوقتي الدرس الحالي بيتبع الصباع سنة صغيرة،
+     وأول ما السحب يعدي الحد بنفتح الدرس الحقيقي نفسه على طول
+     من البيانات المجهزة في الخلفية — من غير أي كلام وسيط. */
   function swStart(dir){
     var i = swActive();
     var n = swNeighbour(i + dir);
@@ -1566,40 +1504,35 @@
     var host = document.getElementById('wordsContainer');
     if(!host) return null;
     SW.host = host;
-    var p = SW.pre[i + dir];
-    var html = (p && p.idx === i + dir && p.html) ? p.html : swBody(n);
-    /* الشيت بس هو اللي بيتحرك، والصفحة الحالية هي الصفحة الحقيقية نفسها */
-    SW.B = swMakeLayer('<div id="accSwCards">' + html + '</div>', dir > 0 ? -100 : 100);
-    host.style.pointerEvents = 'none';
-    if(!SW.cache[n.id]){
-      var nid = n.id, slot = i + dir;
-      swIdle(function(){
-        swFetchWords(nid).then(function(rows){
-          SW.pre[slot] = { idx: slot, html: swBody(n) };
-          var box = document.getElementById('accSwCards');
-          if(box && rows && rows.length && SW.B) box.innerHTML = swCards(rows);
-        }, function(){});
-      });
-    }
+    host.style.transition = 'none';
+    host.style.willChange = 'transform';
     return { dir: dir, idx: i + dir };
   }
   function swMove(dx, w){
-    if(!SW.B) return;
-    /* الصفحة الحالية ثابتة في مكانها والشيت الجديد هو اللي بيتحرك فوقها */
-    SW.B.style.transform = 'translate3d(' + (dx > 0 ? -w + dx : w + dx) + 'px,0,0)';
+    if(!SW.host) return;
+    var capped = Math.max(-90, Math.min(90, dx * 0.45));
+    SW.host.style.transform = 'translate3d(' + capped + 'px,0,0)';
     SW._dir = dx > 0 ? 1 : -1;
   }
-  function swEnd(commit, dir, idx){
-    var B = SW.B, host = SW.host, w = window.innerWidth;
+  function swResetHost(){
+    var host = SW.host;
     SW.B = SW.host = null;
-    if(!B){ if(host) host.style.pointerEvents = ''; return; }
-    B.style.transition = 'transform .2s cubic-bezier(.22,.61,.36,1)';
-    B.style.transform = commit ? 'translate3d(0,0,0)' : 'translate3d(' + (dir > 0 ? -w : w) + 'px,0,0)';
-    setTimeout(function(){
-      if(commit){ var t = swTabs()[idx]; if(t) t.click(); }
-      if(host) host.style.pointerEvents = '';
-      B.remove();
-    }, 200);
+    if(!host) return;
+    host.style.transition = 'transform .18s cubic-bezier(.22,.61,.36,1)';
+    host.style.transform = '';
+    host.style.pointerEvents = '';
+    setTimeout(function(){ host.style.transition = ''; host.style.willChange = ''; }, 200);
+  }
+  function swEnd(commit, dir, idx){
+    if(commit){
+      var host = SW.host;
+      SW.B = SW.host = null;
+      if(host){ host.style.transition = 'none'; host.style.transform = ''; host.style.willChange = ''; host.style.pointerEvents = ''; }
+      var t = swTabs()[idx];
+      if(t) t.click();
+      return;
+    }
+    swResetHost();
   }
   function swBind(){
     if(SW.bound) return;
@@ -1637,13 +1570,19 @@
       if(e.cancelable) e.preventDefault();
       dx = mx;
       swMove(dx, window.innerWidth);
+      if(Math.abs(dx) > 90 && started){
+        var st = started; started = null; active = false;
+        try{ window.__accSwipeBusy && window.__accSwipeBusy(false); }catch(err){}
+        swEnd(true, st.dir, st.idx);
+        setTimeout(accCenterChip, 60);
+      }
     }, { passive: false });
     function finish(){
       if(!active){ return; }
       active = false;
       try{ window.__accUiBusy && window.__accUiBusy(700); }catch(err){}
       setTimeout(function(){ try{ window.__accSwipeBusy && window.__accSwipeBusy(false); }catch(err){} accCenterChip(); }, 420);
-      if(!started || !SW.B){ if(SW.host) SW.host.style.pointerEvents = ''; return; }
+      if(!started){ swResetHost(); return; }
       var commit = Math.abs(dx) > 70;
       swEnd(commit, started.dir, started.idx);
       dx = 0; started = null;
