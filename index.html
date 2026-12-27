@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="416">
+<meta name="acc-build" content="417">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
 #accVerSplash .sp{width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#E1654B;animation:accSpin .8s linear infinite}
@@ -79,7 +79,7 @@
   }catch(e){}
 })();
 </script>
-<script src="js/mc-captions.js?v=416"></script><script src="js/mc-captions-ar.js?v=416"></script><script src="js/mc-cap-off.js?v=416"></script>
+<script src="js/mc-captions.js?v=417"></script><script src="js/mc-captions-ar.js?v=417"></script><script src="js/mc-cap-off.js?v=417"></script>
 <script>/* ٢٤ ديسمبر: مفيش أي قفل اتجاه على مستوى الصفحة — نسيب النظام يعرض زرار اللف زي أي موقع */
 try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}</script>
 <title>منصة مستر عبد الرحمن بيومي - تعلم مع المرح! 🎓</title>
@@ -2090,7 +2090,7 @@ window.__accCatCard = function(id, name){
    قبل ملف البيانات الكبير وقبل أي طلب شبكة. التطبيق بعدين بيرسم نفس الشريط
    بنفس الكلاسات، فمفيش أي فرق على الشاشة. */
 (function(){
-  var CATS=[{"i":9,"n":"بداية الكورس ( التمهيدي )","l":1,"a":true,"b":null},{"i":1,"n":"كورس تأسيس كلمات وترجمه","l":0,"a":true,"b":null},{"i":3,"n":"كورس الاستماع والقصص","l":0,"a":true,"b":null},{"i":4,"n":"كورس القواعد","l":1,"a":true,"b":null},{"i":5,"n":"كورس المحادثه","l":0,"a":true,"b":null},{"i":6,"n":"النطق بـ اللهجه الامريكيه","l":2,"a":true,"b":null},{"i":7,"n":"IDIOMS","l":3,"a":true,"b":null},{"i":8,"n":"كورس الصوتيات","l":2,"a":true,"b":null},{"i":10,"n":"Movie Course","l":3,"a":true,"b":null},{"i":11,"n":"Artificial Intelligence 🤖","l":3,"a":true,"b":"2026"},{"i":12,"n":"Chat 💬","l":3,"a":true,"b":"اختصارات الشات"}];
+  var CATS=[{"i":9,"n":"بداية الكورس ( التمهيدي )","l":1,"a":true,"b":null},{"i":1,"n":"كورس تأسيس كلمات وترجمه","l":0,"a":true,"b":null},{"i":3,"n":"كورس الاستماع والقصص","l":0,"a":true,"b":null},{"i":4,"n":"كورس القواعد","l":1,"a":true,"b":null},{"i":5,"n":"كورس المحادثه","l":0,"a":true,"b":null},{"i":6,"n":"النطق بـ اللهجه الامريكيه","l":2,"a":true,"b":null},{"i":7,"n":"IDIOMS","l":3,"a":true,"b":null},{"i":8,"n":"كورس الصوتيات","l":2,"a":true,"b":null},{"i":10,"n":"Movie Course","l":3,"a":true,"b":null},{"i":11,"n":"Artificial Intelligence 🤖","l":3,"a":true,"b":"2026"},{"i":12,"n":"Chat 💬","l":3,"a":true,"b":"اختصارات الشات"},{"i":"mc-l1","n":"فيديوهات","l":1,"a":true,"b":null},{"i":"mc-l2","n":"فيديوهات","l":2,"a":true,"b":null},{"i":"mc-l3","n":"فيديوهات","l":3,"a":true,"b":null}];
   var lvl=parseInt(localStorage.getItem("bayomyiSelectedLevel"),10)||1;
   var nav=document.getElementById("unitsNav"); if(!nav) return;
   var saved=null; try{ saved=parseInt(localStorage.getItem("acc_last_lesson"),10)||null; }catch(e){}
@@ -2586,7 +2586,7 @@ function renderWordsGrid(){
       var d = JSON.parse(el.textContent);
       var seed = decode(d);
       DC.cats = seed.cats; DC.lessonsByCat = seed.l; DC.wordsByLesson = seed.w; DC.videosByLesson = seed.v; DC.ready = true;
-      categories = DC.cats.slice();
+      categories = DC.cats.slice().concat([{id:'mc-l1',name:'فيديوهات',level:1,is_active:true,__mc:true},{id:'mc-l2',name:'فيديوهات',level:2,is_active:true,__mc:true},{id:'mc-l3',name:'فيديوهات',level:3,is_active:true,__mc:true}]);
       var vis = getVisibleCategories();
       if(!vis.length) return false;
       /* v312: الفتح من بداية الكورسات زي ما المستر متعود، مش من آخر درس */
@@ -3090,7 +3090,10 @@ function accKeepMcCats(fresh){
     if(typeof categories === 'undefined' || !categories) return fresh;
     const ids = {};
     (fresh || []).forEach(c => { ids[c.id] = 1; });
-    const mc = categories.filter(c => c.__mc && !ids[c.id]);
+    let mc = categories.filter(c => c.__mc && !ids[c.id]);
+    /* v417: كورسات الفيديوهات محلية وملفها بيتحمّل في الخلفية؛ الكارت يفضل
+       ظاهر من أول رسمة حتى قبل ما الملف يوصل، فما يختفيش أول ثواني. */
+    if(!mc.length) mc = [{id:'mc-l1',name:'فيديوهات',level:1,is_active:true,order_index:999,__mc:true},{id:'mc-l2',name:'فيديوهات',level:2,is_active:true,order_index:999,__mc:true},{id:'mc-l3',name:'فيديوهات',level:3,is_active:true,order_index:999,__mc:true}].filter(c => !ids[c.id]);
     return mc.length ? (fresh || []).concat(mc) : fresh;
   }catch(e){ return fresh; }
 }
@@ -9724,7 +9727,7 @@ function accEarlyPaint(){
   try{
     if(typeof DC === 'undefined' || !DC || !DC.ready) return false;
     if(!DC.cats || !DC.cats.length) return false;
-    categories = DC.cats.slice();
+    categories = (typeof accKeepMcCats === 'function') ? accKeepMcCats(DC.cats.slice()) : DC.cats.slice();
     const vis = (typeof getVisibleCategories === 'function') ? getVisibleCategories() : categories;
     const cat = (vis.find(c => c.is_active !== false) || vis[0]);
     if(!cat) return false;
@@ -9962,7 +9965,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   try{ ['mc_present','mc_side','mc_flip','mc_noland'].forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
   window.__accBuild = '2026-12-27c1';
   window.__accCode = 'e06efbb';
-  window.__accNo = 416;
+  window.__accNo = 417;
   /* ٢٧ ديسمبر (المستر شاف نسخة قديمة بعد التحديث): الموديولات كانت بتتحمّل من كاش
      السيرفس وركر القديم، فالصفحة تبقى جديدة والمحتوى يفضل قديم.
      ١) كل ملف بيتحمّل بشورت نسخة (?v=رقم البناء) فالكاش القديم ما يمسكهوش.
@@ -11571,15 +11574,22 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 /* الأجزاء اللي مش محتاجة تتحمّل قبل أول رسم: الإدارة، القواعد، الامتحان، الصوت، القصص.
    بتتحمّل بالترتيب بعد ما التطبيق يرسم أول شاشة، فالشاشة الأولى مش مستنياها. */
 (function(){
-  var Q=[function(){ return S('js/voice.js'); },function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },function(){ return S('js/gx-book-data.js'); },function(){ return S('js/grammar.js'); }];
+  var Q=[function(){ return S('js/voice.js'); },function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
   /* v227: كورس الفيديوهات كان آخر الطابور التسلسلي، فعلى نت بطيء ممكن ياخد
      وقت طويل قبل ما يظهر في الشريط. بيتحمّل دلوقتي بالتوازي مع باقي الإضافات،
      وboot بتاعه بيعيد رسم الشريط أول ما يوصل. */
   var mcStarted = false;
   function startMovieCourse(){
     if(mcStarted) return; mcStarted = true;
-    S('js/mc-ipa.js').then(function(){ return S('js/mc-videos.js'); }).then(function(){ return S('js/moviecourse.js'); }).then(function(){ return S('js/shadow.js'); }).then(function(){ return S('js/conv-data.js'); }).then(function(){ return S('js/conv-audio.js'); }).then(function(){ return S('js/conv.js'); });
+    /* v417: ملفات الكورسات (فيديوهات/محادثة/قواعد) بالتوازي من أول لحظة،
+       مش متسلسلة ورا بعض ولا مستنية الشاشة الأساسية؛ قبل كده conv-data
+       لوحده 1.35MB كان بيأخّر المحادثة، والقواعد آخر طابور الإضافات. */
+    S('js/mc-videos.js').then(function(){ return S('js/moviecourse.js'); }).then(function(){ return S('js/shadow.js'); });
+    S('js/mc-ipa.js');
+    S('js/conv-data.js').then(function(){ return S('js/conv-audio.js'); }).then(function(){ return S('js/conv.js'); });
+    S('js/gx-book-data.js').then(function(){ return S('js/grammar.js'); });
   }
+  startMovieCourse();
   var i=0;
   function C(u){ return new Promise(function(res){ var l=document.createElement('link'); l.rel='stylesheet'; l.href=accV(u); l.onload=res; l.onerror=res; document.head.appendChild(l); }); }
   function J(u){ return fetch(accV(u)).then(function(r){return r.json();}).then(function(d){ window.__SQ_DATA=d; }).catch(function(){}); }
