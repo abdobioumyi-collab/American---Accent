@@ -1,4 +1,5 @@
-const SHELL = 'acc-shell-v500';   /* ⬅️ زوّد الرقم ده في كل نشرة: كده النسخة القديمة بتتمسح والجديدة بتتحمّل */
+const SHELL = 'acc-shell-v501';
+const BUILD = 416; /* v416: أرضية النسخة — أي صفحة/مانيفست أقدم من الرقم ده يترفض تخزينه وعرضه أونلاين */   /* ⬅️ زوّد الرقم ده في كل نشرة: كده النسخة القديمة بتتمسح والجديدة بتتحمّل */
 /* ٢٥ ديسمبر: v2 — الكاش القديم كان بيحفظ ردود 404 كمان، فالكلمة اللي كانت ناقصة
    وقتها تفضل ساكتة للأبد حتى بعد ما الملف يتحط. النسخة الجديدة بتحفظ الردود الناجحة بس. */
 const AUDIO = 'accent-audio-v2';
@@ -110,9 +111,24 @@ async function storeIndexIfNewer(cache, response) {
     const txt = await response.clone().text();
     const nb = buildOfText(txt);
     const ob = await cachedBuild(cache);
-    if (nb && ob && nb < ob) return false;
+    if (!nb || nb < BUILD || (ob && nb < ob)) return false;
     await cache.put(new Request('./index.html'), response.clone());
     await cache.put(new Request('./'), response.clone());
+    return true;
+  } catch (err) { return false; }
+}
+async function storeManifestIfNewer(cache, response) {
+  try {
+    const j = await response.clone().json();
+    const nv = parseInt(j && j.version, 10) || 0;
+    if (!nv || nv < BUILD) return false;
+    const old = await cache.match('./manifest.json');
+    if (old) {
+      const oj = await old.clone().json().catch(() => null);
+      const ov = parseInt(oj && oj.version, 10) || 0;
+      if (ov && nv < ov) return false;
+    }
+    await cache.put(new Request('./manifest.json'), response.clone());
     return true;
   } catch (err) { return false; }
 }
@@ -179,11 +195,13 @@ async function fillShellOnce() {
         const response = await fetchT(new Request(u, { cache: 'reload' }), 8000);
         if (response && response.ok) {
           if (u === './index.html') { await storeIndexIfNewer(cache, response); return; }
+          if (u === './manifest.json') { await storeManifestIfNewer(cache, response); return; }
           await cache.put(new Request(u), response.clone()); return;
         }
         throw new Error('bad response');
       } catch (err) {
-        /* v312: شبكة معلّقة أو ملف فشل ما يسيبش الشيل ناقص — انسخ من القديم */
+        /* v416: الكود القديم ما يتنسخش للشيل الجديد (خلطة نسختين) — الأصول الثابتة بس */
+        if (dynamic) return;
         for (const old of oldCaches) {
           const hit = await old.match(u, { ignoreSearch: true });
           if (hit) { await cache.put(new Request(u), hit.clone()); return; }
@@ -203,7 +221,7 @@ self.addEventListener('install', (e) => {
         const r = await fetchT(new Request(u, { cache: 'reload' }), 8000);
         if (r && r.ok) {
           if (u === './index.html') await storeIndexIfNewer(cache, r);
-          else await cache.put(new Request(u), r.clone());
+          else await storeManifestIfNewer(cache, r);
         }
       } catch (err) {}
     }
@@ -258,13 +276,18 @@ self.addEventListener('message', (e) => {
     return;
   }
   if (d.type === 'refresh-shell') {
-    e.waitUntil(caches.open(SHELL).then((c) =>
-      Promise.all(['./', './index.html', './manifest.json', './sw.js', './fonts.css'].map((u) =>
-        fetchT(new Request(u), 6000)
-          .then((r) => (r && r.ok ? c.put(new Request(u), r.clone()) : null))
-          .catch(() => {})
-      ))
-    ).catch(() => {}));
+    e.waitUntil((async () => {
+      const c = await caches.open(SHELL);
+      await Promise.all(['./index.html', './manifest.json', './fonts.css'].map(async (u) => {
+        try {
+          const r = await fetchT(new Request(u + '?accfresh=' + Date.now(), { cache: 'no-store' }), 6000);
+          if (!r || !r.ok) return;
+          if (u === './index.html') await storeIndexIfNewer(c, r);
+          else if (u === './manifest.json') await storeManifestIfNewer(c, r);
+          else await c.put(new Request(u), r.clone());
+        } catch (err) {}
+      }));
+    })().catch(() => {}));
     return;
   }
   if (d.type === 'cache-urls' && Array.isArray(d.urls)) {
@@ -320,20 +343,36 @@ self.addEventListener('fetch', (e) => {
                نكمّل لتحت ونجيب الصفحة من الشبكة. الكاش القديم للأوفلاين بس. */
             if ((!vj || !vj.version) && self.navigator && self.navigator.onLine === false) return cachedDoc;
             /* v415: مانيفست أقدم من الصفحة اللي عندنا = حافة قديمة، ما ننزلش لورا */
-            if (vj && vj.version && parseInt(vj.version, 10) <= parseInt(mb[1], 10)) return cachedDoc;
+            if (parseInt(mb[1], 10) >= BUILD && vj && vj.version && parseInt(vj.version, 10) <= parseInt(mb[1], 10)) return cachedDoc;
           }
         }
       } catch (err) {}
-      try {
-        const fresh = await fetchT(new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' }), 8000);
-        if (fresh && fresh.ok) {
-          if (fresh.type === 'basic') {
-            const stored = await storeIndexIfNewer(c, fresh);
-            if (!stored) { const keep = await c.match(key); if (keep) return keep; }
+      /* v416: الصفحة بتتطلب برابط كاسر للكاش وno-store، وبتتفحص قبل العرض:
+         لو السيرفر/الحافة رجّعوا نسخة أقدم من BUILD نعيد المحاولة، ولو فضلت أقدم
+         نعرض صفحة إعادة محاولة بدل النسخة القديمة (أونلاين بس). */
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const sep = req.url.indexOf('?') >= 0 ? '&' : '?';
+          const fresh = await fetchT(new Request(req.url + sep + 'accfresh=' + Date.now() + attempt, { cache: 'no-store', credentials: 'same-origin' }), 8000);
+          if (fresh && fresh.ok) {
+            const fb = buildOfText(await fresh.clone().text());
+            if (fb >= BUILD) {
+              if (fresh.type === 'basic') await storeIndexIfNewer(c, fresh);
+              return fresh;
+            }
+            const keep = await c.match(key);
+            if (keep && (await cachedBuild(c)) >= BUILD) return keep;
+            if (attempt === 1 && self.navigator && self.navigator.onLine !== false) {
+              const tries = parseInt((url.searchParams.get('accr') || '0'), 10) || 0;
+              if (tries < 5) {
+                return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="background:#FBF5E9"><script>setTimeout(function(){location.replace(location.pathname+"?accr=' + (tries + 1) + '&accfresh="+Date.now())},1500)</' + 'script>',
+                  { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+              }
+              return fresh;
+            }
           }
-          return fresh;
-        }
-      } catch (err) {}
+        } catch (err) { break; }
+      }
       const hit = (await c.match(key)) || (await c.match('./')) || (await c.match(req, { ignoreSearch: true }));
       if (hit) return hit;
       return fetch(req);
@@ -347,7 +386,7 @@ self.addEventListener('fetch', (e) => {
       const hit = await c.match(key);
       if (hit) return hit;
       try {
-        const fresh = await fetchT(new Request(req), 10000);
+        const fresh = await fetchT(new Request(req, { cache: 'reload' }), 10000);
         if (fresh && fresh.ok) {
           if (fresh.type === 'basic') { try { await c.put(key, fresh.clone()); } catch (err) {} }
           return fresh;
@@ -364,7 +403,7 @@ self.addEventListener('fetch', (e) => {
   if (_isCode) {
     e.respondWith((async () => {
       try {
-        const fresh = await fetchT(new Request(req), 2500);
+        const fresh = await fetchT(new Request(req, { cache: 'reload' }), 2500);
         if (fresh && fresh.ok) {
           if (fresh.type === 'basic') {
             const c = await caches.open(SHELL);
