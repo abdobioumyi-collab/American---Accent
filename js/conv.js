@@ -3,6 +3,26 @@
    وخمس أسئلة لكل درس. مفيش صوت ومفيش زرار تشغيل، والصفحة بتقول كده. */
 (function(){
   'use strict';
+  /* ٢٧ ديسمبر (طلبه): المستويات ٢ و٣ بقوا داخل التطبيق ورا مفتاح المستوى.
+     نفس الشكل بالظبط: نفس الكارت ونفس شاشة الدرس ونفس شاشة الأسئلة. */
+  function ccLevelNow(){
+    var n = 0;
+    try{ n = parseInt(localStorage.getItem('bayomyiSelectedLevel'), 10); }catch(e){}
+    return (n === 2 || n === 3) ? n : 1;
+  }
+  function ccCourseFor(lv){
+    if(lv === 2 && window.CONV_COURSE_L2 && (window.CONV_COURSE_L2.lessons || []).length) return window.CONV_COURSE_L2;
+    if(lv === 3 && window.CONV_COURSE_L3 && (window.CONV_COURSE_L3.lessons || []).length) return window.CONV_COURSE_L3;
+    return window.CONV_COURSE || { lessons: [] };
+  }
+  function ccApplyCourse(){
+    var lv = ccLevelNow();
+    D = ccCourseFor(lv);
+    LS = (D.lessons || []).slice();
+    CLVL = lv;
+    CNAME = D.course || CNAME;
+    return lv;
+  }
   var D = window.CONV_COURSE || { lessons: [] };
   var LS = (D.lessons || []).slice();
   var CID = null;                 /* معرّف كورس المحادثة بتاعه — بيتلقط من القائمة نفسها */
@@ -782,8 +802,8 @@
      بنلقط كورس المحادثة اللي عنده أصلاً ونحط الدروس جواه. */
   function boot(){
     /* ٢٦ ديسمبر: لو ملف البيانات اتقرأ بعدنا (ترتيب التحميل)، بنلقطه هنا */
-    if(!LS.length && window.CONV_COURSE && (window.CONV_COURSE.lessons || []).length){
-      D = window.CONV_COURSE; LS = D.lessons.slice();
+    if(!LS.length || ccLevelNow() !== CLVL){
+      ccApplyCourse();
     }
     CID = findHisCourse();
     /* ٢٦ ديسمبر: لو الأقسام لسه ما وصلتش، بنفضل نجرّب نلقط المعرّف بدل ما نسيب
@@ -827,6 +847,31 @@
     /* ٢٦ ديسمبر: التجهيز المسبق بعد ما الصفحة تبقى جاهزة — في فترات خمول */
     try{ setTimeout(function(){ try{ ccPrewarm(); }catch(e){} }, 900); }catch(e){}
   }
+  /* ٢٧ ديسمبر: لما الطالب يغيّر المستوى، كورس المحادثة يتبدّل معاه في نفس اللحظة */
+  function ccOnLevelChange(){
+    try{
+      var before = CLVL;
+      ccApplyCourse();
+      if(before !== CLVL){
+        if(CID !== null && window.__ccActive){ lessonList(CID); }
+        else { try{ if(typeof window.renderCategoryNav === 'function') window.renderCategoryNav(); }catch(e){} }
+      }
+    }catch(e){}
+  }
+  window.__ccLevelRefresh = ccOnLevelChange;
+  try{
+    var __ccChoose = window.chooseLevel;
+    if(typeof __ccChoose === 'function' && !__ccChoose.__ccWrapped){
+      var __ccWrappedChoose = function(n){ var r = __ccChoose.apply(this, arguments); ccOnLevelChange(); return r; };
+      __ccWrappedChoose.__ccWrapped = true;
+      window.chooseLevel = __ccWrappedChoose;
+      try{ chooseLevel = __ccWrappedChoose; }catch(e){}
+    }
+  }catch(e){}
+  try{
+    var __ccPrev = window.accLevelsRefresh;
+    window.accLevelsRefresh = function(){ try{ if(typeof __ccPrev === 'function') __ccPrev.apply(this, arguments); }catch(e){} ccOnLevelChange(); };
+  }catch(e){}
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(boot, 0); });
   else setTimeout(boot, 0);
 })();
