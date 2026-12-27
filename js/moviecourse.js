@@ -391,6 +391,11 @@
     + '.mc-wrap .mc-numbadge{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#8B5CF6,#A855F7);color:#fff;font-weight:900;font-size:1rem;line-height:1;direction:ltr;box-shadow:0 10px 22px -10px rgba(139,92,246,.9);border:2px solid #fff}'
     + '.mc-wrap .mc-title{font-size:1.3rem!important;font-weight:900!important;letter-spacing:-.3px;color:var(--text-dark);line-height:1.35;text-align:center;max-width:22ch;margin:0 auto}'
     + '.mc-wrap .mc-sub{display:inline-flex;align-items:center;gap:6px;margin:2px auto 0!important;font-size:.72rem!important;font-weight:800!important;color:#6b5a8f!important;background:#F3EEFF;border:1px solid #E6DBFB;border-radius:999px;padding:5px 12px;letter-spacing:0}'
+    + '.mc-chiprow{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px auto 0;flex-wrap:wrap}'
+    + '.mc-chiprow .mc-sub{margin:0!important}'
+    + '.mc-trpill{height:26px;padding:0 12px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #D9DEE7;color:#6b7280;font-family:Cairo,system-ui,sans-serif;font-size:.7rem;font-weight:800;line-height:1;cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.04)}'
+    + '.mc-trpill i{font-size:.62rem}'
+    + '.mc-trpill.on{background:#F26B3A;border-color:#F26B3A;color:#fff;box-shadow:0 6px 14px -8px rgba(242,107,58,.9)}'
     + '.mc-lessons .lesson-tab.mc-locked{opacity:.55;filter:grayscale(.5)}'
     + '.mc-lessons .lesson-tab.mc-locked .mc-lockbadge{color:#8a6d3b!important;background:#FDF3E2!important}'
     + '.mc-lockmsg{margin:8px 2px 0;padding:10px 14px;border-radius:14px;background:#FDF3E2;border:1px solid #F3E0BF;color:#8a5a12;font-size:.76rem;font-weight:900;text-align:center}'
@@ -442,6 +447,9 @@
     +   '.mc-wrap:not(.mc-noland) .mc-live-en{font-size:.82rem!important;line-height:1.3!important;max-width:70ch!important}'
     +   '.mc-wrap:not(.mc-noland) .mc-live-ar{margin:3px auto 0!important;padding:3px 0 0!important;font-size:.64rem!important;line-height:1.35!important;max-width:70ch!important}'
     +   '.mc-wrap:not(.mc-noland) .mc-ipacorner{margin:5px auto 0!important;height:16px!important;font-size:.5rem!important;padding:0 7px!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-chiprow{flex:0 0 auto!important;margin:0!important;gap:5px!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-trpill{height:18px!important;padding:0 7px!important;font-size:.5rem!important;gap:3px!important}'
+    +   '.mc-wrap:not(.mc-noland) .mc-trpill i{font-size:.46rem!important}'
     +   '.mc-wrap:not(.mc-noland) .mc-row{margin:18px auto 0!important;width:min(600px,94vw)!important;max-width:none!important;padding:12px 24px 4px!important;border-radius:18px!important;gap:8px!important;justify-content:space-between!important;flex:0 0 auto!important}'
     +   '.mc-wrap:not(.mc-noland) .mc-row .mc-ic.mc-play{margin:-44px 1px -4px!important;width:44px!important;height:44px!important;flex:0 0 44px!important;border-width:3px!important;z-index:3!important}'
     +   '.mc-wrap:not(.mc-noland) .mc-ic{width:30px!important;height:30px!important;flex-basis:30px!important;font-size:11px!important}'
@@ -565,7 +573,10 @@
       + '<button type="button" class="mc-backbtn" id="mcBackCourses"><i class="fa-solid fa-arrow-right"></i> الكورسات</button>'
       + '<div class="mc-numbadge">' + (lesson.num || '') + '</div>'
       + '<div class="mc-title" dir="ltr" style="unicode-bidi:isolate">' + lesson.name + '</div>'
-      + '<div class="mc-sub"><i class="fa-solid fa-closed-captioning"></i> فيديو بترجمة · ' + lesson.dur + '</div>'
+      + '<div class="mc-chiprow"><div class="mc-sub"><i class="fa-solid fa-closed-captioning"></i> فيديو بترجمة · ' + lesson.dur + '</div>'
+      /* ٢٧ ديسمبر (طلبه): زرار «ترجمة» طلع من الفيديو ومن كارت السطر، وبقى بيل
+         صغير جنب شارة «فيديو بترجمة» فوق الفيديو — ظاهر من غير تمرير، ولاله علاقة بالصوت. */
+      + '<button type="button" class="mc-trpill" id="mcTr" aria-pressed="true" title="إظهار وإخفاء الترجمة"><i class="fa-solid fa-eye" id="mcTrIco"></i><span>ترجمة</span></button></div>'
       + '</div></div>'
       + '<div class="mc-dark">'
       + '<div class="mc-player" id="mcPlayer"><iframe id="mcFrame" src="https://www.youtube.com/embed/' + lesson.videoId + '?rel=0&modestbranding=1&playsinline=1&enablejsapi=1&cc_load_policy=0&cc=0&origin=' + encodeURIComponent(location.origin) + '" title="' + lesson.name + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
@@ -582,7 +593,6 @@
       + '<button type="button" class="mc-ipacorner" id="mcIpaBtn" title="نطق السطر بالـ IPA" aria-label="IPA">IPA</button>'
       /* ٢٧ ديسمبر (أمر المستر): زرار «ترجمة» مكانه بقى في الكارت تحت الفيديو — مش على الفيديو —
          وبيعرض/بيخفي الترجمة بس، ومش بيعمل أي صوت ولا مشغّل تاني. */
-      + '<button type="button" class="mc-ipacorner mc-trchip" id="mcTr" aria-pressed="true" title="إظهار وإخفاء الترجمة">ترجمة</button>'
       + cornerBtns(false)
       + '</div>'
       + '<div class="mc-row">'
@@ -1318,6 +1328,88 @@
     return out;
   }
 
+  /* ٢٧ ديسمبر: العربي بيتوزّع على السطور بالنص. بنبني نص المقاطع بالترتيب
+     (بعد شيل التكرار بين المقاطع زي ما شاشة العرض بتعمل)، وبنلاقي مكان كل سطر
+     جواه، وبنقسم عربي المقطع الواقف على الحد بنسبة الحروف، والقص عند أقرب كلمة. */
+  function arMapText(lines, cues, arList){
+    var W = [], prev = [], i, n, d, q;
+    for(i = 0; i < cues.length; i++){
+      var t = String((cues[i] && cues[i][2]) || '').replace(/\s+/g, ' ').trim();
+      if(!t) continue;
+      var cur = t.split(' '), k = 0, mx = Math.min(prev.length, cur.length);
+      for(n = mx; n > 0; n--){
+        if(prev.slice(prev.length - n).join(' ') === cur.slice(0, n).join(' ')){ k = n; break; }
+      }
+      var delta = cur.slice(k);
+      prev = cur;
+      for(d = 0; d < delta.length; d++) W.push({ w: delta[d], ci: i });
+    }
+    if(!W.length) return null;
+    var pos = 0;
+    for(q = 0; q < W.length; q++){
+      if(q > 0) pos++;
+      W[q].s = pos; pos += W[q].w.length; W[q].e = pos;
+    }
+    var cueSpan = {};
+    for(q = 0; q < W.length; q++){
+      var ci = W[q].ci;
+      if(!cueSpan[ci]) cueSpan[ci] = [W[q].s, W[q].e];
+      else cueSpan[ci][1] = W[q].e;
+    }
+    var span = [], wi = 0, j, z;
+    for(j = 0; j < lines.length; j++){
+      var lw = String(lines[j].text || '').replace(/\s+/g, ' ').trim().split(' ');
+      var found = -1;
+      for(var st = wi; st + lw.length <= W.length; st++){
+        var ok = true;
+        for(z = 0; z < lw.length; z++){ if(W[st + z].w !== lw[z]){ ok = false; break; } }
+        if(ok){ found = st; break; }
+      }
+      if(found < 0) return { badLine: j + 1, text: String(lines[j].text || '') };
+      span.push([W[found].s, W[found + lw.length - 1].e]);
+      wi = found + lw.length;
+    }
+    var ar = [];
+    for(j = 0; j < lines.length; j++) ar.push('');
+    for(var c = 0; c < cues.length; c++){
+      var sp = cueSpan[c];
+      var txt = String((arList && arList[c]) || '').trim();
+      if(!sp || !txt) continue;
+      var cLen = sp[1] - sp[0];
+      if(cLen <= 0) continue;
+      var ov = [];
+      for(var l = 0; l < span.length; l++){
+        var s1 = Math.max(sp[0], span[l][0]), e1 = Math.min(sp[1], span[l][1]);
+        if(e1 > s1) ov.push([l, e1 - s1]);
+      }
+      if(!ov.length) continue;
+      if(ov.length === 1){
+        ar[ov[0][0]] = ar[ov[0][0]] ? (ar[ov[0][0]] + ' ' + txt) : txt;
+        continue;
+      }
+      var words = txt.split(' ').filter(Boolean);
+      var totalW = 0, w;
+      for(w = 0; w < words.length; w++) totalW += words[w].length + 1;
+      var taken = 0, wi2 = 0;
+      for(var qq = 0; qq < ov.length; qq++){
+        taken += ov[qq][1] / cLen;
+        var chunk = [];
+        if(qq === ov.length - 1){ while(wi2 < words.length) chunk.push(words[wi2++]); }
+        else {
+          var limit = Math.round(taken * totalW), acc = 0;
+          while(wi2 < words.length && acc + words[wi2].length + 1 <= limit){ chunk.push(words[wi2]); acc += words[wi2].length + 1; wi2++; }
+          if(!chunk.length && wi2 < words.length) chunk.push(words[wi2++]);
+        }
+        if(chunk.length){
+          var li = ov[qq][0];
+          ar[li] = ar[li] ? (ar[li] + ' ' + chunk.join(' ')) : chunk.join(' ');
+        }
+      }
+    }
+    return { ar: ar };
+  }
+  /* end arMapText */
+
   function startLive(lesson){
     if(_liveTimer){ clearInterval(_liveTimer); _liveTimer = null; }
     _liveLesson = lesson; _liveIdx = -1;
@@ -1364,25 +1456,22 @@
        عدد مقاطع الكابشن = عدد مدخلات العربي في كل فيديو، فسطر العرض بياخد
        مدخلات العربي للمقاطع اللي وقتها جوه نافذة السطر نفسه، بالترتيب،
        وملزوقين بمسافة. مفيش تخمين ومفيش ترجمة جديدة. */
-    if(_arHas && _arList && cues && cues.length){
-      /* القاعدة اللي اتفقنا عليها: كل مقطع كابشن بيروح للسطر اللي بدايته أكبر بداية
-         أصغر من أو تساوي بداية المقطع (وفي التساوي يروح للسطر المتأخر). وعربي السطر
-         هو عربي مقاطعه بالترتيب ملزوق بمسافة واحدة. */
-      var idxs = [];
-      for(var ii = 0; ii < base.length; ii++) idxs.push(ii);
-      idxs.sort(function(a, b){ return (base[a].start - base[b].start) || (a - b); });
-      for(var ci2 = 0; ci2 < cues.length; ci2++){
-        var tc = Number(cues[ci2][0]) || 0;
-        var pick = idxs[0];
-        for(var kk = 0; kk < idxs.length; kk++){
-          if(base[idxs[kk]].start <= tc + 1e-6) pick = idxs[kk]; else break;
-        }
-        var av = _arList[ci2];
-        if(av && String(av).trim()){
-          base[pick]._arTxt = base[pick]._arTxt ? (base[pick]._arTxt + ' ' + String(av).trim()) : String(av).trim();
-        }
+    /* ٢٧ ديسمبر (قراره النهائي): العربي بيتوزّع على السطور بالنص مش بالوقت. */
+    /* التوزيع بالنص بيشتغل بس على الفيديوهات اللي ليها قائمة ترجمة عربية للمقاطع
+       (نفس فيديوهات ملف الترجمة). الدروس التانية عربيها جاي من سطور الدرس نفسها
+       زي ما هو — مش بنلمسه. */
+    var _vidM = lesson && lesson.videoId;
+    var _capAr = (_vidM && window.MC_CAPTIONS_AR && window.MC_CAPTIONS_AR[_vidM]) || null;
+    var _sharedM = (_vidM && window.MC_CAPTIONS && window.MC_CAPTIONS[_vidM]) || null;
+    if(_capAr && _capAr.length && _sharedM && _sharedM.length === _capAr.length && cues && cues.length){
+      _arList = _capAr;
+      var _map = arMapText(base, _sharedM, _capAr);
+      if(_map && _map.ar){
+        for(var _m = 0; _m < base.length; _m++) base[_m].ar = _map.ar[_m] || '';
+      } else if(_map && _map.badLine){
+        try{ console.warn('[acc] ar map: line ' + _map.badLine + ' not in cue text'); }catch(e){}
+        window.__accArMapFail = { line: _map.badLine, text: String(_map.text || '').slice(0, 160) };
       }
-      for(var bi2 = 0; bi2 < base.length; bi2++){ base[bi2].ar = base[bi2]._arTxt || ''; }
     }
     var lines2 = mcApplyLead(base, mcGetLead());
     lines = lines2;
@@ -2269,14 +2358,20 @@
       try{ localStorage.setItem('mc_wide', on ? '1' : '0'); }catch(e){}
     };
     /* زرار الترجمة: بيوري/بيخفي الترجمة بس. ممنوع يعيد تشغيل السطور أو يفتح صوت تاني. */
+    var mcPaintTr = function(on){
+      if(!trBtn) return;
+      trBtn.classList.toggle('on', on);
+      trBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var ic = document.getElementById('mcTrIco');
+      if(ic) ic.className = 'fa-solid ' + (on ? 'fa-eye' : 'fa-eye-slash');
+    };
+    window.__mcPaintTr = mcPaintTr;
     if(trBtn){
-      trBtn.classList.toggle('on', mcWantAr());
-      trBtn.setAttribute('aria-pressed', mcWantAr() ? 'true' : 'false');
+      mcPaintTr(mcWantAr());
       trBtn.onclick = function(){
         var on = !mcWantAr();
         try{ localStorage.setItem('mc_tr', on ? '1' : '0'); }catch(e){}
-        trBtn.classList.toggle('on', on);
-        trBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        mcPaintTr(on);
         var aEl = document.getElementById('mcLiveAr');
         if(aEl){
           if(!on){ aEl.textContent = ''; aEl.classList.remove('on'); aEl.style.display = 'none'; }
