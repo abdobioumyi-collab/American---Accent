@@ -552,7 +552,9 @@
     /* ٢٦ ديسمبر (قراره النهائي): مفيش زرار وضع ومفيش كلاس وضع.
        الشكل بيتبع اتجاه الشاشة نفسه — طولي أو عرضي — من غير أي قلب يدوي. */
     return '<div class="mc-livecorner">'
-      + (noCap ? '' : '<button type="button" class="mc-cchip mc-trchip" id="mcTr" title="الترجمة العربية" aria-label="الترجمة العربية" aria-pressed="false">ترجمة</button>')
+      /* ٢٧ ديسمبر (أمر المستر): زرار «ترجمة» اتشال من على الفيديو نهائيًا.
+         كان بيعيد تشغيل محرك السطور وده كان بيعمل مشغّل تاني بيشتغل مع الأول
+         فيسمع صوتين. العربي شغال من غير زرار. */
       + '</div>';
   }
 
@@ -578,6 +580,9 @@
       + '</div>'
       + '<div class="mc-live" id="mcLive"><div class="mc-live-en" id="mcLiveEn"></div><div class="mc-live-ar" id="mcLiveAr"></div>'
       + '<button type="button" class="mc-ipacorner" id="mcIpaBtn" title="نطق السطر بالـ IPA" aria-label="IPA">IPA</button>'
+      /* ٢٧ ديسمبر (أمر المستر): زرار «ترجمة» مكانه بقى في الكارت تحت الفيديو — مش على الفيديو —
+         وبيعرض/بيخفي الترجمة بس، ومش بيعمل أي صوت ولا مشغّل تاني. */
+      + '<button type="button" class="mc-ipacorner mc-trchip" id="mcTr" aria-pressed="true" title="إظهار وإخفاء الترجمة">ترجمة</button>'
       + cornerBtns(false)
       + '</div>'
       + '<div class="mc-row">'
@@ -899,8 +904,24 @@
     box.addEventListener('click', function(ev){
       var t = ev.target;
       if(t && t.closest && t.closest('.mc-w')) return;   /* الكلمة ليها سلوكها */
+      if(t && t.closest && t.closest('#mcTr')) return;   /* زرار الترجمة مالوش علاقة بالصوت */
       mcPlayGroup();
     });
+    /* زرار الترجمة: تفويض على الكارت — بيوري/بيخفي الترجمة بس، من غير أي صوت */
+    box.addEventListener('click', function(ev){
+      var b = ev.target && ev.target.closest ? ev.target.closest('#mcTr') : null;
+      if(!b) return;
+      ev.stopPropagation();
+      var on = !mcWantAr();
+      try{ localStorage.setItem('mc_tr', on ? '1' : '0'); }catch(e){}
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var aEl = document.getElementById('mcLiveAr');
+      if(aEl){
+        if(!on){ aEl.textContent = ''; aEl.classList.remove('on'); aEl.style.display = 'none'; }
+        else { aEl.style.display = ''; try{ if(window.__mcShowAr) window.__mcShowAr(); }catch(e){} }
+      }
+    }, true);
   }
 
   function mcSpeakWord(w){
@@ -1422,8 +1443,21 @@
     var showAr = function(txt){
       var a = document.getElementById('mcLiveAr');
       if(!a) return;
-      a.classList.toggle('on', !!wantAr && !!arMap[txt]);
-      a.textContent = wantAr ? (arMap[txt] || '') : '';
+      var on = mcWantAr();                    /* الحالة بتتقري لحظيًا — الزرار بيغيّرها */
+      a.style.display = on ? '' : 'none';
+      a.classList.toggle('on', !!on && !!arMap[txt]);
+      a.textContent = on ? (arMap[txt] || '') : '';
+    };
+    window.__mcShowAr = function(){
+      var a = document.getElementById('mcLiveAr');
+      if(!a) return;
+      var on = mcWantAr();
+      var idx = (typeof _liveIdx === 'number' && _liveIdx >= 0) ? _liveIdx : 0;
+      var L = window.__mcLines || [];
+      var arTxt = (L[idx] && L[idx].ar) ? String(L[idx].ar) : '';
+      a.textContent = on ? arTxt : '';
+      a.style.display = on ? '' : 'none';
+      a.classList.toggle('on', !!on && !!arTxt);
     };
     /* ===== كلمات قابلة للضغط + صندوق الكاريوكي ===== */
     var _wordRects = [], _hlIdx = -1, _hostEl = null;
@@ -2252,13 +2286,22 @@
       setWide(on);
       try{ localStorage.setItem('mc_wide', on ? '1' : '0'); }catch(e){}
     };
-    if(trBtn) trBtn.classList.toggle('on', mcWantAr());
-    if(trBtn) trBtn.onclick = function(){
-      var on = !mcWantAr();
-      try{ localStorage.setItem('mc_tr', on ? '1' : '0'); }catch(e){}
-      trBtn.classList.toggle('on', on);
-      startLive(lesson);
-    };
+    /* زرار الترجمة: بيوري/بيخفي الترجمة بس. ممنوع يعيد تشغيل السطور أو يفتح صوت تاني. */
+    if(trBtn){
+      trBtn.classList.toggle('on', mcWantAr());
+      trBtn.setAttribute('aria-pressed', mcWantAr() ? 'true' : 'false');
+      trBtn.onclick = function(){
+        var on = !mcWantAr();
+        try{ localStorage.setItem('mc_tr', on ? '1' : '0'); }catch(e){}
+        trBtn.classList.toggle('on', on);
+        trBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        var aEl = document.getElementById('mcLiveAr');
+        if(aEl){
+          if(!on){ aEl.textContent = ''; aEl.classList.remove('on'); aEl.style.display = 'none'; }
+          else { aEl.style.display = ''; try{ if(window.__mcShowAr) window.__mcShowAr(); }catch(e){} }
+        }
+      };
+    }
     var fs = document.getElementById('mcFs');
     if(fs) fs.onclick = function(){
       var box = document.getElementById('mcPlayer');
