@@ -1536,9 +1536,12 @@
       var en2 = document.getElementById('mcLiveEn');
       if(bar && en2 && en2.textContent && en2.textContent !== txt){
         bar.classList.add('fade');
-        setTimeout(function(){ apply(txt); bar.classList.remove('fade'); }, 120);
+        setTimeout(function(){ apply(txt); bar.classList.remove('fade'); try{ moveHL(0); }catch(e){} }, 120);
       } else {
         apply(txt);
+        /* ٢٧ ديسمبر: الرسم بيعيد بناء الكلمات فبيشيل التظليل. لازم نرجّعه فورًا
+           بعد الرسم، وإلا السطر الجديد يظهر من غير ما يكون متظلل خالص. */
+        try{ moveHL(0); }catch(e){}
       }
     }
     _liveTimer = mcEvery(tick, 60);
