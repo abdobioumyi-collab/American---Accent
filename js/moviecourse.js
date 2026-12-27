@@ -942,19 +942,36 @@
     var lpct = document.getElementById('mcLockPct');
     /* ٢٧ ديسمبر (طلبه): زرار التكبير بيعمل نفس شكل العرضي بالظبط — الكارت كله، مش الفيديو لوحده،
        ومن غير أي لف مفروض ومن غير ما نحفظ أي حالة اتجاه. */
+    /* ٢٧ ديسمبر (شكوى: الزرار ساعات مبيعملش حاجة): الشكل العرضي بقى بيتطبق على طول،
+       من غير ما يستنى إذن الفل سكرين. الفل سكرين بقى زيادة لو المتصفح قبله،
+       ولو رفضه مفيش أي حاجة بتتغيّر — الدوسة عمرها ما تبقى ميتة. */
     if(exp) exp.onclick = function(){
       var wrap = document.querySelector('.mc-wrap');
+      var on = document.body.classList.contains('mc-land') || !!document.fullscreenElement;
+      if(on){
+        try{ if(document.fullscreenElement && document.exitFullscreen) { var ex = document.exitFullscreen(); if(ex && ex.catch) ex.catch(function(){}); } }catch(e){}
+        document.body.classList.remove('mc-land');
+        try{ window.__mcFit && window.__mcFit(); }catch(e){}
+        return;
+      }
+      document.body.classList.add('mc-land');
+      try{ window.__mcFit && window.__mcFit(); }catch(e){}
       try{
-        if(document.fullscreenElement){ document.exitFullscreen(); return; }
-        document.body.classList.add('mc-land'); try{ window.__mcFit && window.__mcFit(); }catch(e){}
-        if(wrap && wrap.requestFullscreen){ var pr = wrap.requestFullscreen(); if(pr && pr.catch) pr.catch(function(){}); }
-        else { setTimeout(function(){ document.body.classList.remove('mc-land'); }, 20); }
-      }catch(e){ document.body.classList.remove('mc-land'); }
+        if(wrap && wrap.requestFullscreen){
+          var pr = wrap.requestFullscreen();
+          if(pr && pr.then) pr.then(function(){ document.body.setAttribute('data-mc-fs','1'); }).catch(function(){});
+          else if(pr && pr.catch) pr.catch(function(){});
+        }
+      }catch(e){}
     };
     if(!window.__mcLandBound){
       window.__mcLandBound = true;
       document.addEventListener('fullscreenchange', function(){
-        if(!document.fullscreenElement){ document.body.classList.remove('mc-land'); try{ window.__mcFit && window.__mcFit(); }catch(e){} }
+        if(!document.fullscreenElement && document.body.getAttribute('data-mc-fs') === '1'){
+          document.body.removeAttribute('data-mc-fs');
+          document.body.classList.remove('mc-land');
+          try{ window.__mcFit && window.__mcFit(); }catch(e){}
+        }
       });
     }
     /* ٢٧ ديسمبر (طلبه): مقاس الفيديو في العرضي بيتحسب بالكود — 16:9 على قد طول الشاشة،
