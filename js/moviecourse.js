@@ -258,6 +258,8 @@
     + 'html[data-hl="shadow"] .mc-w.done{opacity:.85!important}'
     + 'html[data-hl="shadow"] .mc-w.cur{color:#111;text-shadow:0 2px 0 var(--hl-color,#2E9C93)}'
     + '.mc-w{position:relative;z-index:1;cursor:pointer;transition:opacity .16s ease;opacity:.62}'
+    + '.mc-wrap .mc-live-en .mc-gline{display:block;margin:0 0 5px;font-weight:800;color:#5B21B6;opacity:1!important}'
+    + '.mc-wrap .mc-live-en .mc-gline:last-child{margin-bottom:0}'
     + '.mc-w.done{opacity:.9}'
     + '.mc-w.cur{opacity:1}'
     + '.mc-hl{position:absolute;left:0;top:0;width:0;height:0;border-radius:9px;background:rgba(245,185,66,.26);z-index:0;pointer-events:none;opacity:0;transition:transform .11s linear,width .11s linear,height .11s linear,opacity .15s ease}'
@@ -814,6 +816,87 @@
         }).catch(function(){ cb(''); });
     }catch(e){ cb(''); }
   }
+  /* ===== ٢٧ ديسمبر: صوت مجموعة الجملة =====
+     ضغطة على سطر الترجمة (مش على كلمة) بتشغّل مقطع المجموعة الكاملة، وكل سطور
+     المجموعة بتنوّر مع بعضها لحد ما المقطع يخلص. الكلمات ليها سلوكها القديم
+     (ضغطة على الكلمة = ملف الكلمة نفسها) ومابنلمسهوش. */
+  var MC_GROUPS = null, MC_GROUPS_P = null, _grpAudio = null, _grpOn = false;
+  function mcGroups(cb){
+    if(MC_GROUPS){ cb(MC_GROUPS); return; }
+    if(!MC_GROUPS_P){
+      MC_GROUPS_P = fetch('/data/line-groups.json', { cache: 'force-cache' })
+        .then(function(r){ return r.ok ? r.json() : {}; })
+        .catch(function(){ return {}; });
+    }
+    MC_GROUPS_P.then(function(m){ MC_GROUPS = m || {}; cb(MC_GROUPS); });
+  }
+  function mcLineKey(vid, i){ return vid + '-' + ('00' + i).slice(-3); }
+  function mcStopGroup(){
+    if(_grpAudio){ try{ _grpAudio.pause(); }catch(e){} _grpAudio = null; }
+    if(_grpOn){ _grpOn = false; _liveIdx = -1; }
+  }
+  function mcPlayGroup(){
+    var L = window.__mcLines || [];
+    var vid = _liveLesson && _liveLesson.videoId;
+    var cues = (_liveLesson && _liveLesson.cues) || null;
+    if(!vid || !L.length || !cues || !cues.length) return;
+    var idx = (typeof _liveIdx === 'number' && _liveIdx >= 0) ? _liveIdx : 0;
+    mcGroups(function(map){
+      function gidOf(line){
+        var j = -1;
+        for(var c = 0; c < cues.length; c++){ if(cues[c][0] <= line.start + 0.02) j = c; else break; }
+        if(j < 0) j = 0;
+        for(var k = j; k >= 0 && k > j - 20; k--){
+          var key = vid + '-' + ('00' + (k + 1)).slice(-3);
+          if(map[key]) return map[key];
+        }
+        return null;
+      }
+      var gid = gidOf(L[idx]);
+      if(!gid) return;
+      var rows = [];
+      for(var i = 0; i < L.length; i++){ if(gidOf(L[i]) === gid) rows.push(i); }
+      if(!rows.length) return;
+      _grpOn = true;
+      var host = document.getElementById('mcLiveEn'), arHost = document.getElementById('mcLiveAr');
+      if(host){
+        var html = '';
+        for(var r = 0; r < rows.length; r++){
+          html += '<div class="mc-gline cur">' + String(L[rows[r]].text || '').replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</div>';
+        }
+        host.innerHTML = html;
+      }
+      if(arHost){
+        var ars = [];
+        for(var q2 = 0; q2 < rows.length; q2++){ if(L[rows[q2]].ar) ars.push(String(L[rows[q2]].ar)); }
+        arHost.textContent = ars.length ? ars.join(' ') : '';
+      }
+      mcStopGroup();
+      try{
+        _grpAudio = new Audio('/audio/groups/' + gid + '.mp3');
+        _grpOn = true;
+        _grpAudio.onended = function(){ mcStopGroup(); };
+        _grpAudio.onerror = function(){ mcStopGroup(); };
+        _grpAudio.play();
+        window.__mcGrpAudioRef = _grpAudio;
+        window.__mcGroup = gid;
+        window.__mcGroupRows = rows.length;
+      }catch(e){ mcStopGroup(); }
+    });
+  }
+  window.__mcPlayGroup = mcPlayGroup;
+  window.__mcStopGroup = mcStopGroup;
+  function mcBindGroupTap(){
+    var box = document.getElementById('mcLive');
+    if(!box || box.__grpTap) return;
+    box.__grpTap = 1;
+    box.addEventListener('click', function(ev){
+      var t = ev.target;
+      if(t && t.closest && t.closest('.mc-w')) return;   /* الكلمة ليها سلوكها */
+      mcPlayGroup();
+    });
+  }
+
   function mcSpeakWord(w){
     var k = mcWordKey(w);
     var man = window.__mcWords || {};
@@ -1319,6 +1402,8 @@
       _hlIdx = -1;
     }
     var apply = function(txt){
+      /* ٢٧ ديسمبر: ومقطع المجموعة شغال، مفيش رسم سطر واحد فوق سطور المجموعة */
+      if(_grpOn) return;
       var e = document.getElementById('mcLiveEn');
       if(!e) return;
       var words = String(txt || '').split(/\s+/).filter(Boolean);
@@ -1440,6 +1525,8 @@
     window.addEventListener('scroll', function(){ closePop(); }, { passive: true });
     window.addEventListener('resize', function(){ closePop(); });
     function tick(){
+      /* ٢٧ ديسمبر: ومقطع المجموعة شغال، الكارت بيعرض سطور المجموعة — المؤقت مايدوسش عليه */
+      if(_grpOn) return;
       /* ٢٤ ديسمبر: بنقرا أحدث وقت من المشغّل نفسه (مش من آخر تحديث للشريط)
          عشان «الوقوف عند آخر السطر» ميتفوّتش لو التحديث اتأخر */
       var t = null;
@@ -1544,6 +1631,7 @@
         try{ moveHL(0); }catch(e){}
       }
     }
+    mcBindGroupTap();
     _liveTimer = mcEvery(tick, 60);
     tick();
   }

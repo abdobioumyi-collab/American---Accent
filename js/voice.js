@@ -1128,6 +1128,23 @@
         .catch(function(){ CONV_LIST = CONV_LIST || []; });
     }catch(e){ CONV_LIST = []; }
   })();
+  /* ٢٧ ديسمبر: مقاطع مجموعات الجمل لدروس الفيديو كمان أوفلاين.
+     الضغطة على سطر الترجمة بتشغّل مقطع المجموعة، فلازم المقطع يكون على الجهاز. */
+  var GROUP_LIST = null;
+  (function(){
+    try{
+      Promise.race([fetch('/data/line-groups.json', { cache: 'force-cache' }), new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('timeout')); }, 4000); })])
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(m){
+          var seen = {}, out = [];
+          if(m && typeof m === 'object'){
+            for(var k in m){ var g = m[k]; if(g && !seen[g]){ seen[g] = 1; out.push('/audio/groups/' + g + '.mp3'); } }
+          }
+          GROUP_LIST = out;
+        })
+        .catch(function(){ GROUP_LIST = GROUP_LIST || []; });
+    }catch(e){ GROUP_LIST = []; }
+  })();
   function preloadList(){
     var seen = {}, list = [];
     function add(u){ if(!u) return; u = absURL(u); if(seen[u]) return; seen[u] = 1; list.push(u); }
@@ -1135,6 +1152,8 @@
     if(LINE_MAP){ for(k in LINE_MAP){ if(LINE_MAP[k]) add(LINE_MAP[k]); } }
     /* صوت الحوارات بعد السطور مباشرة: سطح كامل لازم يشتغل أوفلاين، وحجمه صغير */
     if(CONV_LIST && CONV_LIST.length){ for(k = 0; k < CONV_LIST.length; k++) add(CONV_LIST[k]); }
+    /* مقاطع مجموعات الجمل بعد الحوارات */
+    if(GROUP_LIST && GROUP_LIST.length){ for(k = 0; k < GROUP_LIST.length; k++) add(GROUP_LIST[k]); }
     else {
       try{
         var ca = window.CONV_AUDIO && window.CONV_AUDIO.lines;
