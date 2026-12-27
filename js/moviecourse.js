@@ -260,7 +260,11 @@
     + 'html[data-hl="bw"] .mc-w{color:#9aa3ad;opacity:1!important}'
     + 'html[data-hl="bw"] .mc-w.done{color:#b9c0c8}'
     + 'html[data-hl="bw"] .mc-w.cur{color:#111}'
-    + 'html[data-hl="shadow"] .mc-hl{display:block!important;background:color-mix(in srgb,var(--hl-color,#2E9C93) 26%,transparent)!important;box-shadow:0 4px 12px color-mix(in srgb,var(--hl-color,#2E9C93) 34%,transparent)!important}'
+    /* ٢٧ ديسمبر (قاعدته الأخيرة): الشريط على صف واحد بالظبط — الصف اللي فيه الكلمة
+       اللي بتتقال دلوقتي. لو السطر اتلفّ على صفين، الشريط بيتنقل مع الكلمة. */
+    + 'html[data-hl="shadow"] .mc-hl{display:block!important;background:var(--hl-color,#FFD400)!important;background-image:none!important;border-radius:8px!important;box-shadow:none!important;opacity:1!important;z-index:0!important;pointer-events:none!important}'
+    + 'html[data-hl="shadow"] .mc-wrap .mc-live-en .mc-w{position:relative!important;z-index:1!important;background:none!important}'
+    + 'html[data-hl="bw"] .mc-hl,html[data-hl="off"] .mc-hl{display:none!important}'
     + 'html[data-hl="shadow"] .mc-wrap.mc-present .mc-hl{display:block!important}'
     + 'html[data-hl="shadow"] .mc-w{opacity:1!important;color:#2b3440}'
     + 'html[data-hl="shadow"] .mc-w.done{opacity:.85!important}'
@@ -415,7 +419,7 @@
     /* ٢٧ ديسمبر (تعديله): التظليل بقى على السطر كله شريط واحد متصل، مش على كل كلمة.
        الكلمة الحالية لونها غامق بس، من غير أي شريط. */
     + 'html[data-hl="shadow"] .mc-wrap .mc-dark .mc-live-en .mc-w.cur{color:#111!important;background:none!important;text-shadow:none!important;font-weight:900!important}'
-    + 'html[data-hl="shadow"] .mc-wrap .mc-dark .mc-live-en:not(:has(.mc-gline)){display:inline-block!important;max-width:100%!important;background-color:var(--hl-color,#FFD400)!important;background-image:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,.34))!important;border-radius:9px!important;padding:3px 10px!important;color:#111!important;box-decoration-break:clone!important;-webkit-box-decoration-break:clone!important;text-shadow:none!important}'
+
     + 'html[data-hl="shadow"] .mc-wrap .mc-dark .mc-live-en .mc-gline.cur{color:#111!important;background-color:var(--hl-color,#FFD400)!important;background-image:linear-gradient(rgba(255,255,255,.62),rgba(255,255,255,.62))!important;border-radius:7px!important;padding:1px 6px!important;margin:1px -4px!important;text-shadow:none!important}'
     + 'html[data-hl="shadow"] .mc-wrap .mc-dark .mc-live-ar{color:#111!important}'
     + 'html[data-hl="bw"] .mc-wrap .mc-dark .mc-live-en .mc-w.cur{color:#111!important;text-shadow:none!important;background:none!important;font-weight:900!important}'
@@ -1679,7 +1683,12 @@
         spans[i].classList.add('cur');
         spans[i].classList.remove('done');
       }
-      if(hl){ hl.classList.remove('on'); hl.style.width = '0px'; hl.style.height = '0px'; }
+      var _shadowOn = false;
+      try{ _shadowOn = !!(window.accHL && window.accHL.style && window.accHL.style() === 'shadow'); }catch(e){}
+      if(hl){
+        if(_shadowOn){ hl.classList.add('on'); }
+        else { hl.classList.remove('on'); hl.style.width = '0px'; hl.style.height = '0px'; }
+      }
       _hlIdx = start;
     };
     /* الضغط على كلمة: معناها العربي + سماعها. مش بيوقف الفيديو. */
