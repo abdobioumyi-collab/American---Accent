@@ -1967,6 +1967,11 @@
     return null;
   }
   function mcIsLocked(lesson){
+    /* ٢٧ ديسمبر (قاعدته): الملك في وضعه مفيش عليه قفل؛ في «عرض كطالب» بيتقفل عليه زي أي طالب. */
+    try{
+      var _adminView = (typeof qgIsAdminView === 'function') ? !!qgIsAdminView() : document.body.classList.contains('is-king');
+      if(_adminView) return false;
+    }catch(e){}
     /* ٢٦ ديسمبر (قراره): كورس التظليل مفتوح دايمًا — القفل على الفيديوهات والمحادثة بس */
     try{
       var sh = COURSES.filter(function(c){ return (c.lessons || []).some(function(l){ return String(l.id) === String(lesson.id); }); })[0];

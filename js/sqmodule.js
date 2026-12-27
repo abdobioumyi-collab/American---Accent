@@ -1321,7 +1321,14 @@
   var SQ_HAS_REC = null, SQ_MIGRATED = false;
   function sqClient(){ try{ if(typeof _supabase !== 'undefined' && _supabase) return _supabase; }catch(e){} return null; }
   function myCode(){ try{ return (typeof studentCode !== 'undefined' && studentCode) ? String(studentCode) : ''; }catch(e){ return ''; } }
-  function isTeacher(){ try{ if(document.body.classList.contains('is-king')) return true; if(typeof qgIsAdminView === 'function' && qgIsAdminView()) return true; }catch(e){} return false; }
+  /* ٢٧ ديسمبر (قاعدته): القفل بيمشي على الوضع اللي هو فيه. ملك في وضعه = مفيش قفل،
+     وفي «عرض كطالب» بيتعامل طالب عادي بالظبط. مفيش استثناء مكتوب بالاسم. */
+  function isTeacher(){
+    try{
+      if(typeof qgIsAdminView === 'function') return !!qgIsAdminView();
+      return document.body.classList.contains('is-king');
+    }catch(e){ return false; }
+  }
   function progOf(id){ try{ var p = (typeof QG !== 'undefined' && QG.progress) ? QG.progress[id] : null; return p || null; }catch(e){ return null; } }
   /* العمود الجديد: لو لسه مش موجود في الداتابيز، الشرط بيتشال بدل ما يقفل القصص على الطلبة */
   async function probeRec(){
