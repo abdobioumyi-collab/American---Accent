@@ -139,7 +139,8 @@
       '.cc-ex-ar{font-size:.7rem;font-weight:800;color:#71717a;margin-top:2px}',
       '.lessons-nav.cc-lessons{display:flex !important;flex-wrap:nowrap !important;gap:10px !important;overflow-x:auto !important;overflow-y:hidden !important;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;padding:4px 2px 10px !important;scrollbar-width:none}',
       '.lessons-nav.cc-lessons::-webkit-scrollbar{display:none}',
-      '.lessons-nav.cc-lessons .cc-lesson{flex:0 0 126px !important;width:126px !important;height:68px !important;min-height:68px !important;max-height:68px !important;border-radius:16px !important;border:1px solid #E9E9EE !important;background:#fff !important;color:#3f3f46 !important;display:flex !important;align-items:center !important;justify-content:center !important;text-align:center;padding:0 8px !important;margin:0 !important;font-family:Cairo,system-ui,sans-serif !important;font-size:.78rem !important;font-weight:900 !important;line-height:1.35 !important;white-space:normal !important;overflow:hidden !important;word-break:normal;writing-mode:horizontal-tb !important;scroll-snap-align:start;box-shadow:none !important}',
+      '.lessons-nav.cc-lessons .cc-lesson{flex:0 0 auto !important;width:auto !important;min-width:118px !important;max-width:none !important;height:68px !important;min-height:68px !important;max-height:68px !important;border-radius:16px !important;border:1px solid #E9E9EE !important;background:#fff !important;color:#3f3f46 !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;text-align:center;padding:0 15px !important;margin:0 !important;font-family:Cairo,system-ui,sans-serif !important;font-size:.78rem !important;font-weight:900 !important;line-height:1.2 !important;white-space:nowrap !important;overflow:visible !important;word-break:normal;unicode-bidi:plaintext !important;writing-mode:horizontal-tb !important;scroll-snap-align:start;box-shadow:none !important}',
+      '.lessons-nav.cc-lessons .cc-lesson .mc-nocap{flex:0 0 auto !important;white-space:nowrap !important}',
       '.lessons-nav.cc-lessons .cc-lesson.active{background:#6b21a8 !important;border-color:#6b21a8 !important;color:#fff !important;box-shadow:0 10px 20px -14px rgba(107,33,168,.95) !important}',
       '.cc-exam{position:fixed;inset:0;z-index:9999;background:#fff;overflow:auto;direction:rtl;-webkit-overflow-scrolling:touch}',
       '.cc-exam-in{max-width:560px;margin:0 auto;padding:16px 16px 28px}',
@@ -758,20 +759,23 @@
   var skipAutoOpen = false;
   /* ٢٧ ديسمبر (قاعدة صارمة): عنوان الدرس في سطر واحد دايمًا — لو مش داخل، الخط يصغر
      بدل ما ينزل سطر تاني. بيتنادى بعد كل رسمة وعند تغيير المقاس. */
+  /* ٢٧ ديسمبر (طلبه): مساحة اسم الدرس بقت واسعة — الكارت بياخد عرضه من النص نفسه
+     (width:auto + nowrap)، فالعنوان بيفضل سطر واحد من غير تصغير. الدالة دي أمان بس:
+     لو كارت طلع أوسع من الشريط، الخط يصغر درجات قليلة بدل ما ينزل سطر تاني. */
   function ccFitTabs(){
     try{
       var nav = document.getElementById('lessonsNav');
       if(!nav) return;
       var bs = nav.querySelectorAll('.cc-lesson');
+      var maxW = Math.max(180, nav.clientWidth * 0.92);
       for(var i = 0; i < bs.length; i++){
         var b = bs[i];
-        b.style.whiteSpace = 'nowrap';
-        var f = 12, guard = 0;
+        try{ b.style.setProperty('white-space', 'nowrap', 'important'); }catch(e){ b.style.whiteSpace = 'nowrap'; }
         b.style.fontSize = '';
         var cs = window.getComputedStyle ? window.getComputedStyle(b) : null;
-        f = cs ? (parseFloat(cs.fontSize) || 12) : 12;
-        /* بنقيس قبل أي إخفاء: scrollWidth الحقيقي بيبان بس لما مفيش overflow:hidden */
-        while(b.scrollWidth > b.clientWidth + 1 && f > 7.5 && guard < 20){ f -= 0.5; b.style.fontSize = f + 'px'; guard++; }
+        var f = cs ? (parseFloat(cs.fontSize) || 12.48) : 12.48;
+        var guard = 0;
+        while(b.getBoundingClientRect().width > maxW && f > 9.5 && guard < 8){ f -= 0.5; b.style.fontSize = f + 'px'; guard++; }
       }
     }catch(e){}
   }
