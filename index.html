@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="411">
+<meta name="acc-build" content="412">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:14px;background:#FBF5E9;font-family:Cairo,system-ui,sans-serif;visibility:visible!important}
@@ -1603,6 +1603,8 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
 </style>
 <style>
 /* ٢٧ ديسمبر: الغلاف والإطار على مقاس صندوق الفيديو بالظبط (16:9) — الغلاف ميتقصّش */
+/* ٢٧ ديسمبر (طلبه): مفيش أي عنصر بيتكلم عن الكاش أو التحديث على الشاشة — خالص */
+#accOffChip,#accOffSheet{display:none!important;visibility:hidden!important;pointer-events:none!important}
 #wordsContainer .mc-wrap #mcPlayer{position:relative!important;overflow:hidden!important;}
 #wordsContainer .mc-wrap #mcPlayer>.mc-poster,#wordsContainer .mc-wrap #mcPlayer>iframe{top:0!important;left:0!important;right:auto!important;bottom:auto!important;
   width:100%!important;height:100%!important;aspect-ratio:auto!important;max-width:100%!important;max-height:100%!important;}
@@ -9938,9 +9940,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   /* ٢٦ ديسمبر (طلبه): تنظيف أي وضع عرض قديم متخزّن على الجهاز قبل أي رسم —
      المفاتيح دي كانت بتقفل الدرس في شكل قديم ومفيش زرار بيطلّع منه. */
   try{ ['mc_present','mc_side','mc_flip','mc_noland'].forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
-  window.__accBuild = '2026-12-27a7';
+  window.__accBuild = '2026-12-27a8';
   window.__accCode = 'e06efbb';
-  window.__accNo = 411;
+  window.__accNo = 412;
   /* ٢٧ ديسمبر (المستر شاف نسخة قديمة بعد التحديث): الموديولات كانت بتتحمّل من كاش
      السيرفس وركر القديم، فالصفحة تبقى جديدة والمحتوى يفضل قديم.
      ١) كل ملف بيتحمّل بشورت نسخة (?v=رقم البناء) فالكاش القديم ما يمسكهوش.

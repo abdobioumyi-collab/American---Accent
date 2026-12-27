@@ -1,8 +1,8 @@
 
 /* ================= ACCENT VOICE LAYER (bucket audio, 4 grades) ================= */
 (function(){
-  window.__accBuild = '2026-12-27a7';   /* 22 Dec: every card has its own recorded clip */
-  window.__accNo = 411;
+  window.__accBuild = '2026-12-27a8';   /* 22 Dec: every card has its own recorded clip */
+  window.__accNo = 412;
   window.__accVoiceReady = true;
   /* ===== مشغّل واحد للتطبيق كله (قرار المستر، ٢٦ ديسمبر) =====
      صوت واحد بس في أي وقت: أول ما أي صوت جديد يبدأ، اللي قبله بيقف.
