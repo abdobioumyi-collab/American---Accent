@@ -1360,6 +1360,30 @@
        من جوه الدرس (افتراضي ٥٠٠ مللي، خطوة ٥٠) ومحفوظ على الجهاز.
        الترتيب مضمون: مفيش مقطع أقصر من ٤٠٠ مللي، ومفيش تداخل، ومفيش فراغ. */
     var base = lines;
+    /* ٢٧ ديسمبر (قراره): العربي بيتقص ميكانيكيًا.
+       عدد مقاطع الكابشن = عدد مدخلات العربي في كل فيديو، فسطر العرض بياخد
+       مدخلات العربي للمقاطع اللي وقتها جوه نافذة السطر نفسه، بالترتيب،
+       وملزوقين بمسافة. مفيش تخمين ومفيش ترجمة جديدة. */
+    if(_arHas && _arList && cues && cues.length){
+      /* القاعدة اللي اتفقنا عليها: كل مقطع كابشن بيروح للسطر اللي بدايته أكبر بداية
+         أصغر من أو تساوي بداية المقطع (وفي التساوي يروح للسطر المتأخر). وعربي السطر
+         هو عربي مقاطعه بالترتيب ملزوق بمسافة واحدة. */
+      var idxs = [];
+      for(var ii = 0; ii < base.length; ii++) idxs.push(ii);
+      idxs.sort(function(a, b){ return (base[a].start - base[b].start) || (a - b); });
+      for(var ci2 = 0; ci2 < cues.length; ci2++){
+        var tc = Number(cues[ci2][0]) || 0;
+        var pick = idxs[0];
+        for(var kk = 0; kk < idxs.length; kk++){
+          if(base[idxs[kk]].start <= tc + 1e-6) pick = idxs[kk]; else break;
+        }
+        var av = _arList[ci2];
+        if(av && String(av).trim()){
+          base[pick]._arTxt = base[pick]._arTxt ? (base[pick]._arTxt + ' ' + String(av).trim()) : String(av).trim();
+        }
+      }
+      for(var bi2 = 0; bi2 < base.length; bi2++){ base[bi2].ar = base[bi2]._arTxt || ''; }
+    }
     var lines2 = mcApplyLead(base, mcGetLead());
     lines = lines2;
     window.__mcRetune = null;
@@ -1395,49 +1419,7 @@
     /* قائمة العربي ممكن تتكوّن فاضية كلها (مفيش أي مقطع اتطابق) — دي مش ترجمة، فبنرجع للسطور اليدوية */
     var _arHas = !!_arList && _arList.some(function(x){ return x && String(x).trim(); });
     var trustHand = !_arHas && handPairs.length >= 5;
-    /* ٢٧ ديسمبر (شكوى المستر: الإنجليزي والعربي مش نفس الجملة):
-       ملف العربي متقطّع على مقاطع الكابشن، والمقاطع مش على حدود الجمل، فالجمع
-       بالترتيب كان بيزحلق العربي سطر أو اتنين. الحل: نجمع العربي كله بالترتيب،
-       ونقطّعه جمل على علامات الوقف، ولو عدد الجمل == عدد سطور الدرس نربطها
-       بالترتيب واحد بواحد — كل سطر بياخد عربي جملته هو بالظبط. */
-    var arByLine = null;
-    if(_arHas){
-      try{
-        var arAll = _arList.map(function(x){ return String(x || '').trim(); }).filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
-        var arSent = arAll.split(/(?<=[.!?؟۔])\s+/).map(function(x){ return x.trim(); }).filter(Boolean);
-        if(arSent.length === lines.length) arByLine = arSent;
-      }catch(e){ arByLine = null; }
-    }
-    /* ٢٧ ديسمبر (شكوى المستر: الإنجليزي والعربي مش نفس الجملة):
-       ممنوع نختار العربي بالتشابه. العربي بيتاخد للسطر نفسه بس:
-       نفس النص بالظبط، أو سطر إنجليزي كامل متسجل جوه السطر المعروض.
-       لو مفيش تطابق، العربي يفضل فاضي — أحسن من جملة تانية. */
-    var _normEn = function(t){ return String(t || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); };
-    var _byExact = {};
-    handPairs.forEach(function(cd){ var k = _normEn(cd.en); if(k && !_byExact[k]) _byExact[k] = cd.ar; });
-    lines.forEach(function(ln){
-      if(trustHand){
-        var k2 = _normEn(ln.text);
-        var hitAr = (k2 && _byExact[k2]) ? _byExact[k2] : '';
-        if(!hitAr && k2){
-          var bestLen = 0;
-          handPairs.forEach(function(cd){
-            var ce = _normEn(cd.en);
-            if(ce && ce.length > bestLen && (' ' + k2 + ' ').indexOf(' ' + ce + ' ') >= 0){ bestLen = ce.length; hitAr = cd.ar; }
-          });
-        }
-        ln.ar = hitAr || '';
-      }
-      if(arByLine){ ln.ar = arByLine[lines.indexOf(ln)] || ''; }
-      else if(ln.ar){
-        /* ٢٧ ديسمبر (شكوى المستر: العربي بيتجمع من كذا سطر): العربي بيتقص على عدد
-           جمل الإنجليزي في نفس السطر. سطر إنجليزي بجملة واحدة = جملة عربي واحدة. */
-        var enS = String(ln.text || '').split(/(?<=[.!?])\s+/).filter(function(x){ return x && x.trim(); }).length || 1;
-        var arParts = String(ln.ar).split(/(?<=[.!?؟۔])\s+/).map(function(x){ return x.trim(); }).filter(Boolean);
-        ln.ar = arParts.slice(0, enS).join(' ');
-      }
-      arMap[ln.text] = ln.ar || '';
-    });
+    lines.forEach(function(ln){ arMap[ln.text] = ln.ar || ''; });
     if(ar) ar.classList.toggle('on', wantAr);
     if(trBtn) trBtn.style.display = '';
     var showAr = function(txt){
