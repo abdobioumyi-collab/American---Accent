@@ -340,13 +340,23 @@
       }
     }
     if(!W.length) return [];
+    /* ٢٧ ديسمبر (شكوى المستر في مستوى ٣: «فوق بيقول حاجة وتحت بيقول حاجة بعيدة»):
+       كابشن مستوى ٣ (b1) جاي من يوتيوب بحروف صغيرة ومن غير أي نقط أو فواصل، فالتقطيع
+       القديم كان بيلزق ٤–٥ جمل في سطر واحد (لحد ٢٦٠ حرف)، والسطر المعروض يبقى متأخر
+       عن الكلام بجملتين تلاتة. الحل: لو الكابشن مفيهوش ترقيم، بنقطّع عند السكتة
+       الطبيعية (٠.٥٥ ثانية) أو عند ١٥٠ حرف. المستويات ١ و٢ فيها ترقيم فمش بتتأثر. */
+    var _punct = 0;
+    for(var pw = 0; pw < W.length; pw++){ if(/[.!?؟۔]["')\]”’]?$/.test(W[pw].w)) _punct++; }
+    var _noPunct = W.length > 40 && (_punct / W.length) < 0.02;
     var groups = [], g = [], chars = 0;
     for(var q = 0; q < W.length; q++){
       g.push(W[q]);
       chars += W[q].w.length + 1;
       var end = /[.!?؟۔]["')\]”’]?$/.test(W[q].w);
       var comma = /[,،;:]["')\]”’]?$/.test(W[q].w);
-      if(end || (chars >= 200 && comma) || chars >= 260){ groups.push(g); g = []; chars = 0; }
+      var _gapNext = (q + 1 < W.length) ? (W[q + 1].s - W[q].e) : 9;
+      var pause = _noPunct && ((_gapNext >= 0.35 && chars >= 30) || chars >= 90);
+      if(end || pause || (chars >= 200 && comma) || chars >= (_noPunct ? 150 : 260)){ groups.push(g); g = []; chars = 0; }
     }
     if(g.length) groups.push(g);
     /* سطر مفيد بس: بنرمي المقاطع الفارغة زي "So," و"Yeah." وبنسيب الجمل الكاملة.

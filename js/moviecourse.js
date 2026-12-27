@@ -940,7 +940,24 @@
       /* ٢٧ ديسمبر: المقاطع بتتختار بالنص مش بالوقت. السطر بيبدأ بمقطع معروف،
          فبندوّر على أول مقطع نصه في أول السطر، وبعدين بندوّر على مفتاحه في الخريطة
          (ولو المجموعة فيها أكتر من سطر، المقطع الأول برضه بيوصّلها). الوقت مش بيدخل هنا خالص. */
-      var _nrm = function(t){ return String(t || '').replace(/\s+/g, ' ').trim(); };
+      /* ٢٧ ديسمبر (تصحيح المستر: «كل سطر لازم يطابق اللي بيتقال»):
+         المطابقة بقت متسامحة مع علامات الترقيم والاختصارات، والنص بيتقرا من line.en
+         (السطور عندنا {en, ar} ومفيش فيها text، وده كان بيخلي المطابقة تفشل دايمًا). */
+      var _exp = function(t){
+        return String(t || '')
+          .replace(/[\u2018\u2019\u02BC\u0060]/g, "'")
+          .replace(/\bcan't\b/gi,'can not').replace(/\bwon't\b/gi,'will not')
+          .replace(/\bi'm\b/gi,'i am').replace(/\bi've\b/gi,'i have').replace(/\bi'll\b/gi,'i will').replace(/\bi'd\b/gi,'i would')
+          .replace(/\byou're\b/gi,'you are').replace(/\byou've\b/gi,'you have').replace(/\byou'll\b/gi,'you will')
+          .replace(/\bwe're\b/gi,'we are').replace(/\bthey're\b/gi,'they are').replace(/\bit's\b/gi,'it is').replace(/\bthat's\b/gi,'that is')
+          .replace(/\bdon't\b/gi,'do not').replace(/\bdoesn't\b/gi,'does not').replace(/\bdidn't\b/gi,'did not')
+          .replace(/\bisn't\b/gi,'is not').replace(/\baren't\b/gi,'are not').replace(/\bwasn't\b/gi,'was not').replace(/\bweren't\b/gi,'were not')
+          .replace(/\bhaven't\b/gi,'have not').replace(/\bhasn't\b/gi,'has not').replace(/\bhadn't\b/gi,'had not')
+          .replace(/\bwouldn't\b/gi,'would not').replace(/\bcouldn't\b/gi,'could not').replace(/\bshouldn't\b/gi,'should not')
+          .replace(/\bgonna\b/gi,'going to').replace(/\bwanna\b/gi,'want to').replace(/\bgotta\b/gi,'got to').replace(/\bkinda\b/gi,'kind of');
+      };
+      var _nrm = function(t){ return _exp(t).toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim(); };
+      var _txt = function(line){ return (line && (line.en || line.text || line.ar)) || ''; };
       /* لو أول سطرين ليهم مجموعتين مختلفتين، الخريطة سطر بمجموعة، والكليب بيتجاب
          برقم السطر نفسه — مفيش أي دور للوقت. غير كده بنكمّل بالنص. */
       var _perLine = !!(map[vid + '-001'] && map[vid + '-002'] && map[vid + '-001'] !== map[vid + '-002']);
@@ -954,18 +971,24 @@
           }
         }
 
-        var lt = _nrm(line.text);
+        var lt = _nrm(_txt(line));
         var c0 = -1;
         for(var c = 0; c < cues.length; c++){
           var ct = _nrm(cues[c] && cues[c][2]);
-          if(ct && lt && lt.indexOf(ct) === 0){ c0 = c; break; }
+          if(ct && lt && (lt.indexOf(ct) === 0 || ct.indexOf(lt) === 0)){ c0 = c; break; }
         }
         if(c0 < 0){
-          /* مفيش تطابق نصي: بنرجع للوقت زي الأول */
-          var j = -1;
-          for(var c2 = 0; c2 < cues.length; c2++){ if(cues[c2][0] <= line.start + 0.02) j = c2; else break; }
-          if(j < 0) j = 0;
-          c0 = j;
+          /* ٢٧ ديسمبر (تصحيحه): لو مفيش تطابق نصي، السطر بياخد رقمه هو في الكابشن —
+             مش أول كيوب. السطور عندنا مفيهاش وقت (start)، فالرجوع للوقت كان بيوقع
+             كل سطر على أول مقطع في الفيديو. */
+          var ix2 = -1;
+          for(var q2 = 0; q2 < L0.length; q2++){ if(L0[q2] === line){ ix2 = q2; break; } }
+          if(ix2 >= 0 && ix2 < cues.length) c0 = ix2;
+          else if(typeof line.start === 'number' && isFinite(line.start)){
+            var j = -1;
+            for(var c2 = 0; c2 < cues.length; c2++){ if(cues[c2][0] <= line.start + 0.02) j = c2; else break; }
+            c0 = j < 0 ? 0 : j;
+          } else c0 = 0;
         }
         for(var k = c0; k < cues.length && k < c0 + 20; k++){
           var key = vid + '-' + ('00' + (k + 1)).slice(-3);
