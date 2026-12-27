@@ -3,7 +3,7 @@ window.CONV_COURSE_L2 = {
  "lessons": [
   {
    "n": 11,
-   "title": "The interview that didn't go to plan",
+   "title": "Interview",
    "draws": "Job interviews · Past narrative",
    "ready": true,
    "thumb": null,
@@ -315,7 +315,7 @@ window.CONV_COURSE_L2 = {
   },
   {
    "n": 12,
-   "title": "We've just moved into the new flat",
+   "title": "Moving flat",
    "draws": "Moving house · Present perfect",
    "ready": true,
    "thumb": null,
@@ -624,7 +624,7 @@ window.CONV_COURSE_L2 = {
   },
   {
    "n": 13,
-   "title": "The flight that kept us waiting",
+   "title": "Delayed flight",
    "draws": "Airport · Past narrative and modals",
    "ready": true,
    "thumb": null,
@@ -929,7 +929,7 @@ window.CONV_COURSE_L2 = {
   },
   {
    "n": 14,
-   "title": "Returning a jacket I'd only worn once",
+   "title": "Refund",
    "draws": "Shopping · Present perfect and conditionals",
    "ready": true,
    "thumb": null,
@@ -1234,7 +1234,7 @@ window.CONV_COURSE_L2 = {
   },
   {
    "n": 15,
-   "title": "My sister has just got engaged",
+   "title": "Engagement",
    "draws": "Family news · Present perfect",
    "ready": true,
    "thumb": null,
@@ -1539,7 +1539,7 @@ window.CONV_COURSE_L2 = {
   },
   {
    "n": 16,
-   "title": "The morning after the accident",
+   "title": "The accident",
    "draws": "Health · Past and present perfect",
    "ready": true,
    "thumb": null,
@@ -1847,7 +1847,7 @@ window.CONV_COURSE_L2 = {
   },
   {
    "n": 17,
-   "title": "The presentation I had to give",
+   "title": "Presentation",
    "draws": "Work · Past and modals of obligation",
    "ready": true,
    "thumb": null,
@@ -2154,7 +2154,7 @@ window.CONV_COURSE_L2 = {
   },
   {
    "n": 18,
-   "title": "Catching up after ten years",
+   "title": "Old friends",
    "draws": "Friends · Present perfect and past simple",
    "ready": true,
    "thumb": null,
@@ -2461,7 +2461,7 @@ window.CONV_COURSE_L2 = {
   },
   {
    "n": 19,
-   "title": "The problem with the neighbours",
+   "title": "Neighbours",
    "draws": "Neighbours · Conditionals and polite disagreement",
    "ready": true,
    "thumb": null,
@@ -2768,7 +2768,7 @@ window.CONV_COURSE_L2 = {
   },
   {
    "n": 20,
-   "title": "The weekend that didn't go to plan",
+   "title": "Bad weekend",
    "draws": "Travel · Past narrative and conditionals",
    "ready": true,
    "thumb": null,

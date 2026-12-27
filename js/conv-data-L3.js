@@ -3,7 +3,7 @@ window.CONV_COURSE_L3 = {
  "lessons": [
   {
    "n": 21,
-   "title": "Should social media be regulated?",
+   "title": "Social media",
    "draws": "Opinion · Social media and rules",
    "ready": true,
    "thumb": null,
@@ -308,7 +308,7 @@ window.CONV_COURSE_L3 = {
   },
   {
    "n": 22,
-   "title": "Asking for a salary rise",
+   "title": "Salary rise",
    "draws": "Negotiation · Money at work",
    "ready": true,
    "thumb": null,
@@ -614,7 +614,7 @@ window.CONV_COURSE_L3 = {
   },
   {
    "n": 23,
-   "title": "The argument about working from home",
+   "title": "Remote work",
    "draws": "Disagreement · Remote work",
    "ready": true,
    "thumb": null,
@@ -921,7 +921,7 @@ window.CONV_COURSE_L3 = {
   },
   {
    "n": 24,
-   "title": "Who should pay for climate damage?",
+   "title": "Climate cost",
    "draws": "Abstract · Climate and responsibility",
    "ready": true,
    "thumb": null,
@@ -1230,7 +1230,7 @@ window.CONV_COURSE_L3 = {
   },
   {
    "n": 25,
-   "title": "Is university still worth the money?",
+   "title": "University fees",
    "draws": "Opinion · Education and cost",
    "ready": true,
    "thumb": null,
@@ -1537,7 +1537,7 @@ window.CONV_COURSE_L3 = {
   },
   {
    "n": 26,
-   "title": "The client who keeps changing the brief",
+   "title": "Client changes",
    "draws": "Negotiation · Clients and scope",
    "ready": true,
    "thumb": null,
@@ -1844,7 +1844,7 @@ window.CONV_COURSE_L3 = {
   },
   {
    "n": 27,
-   "title": "Ambition, burnout and saying no",
+   "title": "Burnout",
    "draws": "Abstract · Work and limits",
    "ready": true,
    "thumb": null,
@@ -2155,7 +2155,7 @@ window.CONV_COURSE_L3 = {
   },
   {
    "n": 28,
-   "title": "Should films be censored?",
+   "title": "Censorship",
    "draws": "Disagreement · Culture and limits",
    "ready": true,
    "thumb": null,
@@ -2463,7 +2463,7 @@ window.CONV_COURSE_L3 = {
   },
   {
    "n": 29,
-   "title": "Renting or buying in this market",
+   "title": "Renting",
    "draws": "Negotiation · Housing and money",
    "ready": true,
    "thumb": null,
@@ -2767,7 +2767,7 @@ window.CONV_COURSE_L3 = {
   },
   {
    "n": 30,
-   "title": "What actually makes a good leader?",
+   "title": "Leadership",
    "draws": "Abstract · Leadership and judgement",
    "ready": true,
    "thumb": null,

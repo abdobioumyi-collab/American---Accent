@@ -84,8 +84,11 @@
       '.cc-head{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:0 2px 14px}',
       '.cc-h1{font-size:1.05rem;font-weight:900;color:#1a1a1a;margin:0}',
       '.cc-sub{font-size:.72rem;color:#8b8b8b;font-weight:700;margin-top:2px}',
-      '.cc-toggle{border:1px solid #e6e6e6;background:#fff;border-radius:999px;padding:6px 10px;font-family:inherit;font-size:.66rem;font-weight:800;color:#444;cursor:pointer;white-space:nowrap}',
-      '.cc-toggle.on{background:#f3e8ff;border-color:#d8b4fe;color:#6b21a8}',
+      /* ٢٧ ديسمبر (طلبه): شكل أنضف للشيب — حالة واضحة في الحالتين */
+      '.cc-toggle{display:inline-flex;align-items:center;gap:7px;border:1.5px solid #E4D9F3;background:#fff;border-radius:999px;padding:8px 14px;font-family:inherit;font-size:.7rem;font-weight:800;color:#6B5B8A;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(107,33,168,.07);transition:background .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease}',
+      '.cc-toggle i{font-size:.78rem;opacity:.9}',
+      '.cc-toggle.on{background:linear-gradient(135deg,#7C3AED,#6D28D9);border-color:#6D28D9;color:#fff;box-shadow:0 6px 16px rgba(109,40,217,.28)}',
+      '.cc-toggle.on i{opacity:1}',
       '.cc-thread{direction:ltr;display:flex;flex-direction:column;gap:10px;margin-top:6px}',
       '.cc-row{display:flex;justify-content:flex-start}',
       '.cc-row.me{justify-content:flex-end}',
@@ -406,8 +409,9 @@
           var has = !!(m && m.lines && (m.lines[les.n + ':0'] || m.lines[les.n + '-0']));
           return 'اقرأ المحادثة · ' + ({1:'المستوى الأول',2:'المستوى الثاني',3:'المستوى الثالث'}[CLVL] || 'المستوى الأول') + ' · ' + (has ? 'اسمع السطر أو سجّل صوتك' : 'مفيش صوت للدرس ده لسه');
         })() + '</div></div>'
-      + '<div style="display:flex;gap:8px"><button type="button" class="cc-toggle' + (showAr ? ' on' : '') + '" id="ccTr">' + (showAr ? 'الترجمة ظاهرة' : 'الترجمة مخفية') + '</button>'
-      + '<button type="button" class="cc-back" id="ccBack">رجوع</button></div></div>'
+      + '<div style="display:flex;gap:8px"><button type="button" class="cc-toggle' + (showAr ? ' on' : '') + '" id="ccTr" aria-pressed="' + (showAr ? 'true' : 'false') + '">'
+      + '<i class="fa-solid ' + (showAr ? 'fa-eye' : 'fa-eye-slash') + '"></i><span>' + (showAr ? 'الترجمة ظاهرة' : 'الترجمة مخفية') + '</span></button>'
+      + '</div></div>'
       + '<div class="cc-cols"><div><div class="cc-thread">';
     les.lines.forEach(function(l, i){
       var mine = String(l.who) === 'me';
@@ -559,7 +563,20 @@
 
     if(eb) eb.onclick = function(){ openExam(n); };
     var tr = document.getElementById('ccTr');
-    if(tr) tr.onclick = function(){ showAr = !showAr; renderLesson(n); };
+    /* ٢٧ ديسمبر (شكوى: الزرار ساعات مبيعملش حاجة): التبديل بقى في نفس المكان
+       من غير إعادة رسم الدرس خالص — كل دوسة بتقلب الحالة فورًا ومستحيل تضيع. */
+    if(tr) tr.onclick = function(ev){
+      try{ ev.preventDefault(); ev.stopPropagation(); }catch(_){}
+      showAr = !showAr;
+      try{
+        var cw = document.querySelector('.cc-wrap');
+        if(cw && cw.classList){ cw.classList.toggle('no-ar', !showAr); }
+        tr.classList.toggle('on', showAr);
+        tr.setAttribute('aria-pressed', showAr ? 'true' : 'false');
+        var ic = tr.querySelector('i'); if(ic) ic.className = 'fa-solid ' + (showAr ? 'fa-eye' : 'fa-eye-slash');
+        var sp = tr.querySelector('span'); if(sp) sp.textContent = showAr ? 'الترجمة ظاهرة' : 'الترجمة مخفية';
+      }catch(e){}
+    };
     var bk = document.getElementById('ccBack');
     if(bk) bk.onclick = function(){
       skipAutoOpen = true;
