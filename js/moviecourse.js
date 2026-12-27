@@ -2828,7 +2828,7 @@
     try{ mcCelebrate(_quiz.lesson); }catch(e){}
   }
   /* ٢٧ ديسمبر (تصحيح المستر): مش احتفال جديد — نفس شاشة «عدّيت الاختبار» بتاعة باقي الكورسات:
-     qgOverlay() + نفس الكلاسات (qz-box / qz-res-emoji بـqzPulse / qz-res-score / qz-prompt / qz-sub / qz-main)
+     qgOverlay() + نفس الكلاسات (qz-box / qz-res-emoji بـqzPulse / qz-prompt / qz-sub / qz-main) — من غير سطر نتيجة
      ونفس التسليم للدرس اللي بعده. */
   function mcCelebrate(lesson){
     try{
@@ -2845,7 +2845,8 @@
       var ov = qgOverlay();
       ov.innerHTML = '<div class="qz-box">'
         + '<div class="qz-res-emoji" style="font-size:3.2rem;animation:qzPulse 1.1s ease-in-out 2">🎉</div>'
-        + '<div class="qz-res-score">' + _quiz.right + ' / ' + total + '</div>'
+        /* ٢٧ ديسمبر (أمر المستر: «ليه الاحتفال يكتب ٠ من ٤؟ لازمتها إيه»): شلنا سطر النتيجة
+           خالص من احتفال كورس الفيديو — إيموجي + سطر قصير + زرار الدرس اللي بعده. */
         + '<div class="qz-prompt" style="font-size:1.1rem">عدّيت الاختبار! 💪</div>'
         + '<div class="qz-sub">' + (nxt ? 'الدرس اللي بعده مستنياك 👇' : 'خلّصت كل دروس الكورس... برافو عليك! 🏆') + '</div>'
         + '<div class="qz-res-btns">'
