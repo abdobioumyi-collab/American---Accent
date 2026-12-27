@@ -573,8 +573,8 @@
       + '<button type="button" class="mc-ic" id="mcHL" title="شكل تظليل الكلمات" aria-label="شكل تظليل الكلمات"><i class="fa-solid fa-pen"></i></button>'
       + '<button type="button" class="mc-ic mc-spdbtn" id="mcSpd" title="سرعة التشغيل" aria-label="سرعة التشغيل"><i class="fa-solid fa-gauge-high"></i><span class="mc-spdtxt" id="mcSpdTxt">1×</span></button>'
       + '<button type="button" class="mc-ic mc-play" id="mcAutoPause" title="تشغيل / إيقاف (اضغط مطوّل: وقوف عند آخر السطر)" aria-label="تشغيل / إيقاف"><i class="fa-solid fa-play" id="mcPlayIco"></i></button>'
-      /* ٢٧ ديسمبر (طلبه): مايك التسجيل جوّه الصف — يسجّل السطر اللي قدامه */
-      + '<button type="button" class="mc-ic mc-micbtn" id="mcMic" title="سجّل صوتك على السطر" aria-label="سجّل صوتك على السطر"><i class="fa-solid fa-microphone"></i></button>'
+      /* ٢٧ ديسمبر (طلبه — إزالة): المايك اتشال من الشريط. الشكل المتفق عليه:
+         تلاتة شمال، زرار البلاي الأحمر في النص، تلاتة يمين. كود التسجيل نفسه زي ما هو. */
       + '<button type="button" class="mc-ic mc-rep" id="mcRepeat" title="كرّر السطر الحالي" aria-label="كرّر السطر الحالي"><i class="fa-solid fa-rotate-right"></i></button>'
       + '<button type="button" class="mc-ic" id="mcNextLine" title="السطر اللي بعده" aria-label="السطر اللي بعده"><i class="fa-solid fa-forward-step"></i></button>'
       /* ٢٦ ديسمبر (طلبه): زرار القلب — تالت أيقونة على اليمين في صف الأزرار،
