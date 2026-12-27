@@ -1944,7 +1944,7 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
           return v ? 'off' : 'bw';
         }catch(e){ return 'bw'; }
       }
-      function color(){ try{ var v=localStorage.getItem(KC); return /^#[0-9a-f]{6}$/i.test(v||'')?v:'#2E9C93'; }catch(e){ return '#2E9C93'; } }
+      function color(){ try{ var v=localStorage.getItem(KC); return /^#[0-9a-f]{6}$/i.test(v||'')?v:'#FFD400'; }catch(e){ return '#FFD400'; } }
       function apply(){
         try{
           document.documentElement.setAttribute('data-hl', style());
@@ -9978,9 +9978,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   /* ٢٦ ديسمبر (طلبه): تنظيف أي وضع عرض قديم متخزّن على الجهاز قبل أي رسم —
      المفاتيح دي كانت بتقفل الدرس في شكل قديم ومفيش زرار بيطلّع منه. */
   try{ ['mc_present','mc_side','mc_flip','mc_noland'].forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
-  window.__accBuild = '2026-12-27en';
+  window.__accBuild = '2026-12-27eq';
   window.__accCode = 'e06efbb';
-  window.__accNo = 454;
+  window.__accNo = 456;
   /* ٢٧ ديسمبر (المستر شاف نسخة قديمة بعد التحديث): الموديولات كانت بتتحمّل من كاش
      السيرفس وركر القديم، فالصفحة تبقى جديدة والمحتوى يفضل قديم.
      ١) كل ملف بيتحمّل بشورت نسخة (?v=رقم البناء) فالكاش القديم ما يمسكهوش.

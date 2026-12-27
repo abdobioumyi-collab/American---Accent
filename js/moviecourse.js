@@ -246,7 +246,7 @@
     + '.mc-hlpop .mc-hlp-c{display:none;align-items:center;justify-content:center;gap:8px;margin-top:10px;font:800 .78rem inherit;color:#41505f}'
     + '.mc-hlpop .mc-hlp-c.on{display:flex}'
     + '.mc-hlpop .mc-hlp-s{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px rgba(20,30,45,.14);cursor:pointer;padding:0}'
-    + '.mc-hlpop .mc-hlp-s.on{box-shadow:0 0 0 3px rgba(20,30,45,.55)}'
+    + '.mc-hlpop .mc-hlp-s.on{box-shadow:0 0 0 2px #2B4A86,0 0 0 5px rgba(43,74,134,.14);transform:scale(1.08)}'
     + '.mc-hlpop .mc-hlp-cin{width:32px;height:30px;border:0;background:none;padding:0;cursor:pointer;border-radius:8px}'
     + '.mc-hlpop .mc-hlp-cin.on{box-shadow:0 0 0 3px rgba(20,30,45,.55)}'
     + 'html[data-hl="bw"] .mc-hl{display:none!important}'
@@ -403,8 +403,11 @@
     + '.mc-wrap .mc-row{overflow:visible!important;position:relative!important}'
     /* ٢٧ ديسمبر (شكواه: زرار الظل ميّت): القاعدة اللي تحت كانت بتلغي الظل بكارت الفيديو،
        فبقى الزرار بيتغيّر شكله من غير أي أثر. القواعد دي بتغلبها. */
-    + 'html[data-hl="shadow"] .mc-wrap .mc-dark .mc-live-en .mc-w.cur{color:#111!important;text-shadow:0 2px 0 var(--hl-color,#2E9C93)!important;background:none!important;font-weight:900!important}'
-    + 'html[data-hl="shadow"] .mc-wrap .mc-dark .mc-live-en .mc-gline.cur{color:#111!important;text-shadow:0 2px 0 var(--hl-color,#2E9C93)!important}'
+    /* ٢٧ ديسمبر (رفضه للظل الخفيف): التظليل بقى قلم فسفوري — شريط لون قوي ورا النص،
+       والنص نفسه باقي مقروء. الكلمة اللي بتتقال بتاخد الشريط، والسطر كله بياخد شريط أفتح. */
+    + 'html[data-hl="shadow"] .mc-wrap .mc-dark .mc-live-en .mc-w.cur{color:#111!important;background-color:var(--hl-color,#FFD400)!important;background-image:none!important;border-radius:5px!important;padding:0 3px!important;margin:0 -2px!important;-webkit-box-decoration-break:clone!important;box-decoration-break:clone!important;text-shadow:none!important;font-weight:900!important;transition:background-color .12s linear}'
+    + 'html[data-hl="shadow"] .mc-wrap .mc-dark .mc-live-en .mc-gline.cur{color:#111!important;background-color:var(--hl-color,#FFD400)!important;background-image:linear-gradient(rgba(255,255,255,.62),rgba(255,255,255,.62))!important;border-radius:7px!important;padding:1px 6px!important;margin:1px -4px!important;text-shadow:none!important}'
+    + 'html[data-hl="shadow"] .mc-wrap .mc-dark .mc-live-ar{color:#111!important}'
     + 'html[data-hl="bw"] .mc-wrap .mc-dark .mc-live-en .mc-w.cur{color:#111!important;text-shadow:none!important;background:none!important;font-weight:900!important}'
     + 'html[data-hl="off"] .mc-wrap .mc-dark .mc-live-en .mc-w.cur{color:inherit!important;text-shadow:none!important;font-weight:inherit!important;background:none!important}'
     + '#mcLive #mcLiveEn{font-size:calc(1.08rem * var(--mcfs,1))!important;color:var(--mcfc,#1f2937)!important}'
@@ -2125,11 +2128,13 @@
         + '<button type="button" class="mc-hlp-b" data-hlm="shadow"><i class="fa-solid fa-paintbrush"></i>ظل ملوّن</button>'
         + '<button type="button" class="mc-hlp-b" data-hlm="off"><i class="fa-solid fa-ban"></i>بدون تظليل</button>'
         + '</div>'
-        + '<div class="mc-hlp-c"><span>لون الظل</span>'
-        + '<button type="button" class="mc-hlp-s" data-hlc="#2E9C93" title="أخضر تيل" aria-label="أخضر تيل" style="background:#2E9C93"></button>'
-        + '<button type="button" class="mc-hlp-s" data-hlc="#2B4A86" title="أزرق ملكي" aria-label="أزرق ملكي" style="background:#2B4A86"></button>'
-        + '<button type="button" class="mc-hlp-s" data-hlc="#D9663F" title="برتقالي دافئ" aria-label="برتقالي دافئ" style="background:#D9663F"></button>'
-        + '<input type="color" class="mc-hlp-cin" value="#2E9C93" aria-label="لون تاني" title="لون تاني">'
+        + '<div class="mc-hlp-c"><span>لون التظليل</span>'
+        + '<button type="button" class="mc-hlp-s" data-hlc="#FFD400" title="أصفر" aria-label="أصفر" style="background:#FFD400"></button>'
+        + '<button type="button" class="mc-hlp-s" data-hlc="#C7F0E4" title="نعناعي" aria-label="نعناعي" style="background:#C7F0E4"></button>'
+        + '<button type="button" class="mc-hlp-s" data-hlc="#CFE3FF" title="سماوي" aria-label="سماوي" style="background:#CFE3FF"></button>'
+        + '<button type="button" class="mc-hlp-s" data-hlc="#FFD9C2" title="خوخي" aria-label="خوخي" style="background:#FFD9C2"></button>'
+        + '<button type="button" class="mc-hlp-s" data-hlc="#E9D5FF" title="ليلكي" aria-label="ليلكي" style="background:#E9D5FF"></button>'
+        + '<input type="color" class="mc-hlp-cin" value="#FFD400" aria-label="لون تاني" title="لون تاني">'
         + '</div>';
       document.body.appendChild(hlPop);
       hlPop.addEventListener('input', function(e){
