@@ -395,9 +395,10 @@
     + '.mc-chiprow .mc-sub{margin:0!important}'
     /* ٢٧ ديسمبر (طلبه): حجم ولون نص الكارت — الاتنين (الإنجليزي والعربي) بيتغيروا مع بعض. */
     /* ٢٧ ديسمبر (طلبه): الشريط بقى أربعة + البلاي + أربعة، فالفراغات اتضيّقت عشان كله يقع جوه الشاشة */
-    + '.mc-wrap .mc-row{gap:4px!important;padding:0 4px!important}'
-    + '.mc-wrap .mc-row .mc-ic{width:32px!important;height:32px!important;flex:0 0 32px!important}'
-    + '.mc-wrap .mc-row .mc-ic.mc-play{width:58px!important;height:58px!important;flex:0 0 58px!important}'
+    /* ٢٧ ديسمبر (طلبه): الشريط أعلى شوية والأزرار متنفّسة — أربعة + بلاي + أربعة، وبيلف على ٣٦٠px */
+    + '.mc-wrap .mc-row{display:flex!important;justify-content:space-between!important;gap:9px!important;padding:14px 10px!important;min-height:70px!important;align-items:center!important}'
+    + '.mc-wrap .mc-row .mc-ic{width:28px!important;height:28px!important;flex:0 0 28px!important}'
+    + '.mc-wrap .mc-row .mc-ic.mc-play{width:52px!important;height:52px!important;flex:0 0 52px!important;margin:-8px 0!important}'
     + '#mcLive #mcLiveEn{font-size:calc(1.08rem * var(--mcfs,1))!important;color:var(--mcfc,#1f2937)!important}'
     + '#mcLive #mcLiveAr{font-size:calc(.95rem * var(--mcfs,1))!important;color:var(--mcfc,#1f2937)!important}'
     + '.mc-ic.mc-tric.on{background:#F26B3A!important;border-color:#F26B3A!important;color:#fff!important}'
