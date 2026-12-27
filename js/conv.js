@@ -496,6 +496,11 @@
     try{
       var stray = box.querySelectorAll('.mc-wrap');
       for(var si = 0; si < stray.length; si++){ try{ stray[si].remove(); }catch(e){} }
+      /* ٢٧ ديسمبر: أي شريط قصة أو شاشة قفل من الاستماع بتتشال من صفحة المحادثة */
+      try{
+        var stray2 = box.querySelectorAll('#sqBar,.sq-bar,.locked-view,.locked-blur-grid');
+        for(var sj = 0; sj < stray2.length; sj++){ try{ stray2[sj].remove(); }catch(e){} }
+      }catch(e){}
     }catch(e){}
     /* ٢٦ ديسمبر (شكوى: شاشة فاضية لجزء من الثانية وهو بيسحب): مفيش مسح قبل
        الرسم. الدرس القديم بيفضل على الشاشة لحد ما الجديد يبقى جاهز، وبعدها

@@ -529,6 +529,9 @@
     var host = document.getElementById('wordsContainer');
     var st = currentStory();
     var old = document.getElementById('sqBar');
+    /* ٢٧ ديسمبر (شكواه): شريط القصة بتاع الاستماع كان بيتحط تحت درس المحادثة.
+       درس المحادثة ليه اختباره بتاعه، فالشريط ده مايتحطش خالص وهو مفتوح. */
+    try{ if(window.__ccActive){ if(old && old.parentNode) old.parentNode.removeChild(old); return; } }catch(e){}
     /* مفيش قفل تلقائي: أي إعادة رسم في الخلفية ما تسحبش شاشة القارئ أو النتيجة من تحت إيده */
     if(!host || !st){ if(old && old.parentNode) old.parentNode.removeChild(old); return; }
     if(old && old.getAttribute('data-story') === String(st.id)){ syncBar(st); return; }
