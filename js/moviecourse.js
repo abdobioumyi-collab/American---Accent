@@ -87,6 +87,13 @@
     + '.mc-wrap .mc-player,.mc-wrap .mc-live,.mc-wrap .mc-strip,.mc-wrap .mc-live-ctrls,.mc-wrap .mc-qwrap,.mc-wrap .mc-qview{width:100%;max-width:100%;box-sizing:border-box}'
     + '.mc-wrap .mc-quizbtn{width:100%;max-width:none}'
     + '.mc-card{position:relative;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 4%,var(--card-bg)),var(--card-bg) 42%);border:1px solid color-mix(in srgb,var(--text-light) 12%,transparent);border-radius:24px;padding:20px;box-shadow:0 24px 48px -30px rgba(51,43,36,.38),0 2px 8px rgba(51,43,36,.04)}'
+    /* ٢٧ ديسمبر (موافقته): صفحة الفيديو بيضاء بالكامل — الصفحة والكروت.
+       مقيّدة بصفحة الفيديو بس (:has على وجود مشغّل الفيديو)، فالشاشة الرئيسية
+       وقوايم الكورسات وشاشات المحادثة بيفضلوا بشكلهم. */
+    + 'body:has(#wordsContainer .mc-player){background:#fff!important;background-image:none!important}'
+    + 'body:has(#wordsContainer .mc-player)::before{background:none!important}'
+    + 'body:has(#wordsContainer .mc-player) .mc-card{background:#fff!important;background-image:none!important;border-color:#ECECEC!important;box-shadow:0 8px 22px -18px rgba(17,17,17,.28)!important}'
+    + 'body:has(#wordsContainer .mc-player) #wordsContainer .mc-wrap.mc-rot{background:#fff!important}'
     + '.mc-card::before{content:"";position:absolute;inset:0;border-radius:24px;pointer-events:none;background:radial-gradient(120% 60% at 50% -10%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 60%)}'
     + '.mc-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}'
     + '.mc-title{font-weight:900;font-size:1.1rem;letter-spacing:-.2px;color:var(--text-dark)}'
