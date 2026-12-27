@@ -400,6 +400,12 @@
     + '.mc-wrap .mc-row .mc-ic{width:28px!important;height:28px!important;flex:0 0 28px!important}'
     + '.mc-wrap .mc-row .mc-ic.mc-play{width:60px!important;height:60px!important;flex:0 0 60px!important;position:relative!important;top:-36px!important;margin:0!important;z-index:5!important;box-shadow:0 0 0 6px #fff,0 16px 28px -12px rgba(220,38,38,.5)!important;border:0!important}'
     + '.mc-wrap .mc-row{overflow:visible!important;position:relative!important}'
+    /* ٢٧ ديسمبر (شكواه: زرار الظل ميّت): القاعدة اللي تحت كانت بتلغي الظل بكارت الفيديو،
+       فبقى الزرار بيتغيّر شكله من غير أي أثر. القواعد دي بتغلبها. */
+    + 'html[data-hl="shadow"] .mc-wrap .mc-dark .mc-live-en .mc-w.cur{color:#111!important;text-shadow:0 2px 0 var(--hl-color,#2E9C93)!important;background:none!important;font-weight:900!important}'
+    + 'html[data-hl="shadow"] .mc-wrap .mc-dark .mc-live-en .mc-gline.cur{color:#111!important;text-shadow:0 2px 0 var(--hl-color,#2E9C93)!important}'
+    + 'html[data-hl="bw"] .mc-wrap .mc-dark .mc-live-en .mc-w.cur{color:#111!important;text-shadow:none!important;background:none!important;font-weight:900!important}'
+    + 'html[data-hl="off"] .mc-wrap .mc-dark .mc-live-en .mc-w.cur{color:inherit!important;text-shadow:none!important;font-weight:inherit!important;background:none!important}'
     + '#mcLive #mcLiveEn{font-size:calc(1.08rem * var(--mcfs,1))!important;color:var(--mcfc,#1f2937)!important}'
     + '#mcLive #mcLiveAr{font-size:calc(.95rem * var(--mcfs,1))!important;color:var(--mcfc,#1f2937)!important}'
     + '.mc-ic.mc-tric.on{background:#F26B3A!important;border-color:#F26B3A!important;color:#fff!important}'
