@@ -260,6 +260,11 @@
     + '.mc-w{position:relative;z-index:1;cursor:pointer;transition:opacity .16s ease;opacity:.62}'
     + '.mc-wrap .mc-live-en .mc-gline{display:block;margin:0 0 5px;font-weight:800;color:#5B21B6;opacity:1!important}'
     + '.mc-wrap .mc-live-en .mc-gline:last-child{margin-bottom:0}'
+    + 'html[data-hl="off"] .mc-w{opacity:1!important;color:inherit!important;text-shadow:none!important}'
+    + 'html[data-hl="off"] .mc-w.cur{color:inherit!important;font-weight:inherit!important;text-shadow:none!important}'
+    + 'html[data-hl="off"] .mc-hl{display:none!important}'
+    + 'html[data-hl="off"] .mc-wrap .mc-live-en .mc-gline{color:inherit!important;font-weight:inherit!important}'
+    + 'html[data-hl="off"] .mc-wrap .mc-live-en .mc-gline.cur{color:inherit!important;font-weight:inherit!important}'
     + '.mc-w.done{opacity:.9}'
     + '.mc-w.cur{opacity:1}'
     + '.mc-hl{position:absolute;left:0;top:0;width:0;height:0;border-radius:9px;background:rgba(245,185,66,.26);z-index:0;pointer-events:none;opacity:0;transition:transform .11s linear,width .11s linear,height .11s linear,opacity .15s ease}'
@@ -821,6 +826,7 @@
      المجموعة بتنوّر مع بعضها لحد ما المقطع يخلص. الكلمات ليها سلوكها القديم
      (ضغطة على الكلمة = ملف الكلمة نفسها) ومابنلمسهوش. */
   var MC_GROUPS = null, MC_GROUPS_P = null, _grpAudio = null, _grpOn = false;
+  function mcHlOff(){ try{ return !!(window.accHL && window.accHL.style && window.accHL.style() === 'off'); }catch(e){ return false; } }
   function mcGroups(cb){
     if(MC_GROUPS){ cb(MC_GROUPS); return; }
     if(!MC_GROUPS_P){
@@ -862,7 +868,7 @@
       if(host){
         var html = '';
         for(var r = 0; r < rows.length; r++){
-          html += '<div class="mc-gline cur">' + String(L[rows[r]].text || '').replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</div>';
+          html += '<div class="mc-gline' + (mcHlOff() ? '' : ' cur') + '">' + String(L[rows[r]].text || '').replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</div>';
         }
         host.innerHTML = html;
       }
@@ -1368,15 +1374,40 @@
     /* قائمة العربي ممكن تتكوّن فاضية كلها (مفيش أي مقطع اتطابق) — دي مش ترجمة، فبنرجع للسطور اليدوية */
     var _arHas = !!_arList && _arList.some(function(x){ return x && String(x).trim(); });
     var trustHand = !_arHas && handPairs.length >= 5;
+    /* ٢٧ ديسمبر (شكوى المستر: الإنجليزي والعربي مش نفس الجملة):
+       ملف العربي متقطّع على مقاطع الكابشن، والمقاطع مش على حدود الجمل، فالجمع
+       بالترتيب كان بيزحلق العربي سطر أو اتنين. الحل: نجمع العربي كله بالترتيب،
+       ونقطّعه جمل على علامات الوقف، ولو عدد الجمل == عدد سطور الدرس نربطها
+       بالترتيب واحد بواحد — كل سطر بياخد عربي جملته هو بالظبط. */
+    var arByLine = null;
+    if(_arHas){
+      try{
+        var arAll = _arList.map(function(x){ return String(x || '').trim(); }).filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+        var arSent = arAll.split(/(?<=[.!?؟۔])\s+/).map(function(x){ return x.trim(); }).filter(Boolean);
+        if(arSent.length === lines.length) arByLine = arSent;
+      }catch(e){ arByLine = null; }
+    }
+    /* ٢٧ ديسمبر (شكوى المستر: الإنجليزي والعربي مش نفس الجملة):
+       ممنوع نختار العربي بالتشابه. العربي بيتاخد للسطر نفسه بس:
+       نفس النص بالظبط، أو سطر إنجليزي كامل متسجل جوه السطر المعروض.
+       لو مفيش تطابق، العربي يفضل فاضي — أحسن من جملة تانية. */
+    var _normEn = function(t){ return String(t || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+    var _byExact = {};
+    handPairs.forEach(function(cd){ var k = _normEn(cd.en); if(k && !_byExact[k]) _byExact[k] = cd.ar; });
     lines.forEach(function(ln){
       if(trustHand){
-        var best = '', bs = 0;
-        handPairs.forEach(function(cd){
-          var sc = mcJaccard(ln.text, cd.en);
-          if(sc > bs){ bs = sc; best = cd.ar; }
-        });
-        ln.ar = (bs >= 0.5) ? best : '';
+        var k2 = _normEn(ln.text);
+        var hitAr = (k2 && _byExact[k2]) ? _byExact[k2] : '';
+        if(!hitAr && k2){
+          var bestLen = 0;
+          handPairs.forEach(function(cd){
+            var ce = _normEn(cd.en);
+            if(ce && ce.length > bestLen && (' ' + k2 + ' ').indexOf(' ' + ce + ' ') >= 0){ bestLen = ce.length; hitAr = cd.ar; }
+          });
+        }
+        ln.ar = hitAr || '';
       }
+      if(arByLine){ ln.ar = arByLine[lines.indexOf(ln)] || ''; }
       arMap[ln.text] = ln.ar || '';
     });
     if(ar) ar.classList.toggle('on', wantAr);
@@ -1422,6 +1453,8 @@
        سطر العرض اللي فيه الكلمة دي: السطر الأول الأول، وبعدها بيتنقل للتاني.
        لو فيه سطر واحد بس، الصندوق بيغطي السطر كله. */
     var moveHL = function(widx){
+      /* ٢٧ ديسمبر (شكوى المستر: التظليل شغال وهو قافله): لو التظليل مقفول مفيش أي تلوين */
+      if(mcHlOff()){ try{ var sp0 = (_hostEl || document).querySelectorAll('.mc-w'); for(var z = 0; z < sp0.length; z++) sp0[z].classList.remove('cur'); }catch(e){} return; }
       if(!_hostEl) return;
       var n = _wordRects.length;
       if(!n) return;
@@ -1905,6 +1938,7 @@
         + '<div class="mc-hlp-row">'
         + '<button type="button" class="mc-hlp-b" data-hlm="bw"><i class="fa-solid fa-font"></i>أسود ورمادي</button>'
         + '<button type="button" class="mc-hlp-b" data-hlm="shadow"><i class="fa-solid fa-paintbrush"></i>ظل ملوّن</button>'
+        + '<button type="button" class="mc-hlp-b" data-hlm="off"><i class="fa-solid fa-ban"></i>بدون تظليل</button>'
         + '</div>'
         + '<div class="mc-hlp-c"><span>لون الظل</span>'
         + '<button type="button" class="mc-hlp-s" data-hlc="#2E9C93" title="أخضر تيل" aria-label="أخضر تيل" style="background:#2E9C93"></button>'

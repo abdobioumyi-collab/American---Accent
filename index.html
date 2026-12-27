@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="426">
+<meta name="acc-build" content="428">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
 #accVerSplash .sp{width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#E1654B;animation:accSpin .8s linear infinite}
@@ -1933,7 +1933,17 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
       /* ٢٥ ديسمبر (طلب المستر): شكل التظليل ولونه، محفوظين على الجهاز زي اختيار الصوت.
          الإعداد نفسه هنا، وزرار الاختيار بقى في شريط أدوات المشغّل (أيقونة في صف الأيقونات). */
       var KS='accHLStyle', KC='accHLColor';
-      function style(){ try{ var v=localStorage.getItem(KS); return v==='shadow'?'shadow':'bw'; }catch(e){ return 'bw'; } }
+      /* ٢٧ ديسمبر: التظليل بقى ليه حالة «مقفول» — أي قيمة محفوظة مش معروفة بتتحسب مقفول،
+         عشان اللي كان قافله على نسخة قديمة يفضل مقفول مش يتفتح لوحده. */
+      function style(){
+        try{
+          var v = localStorage.getItem(KS);
+          if(v === 'shadow') return 'shadow';
+          if(v === 'off') return 'off';
+          if(v === 'bw') return 'bw';
+          return v ? 'off' : 'bw';
+        }catch(e){ return 'bw'; }
+      }
       function color(){ try{ var v=localStorage.getItem(KC); return /^#[0-9a-f]{6}$/i.test(v||'')?v:'#2E9C93'; }catch(e){ return '#2E9C93'; } }
       function apply(){
         try{
@@ -1944,7 +1954,7 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
       }
       window.accHL = {
         style: style, color: color, apply: apply,
-        setStyle: function(v){ try{ localStorage.setItem(KS, v==='shadow'?'shadow':'bw'); }catch(e){} apply(); },
+        setStyle: function(v){ try{ localStorage.setItem(KS, (v==='shadow'||v==='off') ? v : 'bw'); }catch(e){} apply(); },
         setColor: function(c){ try{ if(/^#[0-9a-f]{6}$/i.test(c||'')) localStorage.setItem(KC, c); }catch(e){} apply(); }
       };
       try{ apply(); }catch(e){}
@@ -9968,9 +9978,9 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   /* ٢٦ ديسمبر (طلبه): تنظيف أي وضع عرض قديم متخزّن على الجهاز قبل أي رسم —
      المفاتيح دي كانت بتقفل الدرس في شكل قديم ومفيش زرار بيطلّع منه. */
   try{ ['mc_present','mc_side','mc_flip','mc_noland'].forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
-  window.__accBuild = '2026-12-27d4';
+  window.__accBuild = '2026-12-27d6';
   window.__accCode = 'e06efbb';
-  window.__accNo = 426;
+  window.__accNo = 428;
   /* ٢٧ ديسمبر (المستر شاف نسخة قديمة بعد التحديث): الموديولات كانت بتتحمّل من كاش
      السيرفس وركر القديم، فالصفحة تبقى جديدة والمحتوى يفضل قديم.
      ١) كل ملف بيتحمّل بشورت نسخة (?v=رقم البناء) فالكاش القديم ما يمسكهوش.
