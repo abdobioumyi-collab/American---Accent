@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="421">
+<meta name="acc-build" content="422">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
 #accVerSplash .sp{width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#E1654B;animation:accSpin .8s linear infinite}
@@ -3121,6 +3121,7 @@ function accSyncCategoriesFromDC(){
     return true;
   }catch(e){ console.warn('accSyncCategoriesFromDC', e); return false; }
 }
+try{ window.DC = DC; }catch(e){} /* v422: سحب الدروس يجهز من نفس الكاش */
 async function dcPreload(){
   if(DC.loading) return;
   if(DC.ready && typeof navigator !== 'undefined' && navigator.onLine === false) return; /* v226: أوفلاين بنشتغل من البيانات المحلية */
@@ -6914,7 +6915,7 @@ async function fetchWordsFromSupabase(){
     try{ renderWordsGrid(); }catch(e){}
     return;
   }
-  container.innerHTML = '<div class="spinner"></div><div class="status-message">جاري تحميل كلمات هذا الدرس... ⏳</div>';
+  /* v422: رسالة التحميل ممنوعة — الدرس الحالي يفضل ظاهر لحد ما الجديد يجهز ويتبدل مرة واحدة */
   const _lid = currentLessonId;
   try{
     const { data, error } = await accWithTimeout(_supabase
@@ -9969,7 +9970,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   try{ ['mc_present','mc_side','mc_flip','mc_noland'].forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
   window.__accBuild = '2026-12-27c1';
   window.__accCode = 'e06efbb';
-  window.__accNo = 421;
+  window.__accNo = 422;
   /* ٢٧ ديسمبر (المستر شاف نسخة قديمة بعد التحديث): الموديولات كانت بتتحمّل من كاش
      السيرفس وركر القديم، فالصفحة تبقى جديدة والمحتوى يفضل قديم.
      ١) كل ملف بيتحمّل بشورت نسخة (?v=رقم البناء) فالكاش القديم ما يمسكهوش.
