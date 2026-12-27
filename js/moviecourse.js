@@ -244,16 +244,6 @@
     + '#mcExitPresent i{font-size:.8rem}'
     + '.mc-wrap:fullscreen{background:#FDF8F0!important;overflow:auto!important;padding:10px 8px!important;box-sizing:border-box!important}'
     + '.mc-wrap:fullscreen .mc-card{max-width:900px!important;margin:0 auto!important}'
-    /* ٢٧ ديسمبر (طلبه): احتفال سريع بعد عدّي اختبار الفيديو، وبعده الدرس اللي بعده على طول */
-    + '.mc-cele{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(17,24,39,.42);opacity:0;transition:opacity .18s ease;z-index:2147483200;pointer-events:none}'
-    + '.mc-cele.on{opacity:1}'
-    + '.mc-cele-card{background:#fff;border-radius:22px;padding:20px 26px;text-align:center;box-shadow:0 24px 60px -24px rgba(0,0,0,.5);transform:scale(.86);transition:transform .22s cubic-bezier(.2,1.4,.4,1)}'
-    + '.mc-cele.on .mc-cele-card{transform:scale(1)}'
-    + '.mc-cele-ico{font-size:2.4rem;animation:mcPop .55s ease both}'
-    + '.mc-cele-t{font-weight:900;font-size:1.05rem;color:#141024;margin-top:6px;font-family:Cairo,system-ui,sans-serif}'
-    + '.mc-cele-s{font-weight:900;color:#8B5CF6;font-size:1.3rem;margin-top:2px;direction:ltr}'
-    + '.mc-cele-next{font-size:.72rem;color:#6b7280;margin-top:6px;font-family:Cairo,system-ui,sans-serif}'
-    + '@keyframes mcPop{0%{transform:scale(.4) rotate(-12deg)}60%{transform:scale(1.15) rotate(6deg)}100%{transform:scale(1)}}'
     + '.mc-hlpop.on{display:block;z-index:90}'
     + '.mc-hlpop{max-height:none!important}'
     + '.mc-hlpop .mc-hlp-t{font-weight:900;font-size:.82rem;color:#2b3440;margin-bottom:8px;text-align:center}'
@@ -544,7 +534,20 @@
           '.mc-row .mc-ic.mc-micbtn{width:30px!important;height:30px!important;flex:0 0 30px!important;font-size:.75rem!important;border-radius:10px!important}',
           '.mc-takebar{margin:4px 8px 0!important}',
           '.mc-qwrap{margin-top:6px!important}',
-          '.mc-quizbtn{width:100%!important}'
+          '.mc-quizbtn{width:100%!important}',
+          /* ٢٧ ديسمبر (أمر المستر: «الشريط ليه لازق في قلب النص؟ نزّله شويه كده»):
+             صف الأزرار بينزل بقدر بروز زرار البلاي فوق حرفه، فمفيش كلمة من الترجمة
+             تحت الزرار. الفيديو هو اللي بياخد الفرق، والصف بيفضل جوّه الشاشة من تحت. */
+          '.mc-wrap[data-lesson]{height:100dvh!important;max-height:100dvh!important;overflow:hidden!important}',
+          '.mc-wrap[data-lesson] .mc-dark{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important}',
+          '.mc-wrap[data-lesson] .mc-dark .mc-player{flex:1 1 auto!important;height:auto!important;min-height:48px!important;max-height:none!important}',
+          '.mc-wrap[data-lesson] .mc-row{margin:54px auto 0!important;flex:0 0 auto!important}',
+          /* الدرس بيتعرض جوّه #wordsContainer، والقواعد اللي بالـid بتغلب اللي بالكلاس —
+             فالنزول والمساحة بيتكتبوا هنا كمان بنفس الـid. */
+          '#wordsContainer .mc-wrap[data-lesson]{height:100dvh!important;max-height:100dvh!important;overflow:hidden!important}',
+          '#wordsContainer .mc-wrap[data-lesson] .mc-dark{flex:1 1 0!important;height:auto!important;min-height:0!important;overflow:hidden!important}',
+          '#wordsContainer .mc-wrap[data-lesson] .mc-dark .mc-player{flex:1 1 auto!important;height:auto!important;min-height:28px!important;max-height:none!important}',
+          '#wordsContainer .mc-wrap[data-lesson] .mc-row{margin:54px auto 0!important;flex:0 0 auto!important}'
         ];
         return '@media (orientation:landscape) and (max-height:600px){' + R.join('') + '}'
              + R.map(function(r){ return 'body.mc-land ' + r; }).join('');
@@ -1213,9 +1216,46 @@
         if(!pl) return;
         var land = (window.matchMedia && window.matchMedia('(orientation:landscape) and (max-height:600px)').matches) || document.body.classList.contains('mc-land');
         if(!land){ pl.style.removeProperty('width'); pl.style.removeProperty('height'); return; }
-        var h = Math.min(Math.round(window.innerHeight * 0.42), Math.round((window.innerWidth - 40) * 9 / 16));
-        pl.style.setProperty('width', Math.round(h * 16 / 9) + 'px', 'important');
-        pl.style.setProperty('height', h + 'px', 'important');
+        /* ٢٧ ديسمبر (أمر المستر): صف الأزرار بينزل تحت كارت الترجمة بقدر بروز زرار البلاي،
+           فمفيش كلمة تحت الزرار. الفيديو هو اللي بياخد الفرق: بنحسب اللي فاضل بعد
+           العنوان والشريط والكارت والصف، والصف بيفضل جوّه الشاشة من تحت. */
+        var wrapEl = document.querySelector('.mc-wrap');
+        var headEl = document.querySelector('.mc-head');
+        var stripEl = document.querySelector('.mc-strip');
+        var liveEl = document.getElementById('mcLive');
+        var rowEl = document.querySelector('.mc-row');
+        var pad = 0;
+        if(wrapEl){ var wcs = getComputedStyle(wrapEl); pad = (parseFloat(wcs.paddingTop) || 0) + (parseFloat(wcs.paddingBottom) || 0); }
+        var fixed = pad
+          + (headEl ? headEl.getBoundingClientRect().height : 0)
+          + (stripEl ? stripEl.getBoundingClientRect().height : 0)
+          + (liveEl ? liveEl.getBoundingClientRect().height : 0)
+          + (rowEl ? rowEl.getBoundingClientRect().height : 0)
+          + 54    /* نزول الصف بقدر بروز زرار البلاي فوق حرفه + مسافة عادية */
+          + 10;   /* المسافات بين الأجزاء */
+        var h = Math.round(window.innerHeight - fixed);
+        h = Math.max(28, Math.min(h, Math.round((window.innerWidth - 40) * 9 / 16)));
+        var putH = function(hh){
+          pl.style.setProperty('width', Math.round(hh * 16 / 9) + 'px', 'important');
+          pl.style.setProperty('height', hh + 'px', 'important');
+        };
+        if(rowEl){ rowEl.style.removeProperty('margin-top'); rowEl.style.removeProperty('padding-top'); rowEl.style.removeProperty('padding-bottom'); }
+        putH(h);
+        /* لو الشاشة ضيّقة أوي (زي 320px) بنقرّب الصف من الكارت على قد ما ينفع،
+           وبنضغط حشوه، وبعد كده الفيديو ينقص بالفرق — الصف عمره ما يتقطع من تحت. */
+        if(rowEl){
+          var over = Math.round(rowEl.getBoundingClientRect().bottom - (window.innerHeight - 6));
+          if(over > 0){
+            rowEl.style.setProperty('margin-top', '44px', 'important');
+            over = Math.round(rowEl.getBoundingClientRect().bottom - (window.innerHeight - 6));
+          }
+          if(over > 0){
+            rowEl.style.setProperty('padding-top', '3px', 'important');
+            rowEl.style.setProperty('padding-bottom', '3px', 'important');
+            over = Math.round(rowEl.getBoundingClientRect().bottom - (window.innerHeight - 6));
+          }
+          if(over > 0){ h = Math.max(28, h - over); putH(h); }
+        }
       };
       window.__mcFit = fit;
       window.addEventListener('resize', fit);
@@ -2604,6 +2644,8 @@
           b.classList.toggle('on', String(b.getAttribute('data-c')).toLowerCase() === String(c).toLowerCase());
         });
         fbtn.classList.toggle('on', v !== 1 || c.toLowerCase() !== '#1f2937');
+        /* حجم النص بغيّر ارتفاع الكارت، فالفيديو بيعيد حساب اللي فاضل على طول */
+        try{ if(window.__mcFit) window.__mcFit(); }catch(e){}
       }
       function setSize(v){
         v = Math.min(1.5, Math.max(0.85, Math.round(v * 100) / 100));
@@ -2762,31 +2804,33 @@
     if(next){ next.textContent = 'إعادة الاختبار'; next.setAttribute('data-ready', '1'); next.onclick = quizRestart; }
     try{ mcCelebrate(_quiz.lesson); }catch(e){}
   }
-  /* ٢٧ ديسمبر (طلبه): احتفال قصير على الشاشة بعد عدّي الاختبار، وبعده بيدخل الدرس اللي بعده */
+  /* ٢٧ ديسمبر (تصحيح المستر): مش احتفال جديد — نفس شاشة «عدّيت الاختبار» بتاعة باقي الكورسات:
+     qgOverlay() + نفس الكلاسات (qz-box / qz-res-emoji بـqzPulse / qz-res-score / qz-prompt / qz-sub / qz-main)
+     ونفس التسليم للدرس اللي بعده. */
   function mcCelebrate(lesson){
     try{
-      var wrap = document.querySelector('.mc-wrap');
-      if(!wrap || !lesson) return;
-      var qn = (lesson.questions || []).length || 1;
-      var ov = document.createElement('div');
-      ov.className = 'mc-cele';
-      ov.id = 'mcCele';
-      ov.innerHTML = '<div class="mc-cele-card"><div class="mc-cele-ico">🎉</div>'
-        + '<div class="mc-cele-t">برافو! عدّيت الدرس</div>'
-        + '<div class="mc-cele-s">' + _quiz.right + ' / ' + qn + '</div>'
-        + '<div class="mc-cele-next">الدرس اللي بعده جاي…</div></div>';
-      wrap.appendChild(ov);
-      requestAnimationFrame(function(){ ov.classList.add('on'); });
-      setTimeout(function(){
-        ov.classList.remove('on');
-        setTimeout(function(){ try{ if(ov.parentNode) ov.parentNode.removeChild(ov); }catch(e){} }, 240);
-        try{
-          var tabs = [].slice.call(document.querySelectorAll('#lessonsNav .lesson-tab'));
-          var act = tabs.filter(function(t){ return t.classList.contains('active'); })[0];
-          var i = tabs.indexOf(act);
-          if(i >= 0 && tabs[i + 1] && !tabs[i + 1].classList.contains('mc-locked')) tabs[i + 1].click();
-        }catch(e){}
-      }, 1400);
+      if(!lesson || typeof qgOverlay !== 'function') return;
+      var qs = (lesson.questions || []);
+      var total = qs.length || 1;
+      var tabs = [].slice.call(document.querySelectorAll('#lessonsNav .lesson-tab'));
+      var act = tabs.filter(function(t){ return t.classList.contains('active'); })[0];
+      var i = tabs.indexOf(act);
+      var nxt = (i >= 0 && tabs[i + 1] && !tabs[i + 1].classList.contains('mc-locked')) ? tabs[i + 1] : null;
+      var nmEl = nxt ? (nxt.querySelector('span[dir]') || nxt.querySelector('span')) : null;
+      var nm = ((nmEl ? nmEl.textContent : (nxt ? nxt.textContent : '')) || '').replace(/🔒|مقفول|بدون ترجمة/g, ' ').replace(/\s+/g, ' ').trim();
+      var esc = (typeof window.escapeHtml === 'function') ? window.escapeHtml : function(x){ return String(x).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); };
+      var ov = qgOverlay();
+      ov.innerHTML = '<div class="qz-box">'
+        + '<div class="qz-res-emoji" style="font-size:3.2rem;animation:qzPulse 1.1s ease-in-out 2">🎉</div>'
+        + '<div class="qz-res-score">' + _quiz.right + ' / ' + total + '</div>'
+        + '<div class="qz-prompt" style="font-size:1.1rem">عدّيت الاختبار! 💪</div>'
+        + '<div class="qz-sub">' + (nxt ? 'الدرس اللي بعده مستنياك 👇' : 'خلّصت كل دروس الكورس... برافو عليك! 🏆') + '</div>'
+        + '<div class="qz-res-btns">'
+        + (nxt ? '<button class="qz-main" style="font-size:1.02rem;padding:15px 18px" onclick="__mcCeleNext()">➡️ الدرس اللي بعده: ' + esc(nm) + '</button>' : '')
+        + '<button class="qz-skip" onclick="__mcCeleClose()">رجوع للدرس</button>'
+        + '</div></div>';
+      window.__mcCeleNext = function(){ if(!nxt) return; window.__mcCeleClose(); try{ nxt.click(); }catch(e){} };
+      window.__mcCeleClose = function(){ var o = document.getElementById('qzOverlay'); if(o) o.style.display = 'none'; };
     }catch(e){}
   }
   window.__mcCelebrate = mcCelebrate;
