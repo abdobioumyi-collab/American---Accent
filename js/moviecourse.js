@@ -393,6 +393,24 @@
     + '.mc-wrap .mc-sub{display:inline-flex;align-items:center;gap:6px;margin:2px auto 0!important;font-size:.72rem!important;font-weight:800!important;color:#6b5a8f!important;background:#F3EEFF;border:1px solid #E6DBFB;border-radius:999px;padding:5px 12px;letter-spacing:0}'
     + '.mc-chiprow{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px auto 0;flex-wrap:wrap}'
     + '.mc-chiprow .mc-sub{margin:0!important}'
+    /* ٢٧ ديسمبر (طلبه): حجم ولون نص الكارت — الاتنين (الإنجليزي والعربي) بيتغيروا مع بعض. */
+    /* ٢٧ ديسمبر (طلبه): الشريط بقى أربعة + البلاي + أربعة، فالفراغات اتضيّقت عشان كله يقع جوه الشاشة */
+    + '.mc-wrap .mc-row{gap:4px!important;padding:0 4px!important}'
+    + '.mc-wrap .mc-row .mc-ic{width:32px!important;height:32px!important;flex:0 0 32px!important}'
+    + '.mc-wrap .mc-row .mc-ic.mc-play{width:58px!important;height:58px!important;flex:0 0 58px!important}'
+    + '#mcLive #mcLiveEn{font-size:calc(1.08rem * var(--mcfs,1))!important;color:var(--mcfc,#1f2937)!important}'
+    + '#mcLive #mcLiveAr{font-size:calc(.95rem * var(--mcfs,1))!important;color:var(--mcfc,#1f2937)!important}'
+    + '.mc-ic.mc-tric.on{background:#F26B3A!important;border-color:#F26B3A!important;color:#fff!important}'
+    + '.mc-fsheet{display:none;margin:0 auto 16px;max-width:560px;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid #E9E3F5;box-shadow:0 12px 26px -18px rgba(43,74,134,.45)}'
+    + '.mc-fsheet.on{display:block}'
+    + '.mc-fsheet .mc-frow{display:flex;align-items:center;gap:10px;justify-content:space-between}'
+    + '.mc-fsheet .mc-fttl{font-size:.72rem;font-weight:900;color:#6b5a8f}'
+    + '.mc-fsheet .mc-fsize{display:flex;align-items:center;gap:8px;direction:ltr}'
+    + '.mc-fsheet .mc-fbtn{width:30px;height:30px;border-radius:50%;border:1px solid #D9DEE7;background:#fff;color:#2B4A86;font-size:.9rem;font-weight:900;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}'
+    + '.mc-fsheet .mc-fval{min-width:46px;text-align:center;font-size:.74rem;font-weight:900;color:#2B4A86;direction:ltr}'
+    + '.mc-fsheet .mc-fsw{display:flex;align-items:center;gap:8px;margin-top:10px}'
+    + '.mc-fsheet .mc-sw{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #D9DEE7;cursor:pointer}'
+    + '.mc-fsheet .mc-sw.on{box-shadow:0 0 0 2px #2B4A86}'
     + '.mc-trpill{height:26px;padding:0 12px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #D9DEE7;color:#6b7280;font-family:Cairo,system-ui,sans-serif;font-size:.7rem;font-weight:800;line-height:1;cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.04)}'
     + '.mc-trpill i{font-size:.62rem}'
     + '.mc-trpill.on{background:#F26B3A;border-color:#F26B3A;color:#fff;box-shadow:0 6px 14px -8px rgba(242,107,58,.9)}'
@@ -576,7 +594,7 @@
       + '<div class="mc-chiprow"><div class="mc-sub"><i class="fa-solid fa-closed-captioning"></i> فيديو بترجمة · ' + lesson.dur + '</div>'
       /* ٢٧ ديسمبر (طلبه): زرار «ترجمة» طلع من الفيديو ومن كارت السطر، وبقى بيل
          صغير جنب شارة «فيديو بترجمة» فوق الفيديو — ظاهر من غير تمرير، ولاله علاقة بالصوت. */
-      + '<button type="button" class="mc-trpill" id="mcTr" aria-pressed="true" title="إظهار وإخفاء الترجمة"><i class="fa-solid fa-eye" id="mcTrIco"></i><span>ترجمة</span></button></div>'
+      + '</div>'
       + '</div></div>'
       + '<div class="mc-dark">'
       + '<div class="mc-player" id="mcPlayer"><iframe id="mcFrame" src="https://www.youtube.com/embed/' + lesson.videoId + '?rel=0&modestbranding=1&playsinline=1&enablejsapi=1&cc_load_policy=0&cc=0&origin=' + encodeURIComponent(location.origin) + '" title="' + lesson.name + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
@@ -601,15 +619,28 @@
       + '<button type="button" class="mc-ic" id="mcPrevLine" title="السطر اللي فات" aria-label="السطر اللي فات"><i class="fa-solid fa-backward-step"></i></button>'
       + '<button type="button" class="mc-ic" id="mcHL" title="شكل تظليل الكلمات" aria-label="شكل تظليل الكلمات"><i class="fa-solid fa-pen"></i></button>'
       + '<button type="button" class="mc-ic mc-spdbtn" id="mcSpd" title="سرعة التشغيل" aria-label="سرعة التشغيل"><i class="fa-solid fa-gauge-high"></i><span class="mc-spdtxt" id="mcSpdTxt">1×</span></button>'
+      /* ٢٧ ديسمبر (طلبه): زرار حجم ولون النص — بيفتح لوحة صغيرة تحت الفيديو، مفيش حاجة على الفيديو */
+      + '<button type="button" class="mc-ic" id="mcFont" title="حجم ولون نص الترجمة" aria-label="حجم ولون نص الترجمة"><i class="fa-solid fa-text-height"></i></button>'
       + '<button type="button" class="mc-ic mc-play" id="mcAutoPause" title="تشغيل / إيقاف (اضغط مطوّل: وقوف عند آخر السطر)" aria-label="تشغيل / إيقاف"><i class="fa-solid fa-play" id="mcPlayIco"></i></button>'
       /* ٢٧ ديسمبر (طلبه — إزالة): المايك اتشال من الشريط. الشكل المتفق عليه:
          تلاتة شمال، زرار البلاي الأحمر في النص، تلاتة يمين. كود التسجيل نفسه زي ما هو. */
+      /* ٢٧ ديسمبر (طلبه): زرار «ترجمة» في نفس الشريط — أربعة شمال، البلاي في النص، أربعة يمين */
+      + '<button type="button" class="mc-ic mc-tric" id="mcTr" aria-pressed="true" title="إظهار وإخفاء الترجمة" aria-label="إظهار وإخفاء الترجمة"><i class="fa-solid fa-language" id="mcTrIco"></i></button>'
       + '<button type="button" class="mc-ic mc-rep" id="mcRepeat" title="كرّر السطر الحالي" aria-label="كرّر السطر الحالي"><i class="fa-solid fa-rotate-right"></i></button>'
       + '<button type="button" class="mc-ic" id="mcNextLine" title="السطر اللي بعده" aria-label="السطر اللي بعده"><i class="fa-solid fa-forward-step"></i></button>'
       /* ٢٦ ديسمبر (طلبه): زرار القلب — تالت أيقونة على اليمين في صف الأزرار،
          بعيد عن كارت الترجمة فإعادة رسم الكارت ما تمسحهوش. */
       + '<button type="button" class="mc-ic mc-flipbtn" id="mcFlip" title="قلب الشكل" aria-label="قلب الشكل" aria-pressed="false"><i class="fa-solid fa-bars-staggered"></i></button>'
       + '</div>'
+      + '<div class="mc-fsheet" id="mcFontSheet"><div class="mc-frow"><span class="mc-fttl">حجم النص</span>'
+      + '<div class="mc-fsize"><button type="button" class="mc-fbtn" id="mcFsMinus" aria-label="أصغر">−</button>'
+      + '<span class="mc-fval" id="mcFsVal">100%</span>'
+      + '<button type="button" class="mc-fbtn" id="mcFsPlus" aria-label="أكبر">+</button></div></div>'
+      + '<div class="mc-fsw"><span class="mc-fttl">لون النص</span>'
+      + ['#1f2937','#2B4A86','#1B7F4B','#C2410C','#7C3AED','#B91C1C'].map(function(c){
+          return '<button type="button" class="mc-sw" data-c="' + c + '" style="background:' + c + '" aria-label="' + c + '"></button>';
+        }).join('')
+      + '</div></div>'
       + '<div class="mc-takebar" id="mcTakeBar"><button type="button" id="mcTakePlay"><i class="fa-solid fa-headphones"></i> اسمع تسجيلك</button></div>'
       + '<div class="mc-spdtoast" id="mcSpdToast"></div>'
       + (mcIsAdmin() ? ('<div class="mc-syncwrap"><button type="button" class="mc-synctoggle" id="mcSyncToggle">⚙ ضبط توقيت الترجمة (للمعلم)</button>'
@@ -2363,7 +2394,7 @@
       trBtn.classList.toggle('on', on);
       trBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
       var ic = document.getElementById('mcTrIco');
-      if(ic) ic.className = 'fa-solid ' + (on ? 'fa-eye' : 'fa-eye-slash');
+      if(ic) ic.className = 'fa-solid fa-language';
     };
     window.__mcPaintTr = mcPaintTr;
     if(trBtn){
@@ -2379,6 +2410,44 @@
         }
       };
     }
+    /* ===== حجم ولون نص الكارت: الاتنين بيتغيّروا مع بعض، والاختيار بيتحفظ ===== */
+    (function(){
+      var sheet = document.getElementById('mcFontSheet');
+      var fbtn = document.getElementById('mcFont');
+      if(!sheet || !fbtn) return;
+      var live = document.getElementById('mcLive');
+      var STEPS = [0.85, 1, 1.15, 1.3, 1.5];
+      function readSize(){ try{ var v = parseFloat(localStorage.getItem('mc_fs') || '1'); return isFinite(v) ? v : 1; }catch(e){ return 1; } }
+      function readColor(){ try{ return localStorage.getItem('mc_fc') || '#1f2937'; }catch(e){ return '#1f2937'; } }
+      function apply(){
+        var v = readSize(), c = readColor();
+        if(live){ live.style.setProperty('--mcfs', String(v)); live.style.setProperty('--mcfc', c); }
+        var lab = document.getElementById('mcFsVal');
+        if(lab) lab.textContent = Math.round(v * 100) + '%';
+        [].slice.call(sheet.querySelectorAll('.mc-sw')).forEach(function(b){
+          b.classList.toggle('on', String(b.getAttribute('data-c')).toLowerCase() === String(c).toLowerCase());
+        });
+        fbtn.classList.toggle('on', v !== 1 || c.toLowerCase() !== '#1f2937');
+      }
+      function setSize(v){
+        v = Math.min(1.5, Math.max(0.85, Math.round(v * 100) / 100));
+        try{ localStorage.setItem('mc_fs', String(v)); }catch(e){}
+        apply();
+      }
+      fbtn.onclick = function(){
+        sheet.classList.toggle('on');
+        fbtn.setAttribute('aria-expanded', sheet.classList.contains('on') ? 'true' : 'false');
+        apply();
+      };
+      var mi = document.getElementById('mcFsMinus'), pl = document.getElementById('mcFsPlus');
+      if(mi) mi.onclick = function(){ var v = readSize(), i = 0; while(i < STEPS.length - 1 && STEPS[i] < v - 0.001) i++; setSize(STEPS[Math.max(0, i - 1)]); };
+      if(pl) pl.onclick = function(){ var v = readSize(), i = STEPS.length - 1; while(i > 0 && STEPS[i] > v + 0.001) i--; setSize(STEPS[Math.min(STEPS.length - 1, i + 1)]); };
+      [].slice.call(sheet.querySelectorAll('.mc-sw')).forEach(function(b){
+        b.onclick = function(){ try{ localStorage.setItem('mc_fc', b.getAttribute('data-c')); }catch(e){} apply(); };
+      });
+      window.__mcApplyFont = apply;
+      apply();
+    })();
     var fs = document.getElementById('mcFs');
     if(fs) fs.onclick = function(){
       var box = document.getElementById('mcPlayer');
