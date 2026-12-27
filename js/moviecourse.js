@@ -237,6 +237,13 @@
     + '.mc-live-en{position:relative}'
     /* ٢٥ ديسمبر (طلب المستر): شكل التظليل بيتحكم فيه من إعداداته — أسود/رمادي أو ظل بلونه */
     + '.mc-hlpop{position:absolute;z-index:60;background:#fff;border:1px solid rgba(20,30,45,.1);border-radius:16px;box-shadow:0 12px 30px rgba(20,30,45,.18);padding:12px;display:none;min-width:230px;direction:rtl}'
+    /* ٢٧ ديسمبر (طلبه): وضع العرض بيتقفل — مفيش خروج منه غير زرار واحد مقصود،
+       واللمس والقرص والزوم مش بيعملوا حاجة. */
+    + 'html.mc-present-lock,html.mc-present-lock body{overscroll-behavior:none!important;touch-action:manipulation!important}'
+    + '#mcExitPresent{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));z-index:2147483600;height:40px;padding:0 16px;border-radius:999px;border:0;background:rgba(17,24,39,.88);color:#fff;font-family:Cairo,system-ui,sans-serif;font-weight:900;font-size:.82rem;display:inline-flex;align-items:center;gap:8px;box-shadow:0 12px 26px -12px rgba(0,0,0,.65);cursor:pointer;backdrop-filter:blur(6px)}'
+    + '#mcExitPresent i{font-size:.8rem}'
+    + '.mc-wrap:fullscreen{background:#FDF8F0!important;overflow:auto!important;padding:10px 8px!important;box-sizing:border-box!important}'
+    + '.mc-wrap:fullscreen .mc-card{max-width:900px!important;margin:0 auto!important}'
     + '.mc-hlpop.on{display:block;z-index:90}'
     + '.mc-hlpop{max-height:none!important}'
     + '.mc-hlpop .mc-hlp-t{font-weight:900;font-size:.82rem;color:#2b3440;margin-bottom:8px;text-align:center}'
@@ -405,7 +412,10 @@
        فبقى الزرار بيتغيّر شكله من غير أي أثر. القواعد دي بتغلبها. */
     /* ٢٧ ديسمبر (رفضه للظل الخفيف): التظليل بقى قلم فسفوري — شريط لون قوي ورا النص،
        والنص نفسه باقي مقروء. الكلمة اللي بتتقال بتاخد الشريط، والسطر كله بياخد شريط أفتح. */
-    + 'html[data-hl="shadow"] .mc-wrap .mc-dark .mc-live-en .mc-w.cur{color:#111!important;background-color:var(--hl-color,#FFD400)!important;background-image:none!important;border-radius:5px!important;padding:0 3px!important;margin:0 -2px!important;-webkit-box-decoration-break:clone!important;box-decoration-break:clone!important;text-shadow:none!important;font-weight:900!important;transition:background-color .12s linear}'
+    /* ٢٧ ديسمبر (تعديله): التظليل بقى على السطر كله شريط واحد متصل، مش على كل كلمة.
+       الكلمة الحالية لونها غامق بس، من غير أي شريط. */
+    + 'html[data-hl="shadow"] .mc-wrap .mc-dark .mc-live-en .mc-w.cur{color:#111!important;background:none!important;text-shadow:none!important;font-weight:900!important}'
+    + 'html[data-hl="shadow"] .mc-wrap .mc-dark .mc-live-en{display:inline-block!important;max-width:100%!important;background-color:var(--hl-color,#FFD400)!important;background-image:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,.34))!important;border-radius:9px!important;padding:3px 10px!important;color:#111!important;box-decoration-break:clone!important;-webkit-box-decoration-break:clone!important;text-shadow:none!important}'
     + 'html[data-hl="shadow"] .mc-wrap .mc-dark .mc-live-en .mc-gline.cur{color:#111!important;background-color:var(--hl-color,#FFD400)!important;background-image:linear-gradient(rgba(255,255,255,.62),rgba(255,255,255,.62))!important;border-radius:7px!important;padding:1px 6px!important;margin:1px -4px!important;text-shadow:none!important}'
     + 'html[data-hl="shadow"] .mc-wrap .mc-dark .mc-live-ar{color:#111!important}'
     + 'html[data-hl="bw"] .mc-wrap .mc-dark .mc-live-en .mc-w.cur{color:#111!important;text-shadow:none!important;background:none!important;font-weight:900!important}'
@@ -2079,8 +2089,71 @@
        مفيش وضع مفروض بقى: الصفحة بتتظبط على اتجاه الشاشة وبس. */
     window.__mcPresent = false;
     /* ٢٥ ديسمبر (طلب المستر): زرار تدوير — يلفّ الشاشة نفسها بالعرض ويرجعها طولي */
+    /* ===== قفل وضع العرض: خروج بزرار واحد بس ===== */
+    var _presentLock = false;
+    function presentExit(){
+      _presentLock = false;
+      try{ document.documentElement.classList.remove('mc-present-lock'); }catch(e){}
+      var b = document.getElementById('mcExitPresent'); if(b && b.parentNode) b.parentNode.removeChild(b);
+      try{ if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); }catch(e){}
+      try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
+      window.__mcPresentLocked = false;
+    }
+    function presentEnter(){
+      if(_presentLock) return;
+      _presentLock = true;
+      window.__mcPresentLocked = true;
+      try{ document.documentElement.classList.add('mc-present-lock'); }catch(e){}
+      /* الكارت نفسه هو اللي بيبقى ملء الشاشة، فمفيش قفزة لبعيد ولا صفحة تانية وراه */
+      try{
+        var wrap = document.querySelector('.mc-wrap');
+        if(wrap){
+          wrap.scrollIntoView({ block: 'start' });
+          if(!document.fullscreenElement && wrap.requestFullscreen){
+            var rq = wrap.requestFullscreen(); if(rq && rq.catch) rq.catch(function(){});
+          }
+        }
+      }catch(e){}
+      var b = document.createElement('button');
+      b.type = 'button'; b.id = 'mcExitPresent';
+      b.innerHTML = '<i class="fa-solid fa-xmark"></i> خروج من العرض';
+      b.onclick = function(e){ e.preventDefault(); e.stopPropagation(); presentExit(); };
+      document.body.appendChild(b);
+    }
+    window.__mcPresentEnter = presentEnter;
+    window.__mcPresentExit = presentExit;
+    /* كل لمسة أو ضغطة بره كارت الدرس بتتبلع وهي في وضع العرض */
+    (function(){
+      function inside(el, sel){ try{ return !!(el && el.closest && el.closest(sel)); }catch(e){ return false; } }
+      document.addEventListener('click', function(e){
+        if(!_presentLock) return;
+        if(inside(e.target, '#mcExitPresent') || inside(e.target, '.mc-wrap')) return;
+        e.preventDefault(); e.stopPropagation();
+      }, true);
+      document.addEventListener('touchend', function(e){
+        if(!_presentLock) return;
+        if(inside(e.target, '#mcExitPresent') || inside(e.target, '.mc-wrap')) return;
+        e.preventDefault(); e.stopPropagation();
+      }, true);
+      document.addEventListener('touchstart', function(e){
+        if(!_presentLock) return;
+        if(e.touches && e.touches.length > 1){ e.preventDefault(); }
+      }, {capture:true, passive:false});
+      document.addEventListener('touchmove', function(e){
+        if(!_presentLock) return;
+        if(e.touches && e.touches.length > 1){ e.preventDefault(); e.stopPropagation(); }
+      }, {capture:true, passive:false});
+      document.addEventListener('gesturestart', function(e){ if(_presentLock) e.preventDefault(); }, {passive:false});
+      document.addEventListener('wheel', function(e){ if(_presentLock && e.ctrlKey) e.preventDefault(); }, {capture:true, passive:false});
+      document.addEventListener('dblclick', function(e){ if(_presentLock) e.preventDefault(); }, true);
+      document.addEventListener('keydown', function(e){
+        if(!_presentLock) return;
+        if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); presentExit(); }
+      }, true);
+    })();
     var rotBtn = document.getElementById('mcRot');
     if(rotBtn) rotBtn.onclick = function(){
+      presentEnter();
       try{
         var de2 = document.documentElement;
         if(!document.fullscreenElement && de2.requestFullscreen){ var p2 = de2.requestFullscreen(); if(p2 && p2.catch) p2.catch(function(){}); }
