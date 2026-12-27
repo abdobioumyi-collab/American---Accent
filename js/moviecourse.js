@@ -396,9 +396,10 @@
     /* ٢٧ ديسمبر (طلبه): حجم ولون نص الكارت — الاتنين (الإنجليزي والعربي) بيتغيروا مع بعض. */
     /* ٢٧ ديسمبر (طلبه): الشريط بقى أربعة + البلاي + أربعة، فالفراغات اتضيّقت عشان كله يقع جوه الشاشة */
     /* ٢٧ ديسمبر (طلبه): الشريط أعلى شوية والأزرار متنفّسة — أربعة + بلاي + أربعة، وبيلف على ٣٦٠px */
-    + '.mc-wrap .mc-row{display:flex!important;justify-content:space-between!important;gap:9px!important;padding:14px 10px!important;min-height:70px!important;align-items:center!important}'
+    + '.mc-wrap .mc-row{display:flex!important;justify-content:space-between!important;gap:9px!important;padding:6px 10px!important;min-height:72px!important;align-items:center!important}'
     + '.mc-wrap .mc-row .mc-ic{width:28px!important;height:28px!important;flex:0 0 28px!important}'
-    + '.mc-wrap .mc-row .mc-ic.mc-play{width:52px!important;height:52px!important;flex:0 0 52px!important;margin:-8px 0!important}'
+    + '.mc-wrap .mc-row .mc-ic.mc-play{width:60px!important;height:60px!important;flex:0 0 60px!important;position:relative!important;top:-36px!important;margin:0!important;z-index:5!important;box-shadow:0 0 0 6px #fff,0 16px 28px -12px rgba(220,38,38,.5)!important;border:0!important}'
+    + '.mc-wrap .mc-row{overflow:visible!important;position:relative!important}'
     + '#mcLive #mcLiveEn{font-size:calc(1.08rem * var(--mcfs,1))!important;color:var(--mcfc,#1f2937)!important}'
     + '#mcLive #mcLiveAr{font-size:calc(.95rem * var(--mcfs,1))!important;color:var(--mcfc,#1f2937)!important}'
     + '.mc-ic.mc-tric.on{background:#F26B3A!important;border-color:#F26B3A!important;color:#fff!important}'
@@ -894,14 +895,47 @@
     var cues = (_liveLesson && _liveLesson.cues) || null;
     if(!vid || !L.length || !cues || !cues.length) return;
     var idx = (typeof _liveIdx === 'number' && _liveIdx >= 0) ? _liveIdx : 0;
+    var L0 = L;
     mcGroups(function(map){
+      /* ٢٧ ديسمبر: المقاطع بتتختار بالنص مش بالوقت. السطر بيبدأ بمقطع معروف،
+         فبندوّر على أول مقطع نصه في أول السطر، وبعدين بندوّر على مفتاحه في الخريطة
+         (ولو المجموعة فيها أكتر من سطر، المقطع الأول برضه بيوصّلها). الوقت مش بيدخل هنا خالص. */
+      var _nrm = function(t){ return String(t || '').replace(/\s+/g, ' ').trim(); };
+      /* لو أول سطرين ليهم مجموعتين مختلفتين، الخريطة سطر بمجموعة، والكليب بيتجاب
+         برقم السطر نفسه — مفيش أي دور للوقت. غير كده بنكمّل بالنص. */
+      var _perLine = !!(map[vid + '-001'] && map[vid + '-002'] && map[vid + '-001'] !== map[vid + '-002']);
       function gidOf(line){
-        var j = -1;
-        for(var c = 0; c < cues.length; c++){ if(cues[c][0] <= line.start + 0.02) j = c; else break; }
-        if(j < 0) j = 0;
-        for(var k = j; k >= 0 && k > j - 20; k--){
+        if(_perLine){
+          var ix = -1;
+          for(var q = 0; q < L0.length; q++){ if(L0[q] === line){ ix = q; break; } }
+          if(ix >= 0){
+            var kk = vid + '-' + ('00' + (ix + 1)).slice(-3);
+            if(map[kk]) return map[kk];
+          }
+        }
+
+        var lt = _nrm(line.text);
+        var c0 = -1;
+        for(var c = 0; c < cues.length; c++){
+          var ct = _nrm(cues[c] && cues[c][2]);
+          if(ct && lt && lt.indexOf(ct) === 0){ c0 = c; break; }
+        }
+        if(c0 < 0){
+          /* مفيش تطابق نصي: بنرجع للوقت زي الأول */
+          var j = -1;
+          for(var c2 = 0; c2 < cues.length; c2++){ if(cues[c2][0] <= line.start + 0.02) j = c2; else break; }
+          if(j < 0) j = 0;
+          c0 = j;
+        }
+        for(var k = c0; k < cues.length && k < c0 + 20; k++){
           var key = vid + '-' + ('00' + (k + 1)).slice(-3);
           if(map[key]) return map[key];
+          var ct2 = _nrm(cues[k] && cues[k][2]);
+          if(ct2 && lt.indexOf(ct2) !== 0) break;
+        }
+        for(var k2 = c0 - 1; k2 >= 0 && k2 > c0 - 20; k2--){
+          var key2 = vid + '-' + ('00' + (k2 + 1)).slice(-3);
+          if(map[key2]) return map[key2];
         }
         return null;
       }
