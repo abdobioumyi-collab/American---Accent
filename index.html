@@ -3121,6 +3121,7 @@ function accSyncCategoriesFromDC(){
     return true;
   }catch(e){ console.warn('accSyncCategoriesFromDC', e); return false; }
 }
+try{ window.DC = DC; }catch(e){} /* v422: سحب الدروس يجهز من نفس الكاش */
 async function dcPreload(){
   if(DC.loading) return;
   if(DC.ready && typeof navigator !== 'undefined' && navigator.onLine === false) return; /* v226: أوفلاين بنشتغل من البيانات المحلية */
@@ -6914,7 +6915,7 @@ async function fetchWordsFromSupabase(){
     try{ renderWordsGrid(); }catch(e){}
     return;
   }
-  container.innerHTML = '<div class="spinner"></div><div class="status-message">جاري تحميل كلمات هذا الدرس... ⏳</div>';
+  /* v422: رسالة التحميل ممنوعة — الدرس الحالي يفضل ظاهر لحد ما الجديد يجهز ويتبدل مرة واحدة */
   const _lid = currentLessonId;
   try{
     const { data, error } = await accWithTimeout(_supabase
