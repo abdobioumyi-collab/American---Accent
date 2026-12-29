@@ -164,7 +164,7 @@
       AUDIO_MANIFEST = d;
       AUDIO_MAN = d.words;
       try{ if(typeof prefetchSoon === 'function') prefetchSoon(0); }catch(e){}
-      try{ if(typeof startPreloadOnce === 'function') startPreloadOnce(400); }catch(e){}
+      try{ if(typeof startPreloadOnce === 'function') startPreloadOnce(8000); }catch(e){}
       return true;
     }
     try{
@@ -173,12 +173,16 @@
       var MV = (window.__accBuild || '0');
       /* v279: المانيفست المحفوظ الأول فورًا (من غير انتظار شبكة) عشان أول لمسة
          تلاقي عنوان الملف جاهز، والجديد بييجي وراه ويحدّثه */
-      if('caches' in window){
-        caches.match('/data/audio-manifest.json', { ignoreSearch:true })
-          .then(function(hit){ return hit ? hit.json() : null; })
-          .then(function(d){ if(d) useManifest(d); })
-          .catch(function(){});
-      }
+      var _manCached = false;
+      var _manCacheP = ('caches' in window)
+        ? caches.match('/data/audio-manifest.json', { ignoreSearch:true })
+            .then(function(hit){ return hit ? hit.json() : null; })
+            .then(function(d){ if(d && useManifest(d)) _manCached = true; })
+            .catch(function(){})
+        : Promise.resolve();
+      /* v477: تحديث المانيفست من الشبكة (نص ميجا وparse على الخيط الرئيسي) بيستنى
+         لما أول لمسة تعدي، طالما النسخة المحفوظة شغالة. من غير كاش بييجي فورًا. */
+      _manCacheP.then(function(){ setTimeout(function(){
       Promise.race([fetch('/data/audio-manifest.json?v=' + encodeURIComponent(MV)), new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('timeout')); }, 4000); })])
         .then(function(r){ return r.ok ? r.json() : null; })
         .then(function(d){
@@ -192,6 +196,7 @@
             .then(useManifest)
             .catch(function(){});
         });
+      }, _manCached ? 6000 : 0); });
     }catch(e){}
   })();
   window.__audioMan = function(){ return AUDIO_MAN; };
@@ -244,12 +249,18 @@
       try{ db.transaction('clips', 'readwrite').objectStore('clips').put(blob, url); }catch(e){}
     });
   }
+  var _cacheP = {}, _cacheObj = {};
+  function openNamedCache(name){
+    if(_cacheObj[name]) return Promise.resolve(_cacheObj[name]);
+    if(!_cacheP[name]) _cacheP[name] = caches.open(name).then(function(c){ _cacheObj[name] = c; return c; });
+    return _cacheP[name];
+  }
   function cacheMatch(url){
     if(!HAVE_CACHE) return Promise.resolve(null);
-    return caches.open(CACHE_NAME).then(function(c){ return c.match(url); })
+    return openNamedCache(CACHE_NAME).then(function(c){ return c.match(url); })
       .then(function(hit){
         if(hit) return hit.blob();
-        return caches.open(LEGACY_CACHE_NAME)
+        return openNamedCache(LEGACY_CACHE_NAME)
           .then(function(c){ return c.match(url); })
           .then(function(oldHit){ return oldHit ? oldHit.blob() : null; });
       })
@@ -258,7 +269,7 @@
   function cacheSave(url, blob){
     if(!HAVE_CACHE) return Promise.reject(new Error('no cache'));
     try{
-      return caches.open(CACHE_NAME).then(function(c){ return c.put(url, new Response(blob)); })
+      return openNamedCache(CACHE_NAME).then(function(c){ return c.put(url, new Response(blob)); })
         .then(function(){ stats.cachePuts++; }, function(e){ stats.cacheFails = (stats.cacheFails || 0) + 1; throw e; });
     }catch(e){ return Promise.reject(e); }
   }
@@ -722,7 +733,7 @@
         a.src = uri;
         try{ a.load(); }catch(e){}
         AU_POOL[uri] = a; AU_ORDER.push(uri);
-        while(AU_ORDER.length > 5){
+        while(AU_ORDER.length > 12){
           var old = AU_ORDER.shift();
           if(old === uri) continue;
           try{ AU_POOL[old].pause(); }catch(e){}
@@ -995,11 +1006,24 @@
        والشبكة مقطوعة، الطلب الشبكي بيقعد يستنى لحد ما يفشل، وده كان التأخير. */
     /* v476: كل المرشّحين بيتفحصوا في الكاش بالتوازي مش بالتتابع — الفحص المتسلسل
        (كاش + كاش قديم + IndexedDB لكل مرشّح) كان بيأخر أول صوت ثانية وأكتر. */
-    Promise.all(cands.map(function(u){ return getStored(u).catch(function(){ return null; }); }))
+    /* v477: الكاش الأول لوحده من غير انتظار IndexedDB لكل مرشّح — انتظار أبطأ
+       مرشّح كان بيأخر أول صوت رغم إن الملف موجود في الكاش. */
+    Promise.all(cands.map(function(u){ return cacheMatch(absURL(u)).catch(function(){ return null; }); }))
     .then(function(blobs){
-      if(token !== tapToken) return;
+      if(token !== tapToken) return null;
       for(var bi = 0; bi < blobs.length; bi++){
-        if(blobs[bi]){
+        if(realClip(blobs[bi])){
+          try{ mem[absURL(cands[bi])] = URL.createObjectURL(blobs[bi]); }catch(e){}
+          playURI(mem[absURL(cands[bi])], cardEl, rep, onFinish, null);
+          return 'played';
+        }
+      }
+      return Promise.all(cands.map(function(u){ return idbGet(absURL(u)).catch(function(){ return null; }); }));
+    })
+    .then(function(blobs){
+      if(!blobs || blobs === 'played' || token !== tapToken) return;
+      for(var bi = 0; bi < blobs.length; bi++){
+        if(realClip(blobs[bi])){
           try{ mem[absURL(cands[bi])] = URL.createObjectURL(blobs[bi]); }catch(e){}
           playURI(mem[absURL(cands[bi])], cardEl, rep, onFinish, null);
           return;
@@ -1233,6 +1257,8 @@
   }
   function preloadQueue(){
     if(_preloadRunning || _preloadComplete || !AUDIO_MAN) return;
+    /* v477: التحميل الجماعي ما يزاحمش أول لمسة ولا اللي بعدها */
+    if(Date.now() - lastTap < 5000){ setTimeout(function(){ try{ preloadQueue(); }catch(e){} }, 2500); return; }
     /* مبنبدأش التحميل قبل ما نعرف مقاطع السطور، عشان تبقى هي الأولى */
     if(!lineReady()){ setTimeout(function(){ try{ preloadQueue(); }catch(e){} }, 350); return; }
     if(_preloadLastPhase === 'waiting-network' && typeof navigator !== 'undefined' && navigator.onLine === false) return;
@@ -1372,8 +1398,8 @@
   }
   window.__accStartPreload = startPreloadOnce;
   try{
-    if(document.readyState === 'complete') startPreloadOnce(1500);
-    else window.addEventListener('load', function(){ startPreloadOnce(1500); });
+    if(document.readyState === 'complete') startPreloadOnce(8000);
+    else window.addEventListener('load', function(){ startPreloadOnce(8000); });
   }catch(e){}
 
   /* v279 (طلب المستر: أي كلمة وأي جملة تشتغل فورًا في لحظتها):
@@ -1581,8 +1607,11 @@
     for(var k = 0; k < 4; k++) next();
   }
   var stats = { prefetchRuns:0, prefetchPos:0, fetchOk:0, fetchFail:0, cachePuts:0 };
+  var _prefetchSoonAt = 0;
   function prefetchSoon(tries){
     tries = tries || 0;
+    if(!tries && Date.now() - _prefetchSoonAt < 3000) return;
+    if(!tries) _prefetchSoonAt = Date.now();
     var n = document.querySelectorAll('#wordsContainer .word-card').length;
     if(!n && tries < 8){ setTimeout(function(){ prefetchSoon(tries + 1); }, 500); return; }
     prefetch();
