@@ -1589,8 +1589,8 @@
   function swPage(node, rect, x, z){
     var g = document.createElement('div');
     g.className = 'acc-sw-page';
-    g.style.cssText = 'position:fixed;left:0;top:' + rect.top + 'px;width:' + rect.width + 'px;height:' + rect.height +
-      'px;overflow:hidden;background:#fff;z-index:' + z + ';pointer-events:none;will-change:transform;' +
+    g.style.cssText = 'position:fixed;left:' + rect.left + 'px;top:' + rect.top + 'px;width:' + rect.width + 'px;height:' + rect.height +
+      'px;overflow:hidden;background:' + (getComputedStyle(document.body).backgroundColor || '#fff') + ';z-index:' + z + ';pointer-events:none;will-change:transform;contain:layout paint;' +
       'transform:translate3d(' + x + 'px,0,0);box-shadow:0 10px 30px rgba(0,0,0,.12)';
     g.appendChild(node);
     document.body.appendChild(g);
@@ -1600,12 +1600,12 @@
   function swLessonKey(i){
     var t = swTabs(); var tab = t[i];
     if(!tab) return 'i' + i;
-    return String((tab.dataset && (tab.dataset.id || tab.dataset.lesson)) || ('i' + i));
+    return t.length + ':' + String((tab.dataset && (tab.dataset.id || tab.dataset.lesson)) || ('i' + i)) + ':' + (tab.textContent || '').trim().slice(0, 40);
   }
   /* بنجهز صفحة الدرس اللي جنبه مقدمًا وقت السكون، عشان وقت السحب مفيش أي
      لمس للـ DOM الحالي — اللمس على عنصر بيتشال بيلغي السحب في كروم. */
   /* ?swipe=2 = كاروسيل الصفحتين (معاينة). الافتراضي زي ما هو. */
-  var SWIPE2 = /[?&]swipe=2(?:[&#]|$)/.test(String(location.search || ''));
+  var SWIPE2 = !/[?&]swipe=1(?:[&#]|$)/.test(String(location.search || '')); /* v473: الكاروسيل افتراضي، ?swipe=1 للإيقاف */
   var swPfBusy = false;
   function swPrefetch(){
     if(!SWIPE2 || swPfBusy) return;
@@ -1662,12 +1662,15 @@
     var html = swHtml[key];
     if(html == null) return null;   /* مفيش لمس للـ DOM أثناء السحب */
     var bNode = document.createElement('div');
+    bNode.className = host.className;
+    bNode.style.cssText = 'width:100%;height:100%;margin:0;overflow:hidden;';
     bNode.innerHTML = html;
     host.scrollTop = keepTop;
     var w = window.innerWidth || 390;
     var a = swPage(aNode, rect, 0, 9992);
-    var b = swPage(bNode, rect, dir > 0 ? w : -w, 9991);
-    return { a: a, b: b, dir: dir, w: w, idx: n.idx };
+    var b = swPage(bNode, rect, dir > 0 ? rect.width : -rect.width, 9991);
+    host.style.visibility = 'hidden';
+    return { a: a, b: b, dir: dir, w: rect.width, idx: n.idx };
   }
   function swDropPair(){
     var P = SW.pair;
@@ -1677,17 +1680,23 @@
     var host = swHost();
     if(host){ host.style.visibility = ''; host.style.transform = ''; host.style.transition = 'none'; }
   }
-  function swMovePair(dx, animate){
+  function swMovePair(dx, animate, dur){
     var P = SW.pair; if(!P) return;
-    var t = animate ? 'transform .24s cubic-bezier(.22,.72,.2,1)' : 'none';
-    var lim = P.w * 0.92;
+    var ms = dur || 300;
+    var t = animate ? 'transform ' + ms + 'ms cubic-bezier(.22,.9,.24,1)' : 'none';
+    var lim = P.w;
     var x = Math.max(-lim, Math.min(lim, dx));
-    var back = (x > 0) === (P.dir > 0);   /* سحب في عكس اتجاه الصفحة الجديدة */
-    var aX = back ? x * 0.28 : x;          /* مقاومة لو بيرجع */
-    var bX = (P.dir > 0 ? P.w : -P.w) + (back ? x * 0.28 : x);
+    /* مقاومة مطاطية ناعمة عند الرجوع عكس اتجاه الجار */
+    var back = (x > 0) === (P.dir > 0);
+    if(back) x = x * 0.35;
+    var base = P.dir > 0 ? P.w : -P.w;
+    /* الجار يدخل ببارالاكس خفيف زي التطبيقات الاحترافية */
+    var bX = base + x + (back ? 0 : (P.dir > 0 ? 1 : -1) * (P.w - Math.abs(x)) * 0.06);
+    if(animate && Math.abs(x) >= lim - 1) bX = 0;
+    if(animate && x === 0) bX = base;
     P.a.style.transition = t;
     P.b.style.transition = t;
-    P.a.style.transform = 'translate3d(' + aX + 'px,0,0)';
+    P.a.style.transform = 'translate3d(' + x + 'px,0,0)';
     P.b.style.transform = 'translate3d(' + bX + 'px,0,0)';
   }
   function swHost(){
@@ -1700,7 +1709,7 @@
     SW.bound = true;
     var sx = 0, sy = 0, dx = 0, active = false, ignore = false, decided = false, started = null;
     var hist = [];
-    var MIN_DECIDE = 12, DOMINANCE = 1.25, MIN_COMMIT = 0.28, MIN_PX = 96, FLICK_PX = 60, FLICK_V = 0.45;
+    var MIN_DECIDE = 8, DOMINANCE = 1.15, MIN_COMMIT = 0.22, MIN_PX = 72, FLICK_PX = 36, FLICK_V = 0.35; var baseDx = 0, rafId = 0, pendDx = 0;
     document.addEventListener('touchstart', function(e){
       if(!e.touches || e.touches.length !== 1) return;
       var host = swHost();
@@ -1718,7 +1727,7 @@
       try{ host.style.touchAction = 'pan-y'; }catch(err){}
       sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0;
       active = !ignore; decided = false; started = null;
-      hist = [{ x: 0, t: performance.now() }];
+      hist = []; baseDx = 0; dx = 0;
       try{ window.__accUiBusy && window.__accUiBusy(900); }catch(err){}
       try{ window.__accSwipeBusy && window.__accSwipeBusy(true); }catch(err){}
     }, { passive: true, capture: true });
@@ -1730,6 +1739,7 @@
         decided = true;
         if(Math.abs(my) * DOMINANCE > Math.abs(mx)){ active = false; return; }
         var dir = mx > 0 ? -1 : 1;
+        baseDx = mx; /* الصفحة تبدأ من صفر: مفيش قفزة أول السحب */
         started = swStart(dir);
         if(!started){ active = false; return; }
         /* لو بناء الصفحتين فشل لأي سبب، بنرجع للسحب البسيط اللي كان شغال —
@@ -1737,11 +1747,12 @@
         if(SWIPE2){ try{ SW.pair = swBuildPair(dir); }catch(err){ SW.pair = null; } }
       }
       if(e.cancelable) e.preventDefault();
-      dx = mx;
-      hist.push({ x: mx, t: performance.now() });
-      while(hist.length > 6) hist.shift();
-      if(SW.pair){ swMovePair(dx, false); }
-      else { swMove(dx, window.innerWidth); }
+      dx = mx - baseDx;
+      var now = performance.now();
+      hist.push({ x: dx, t: now });
+      while(hist.length > 2 && now - hist[0].t > 90) hist.shift();
+      pendDx = dx;
+      if(!rafId){ rafId = requestAnimationFrame(function(){ rafId = 0; if(SW.pair){ swMovePair(pendDx, false); } else { swMove(pendDx, window.innerWidth); } }); }
     }, { passive: false, capture: true });
     function velocity(){
       if(hist.length < 2) return 0;
@@ -1768,13 +1779,18 @@
       }
       var P = SW.pair;
       var forward = P.dir > 0 ? (dx < 0) : (dx > 0);
-      if((far || flick) && forward){
-        swMovePair(P.dir > 0 ? -w : w, true);
+      var projected = Math.abs(dx + v * 170); /* إسقاط السرعة: الفليك الخفيف يكمل */
+      var commit = forward && (projected >= Math.max(MIN_PX, P.w * MIN_COMMIT) || flick);
+      var remain = commit ? (P.w - Math.abs(dx)) : Math.abs(dx);
+      var speed = Math.max(0.9, Math.abs(v));
+      var dur = Math.round(Math.max(170, Math.min(360, remain / speed)));
+      if(commit){
+        swMovePair(P.dir > 0 ? -P.w : P.w, true, dur);
         var idx = P.idx;
-        setTimeout(function(){ swSlideOut(P.dir, idx); swResetHost(); try{ window.__accSwipeBusy && window.__accSwipeBusy(false); }catch(e){} }, 240);
+        setTimeout(function(){ swSlideOut(P.dir, idx); swResetHost(); try{ window.__accSwipeBusy && window.__accSwipeBusy(false); }catch(e){} }, dur);
         return;
       }
-      swMovePair(0, true); setTimeout(swDropPair, 240);
+      swMovePair(0, true, dur); setTimeout(swDropPair, dur);
       swResetHost();
       setTimeout(function(){ try{ window.__accSwipeBusy && window.__accSwipeBusy(false); }catch(e){} }, 260);
     }
