@@ -1613,6 +1613,19 @@
     swPfBusy = true;
     try{ swPrefetch2(); }catch(e){}
     swPfBusy = false;
+    /* لو لسه مش جاهز (الصفحة بتترسم متأخر) بنعيد المحاولة بهدوء */
+    if(SW.pfTries === undefined) SW.pfTries = 0;
+    if(swMissing() && SW.pfTries < 30){ SW.pfTries++; setTimeout(swPrefetch, 800); }
+  }
+  function swMissing(){
+    var tabs = swTabs(), i = swActive();
+    if(i < 0) return true;
+    var miss = false;
+    [i + 1, i - 1].forEach(function(j){
+      if(j < 0 || j >= tabs.length) return;
+      if(swHtml[swLessonKey(j)] == null) miss = true;
+    });
+    return miss;
   }
   function swPrefetch2(){
     var tabs = swTabs(), i = swActive();
