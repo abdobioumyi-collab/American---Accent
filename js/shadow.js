@@ -1605,7 +1605,7 @@
   /* بنجهز صفحة الدرس اللي جنبه مقدمًا وقت السكون، عشان وقت السحب مفيش أي
      لمس للـ DOM الحالي — اللمس على عنصر بيتشال بيلغي السحب في كروم. */
   /* ?swipe=2 = كاروسيل الصفحتين (معاينة). الافتراضي زي ما هو. */
-  var SWIPE2 = !/[?&]swipe=1(?:[&#]|$)/.test(String(location.search || '')); /* v473: الكاروسيل افتراضي، ?swipe=1 للإيقاف */
+  var SWIPE2 = false; /* v474: السوايب ملغي نهائيًا بطلب المستخدم */
   var swPfBusy = false;
   function swPrefetch(){
     if(!SWIPE2 || swPfBusy) return;
@@ -1705,6 +1705,7 @@
   }
   function swSlideOut(dir, idx){ var t = swTabs()[idx]; if(t) t.click(); requestAnimationFrame(function(){ swDropPair(); }); }
   function swBind(){
+    return; /* v474: لا سحب بين الدروس نهائيًا */
     if(SW.bound) return;
     SW.bound = true;
     var sx = 0, sy = 0, dx = 0, active = false, ignore = false, decided = false, started = null;
