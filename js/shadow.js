@@ -1572,35 +1572,114 @@
       setTimeout(accCenterChip, 60);
     }, 190);
   }
-  /* ٢٩ ديسمبر (سبب الشكوى: الصفحة كانت بتترسم من جديد والعنصر بيتغيّر، فالليسنر
-     اللي على العنصر القديم يضيع والسحب يموت أو يشتغل غلط). الحل: الليسنر على
-     document ونحدد العنصر وقت الحدث نفسه — عمره ما يضيع. */
+  /* ٢٩ ديسمبر (طلبه: عايز الصفحتين يتحركوا مع الصباع زي سويتش التطبيقات في أندرويد):
+     بناخد صورة من الصفحة الحالية، وبنرسم الدرس اللي بعدها في نفس اللحظة (الرسم محلي
+     وفوري)، وبنحط الاتنين فوق بعض جنب بعض ونتحرك مع الصباع — والتنقل الحقيقي
+     بيحصل بس عند رفع الصباع. الاتجاه: شمال = اللي بعده، يمين = اللي قبله. */
+  function swCleanClone(node){
+    var c = node.cloneNode(true);
+    c.removeAttribute('id');
+    var all = c.querySelectorAll('[id]');
+    for(var i=0;i<all.length;i++){ all[i].removeAttribute('id'); }
+    c.style.width = '100%';
+    c.style.height = '100%';
+    c.style.margin = '0';
+    return c;
+  }
+  function swPage(node, rect, x, z){
+    var g = document.createElement('div');
+    g.className = 'acc-sw-page';
+    g.style.cssText = 'position:fixed;left:0;top:' + rect.top + 'px;width:' + rect.width + 'px;height:' + rect.height +
+      'px;overflow:hidden;background:#fff;z-index:' + z + ';pointer-events:none;will-change:transform;' +
+      'transform:translate3d(' + x + 'px,0,0);box-shadow:0 10px 30px rgba(0,0,0,.12)';
+    g.appendChild(node);
+    document.body.appendChild(g);
+    return g;
+  }
+  var swHtml = {};
+  function swLessonKey(i){
+    var t = swTabs(); var tab = t[i];
+    if(!tab) return 'i' + i;
+    return String((tab.dataset && (tab.dataset.id || tab.dataset.lesson)) || ('i' + i));
+  }
+  /* بنجهز صفحة الدرس اللي جنبه مقدمًا وقت السكون، عشان وقت السحب مفيش أي
+     لمس للـ DOM الحالي — اللمس على عنصر بيتشال بيلغي السحب في كروم. */
+  /* ?swipe=2 = كاروسيل الصفحتين (معاينة). الافتراضي زي ما هو. */
+  var SWIPE2 = /[?&]swipe=2(?:[&#]|$)/.test(String(location.search || ''));
+  function swPrefetch(){
+    if(!SWIPE2) return;
+    if(SW.pair) return;
+    var tabs = swTabs(), i = swActive();
+    if(i < 0) return;
+    var host = swHost();
+    if(!host) return;
+    [i + 1, i - 1].forEach(function(j){
+      if(j < 0 || j >= tabs.length) return;
+      var k = swLessonKey(j);
+      if(swHtml[k] != null) return;
+      try{
+        var keep = host.scrollTop;
+        host.style.visibility = 'hidden';
+        tabs[j].click();
+        swHtml[k] = host.innerHTML;
+        tabs[i].click();
+        host.style.visibility = '';
+        host.scrollTop = keep;
+      }catch(e){ try{ host.style.visibility = ''; }catch(e2){} }
+    });
+  }
+  function swBuildPair(dir){
+    var host = swHost();
+    if(!host) return null;
+    var tabs = swTabs(), i = swActive();
+    if(i < 0) return null;
+    var n = swNeighbour(i + dir);
+    if(!n || !tabs[n.idx]) return null;
+    var rect = host.getBoundingClientRect();
+    var aNode = swCleanClone(host);
+    aNode.scrollTop = host.scrollTop;
+    var keepTop = host.scrollTop;
+    var key = swLessonKey(n.idx);
+    var html = swHtml[key];
+    if(html == null){
+      try{ swPrefetch(); }catch(e){}
+      html = swHtml[key];
+    }
+    if(html == null) return null;
+    var bNode = document.createElement('div');
+    bNode.innerHTML = html;
+    host.scrollTop = keepTop;
+    var w = window.innerWidth || 390;
+    var a = swPage(aNode, rect, 0, 9992);
+    var b = swPage(bNode, rect, dir > 0 ? w : -w, 9991);
+    return { a: a, b: b, dir: dir, w: w, idx: n.idx };
+  }
+  function swDropPair(){
+    var P = SW.pair;
+    SW.pair = null;
+    if(!P) return;
+    [P.a, P.b].forEach(function(g){ try{ if(g && g.parentNode) g.parentNode.removeChild(g); }catch(e){} });
+    var host = swHost();
+    if(host){ host.style.visibility = ''; host.style.transform = ''; host.style.transition = 'none'; }
+  }
+  function swMovePair(dx, animate){
+    var P = SW.pair; if(!P) return;
+    var t = animate ? 'transform .24s cubic-bezier(.22,.72,.2,1)' : 'none';
+    var lim = P.w * 0.92;
+    var x = Math.max(-lim, Math.min(lim, dx));
+    var back = (x > 0) === (P.dir > 0);   /* سحب في عكس اتجاه الصفحة الجديدة */
+    var aX = back ? x * 0.28 : x;          /* مقاومة لو بيرجع */
+    var bX = (P.dir > 0 ? P.w : -P.w) + (back ? x * 0.28 : x);
+    P.a.style.transition = t;
+    P.b.style.transition = t;
+    P.a.style.transform = 'translate3d(' + aX + 'px,0,0)';
+    P.b.style.transform = 'translate3d(' + bX + 'px,0,0)';
+  }
   function swHost(){
     var h = document.getElementById('wordsContainer');
     return (h && h.getClientRects().length) ? h : null;
   }
-  function swSlideOut(dir, idx){
-    var host = SW.host;
-    SW.B = SW.host = null;
-    var w = window.innerWidth || 390;
-    if(host){
-      host.style.transition = 'transform .2s cubic-bezier(.32,.72,0,1)';
-      host.style.transform = 'translate3d(' + (dir > 0 ? Math.round(w * 0.55) : -Math.round(w * 0.55)) + 'px,0,0)';
-      host.style.pointerEvents = 'none';
-    }
-    setTimeout(function(){
-      var t = swTabs()[idx];
-      if(t) t.click();
-      if(host){
-        host.style.transition = 'none';
-        host.style.transform = '';
-        host.style.pointerEvents = '';
-        host.style.willChange = '';
-      }
-      try{ window.__accSwipeBusy && window.__accSwipeBusy(false); }catch(err){}
-      setTimeout(accCenterChip, 60);
-    }, 190);
-  }
+  function swSlideOut(dir, idx){ var t = swTabs()[idx]; if(t) t.click(); requestAnimationFrame(function(){ swDropPair(); }); }
   function swBind(){
     if(SW.bound) return;
     SW.bound = true;
@@ -1625,7 +1704,7 @@
       sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0;
       active = !ignore; decided = false; started = null;
       hist = [{ x: 0, t: performance.now() }];
-      try{ window.__accUiBusy && window.__accUiBusy(700); }catch(err){}
+      try{ window.__accUiBusy && window.__accUiBusy(900); }catch(err){}
       try{ window.__accSwipeBusy && window.__accSwipeBusy(true); }catch(err){}
     }, { passive: true, capture: true });
     document.addEventListener('touchmove', function(e){
@@ -1635,16 +1714,19 @@
         if(Math.abs(mx) < MIN_DECIDE && Math.abs(my) < MIN_DECIDE) return;
         decided = true;
         if(Math.abs(my) * DOMINANCE > Math.abs(mx)){ active = false; return; }
-        /* ٢٩ ديسمبر: الاتجاه كان مقلوب — سحب لليسار (الصباع شمال) لازم يروح للدرس اللي بعده،
-           وسحب لليمين يرجع للي قبله. ده اللي كان بيرجّعه لورا وهو بيقرأ. */
-        started = swStart(mx > 0 ? -1 : 1);
+        var dir = mx > 0 ? -1 : 1;
+        started = swStart(dir);
         if(!started){ active = false; return; }
+        /* لو بناء الصفحتين فشل لأي سبب، بنرجع للسحب البسيط اللي كان شغال —
+           التنقل ما يقفش أبدًا. */
+        if(SWIPE2){ try{ SW.pair = swBuildPair(dir); }catch(err){ SW.pair = null; } }
       }
       if(e.cancelable) e.preventDefault();
       dx = mx;
       hist.push({ x: mx, t: performance.now() });
       while(hist.length > 6) hist.shift();
-      swMove(dx, window.innerWidth);
+      if(SW.pair){ swMovePair(dx, false); }
+      else { swMove(dx, window.innerWidth); }
     }, { passive: false, capture: true });
     function velocity(){
       if(hist.length < 2) return 0;
@@ -1656,18 +1738,33 @@
     function finish(){
       if(!active) return;
       active = false;
-      if(!started){ swResetHost(); return; }
+      if(!started){ swResetHost(); swDropPair(); return; }
       var st = started; started = null;
       var v = velocity();
       var w = window.innerWidth || 390;
       var need = Math.max(MIN_PX, Math.round(w * MIN_COMMIT));
       var far = Math.abs(dx) >= need;
       var flick = Math.abs(dx) >= FLICK_PX && Math.abs(v) >= FLICK_V && (v > 0) === (dx > 0);
-      if(far || flick){ swSlideOut(dx > 0 ? 1 : -1, st.idx); return; }
+      if(!SW.pair){
+        if(far || flick){ swSlideOut(dx > 0 ? 1 : -1, st.idx); return; }
+        swResetHost();
+        setTimeout(function(){ try{ window.__accSwipeBusy && window.__accSwipeBusy(false); }catch(e){} }, 260);
+        return;
+      }
+      var P = SW.pair;
+      var forward = P.dir > 0 ? (dx < 0) : (dx > 0);
+      if((far || flick) && forward){
+        swMovePair(P.dir > 0 ? -w : w, true);
+        var idx = P.idx;
+        setTimeout(function(){ swSlideOut(P.dir, idx); swResetHost(); try{ window.__accSwipeBusy && window.__accSwipeBusy(false); }catch(e){} }, 240);
+        return;
+      }
+      swMovePair(0, true); setTimeout(swDropPair, 240);
       swResetHost();
+      setTimeout(function(){ try{ window.__accSwipeBusy && window.__accSwipeBusy(false); }catch(e){} }, 260);
     }
     document.addEventListener('touchend', finish, { passive: true, capture: true });
-    document.addEventListener('touchcancel', function(){ active = false; started = null; swResetHost(); }, { passive: true, capture: true });
+    document.addEventListener('touchcancel', function(){ active = false; started = null; swDropPair(); swResetHost(); }, { passive: true, capture: true });
   }
   /* الشريحة بتاعة الدرس المفتوح تتوسّط شريط الأقسام وتاخد اللون الأصفر */
   var CHIP_BUSY = 0;
@@ -1731,6 +1828,8 @@
         }).observe(host, { childList: true });
       }catch(e){}
       swIdle(swWarm);
+      swIdle(swPrefetch);
+      setTimeout(swPrefetch, 1600);
     }
     if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(watch, 900); });
     else setTimeout(watch, 900);
