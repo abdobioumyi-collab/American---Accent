@@ -1,5 +1,5 @@
-const SHELL = 'acc-shell-v553';
-const BUILD = 468; /* v416: أرضية النسخة — أي صفحة/مانيفست أقدم من الرقم ده يترفض تخزينه وعرضه أونلاين */   /* ⬅️ زوّد الرقم ده في كل نشرة: كده النسخة القديمة بتتمسح والجديدة بتتحمّل */
+const SHELL = 'acc-shell-v554';
+const BUILD = 469; /* v416: أرضية النسخة — أي صفحة/مانيفست أقدم من الرقم ده يترفض تخزينه وعرضه أونلاين */   /* ⬅️ زوّد الرقم ده في كل نشرة: كده النسخة القديمة بتتمسح والجديدة بتتحمّل */
 /* ٢٥ ديسمبر: v2 — الكاش القديم كان بيحفظ ردود 404 كمان، فالكلمة اللي كانت ناقصة
    وقتها تفضل ساكتة للأبد حتى بعد ما الملف يتحط. النسخة الجديدة بتحفظ الردود الناجحة بس. */
 const AUDIO = 'accent-audio-v2';
@@ -76,6 +76,7 @@ const SHELL_FILES = [
   './css/cefr-progress.css',
   './data/stories.json',
   './data/audio-manifest.json',
+  './data/audio-files.json',
   './data/conv-audio.json',
   './js/conv-data-L2.js',
   './js/conv-data-L3.js',
@@ -265,8 +266,54 @@ self.addEventListener('activate', (e) => {
         .map((k) => caches.delete(k)));
     }
     await self.clients.claim();
+    /* ٢٩ ديسمبر: تنزيل الصوت في الخلفية يبدأ بعد التفعيل — من غير waitUntil
+       (لو استنّيناه التفعيل هيتعلّق لحد ما ٢٠٧ ميجا تخلص). بيبدأ كمان مع كل fill-shell. */
+    fillAudio().catch(() => {});
   })());
 });
+
+/* ٢٩ ديسمبر (طلبه: كل صوت محفوظ على الجهاز وبيلعب فورًا من غير نت):
+   بعد ما الشيل يخلص، بننزّل كل ملفات الصوت (٤٨٠١ ملف، ~٢٠٧ ميجا) في كاش الصوت
+   في الخلفية، ٣ ملفات في المرة، وما بننزّلش اللي موجود، وما بنكسرش حاجة لو النت قطع —
+   بيكمّل من حيث وقف في الفتحة اللي بعدها. */
+const AUDIO_LIST = './data/audio-files.json';
+let _audioFill = null;
+async function fillAudio() {
+  if (_audioFill) return _audioFill;
+  _audioFill = (async () => {
+    let list = null;
+    try {
+      const cache = await caches.open(SHELL);
+      let r = await cache.match(AUDIO_LIST, { ignoreSearch: true });
+      if (!r) {
+        r = await fetchT(new Request(AUDIO_LIST, { cache: 'reload' }), 8000);
+        if (r && r.ok) { try { await cache.put(new Request(AUDIO_LIST), r.clone()); } catch (e) {} }
+      }
+      if (r && r.ok) list = (await r.json()).files || null;
+    } catch (err) {}
+    if (!list || !list.length) return;
+    /* مقاطع القصص البعيدة (سوبابيز) كمان بتتحفظ */
+    try {
+      const mr = await (await caches.open(SHELL)).match('./data/audio-manifest.json', { ignoreSearch: true });
+      if (mr) {
+        const mj = await mr.json();
+        (mj.storyWordClips || []).forEach((u) => { if (u) list.push(u); });
+      }
+    } catch (err) {}
+    const cache = await caches.open(AUDIO);
+    await pool(list, 3, async (u) => {
+      const req = new Request(u, { mode: 'cors' });
+      const have = await cache.match(new Request(u), { ignoreSearch: true });
+      if (have) return;
+      const res = await fetchT(req, 12000);
+      if (res && res.ok && res.status === 200) {
+        try { await cache.put(new Request(u), res.clone()); } catch (e) {}
+      }
+    });
+  })().finally(() => { _audioFill = null; });
+  return _audioFill;
+}
+self.__accFillAudio = fillAudio;
 
 /* الصفحة بتقول للسيرفس وركر يخزّن ملفات زيادة (زي صفحات الكتب) */
 self.addEventListener('message', (e) => {
@@ -278,6 +325,7 @@ self.addEventListener('message', (e) => {
   if (d.type === 'fill-shell') {
     e.waitUntil((async () => {
       await fillShell();
+      try { fillAudio(); } catch (err) {}
       /* بعد اكتمال الشيل الجديد نمسح الشيلات القديمة (الصوت والكتب ما يتلمسوش) */
       const c = await caches.open(SHELL);
       const core = ['./index.html', './js/voice.js', './js/moviecourse.js', './js/shadow.js', './data/audio-manifest.json'];

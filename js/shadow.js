@@ -1544,16 +1544,76 @@
     }
     swResetHost();
   }
+  /* ٢٩ ديسمبر (طلبه: سحب حقيقي مش أي لمسة تقلب الصفحة):
+     - مش بنقرر إن ده سحب غير بعد ١٢px أفقي، ولازم يكون أفقي أكتر من الرأسي ١.٢٥ مرة.
+     - مفيش قلب في نص السحب خالص: القلب بس عند رفع الصباع.
+     - الشرط: ٢٨٪ من عرض الشاشة (٩٦px على الأقل) أو فليك سريع (٦٠px بسرعة ٠.٤٥px/مللي).
+     - عند القلب الصفحة بتطلع بأنيميشن ٢٠٠ms، ولو ماوصلش الشرط بترجع بنعومة.
+     - transform بس (GPU) وtouch-action: pan-y عشان مفيش تهنيج على ١٢٠/١٤٤Hz. */
+  function swSlideOut(dir, idx){
+    var host = SW.host;
+    SW.B = SW.host = null;
+    var w = window.innerWidth || 390;
+    if(host){
+      host.style.transition = 'transform .2s cubic-bezier(.32,.72,0,1)';
+      host.style.transform = 'translate3d(' + (dir > 0 ? Math.round(w * 0.55) : -Math.round(w * 0.55)) + 'px,0,0)';
+      host.style.pointerEvents = 'none';
+    }
+    setTimeout(function(){
+      var t = swTabs()[idx];
+      if(t) t.click();
+      if(host){
+        host.style.transition = 'none';
+        host.style.transform = '';
+        host.style.pointerEvents = '';
+        host.style.willChange = '';
+      }
+      try{ window.__accSwipeBusy && window.__accSwipeBusy(false); }catch(err){}
+      setTimeout(accCenterChip, 60);
+    }, 190);
+  }
+  /* ٢٩ ديسمبر (سبب الشكوى: الصفحة كانت بتترسم من جديد والعنصر بيتغيّر، فالليسنر
+     اللي على العنصر القديم يضيع والسحب يموت أو يشتغل غلط). الحل: الليسنر على
+     document ونحدد العنصر وقت الحدث نفسه — عمره ما يضيع. */
+  function swHost(){
+    var h = document.getElementById('wordsContainer');
+    return (h && h.getClientRects().length) ? h : null;
+  }
+  function swSlideOut(dir, idx){
+    var host = SW.host;
+    SW.B = SW.host = null;
+    var w = window.innerWidth || 390;
+    if(host){
+      host.style.transition = 'transform .2s cubic-bezier(.32,.72,0,1)';
+      host.style.transform = 'translate3d(' + (dir > 0 ? Math.round(w * 0.55) : -Math.round(w * 0.55)) + 'px,0,0)';
+      host.style.pointerEvents = 'none';
+    }
+    setTimeout(function(){
+      var t = swTabs()[idx];
+      if(t) t.click();
+      if(host){
+        host.style.transition = 'none';
+        host.style.transform = '';
+        host.style.pointerEvents = '';
+        host.style.willChange = '';
+      }
+      try{ window.__accSwipeBusy && window.__accSwipeBusy(false); }catch(err){}
+      setTimeout(accCenterChip, 60);
+    }, 190);
+  }
   function swBind(){
     if(SW.bound) return;
-    var host = document.getElementById('wordsContainer');
-    if(!host) return;
     SW.bound = true;
     var sx = 0, sy = 0, dx = 0, active = false, ignore = false, decided = false, started = null;
-    host.addEventListener('touchstart', function(e){
+    var hist = [];
+    var MIN_DECIDE = 12, DOMINANCE = 1.25, MIN_COMMIT = 0.28, MIN_PX = 96, FLICK_PX = 60, FLICK_V = 0.45;
+    document.addEventListener('touchstart', function(e){
       if(!e.touches || e.touches.length !== 1) return;
+      var host = swHost();
+      if(!host) return;
       var t = e.target;
-      ignore = !!(t.closest && t.closest('.sh-rail,.mc-strip,.sh-menu,.mc-moremenu,input,textarea,select,.sh-ipaw,.mc-ipaw'));
+      if(!(t === host || (host.contains && host.contains(t)))) return;
+      ignore = !!(t.closest && t.closest('.sh-rail,.mc-strip,.sh-menu,.mc-moremenu,input,textarea,select,.sh-ipaw,.mc-ipaw,.lesson-tab'));
       if(!ignore){
         var n = t;
         while(n && n !== host){
@@ -1561,44 +1621,53 @@
           n = n.parentElement;
         }
       }
-      sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; active = !ignore; decided = false; started = null;
+      try{ host.style.touchAction = 'pan-y'; }catch(err){}
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0;
+      active = !ignore; decided = false; started = null;
+      hist = [{ x: 0, t: performance.now() }];
       try{ window.__accUiBusy && window.__accUiBusy(700); }catch(err){}
       try{ window.__accSwipeBusy && window.__accSwipeBusy(true); }catch(err){}
-    }, { passive: true });
-    host.addEventListener('touchmove', function(e){
+    }, { passive: true, capture: true });
+    document.addEventListener('touchmove', function(e){
       if(!active) return;
       var mx = e.touches[0].clientX - sx, my = e.touches[0].clientY - sy;
       if(!decided){
-        if(Math.abs(mx) < 8 && Math.abs(my) < 8) return;
+        if(Math.abs(mx) < MIN_DECIDE && Math.abs(my) < MIN_DECIDE) return;
         decided = true;
-        if(Math.abs(my) > Math.abs(mx)){ active = false; return; }
-        /* الصفحة بتتبع الصباع: سحب لليمين بيفتح فراغ على الشمال فاللي بيدخل من الشمال،
-           وسحب للشمال بيفتح فراغ على اليمين فاللي بيدخل من اليمين */
-        started = swStart(mx > 0 ? 1 : -1);
+        if(Math.abs(my) * DOMINANCE > Math.abs(mx)){ active = false; return; }
+        /* ٢٩ ديسمبر: الاتجاه كان مقلوب — سحب لليسار (الصباع شمال) لازم يروح للدرس اللي بعده،
+           وسحب لليمين يرجع للي قبله. ده اللي كان بيرجّعه لورا وهو بيقرأ. */
+        started = swStart(mx > 0 ? -1 : 1);
         if(!started){ active = false; return; }
       }
       if(e.cancelable) e.preventDefault();
       dx = mx;
+      hist.push({ x: mx, t: performance.now() });
+      while(hist.length > 6) hist.shift();
       swMove(dx, window.innerWidth);
-      if(Math.abs(dx) > 90 && started){
-        var st = started; started = null; active = false;
-        try{ window.__accSwipeBusy && window.__accSwipeBusy(false); }catch(err){}
-        swEnd(true, st.dir, st.idx);
-        setTimeout(accCenterChip, 60);
-      }
-    }, { passive: false });
-    function finish(){
-      if(!active){ return; }
-      active = false;
-      try{ window.__accUiBusy && window.__accUiBusy(700); }catch(err){}
-      setTimeout(function(){ try{ window.__accSwipeBusy && window.__accSwipeBusy(false); }catch(err){} accCenterChip(); }, 420);
-      if(!started){ swResetHost(); return; }
-      var commit = Math.abs(dx) > 70;
-      swEnd(commit, started.dir, started.idx);
-      dx = 0; started = null;
+    }, { passive: false, capture: true });
+    function velocity(){
+      if(hist.length < 2) return 0;
+      var a = hist[0], b = hist[hist.length - 1];
+      var dt = b.t - a.t;
+      if(dt <= 0) return 0;
+      return (b.x - a.x) / dt;
     }
-    host.addEventListener('touchend', finish, { passive: true });
-    host.addEventListener('touchcancel', finish, { passive: true });
+    function finish(){
+      if(!active) return;
+      active = false;
+      if(!started){ swResetHost(); return; }
+      var st = started; started = null;
+      var v = velocity();
+      var w = window.innerWidth || 390;
+      var need = Math.max(MIN_PX, Math.round(w * MIN_COMMIT));
+      var far = Math.abs(dx) >= need;
+      var flick = Math.abs(dx) >= FLICK_PX && Math.abs(v) >= FLICK_V && (v > 0) === (dx > 0);
+      if(far || flick){ swSlideOut(dx > 0 ? 1 : -1, st.idx); return; }
+      swResetHost();
+    }
+    document.addEventListener('touchend', finish, { passive: true, capture: true });
+    document.addEventListener('touchcancel', function(){ active = false; started = null; swResetHost(); }, { passive: true, capture: true });
   }
   /* الشريحة بتاعة الدرس المفتوح تتوسّط شريط الأقسام وتاخد اللون الأصفر */
   var CHIP_BUSY = 0;
@@ -1667,8 +1736,18 @@
     else setTimeout(watch, 900);
   })();
   window.__accSwipeGlobal = swBind;
-  document.addEventListener('DOMContentLoaded', function(){ setTimeout(swBind, 800); });
-  if(document.readyState !== 'loading') setTimeout(swBind, 800);
+  /* ٢٩ ديسمبر: القائمة بتترسم بعد فتح الدرس، فلو العنصر مش موجود وقت الربط
+     كان السحب بيموت خالص. دلوقتي بنحاول كل نص ثانية لحد ما يتربط فعلًا. */
+  (function bindSwipeWhenReady(){
+    var tries = 0;
+    function attempt(){
+      try{ swBind(); }catch(e){}
+      if(SW.bound) return;
+      if(++tries < 120) setTimeout(attempt, 500);
+    }
+    document.addEventListener('DOMContentLoaded', function(){ setTimeout(attempt, 300); });
+    if(document.readyState !== 'loading') setTimeout(attempt, 300);
+  })();
 
   window.__shadowList = shList;
   window.__shRender = shRender;
