@@ -1606,9 +1606,15 @@
      لمس للـ DOM الحالي — اللمس على عنصر بيتشال بيلغي السحب في كروم. */
   /* ?swipe=2 = كاروسيل الصفحتين (معاينة). الافتراضي زي ما هو. */
   var SWIPE2 = /[?&]swipe=2(?:[&#]|$)/.test(String(location.search || ''));
+  var swPfBusy = false;
   function swPrefetch(){
-    if(!SWIPE2) return;
+    if(!SWIPE2 || swPfBusy) return;
     if(SW.pair) return;
+    swPfBusy = true;
+    try{ swPrefetch2(); }catch(e){}
+    swPfBusy = false;
+  }
+  function swPrefetch2(){
     var tabs = swTabs(), i = swActive();
     if(i < 0) return;
     var host = swHost();
@@ -1641,11 +1647,7 @@
     var keepTop = host.scrollTop;
     var key = swLessonKey(n.idx);
     var html = swHtml[key];
-    if(html == null){
-      try{ swPrefetch(); }catch(e){}
-      html = swHtml[key];
-    }
-    if(html == null) return null;
+    if(html == null) return null;   /* مفيش لمس للـ DOM أثناء السحب */
     var bNode = document.createElement('div');
     bNode.innerHTML = html;
     host.scrollTop = keepTop;
@@ -1824,7 +1826,7 @@
       try{
         new MutationObserver(function(){
           if(t) clearTimeout(t);
-          t = setTimeout(function(){ swIdle(swWarm); }, 350);
+          t = setTimeout(function(){ swIdle(function(){ swWarm(); swPrefetch(); }); }, 350);
         }).observe(host, { childList: true });
       }catch(e){}
       swIdle(swWarm);
