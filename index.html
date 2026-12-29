@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="475">
+<meta name="acc-build" content="476">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
 #accVerSplash .sp{width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#E1654B;animation:accSpin .8s linear infinite}
@@ -9983,7 +9983,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
   try{ ['mc_present','mc_side','mc_flip','mc_noland'].forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
   window.__accBuild = '2026-12-29a4';
   window.__accCode = 'e06efbb';
-  window.__accNo = 475;
+  window.__accNo = 476;
   /* ٢٧ ديسمبر (المستر شاف نسخة قديمة بعد التحديث): الموديولات كانت بتتحمّل من كاش
      السيرفس وركر القديم، فالصفحة تبقى جديدة والمحتوى يفضل قديم.
      ١) كل ملف بيتحمّل بشورت نسخة (?v=رقم البناء) فالكاش القديم ما يمسكهوش.
@@ -11764,7 +11764,11 @@ function closeBookPreview(){
   <h3>الأوفلاين</h3>
   <div class="aos-sub">أول مرة تفتح والنت شغال، أصوات البرنامج بتتحمّل في الخلفية مرة واحدة وتتحفظ على الجهاز. لو النت قطع، اللي اكتمل يفضل محفوظ والباقي يكمّل لما يرجع.</div>
   <div class="aos-row"><b>الصفحة والدروس</b><span id="aosShell">—</span></div>
-  <div class="aos-row"><b>الأصوات المحفوظة</b><span id="aosClips">—</span></div>
+  <div class="aos-row"><b>الأصوات المتحملة</b><span id="aosClips">—</span></div>
+  <div style="height:10px;border-radius:99px;background:rgba(139,128,115,.18);overflow:hidden;margin:2px 0 8px"><div id="aosBar" style="height:100%;width:0%;border-radius:99px;background:var(--secondary,#2E9C93);transition:width .4s"></div></div>
+  <div class="aos-row"><b>نسبة التحميل</b><span id="aosPct">—</span></div>
+  <div class="aos-row"><b>الباقي</b><span id="aosLeft">—</span></div>
+  <div class="aos-row"><b>جاهز أوفلاين؟</b><span id="aosReady">—</span></div>
   <div class="aos-row"><b>الحجم على الجهاز</b><span id="aosSize">—</span></div>
   <div class="aos-row"><b>النت</b><span id="aosNet">—</span></div>
   <button type="button" class="aos-btn" id="aosPrep">نزّل أصوات الدرس الحالي</button>
@@ -11887,7 +11891,13 @@ function closeBookPreview(){
       shellOk = keys.some(function(k){ return k.indexOf('acc-shell-') === 0; });
     }).catch(function(){}));
     try{
-      jobs.push(window.__accFill.stored().then(function(s){ clipCount = (s && s.clips) || 0; }).catch(function(){}));
+      if(window.__accAudioStats){
+        jobs.push(window.__accAudioStats().then(function(s){
+          clipCount = s.done || 0; window.__aosStats = s;
+        }).catch(function(){}));
+      } else {
+        jobs.push(window.__accFill.stored().then(function(s){ clipCount = (s && s.clips) || 0; }).catch(function(){}));
+      }
     }catch(e){}
     try{
       if(navigator.storage && navigator.storage.estimate){
@@ -11934,7 +11944,13 @@ function closeBookPreview(){
     if(elShell){
       elShell.textContent = shellOk ? '✓ محفوظة' : 'لسه';
       elShell.className = shellOk ? 'good' : '';
-      document.getElementById('aosClips').textContent = clipCount + ' مقطع';
+      var st = window.__aosStats;
+      document.getElementById('aosClips').textContent = st && st.total ? (st.done + ' / ' + st.total + ' ملف') : (clipCount + ' مقطع');
+      var pctEl = document.getElementById('aosPct'); if(pctEl) pctEl.textContent = st ? (st.pct + '٪') : '—';
+      var barEl = document.getElementById('aosBar'); if(barEl) barEl.style.width = (st ? st.pct : 0) + '%';
+      var leftEl = document.getElementById('aosLeft'); if(leftEl) leftEl.textContent = st ? (st.remaining + ' ملف') : '—';
+      var readyEl = document.getElementById('aosReady');
+      if(readyEl){ readyEl.textContent = st ? (st.complete ? '✓ جاهز بالكامل' : 'لسه بيتحمّل') : '—'; readyEl.className = st && st.complete ? 'good' : ''; }
       document.getElementById('aosSize').textContent = bytesUsed ? mb(bytesUsed) : '—';
       var n = document.getElementById('aosNet');
       n.textContent = online() ? 'متصل' : 'من غير نت';

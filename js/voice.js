@@ -163,6 +163,7 @@
       if(!d || !d.words) return false;
       AUDIO_MANIFEST = d;
       AUDIO_MAN = d.words;
+      try{ if(typeof prefetchSoon === 'function') prefetchSoon(0); }catch(e){}
       try{ if(typeof startPreloadOnce === 'function') startPreloadOnce(400); }catch(e){}
       return true;
     }
@@ -992,24 +993,26 @@
     /* ٢٦ ديسمبر (شكوى المستر: دوسة الكلمة أوفلاين بتتأخر): الملف المحفوظ بيتجرب
        الأول دايمًا — مش بس لما المتصفح يقول أوفلاين. لما المتصفح يفضل يقول «فيه نت»
        والشبكة مقطوعة، الطلب الشبكي بيقعد يستنى لحد ما يفشل، وده كان التأخير. */
-    var _tryStored = function(ci){
-      if(ci >= cands.length){
-        var offlineNow = (typeof navigator !== 'undefined' && navigator.onLine === false);
-        if(offlineNow){
-          if(__dev) sayDevice(text, onFinish);
-          else if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
+    /* v476: كل المرشّحين بيتفحصوا في الكاش بالتوازي مش بالتتابع — الفحص المتسلسل
+       (كاش + كاش قديم + IndexedDB لكل مرشّح) كان بيأخر أول صوت ثانية وأكتر. */
+    Promise.all(cands.map(function(u){ return getStored(u).catch(function(){ return null; }); }))
+    .then(function(blobs){
+      if(token !== tapToken) return;
+      for(var bi = 0; bi < blobs.length; bi++){
+        if(blobs[bi]){
+          try{ mem[absURL(cands[bi])] = URL.createObjectURL(blobs[bi]); }catch(e){}
+          playURI(mem[absURL(cands[bi])], cardEl, rep, onFinish, null);
           return;
         }
-        playDirect(cands, 0, text, cardEl, rep, onFinish);
+      }
+      var offlineNow = (typeof navigator !== 'undefined' && navigator.onLine === false);
+      if(offlineNow){
+        if(__dev) sayDevice(text, onFinish);
+        else if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
         return;
       }
-      getStored(cands[ci]).then(function(blob){
-        if(blob){ try{ mem[absURL(cands[ci])] = URL.createObjectURL(blob); }catch(e){}
-          playURI(mem[absURL(cands[ci])], cardEl, rep, onFinish, null); }
-        else _tryStored(ci + 1);
-      }, function(){ _tryStored(ci + 1); });
-    };
-    _tryStored(0);
+      playDirect(cands, 0, text, cardEl, rep, onFinish);
+    });
     return undefined;
     /* ← هنا التشغيل المتزامن: مفيش أي await قبله */
     playDirect(cands, 0, text, cardEl, rep, onFinish);
@@ -1197,6 +1200,20 @@
       return out;
     });
   }
+  /* v476: إحصائيات الأصوات المتحملة فعليًا على الجهاز (لشيت أصوات الدرس) */
+  window.__accAudioStats = function(){
+    var list = [];
+    try{ list = preloadList(); }catch(e){}
+    return cachedAudioURLs().then(function(cached){
+      var done = 0;
+      list.forEach(function(u){ if(cached[u]) done++; });
+      var total = list.length;
+      return { done:done, total:total, remaining:Math.max(0,total-done),
+               pct: total ? Math.round(done*100/total) : 0,
+               ready: !!AUDIO_MAN, phase:_preloadLastPhase || '',
+               complete: total > 0 && done >= total };
+    });
+  };
   function preloadOne(url){
     return getStored(url).then(function(stored){
       if(realClip(stored)) return 'had';
@@ -1388,7 +1405,7 @@
             }, function(err){ release(); throw err; });
           });
         }).then(function(blob){
-          try{ mem[u] = URL.createObjectURL(blob); }catch(e){}
+          try{ mem[u] = URL.createObjectURL(blob); auFor(mem[u]); }catch(e){}
           done();
         }, function(){ delete _warmSeen[u]; done(); });
       })(_warmQ.shift());
@@ -1573,6 +1590,9 @@
   window.__acc = { stats:stats, seqForText:seqForText, prefetch:prefetch, decorate:decorate, saveStored:saveStored, getStored:getStored, prewarmWords:prewarmWords,
                    currentGrade:currentGrade, gradeMap:gradeMap, clipURL:clipURL, cacheName:CACHE_NAME,
                    markDead:markDead, markAlive:markAlive, gradeDead:gradeDead };
+  /* v476: لو الدرس اترسم قبل ما طبقة الصوت توصل، نسخّن كروته الظاهرة فورًا
+     بدل ما أول لمسة تستنى تحميل من الصفر. */
+  try{ prefetchSoon(0); setTimeout(function(){ try{ prefetchSoon(0); }catch(e){} }, 1200); }catch(e){}
   var origRender = window.renderWordsGrid;
   if(typeof origRender === 'function'){
     window.renderWordsGrid = function(){
