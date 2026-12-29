@@ -89,10 +89,14 @@
       '.cc-toggle i{font-size:.78rem;opacity:.9}',
       '.cc-toggle.on{background:linear-gradient(135deg,#7C3AED,#6D28D9);border-color:#6D28D9;color:#fff;box-shadow:0 6px 16px rgba(109,40,217,.28)}',
       '.cc-toggle.on i{opacity:1}',
-      '.cc-thread{direction:ltr;display:flex;flex-direction:column;gap:10px;margin-top:6px}',
-      '.cc-row{display:flex;justify-content:flex-start}',
+      '.cc-thread{direction:ltr;display:flex;flex-direction:column;gap:16px;margin-top:6px}',
+      '.cc-row{display:flex;justify-content:flex-start;align-items:flex-start;gap:8px}',
+      '.cc-av{flex:0 0 26px;width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#fff;margin-top:7px;background:#E2574C}',
+      '.cc-row.me .cc-av{background:#2FA8A0}',
+      '.cc-col{display:flex;flex-direction:column;align-items:flex-start;min-width:0;max-width:82%}',
+      '.cc-row.me .cc-col{align-items:flex-end}',
       '.cc-row.me{justify-content:flex-end}',
-      '.cc-bub{position:relative;max-width:78%;background:#fff;border:1px solid #ececec;border-radius:16px;padding:10px 13px 9px;box-shadow:0 2px 6px rgba(0,0,0,.03)}',
+      '.cc-bub{position:relative;max-width:100%;background:#FFFDF7;border:1px solid #F1E7D6;border-radius:16px;padding:10px 14px 9px;box-shadow:0 2px 8px rgba(80,60,20,.05)}',
       '.cc-acts{display:flex;align-items:center;gap:6px;margin:0 0 9px;flex-wrap:wrap}',
       '.cc-act[hidden]{display:none}',
       '.cc-act{width:36px;height:36px;border-radius:50%;border:1px solid #e6e6e6;background:#fff;color:#6b21a8;font-size:14px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:0 0 auto;position:relative}',
@@ -112,13 +116,13 @@
       '.cc-row.me .cc-micmsg{color:#fde68a}',
       '.cc-w{cursor:pointer;border-radius:4px}',
       '.cc-w:active{background:#ede9fe}',
-      '.cc-row.me .cc-bub{background:#6D28D9;border-color:#6D28D9}',
+      '.cc-row.me .cc-bub{background:#FCE9E4;border-color:#F6D9D1}',
       '.cc-en{direction:ltr;text-align:left;font-size:17.5px;font-weight:600;line-height:1.45;color:#111}',
-      '.cc-row.me .cc-en{color:#fff}',
+      '.cc-row.me .cc-en{color:#1f2937}',
       '.cc-ar{margin-top:7px;padding-top:7px;border-top:1px solid #efefef;direction:rtl;text-align:right;font-size:15px;font-weight:400;line-height:2.1;color:#6f6f6f;letter-spacing:normal}',
-      '.cc-row.me .cc-ar{color:#e9dcff;border-top-color:rgba(255,255,255,.25)}',
+      '.cc-row.me .cc-ar{color:#6f6f6f;border-top-color:#EFE3DD}',
       '.cc-wrap.no-ar .cc-ar{display:none}',
-      '.cc-photo{margin-top:9px;border-radius:12px;overflow:hidden;border:1px solid #eee}',
+      '.cc-photo{margin-top:10px;border-radius:14px;overflow:hidden;border:0;width:62%;max-width:240px;box-shadow:0 6px 16px rgba(80,60,20,.10)}',
       '.cc-photo img{display:block;width:100%;height:auto}',
       '.cc-cap{font-size:.68rem;color:#8a8a8a;font-weight:700;margin-top:4px;text-align:right;direction:rtl}',
       '.cc-note{margin-top:9px}',
@@ -420,7 +424,9 @@
         if(!w.trim()) return w;
         return '<span class="cc-w" data-w="' + esc(w) + '">' + esc(w) + '</span>';
       }).join('');
-      h += '<div class="cc-row' + (mine ? ' me' : '') + '"><div class="cc-bub" data-bub="' + les.n + ':' + i + '">'
+      h += '<div class="cc-row' + (mine ? ' me' : '') + '">'
+        + '<span class="cc-av" aria-hidden="true">' + (mine ? 'B' : 'A') + '</span>'
+        + '<div class="cc-col"><div class="cc-bub" data-bub="' + les.n + ':' + i + '">'
         + '<div class="cc-acts">'
         + '<button type="button" class="cc-act cc-play" data-line="' + les.n + ':' + i + '" aria-label="اسمع السطر"><i class="fa-solid fa-volume-high"></i></button>'
         + '<button type="button" class="cc-act cc-playc" data-chunks="' + les.n + ':' + i + '" aria-label="اسمع السطر مقطّع" hidden><i class="fa-solid fa-scissors"></i></button>'
@@ -429,7 +435,8 @@
         + '<span class="cc-micmsg" data-msg="' + les.n + ':' + i + '"></span>'
         + '</div>'
         + '<div class="cc-en">' + words + '</div>'
-        + '<div class="cc-ar">' + ar(l.ar) + '</div>';
+        + '<div class="cc-ar">' + ar(l.ar) + '</div>'
+        + '</div>';
       if(l.photo && (l.photo.uri || l.photo.file)){
         var src = l.photo.uri || ('photos/' + l.photo.file);
         h += '<div class="cc-photo"><img data-src="' + src + '" loading="lazy" decoding="async" alt="' + esc(l.photo.alt || '') + '"></div>'
