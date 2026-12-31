@@ -311,7 +311,7 @@ html.dark-theme,html.s-night{--bg-1:#F4F1FF!important;--bg-2:#F7F4FF!important;-
 }
 /* fan card: the video frame is the card. actions live only in the opened reel (his note, 31 Dec) */
 #accrWrap{overflow-x:hidden !important;}
-#accrWrap .accr-rail{padding:18px 0 10px;align-items:flex-start;scroll-padding-inline:23%;}
+#accrWrap .accr-rail{padding:18px 23% 10px;align-items:flex-start;scroll-padding-inline:23%;}
 #accrWrap .accr-item{flex:0 0 54%;background:transparent !important;box-shadow:none !important;border:0 !important;overflow:visible;}
 #accrWrap .accr-item.on{border-radius:16px;box-shadow:none !important;}
 #accrWrap #accrRail .accr-item .accr-acts{display:none !important;}
