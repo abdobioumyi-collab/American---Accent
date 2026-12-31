@@ -152,7 +152,7 @@
       var g=document.getElementById('accrOvGuide');
       if(shown&&g){
         var first=false; try{ first=!localStorage.getItem(GKEY); }catch(e){ first=true; }
-        if(first&&!g.classList.contains('on')){ g.classList.add('on'); try{ localStorage.setItem(GKEY,'1'); }catch(e){} }
+        if(first&&!g.classList.contains('on')){ g.classList.add('on'); }
         if(!first&&g.classList.contains('on')) g.classList.remove('on');
       }
       if(!shown&&g&&g.classList.contains('on')) g.classList.remove('on');
