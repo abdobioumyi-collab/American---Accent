@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="518">
+<meta name="acc-build" content="519">
 <link rel="preload" as="script" href="js/voice.js?v=505">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
@@ -1592,7 +1592,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=518">
+<link rel="manifest" href="manifest.json?v=519">
 <meta name="theme-color" content="#E1654B">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14336,10 +14336,12 @@ header.hero .hero-name,header.hero h1{text-shadow:0 2px 0 rgba(255,255,255,.6),0
 /* ===== build 518 (31 Dec, his نفذ): home motion and polish =====
    Nothing here changes layout, size, colour or a heading. Only translate, opacity, box-shadow
    and a light blur on the small chips animate. The page looks the same at rest. ===== */
-/* reel cards: hover lift + glass edge + soft top highlight */
-#accrRail .accr-item{transition:translate .45s cubic-bezier(.22,1,.36,1)}
-#accrRail .accr-item:hover{translate:0 -6px}
-#accrRail .accr-card{position:relative;isolation:isolate}
+/* reel cards: hover lift + glass edge + soft top highlight.
+   The lift sits on the card, not on the rail item, because the item already carries the app's
+   own focus transform and an !important transition that must not be disturbed. */
+#accrRail .accr-card{position:relative;isolation:isolate;
+  transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s cubic-bezier(.22,1,.36,1)}
+#accrRail .accr-item:hover .accr-card{transform:translateY(-6px)}
 #accrRail .accr-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;opacity:0;
   background:radial-gradient(130% 90% at 22% 0%,rgba(255,255,255,.55),rgba(255,255,255,.12) 42%,transparent 68%);
   transition:opacity .45s cubic-bezier(.22,1,.36,1)}
