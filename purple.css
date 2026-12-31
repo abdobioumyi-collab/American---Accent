@@ -265,15 +265,15 @@ html.dark-theme,html.s-night{--bg-1:#F4F1FF!important;--bg-2:#F7F4FF!important;-
 #accrOv{background:#000 !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
   align-items:stretch !important;justify-content:center !important;}
 #accrOvStage{width:100% !important;max-width:none !important;height:100% !important;position:relative;
-  display:flex;flex-direction:column;justify-content:center;transform:none !important;}
-#accrOv.show #accrOvStage{transform:none !important;}
+  display:flex;flex-direction:column;justify-content:center;}
+#accrOv.show #accrOvStage{transform:scale(1);}
 #accrOvVbox{height:100dvh !important;max-height:100dvh;aspect-ratio:auto !important;border-radius:0 !important;box-shadow:none !important;background:#000 !important;background-size:cover !important;background-position:center !important;}
 #accrOvVbox iframe{height:100% !important;width:auto !important;min-width:100% !important;aspect-ratio:auto !important;}
 #accrOv .accr-ov-card{position:absolute;left:0;right:0;bottom:62px;padding:0 18px;background:transparent !important;
   text-align:right;direction:rtl;pointer-events:none;}
 #accrOv .accr-ov-card b{color:#fff !important;font-size:15px;font-weight:900;text-shadow:0 2px 10px rgba(0,0,0,.55);}
 #accrOv .accr-ov-card span{color:#E6DDF8 !important;font-size:12px;text-shadow:0 2px 10px rgba(0,0,0,.55);}
-#accrOvActs{position:absolute !important;right:12px;bottom:124px;display:flex;flex-direction:column;gap:14px;
+#accrOvActs{position:absolute !important;right:12px;bottom:124px;z-index:5 !important;display:flex;flex-direction:column;gap:14px;
   background:transparent !important;padding:0 !important;margin:0 !important;}
 #accrOvActs .accr-b{width:50px;height:50px;border-radius:50%;background:rgba(24,12,48,.55) !important;
   color:#fff !important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
@@ -282,7 +282,7 @@ html.dark-theme,html.s-night{--bg-1:#F4F1FF!important;--bg-2:#F7F4FF!important;-
 #accrOvActs .accr-b span{font-size:8.5px;color:#fff !important;font-weight:800;}
 
 /* top bar: progress segments, close, counter */
-#accrOvTop{position:absolute;top:0;left:0;right:0;z-index:6;padding:14px 14px 0;display:flex;flex-direction:column;gap:10px;background:transparent;pointer-events:none;}
+#accrOvTop{position:absolute;top:0;left:0;right:0;z-index:7;padding:14px 14px 0;display:flex;flex-direction:column;gap:10px;background:transparent;pointer-events:none;}
 #accrOvSegs{display:flex;gap:4px;}
 #accrOvSegs i{flex:1;height:2.5px;border-radius:2px;background:rgba(255,255,255,.30);}
 #accrOvSegs i.on{background:#fff;}

@@ -192,3 +192,20 @@
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
   setTimeout(boot,1500);
 })();
+
+/* swipe safety net inside the opened reel: a vertical gesture anywhere pages the reel */
+(function(){
+  var sy=null, moved=false;
+  function ovEl(){ var o=document.getElementById('accrOv'); return (o&&o.style.display!=='none')?o:null; }
+  document.addEventListener('touchstart',function(e){
+    var o=ovEl(); if(!o||!e.touches||!e.touches[0]) return;
+    sy=e.touches[0].clientY; moved=true;
+  },{passive:true,capture:true});
+  document.addEventListener('touchend',function(e){
+    var o=ovEl(); if(!o||sy===null||!moved) return;
+    var t=e.changedTouches&&e.changedTouches[0];
+    var dy=(t?t.clientY:sy)-sy; sy=null; moved=false;
+    if(Math.abs(dy)<55) return;
+    try{ window.__accrOv.step(dy<0?1:-1); }catch(err){}
+  },{passive:true,capture:true});
+})();
