@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="496">
+<meta name="acc-build" content="497">
 <link rel="preload" as="script" href="js/voice.js?v=477">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
@@ -1592,7 +1592,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=496">
+<link rel="manifest" href="manifest.json?v=497">
 <meta name="theme-color" content="#E1654B">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3365,6 +3365,27 @@ function renderWordsGrid(){
       <input type="number" id="setQuizCount" min="2" max="30" placeholder="10">
       <label class="control-label">درجة النجاح في اختبار الدرس (من عدد الأسئلة):</label>
       <input type="number" id="setQuizPass" min="1" max="30" placeholder="6">
+       <div class="acc-adv-head" style="margin:14px 0 4px;font-weight:900;color:var(--text-dark);font-size:.95rem;border-top:1px dashed rgba(0,0,0,.12);padding-top:12px;">⚙️ إعدادات متقدمة — بتوصل للطلاب فورًا</div>
+       <label class="control-label">⏱️ مدة الامتحان الشامل — المستوى الأول (دقيقة):</label>
+       <input type="number" id="setExamDur1" min="1" max="600" placeholder="30">
+       <label class="control-label">⏱️ مدة الامتحان الشامل — المستوى الثاني (دقيقة):</label>
+       <input type="number" id="setExamDur2" min="1" max="600" placeholder="30">
+       <label class="control-label">⏱️ مدة الامتحان الشامل — المستوى الثالث (دقيقة):</label>
+       <input type="number" id="setExamDur3" min="1" max="600" placeholder="30">
+       <label class="control-label">🔒 قفل الدروس لحد ما الطالب ينجح في اختبار الدرس:</label>
+       <label style="display:flex;align-items:center;gap:10px;font-weight:800;color:var(--text-dark);font-size:.88rem;">
+         <input type="checkbox" id="setQuizEnforce" style="width:20px;height:20px;"> مفعّل
+       </label>
+       <label class="control-label">🔢 عدد أسئلة الاختبار الشامل للمستوى:</label>
+       <input type="number" id="setQuizQuestions" min="2" max="60" placeholder="10">
+       <label class="control-label">🚪 عدد الكلمات المطلوبة قبل ما الطالب يدخل (صفر = مفتوح):</label>
+       <input type="number" id="setGateWords" min="0" max="100000" placeholder="0">
+       <label class="control-label">✉️ رسالة قفل المستوى الأول:</label>
+       <input type="text" id="setLockMsg1" placeholder="المستوى ده مقفول دلوقتي">
+       <label class="control-label">✉️ رسالة قفل المستوى الثاني:</label>
+       <input type="text" id="setLockMsg2" placeholder="المستوى ده مقفول دلوقتي">
+       <label class="control-label">✉️ رسالة قفل المستوى الثالث:</label>
+       <input type="text" id="setLockMsg3" placeholder="المستوى ده مقفول دلوقتي">
 
       <label class="control-label">💬 رابط واتساب:</label>
       <input type="text" id="setWhatsapp" placeholder="https://wa.me/20xxxxxxxxxx">
@@ -9396,6 +9417,9 @@ function populateSettingsForm(){
   document.getElementById('setFacebook').value = appSettings.facebook_url || '';
   document.getElementById('setInstagram').value = appSettings.instagram_url || '';
   document.getElementById('setYoutube').value = appSettings.youtube_url || '';
+  { const pairs = [['setExamDur1','exam_duration_1'],['setExamDur2','exam_duration_2'],['setExamDur3','exam_duration_3'],['setQuizQuestions','quiz_questions'],['setGateWords','gate_word_threshold'],['setLockMsg1','level_1_lock_msg'],['setLockMsg2','level_2_lock_msg'],['setLockMsg3','level_3_lock_msg']];
+    pairs.forEach(function(pr){ var el=document.getElementById(pr[0]); if(!el) return; var v=appSettings[pr[1]]; el.value = (v===null||v===undefined) ? '' : v; });
+    var qe=document.getElementById('setQuizEnforce'); if(qe) qe.checked = appSettings.quiz_enforce !== false; }
   pendingLogoDataUrl = null;
   pendingLogoShape = null;
   pendingLogoSize = null;
@@ -9510,6 +9534,14 @@ async function saveSettings(){
     updated.pts_level_exam = num('setPtsLevelExam', 100, 0, 10000);
     updated.quiz_question_count = Math.round(num('setQuizCount', 10, 2, 30));
     if('exam_speak_count' in appSettings) updated.exam_speak_count = Math.round(num('setExamSpeakCount', 10, 0, 25));
+    { const num2 = (id, d, mn, mx) => { const el = document.getElementById(id); if(!el) return d; const v = parseFloat(String(el.value).replace(',', '.')); return isNaN(v) ? d : Math.min(mx, Math.max(mn, Math.round(v))); };
+      if('exam_duration_1' in appSettings) updated.exam_duration_1 = num2('setExamDur1', 30, 1, 600);
+      if('exam_duration_2' in appSettings) updated.exam_duration_2 = num2('setExamDur2', 30, 1, 600);
+      if('exam_duration_3' in appSettings) updated.exam_duration_3 = num2('setExamDur3', 30, 1, 600);
+      if('quiz_questions' in appSettings) updated.quiz_questions = num2('setQuizQuestions', 10, 2, 60);
+      if('gate_word_threshold' in appSettings) updated.gate_word_threshold = num2('setGateWords', 0, 0, 100000);
+      if('quiz_enforce' in appSettings){ const qe = document.getElementById('setQuizEnforce'); if(qe) updated.quiz_enforce = !!qe.checked; }
+      ['level_1_lock_msg','level_2_lock_msg','level_3_lock_msg'].forEach(function(k, idx){ if(k in appSettings){ const el = document.getElementById('setLockMsg' + (idx+1)); if(el) updated[k] = el.value.trim(); } }); }
     updated.quiz_pass_score = Math.min(updated.quiz_question_count, Math.round(num('setQuizPass', 6, 1, 30)));
   }
   if(pendingLogoDataUrl !== null){
