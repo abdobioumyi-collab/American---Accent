@@ -67,9 +67,7 @@
     var n=document.querySelectorAll('#accrWrap .accr-item').length||1;
     var segs=''; for(var i=0;i<n;i++) segs+='<i></i>';
     var top=document.createElement('div'); top.id='accrOvTop';
-    top.innerHTML='<div id="accrOvSegs">'+segs+'</div>'+
-      '<div id="accrOvBar"><div id="accrOvMeta"><span class="lbl">ريلز</span><span id="accrOvNum">1/'+n+'</span></div>'+
-      '<button id="accrOvClose" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button></div>';
+    top.innerHTML='<div id="accrOvBar"><button id="accrOvClose" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button></div>';
     ov.appendChild(top);
     q('#accrOvClose',top).addEventListener('click',function(e){e.stopPropagation();try{window.__accrOv.close();}catch(err){}});
     var g=document.createElement('div'); g.id='accrOvGuide';
@@ -91,6 +89,7 @@
   window.addEventListener('touchstart',function(){ setTimeout(killGuide,260); },{passive:true,capture:true});
   function syncTop(ov){
     var top=q('#accrOvTop',ov); if(!top) return;
+    if(!q('#accrOvSegs',top)) return;
     var items=document.querySelectorAll('#accrWrap .accr-item');
     var n=items.length||1, idx=0;
     for(var i=0;i<n;i++){ if(items[i].classList.contains('on')){ idx=i; break; } }
