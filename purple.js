@@ -57,3 +57,70 @@
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',run); else run();
 })();
+
+/* ===== reels, his mockups (31 Dec): full page reel, progress, first open guide ===== */
+(function(){
+  var GKEY='accrGuide1';
+  function q(s,r){return (r||document).querySelector(s);}
+  function buildTop(ov){
+    if(!ov||q('#accrOvTop',ov)) return;
+    var n=document.querySelectorAll('#accrWrap .accr-item').length||1;
+    var segs=''; for(var i=0;i<n;i++) segs+='<i></i>';
+    var top=document.createElement('div'); top.id='accrOvTop';
+    top.innerHTML='<div id="accrOvSegs">'+segs+'</div>'+
+      '<div id="accrOvBar"><div id="accrOvMeta"><span class="lbl">ريلز</span><span id="accrOvNum">1/'+n+'</span></div>'+
+      '<button id="accrOvClose" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button></div>';
+    ov.appendChild(top);
+    q('#accrOvClose',top).addEventListener('click',function(e){e.stopPropagation();try{window.__accrOv.close();}catch(err){}});
+    var g=document.createElement('div'); g.id='accrOvGuide';
+    g.innerHTML='<div class="dim"></div><div class="arrow"></div><div class="line"></div>'+
+      '<div class="hand"><i class="fa-solid fa-hand-pointer"></i></div>'+
+      '<div class="tx">اسحب من تحت لفوق للريل التالي</div>'+
+      '<div class="chip">ولتحت للريل السابق</div>'+
+      '<div class="once">تظهر أول مرة بس</div>';
+    ov.appendChild(g);
+  }
+  function killGuide(){
+    var g=document.getElementById('accrOvGuide');
+    if(!g||!g.classList.contains('on')) return;
+    try{ localStorage.setItem(GKEY,'1'); }catch(e){}
+    g.classList.remove('on');
+  }
+  window.addEventListener('touchmove',killGuide,{passive:true,capture:true});
+  window.addEventListener('wheel',killGuide,{passive:true,capture:true});
+  window.addEventListener('touchstart',function(){ setTimeout(killGuide,260); },{passive:true,capture:true});
+  function syncTop(ov){
+    var top=q('#accrOvTop',ov); if(!top) return;
+    var items=document.querySelectorAll('#accrWrap .accr-item');
+    var n=items.length||1, idx=0;
+    for(var i=0;i<n;i++){ if(items[i].classList.contains('on')){ idx=i; break; } }
+    var segs=top.querySelectorAll('#accrOvSegs i');
+    for(var k=0;k<segs.length;k++) segs[k].className=(k===idx)?'on':'';
+    var num=q('#accrOvNum',top); if(num) num.textContent=(idx+1)+'/'+n;
+  }
+  var tick=null;
+  function attach(){
+    var ov=document.getElementById('accrOv'); if(!ov) return;
+    if(ov.getAttribute('data-v2')==='1') return;
+    ov.setAttribute('data-v2','1');
+    buildTop(ov); syncTop(ov);
+    var seen=false;
+    function loop(){
+      syncTop(ov);
+      if(!seen){
+        var shown=ov.classList.contains('show')&&ov.style.display!=='none';
+        if(shown){ seen=true;
+          var first=false; try{ first=!localStorage.getItem(GKEY); }catch(e){ first=true; }
+          var g=document.getElementById('accrOvGuide');
+          if(first&&g){ g.classList.add('on');
+            setTimeout(function(){ if(!g.classList.contains('on')) return; },6000); }
+        }
+      }
+    }
+    tick=setInterval(loop,120);
+  }
+  function boot(){ attach(); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+  document.addEventListener('click',function(){ setTimeout(attach,60); },true);
+  new MutationObserver(function(){ attach(); }).observe(document.body,{childList:true,subtree:false});
+})();
