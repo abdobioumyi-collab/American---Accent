@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="481">
+<meta name="acc-build" content="482">
 <link rel="preload" as="script" href="js/voice.js?v=477">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
@@ -1864,7 +1864,7 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
   <div class="hero-card">
     <div class="hero-divider"></div>
     <h1 class="hero-title" id="teacherNameTitle">Mr. Abdel Rahman Bayomyi</h1>
-    <p class="motivation-text" id="motivationText">🌟 تعلّم الكلمة... واحفظ الجملة... وابقى واثق من نفسك! 🌟</p>
+    <p class="motivation-text" id="motivationText" style="display:none">🌟 تعلّم الكلمة... واحفظ الجملة... وابقى واثق من نفسك! 🌟</p>
     <div class="social-links" id="socialLinks"></div>
   </div>
 </header>
@@ -13126,8 +13126,8 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
 .accw-stage.live .accw-poster{display:none;}
 .accw-stage.live .accw-play{display:none;}
 .accw-veil{position:absolute;left:0;right:0;height:46px;z-index:5;pointer-events:none;display:flex;align-items:center;gap:10px;padding:0 12px;}
-.accw-veil.top{top:0;background:linear-gradient(180deg,rgba(10,7,12,.97),rgba(10,7,12,.86));}
-.accw-veil.bot{bottom:0;background:linear-gradient(0deg,rgba(10,7,12,.97),rgba(10,7,12,.86));}
+.accw-veil.top{top:0;background:#0d0a0d;}
+.accw-veil.bot{bottom:0;background:#0d0a0d;}
 .accw-vname{font-size:10px;font-weight:900;color:#fff;direction:ltr;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .accw-mini{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.22);overflow:hidden;}
 .accw-mini i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#1F9086,#4FD1C1);transition:width .3s linear;}
@@ -13181,18 +13181,27 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
 #accWideHome.wv4 .accw-foot{background:#FFFDF8;border-radius:0 0 22px 22px;}
 #accWideHome.wv4 .accw-time{color:#9A8D98;}
 /* 5: quiet list, hairlines, no pills */
-#accWideHome.wv5 .accw-card{margin:0 16px;background:transparent;border-radius:0;box-shadow:none;}
-#accWideHome.wv5 .accw-vid{border-radius:16px;overflow:hidden;border:1px solid rgba(51,43,36,.12);}
-#accWideHome.wv5 .accw-cap{background:transparent;border:0;padding:15px 2px 12px;border-bottom:1px solid rgba(51,43,36,.12);}
-#accWideHome.wv5 .accw-en{color:#241C24;font-size:16px;line-height:1.4;}
-#accWideHome.wv5 .accw-ar{color:#8a7484;font-size:12px;}
+#accWideHome.wv5 .accw-h{margin:0 18px 9px;}
+#accWideHome.wv5 .accw-card{margin:0 16px;background:transparent;border-radius:0;box-shadow:none;overflow:visible;}
+#accWideHome.wv5 .accw-vid{border-radius:14px;overflow:hidden;border:1px solid rgba(51,43,36,.14);}
+#accWideHome.wv5 .accw-stage{position:absolute;}
+#accWideHome.wv5 .accw-cap{background:transparent;border:0;padding:14px 2px 13px;border-bottom:1px solid rgba(51,43,36,.12);}
+#accWideHome.wv5 .accw-en{color:#241C24;font-size:16px;line-height:1.42;}
+#accWideHome.wv5 .accw-ar{color:#8a7484;font-size:12px;line-height:1.75;}
 #accWideHome.wv5 .accw-lines{background:transparent;border:0;padding:0 16px;}
-#accWideHome.wv5 .accw-line{background:transparent;border:0;border-bottom:1px solid rgba(51,43,36,.08);border-radius:0;padding:12px 2px;margin:0;}
-#accWideHome.wv5 .accw-line.on{background:transparent;border-color:rgba(20,120,111,.55);}
-#accWideHome.wv5 .accw-line.on .accw-n{background:#14786F;color:#fff;}
-#accWideHome.wv5 .accw-rep{border:0;background:transparent;}
-#accWideHome.wv5 .accw-foot{background:transparent;padding:11px 18px 14px;}
+#accWideHome.wv5 .accw-line{background:transparent;border:0;border-bottom:1px solid rgba(51,43,36,.08);border-radius:0;padding:13px 2px;margin:0;align-items:flex-start;gap:10px;}
+#accWideHome.wv5 .accw-line:last-child{border-bottom:0;}
+#accWideHome.wv5 .accw-tx{white-space:normal;overflow:visible;text-overflow:clip;font-size:12.5px;line-height:1.5;color:#3b3140;padding-top:2px;}
+#accWideHome.wv5 .accw-n{background:transparent;color:#a2909c;font-size:11px;width:18px;height:20px;margin-top:1px;}
+#accWideHome.wv5 .accw-line.on .accw-n{background:#14786F;color:#fff;width:20px;height:20px;border-radius:50%;}
+#accWideHome.wv5 .accw-line.on .accw-tx{color:#14786F;}
+#accWideHome.wv5 .accw-line.on{border-bottom-color:rgba(20,120,111,.5);}
+#accWideHome.wv5 .accw-line.done .accw-n{background:transparent;color:#14786F;}
+#accWideHome.wv5 .accw-rep{border:0;background:transparent;color:#b3a7b0;width:24px;height:24px;font-size:11px;margin-top:-1px;}
+#accWideHome.wv5 .accw-line.on .accw-rep{color:#14786F;}
+#accWideHome.wv5 .accw-foot{background:transparent;padding:12px 18px 14px;}
 #accWideHome.wv5 .accw-time{color:#9A8D98;}
+#accWideHome.wv5 .accw-play i{width:54px;height:54px;font-size:18px;}
 
 </style>
 
@@ -13206,7 +13215,7 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
   function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function mmss(t){t=Math.max(0,Math.round(t));var m=Math.floor(t/60),x=t%60;return m+':'+(x<10?'0':'')+x;}
   var VERB=/\b(is|are|was|were|am|have|has|had|do|does|did|want|wants|like|likes|love|needs|think|thinks|go|goes|going|get|gets|make|makes|take|takes|feel|know|look|come|live|lives|learn|speak|help|give|find|tell|become|leave|keep|let|begin|seem|talk|play|run|move|believe|bring|happen|write|sit|stand|lose|pay|meet|include|continue|set|change|lead|understand|watch|follow|allow|add|spend|grow|open|walk|win|offer|remember|consider|appear|buy|wait|serve|send|expect|build|stay|fall|cut|reach|remain|should|would|could|can|will|must|try|tries|use|uses|say|says|said)\b/i;
-  var V=(function(){var m=/[?&]wv=(\d)/.exec(location.search);var v=m?parseInt(m[1],10):1;return (v>=1&&v<=5)?v:1;})();
+  var V=(function(){var m=/[?&]wv=(\d)/.exec(location.search);var v=m?parseInt(m[1],10):5;return (v>=1&&v<=5)?v:5;})();
   var data=null, cur=0, frame=null, started=false, playing=false, done=[], gotTime=false, poll=null, stepT=null, lastT=0;
 
   function scoreLine(l){
