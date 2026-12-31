@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="499">
+<meta name="acc-build" content="500">
 <link rel="preload" as="script" href="js/voice.js?v=477">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
@@ -1592,7 +1592,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=499">
+<link rel="manifest" href="manifest.json?v=500">
 <meta name="theme-color" content="#E1654B">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14243,6 +14243,23 @@ header.hero .hero-name,header.hero h1{text-shadow:0 2px 0 rgba(255,255,255,.6),0
 /* ٣١ ديسمبر: أزرار مشاركة/إعجاب/حفظ تظهر على الريل اللي في التركيز بس، وتختفي من الباقي */
 #accrWrap .accr-acts{display:none!important;}
 #accrWrap .accr-item.on .accr-acts{display:flex!important;}
+</style>
+<style id="accLandscapeFit">
+/* ٣١ ديسمبر: في العرض (لاندسكيب) الريل بيبقى صغير زي حجمه في الطول، والفيديو العريض يبان تحته،
+   والصفحة كلها بتخلص فوق البار السفلي */
+@media (orientation:landscape) and (max-height:560px){
+  body{padding-bottom:calc(45px + 34px + env(safe-area-inset-bottom,0px))!important;}
+  #accrWrap{margin-bottom:10px!important;}
+  #accrWrap .accr-item{flex:0 0 152px!important;}
+  #accrWrap .accr-item.on{transform:none!important;}
+  #accrWrap .accr-vbox{aspect-ratio:9/16!important;}
+  #accrWrap .accr-card b{font-size:11px!important;}
+  #accrWrap .accr-card span{font-size:10px!important;}
+  #accWideHome{margin-top:6px!important;}
+  #accWideHome .accw-slide{max-height:calc(100dvh - 128px)!important;width:auto!important;max-width:100%!important;margin:0 auto!important;}
+  #accShHome,#wordsContainer,#unitsNav,#lessonsNav,section.honor-wrap{margin-bottom:18px!important;}
+  #buildStamp{margin-bottom:calc(45px + 30px)!important;}
+}
 </style>
 </body>
 </html>
