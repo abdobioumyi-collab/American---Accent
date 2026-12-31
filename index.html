@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="479">
+<meta name="acc-build" content="480">
 <link rel="preload" as="script" href="js/voice.js?v=477">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
@@ -12749,6 +12749,13 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
 .accsh-bar em{flex:1;height:8px;border-radius:5px;background:rgba(20,120,111,.14);overflow:hidden;display:block;}
 .accsh-bar em i{display:block;height:100%;border-radius:5px;background:#14786F;}
 .accsh-bar u{font-size:10.5px;font-weight:900;color:#14786F;width:32px;text-decoration:none;}
+.accsh-conf{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3;}
+.accsh-conf i{position:absolute;top:38%;left:50%;width:8px;height:8px;border-radius:2px;opacity:0;animation:accshConf .95s cubic-bezier(.2,.7,.3,1) forwards;}
+@keyframes accshConf{0%{transform:translate(-50%,-50%) rotate(0) scale(.6);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--rot)) scale(1);opacity:0}}
+.accsh-score.win{border-color:rgba(31,144,134,.5);box-shadow:0 0 0 4px rgba(31,144,134,.10);}
+.accsh-ring.pop{animation:accshPop .5s cubic-bezier(.2,.8,.2,1);}
+@keyframes accshPop{0%{transform:scale(.7)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+
 </style>
 
 <script>
@@ -12758,6 +12765,18 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
   function daySeed(){var d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();}
   var LV={1:'a1',2:'a2',3:'b1'};
   function level(){try{var v=parseInt(localStorage.getItem('bayomyiSelectedLevel')||'1',10);return (v>=1&&v<=3)?v:1;}catch(e){return 1;}}
+  function lineAudioURL(txt){
+    try{
+      if(window.__accSeqExact){
+        var pos=window.__accSeqExact(String(txt||''));
+        if(pos!=null){
+          var g=(window.__acc&&window.__acc.currentGrade)?window.__acc.currentGrade():null;
+          if(g){ var u=window.__acc.clipURL(pos,g); if(u) return u; }
+        }
+      }
+    }catch(e){}
+    return '';
+  }
   function pick(){
     var lv=level(), key=LV[lv]||'a1';
     var list=((window.MC_VIDEOS||{})[key])||[];
@@ -12767,6 +12786,8 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
     var lines=[];
     try{ lines=(window.__shBuildLines?window.__shBuildLines({videoId:vid.videoId}):[])||[]; }catch(e){}
     var arr=lines.filter(function(x){return x&&x.text&&x.ar;});
+    var withAudio=arr.filter(function(x){ try{ return !!lineAudioURL(x.text); }catch(e){ return false; } });
+    if(withAudio.length>=4) arr=withAudio;
     for(var i=arr.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=arr[i];arr[i]=arr[j];arr[j]=t;}
     return {level:lv,video:vid,lines:arr.slice(0,4)};
   }
@@ -12815,7 +12836,34 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
     host.querySelectorAll('[data-a]').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();var a=b.getAttribute('data-a');if(a==='rec'){toggleRec();}else{say();}});});
     var mic=host.querySelector('#accShMic'); if(mic) mic.addEventListener('click',toggleRec);
   }
-  function say(){ var L=data&&data.lines[cur]; if(!L) return; try{ if(window.__accNativeSpeak) window.__accNativeSpeak(L.text); }catch(e){} }
+  function say(){
+    var L=data&&data.lines[cur]; if(!L) return;
+    var u=lineAudioURL(L.text);
+    if(u && window.__accAuFor){
+      try{
+        var a=window.__accAuFor(u);
+        a.currentTime=0;
+        var p=a.play();
+        if(p&&p.catch) p.catch(function(){});
+        window.__accShLast={mode:'clip',src:u};
+        return;
+      }catch(e){}
+    }
+    try{ if(window.__accNativeSpeak && window.__accNativeSpeak(L.text)){ window.__accShLast={mode:'native'}; return; } }catch(e){}
+    try{
+      var ut=new SpeechSynthesisUtterance(L.text); ut.lang='en-US'; ut.rate=0.95;
+      try{
+        var vs=window.speechSynthesis.getVoices()||[];
+        var en=vs.filter(function(v){return /^en(-|_)?/i.test(v.lang||'');});
+        var us=en.filter(function(v){return /US/i.test(v.lang||'');})[0]||en[0];
+        if(us) ut.voice=us;
+      }catch(e){}
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(ut);
+      window.__accShLast={mode:'tts'};
+      setTimeout(function(){ if(!window.speechSynthesis.speaking && !window.speechSynthesis.pending){ setLbl('اضغط وسجل صوتك','الصوت مش شغال على الجهاز ده'); } },700);
+    }catch(e){ window.__accShLast={mode:'none'}; }
+  }
   function setLbl(a,b){var l=document.getElementById('accShLbl'),s=document.getElementById('accShSub');if(l)l.textContent=a;if(s)s.textContent=b;}
   function stopRec(){
     if(rec&&rec.state!=='inactive') rec.stop();
@@ -12826,6 +12874,7 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
   }
   function toggleRec(){
     if(rec&&rec.state==='recording'){ stopRec(); return; }
+    unlockAudio();
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ setLbl('الميكروفون مش متاح','افتح الصفحة من المتصفح وجرب تاني'); return; }
     navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
       stream=st; chunks=[]; rec=new MediaRecorder(st);
@@ -12844,6 +12893,70 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
       setTimeout(function(){ if(rec&&rec.state==='recording') stopRec(); },12000);
     }).catch(function(){ setLbl('محتاج إذن الميكروفون','اسمح للميكروفون وجرب تاني'); });
   }
+  var AC=null;
+  function unlockAudio(){
+    try{
+      var C=window.AudioContext||window.webkitAudioContext; if(!C) return null;
+      if(!AC) AC=new C();
+      if(AC.state==='suspended') AC.resume();
+      return AC;
+    }catch(e){ return null; }
+  }
+  function tone(freq,start,dur,vol,type){
+    var c=unlockAudio(); if(!c) return;
+    try{
+      var o=c.createOscillator(), g=c.createGain();
+      o.type=type||'sine'; o.frequency.value=freq;
+      g.gain.setValueAtTime(0.0001,c.currentTime+start);
+      g.gain.exponentialRampToValueAtTime(vol||0.16,c.currentTime+start+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+start+dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(c.currentTime+start); o.stop(c.currentTime+start+dur+0.02);
+    }catch(e){}
+  }
+  function applause(){
+    var c=unlockAudio(); if(!c) return;
+    try{
+      var dur=1.15, sr=c.sampleRate, buf=c.createBuffer(1,Math.floor(sr*dur),sr), d=buf.getChannelData(0);
+      for(var i=0;i<d.length;i++){
+        var t=i/sr;
+        var env=Math.min(1,t*12)*Math.max(0,1-t/dur);
+        var clap=(Math.random()*2-1);
+        if(i%Math.floor(sr*0.021)<Math.floor(sr*0.004)) clap*=1.8;
+        d[i]=clap*env*0.28;
+      }
+      var src=c.createBufferSource(); src.buffer=buf;
+      var bp=c.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=2100; bp.Q.value=0.7;
+      var g=c.createGain(); g.gain.value=0.55;
+      src.connect(bp); bp.connect(g); g.connect(c.destination);
+      src.start(c.currentTime+0.08);
+    }catch(e){}
+  }
+  function celebrate(){
+    var card=document.getElementById('accShCard'); if(!card) return;
+    var old=card.querySelector('.accsh-conf'); if(old) old.remove();
+    var box=document.createElement('div'); box.className='accsh-conf';
+    var cols=['#1F9086','#D6407A','#F2CB84','#B02356','#7ED0C6'];
+    for(var i=0;i<16;i++){
+      var b=document.createElement('i');
+      var ang=(-90+(i-8)*11+Math.random()*6)*Math.PI/180;
+      var dist=90+Math.random()*110;
+      b.style.setProperty('--dx',Math.round(Math.cos(ang)*dist)+'px');
+      b.style.setProperty('--dy',Math.round(Math.sin(ang)*dist+120)+'px');
+      b.style.setProperty('--rot',Math.round(Math.random()*360)+'deg');
+      b.style.background=cols[i%cols.length];
+      b.style.animationDelay=(i*14)+'ms';
+      box.appendChild(b);
+    }
+    card.appendChild(box);
+    setTimeout(function(){ if(box.parentNode) box.remove(); },1400);
+    var ring=document.querySelector('.accsh-ring'); if(ring){ ring.classList.remove('pop'); void ring.offsetWidth; ring.classList.add('pop'); }
+  }
+  var SND={pass:0,fail:0};
+  function cueSound(pass){
+    if(pass){ SND.pass++; tone(660,0,0.16,0.16,'sine'); tone(880,0.13,0.22,0.15,'sine'); applause(); }
+    else { SND.fail++; tone(300,0,0.18,0.10,'sine'); tone(220,0.14,0.24,0.09,'sine'); }
+  }
   function scoreShow(pct,b1,b2,b3,pass){
     var c=document.getElementById('accShScore'); if(!c) return;
     c.classList.add('show');
@@ -12856,6 +12969,9 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
       if(bar) bar.style.width=Math.max(0,Math.min(100,t[2]))+'%';
       if(v) v.textContent=Math.round(t[2])+'%';
     });
+    c.classList.toggle('win', !!pass);
+    cueSound(!!pass);
+    if(pass) celebrate();
   }
   function scoreWith(txt){
     var L=data&&data.lines[cur]; if(!L||!txt) return null;
@@ -12892,7 +13008,7 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
   function tryBuild(){ build(); if(document.getElementById('accShHome')||++tries>60) clearInterval(iv); }
   var iv=setInterval(tryBuild,700);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){setTimeout(tryBuild,600);}); else setTimeout(tryBuild,600);
-  window.__accShHome={rebuild:function(){cur=0;data=null;var h=document.getElementById('accShHome');if(h)h.remove();build();},pick:pick,scoreWith:scoreWith};
+  window.__accShHome={rebuild:function(){cur=0;data=null;var h=document.getElementById('accShHome');if(h)h.remove();build();},pick:pick,scoreWith:scoreWith,sound:function(){return {pass:SND.pass,fail:SND.fail,ctx:AC?AC.state:'none'};},say:say,last:function(){return window.__accShLast||null;},clip:function(){var L=data&&data.lines[cur];return L?lineAudioURL(L.text):'';}};
 })();
 </script>
 
