@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="490">
+<meta name="acc-build" content="491">
 <link rel="preload" as="script" href="js/voice.js?v=477">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
@@ -1683,6 +1683,7 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
  setTimeout(mv,1500);
 })();
 </script>
+
 
 </head>
 <body>
@@ -13998,6 +13999,49 @@ section.honor-wrap{margin:26px auto 0;}
 #accrWrap .accr-card{min-height:0;padding:10px 13px 11px;}
 #accrWrap .accr-card span{display:none!important;}
 #accrWrap .accr-card b{min-height:38px;}
+</style>
+<style id="accWideLayout2">
+/* ===== WIDE / PROJECTOR LAYOUT (landscape + laptop + desktop). Phones are untouched. ===== */
+@media (min-width:900px){
+  body{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(320px,400px)!important;
+       gap:22px 26px!important;align-content:start!important;max-width:1400px;margin:0 auto!important;
+       padding:22px 30px 100px!important;box-sizing:border-box;}
+  body > header.hero{grid-column:2!important;grid-row:1!important;max-width:none!important;width:auto!important;}
+  body > .controls-wrapper{grid-column:2!important;grid-row:2!important;max-width:none!important;width:auto!important;margin:0!important;padding:0!important;}
+  body > #accrWrap{grid-column:1!important;grid-row:1!important;}
+  body > #accWideHome{grid-column:1!important;grid-row:2!important;}
+  body > #accShHome{grid-column:1!important;grid-row:3!important;}
+  body > section.honor-wrap,body > #wordsContainer,body > #accLvlDrawer,
+  body > #unitsNav,body > #lessonsNav,body > #buildStamp{grid-column:1 / -1!important;}
+  /* reels: a row of cards instead of one giant card */
+  #accrWrap .accr-rail{gap:14px!important;}
+  /* hero: a compact card in the right column, not a full-height mobile hero */
+  header.hero{--hero-h:min(44vh,360px)!important;margin:0!important;}
+  header.hero .hero-photo-wrap{height:var(--hero-h)!important;max-width:none!important;}
+  header.hero .hero-card{width:100%!important;max-width:none!important;margin-top:-18px!important;padding-bottom:10px!important;}
+  #accrWrap .accr-item{flex:0 0 calc(25% - 11px)!important;}
+  #accrWrap .accr-item{transform:none!important;opacity:1!important;}
+  #accrWrap .accr-item.on{transform:none!important;}
+  #accrWrap .accr-vbox{aspect-ratio:9/16!important;}
+  /* the wide video card sits in its column, never stretched */
+  #accWideHome{max-width:100%!important;}
+  #accWideHome .accw-slide{aspect-ratio:16/9!important;}
+  /* word cards: three or four across, sized to read from the back of a room */
+  #wordsContainer{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))!important;
+                  gap:18px!important;align-items:start!important;margin-top:22px;}
+  #wordsContainer > .word-card{margin-bottom:0!important;}
+  #wordsContainer > .locked-view,#wordsContainer > .vid-hero,#wordsContainer > .vid-group-title{grid-column:1 / -1;}
+  #unitsNav{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))!important;gap:14px!important;max-width:none!important;}
+  #unitsNav .unit-tab{flex:none!important;max-width:none!important;width:auto!important;}
+  #lessonsNav{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))!important;gap:14px!important;}
+  #wordsContainer .word-en{font-size:1.9rem;}
+  #wordsContainer .word-ar{font-size:1.15rem;}
+  .accr-head,.accsh-h,.accw-h{font-size:22px;}
+}
+@media (min-width:1500px){
+  body{max-width:1560px!important;}
+  #wordsContainer{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))!important;}
+}
 </style>
 </body>
 </html>
