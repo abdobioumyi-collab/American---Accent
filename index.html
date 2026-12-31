@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="520">
+<meta name="acc-build" content="521">
 <link rel="preload" as="script" href="js/voice.js?v=505">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
@@ -1592,7 +1592,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=520">
+<link rel="manifest" href="manifest.json?v=521">
 <meta name="theme-color" content="#E1654B">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1970,7 +1970,6 @@ html.accr-locked,body.accr-locked{overflow:hidden!important;overscroll-behavior:
     if(n<0||n>=FEED.length) return;
     active=n;
     items.forEach(function(it,i){ it.classList.toggle('on', i===n); });
-    var c=document.getElementById('accrCount'); if(c) c.textContent=(n+1)+' / '+FEED.length;
   }
   function playMuted(n){
     if(n<0||n>=FEED.length||n===playing) return;
@@ -1995,7 +1994,7 @@ html.accr-locked,body.accr-locked{overflow:hidden!important;overscroll-behavior:
   function build(){
     if(document.getElementById('accrWrap')) return;
     var sec=document.createElement('section'); sec.className='accr-wrap'; sec.id='accrWrap';
-    sec.innerHTML='<div class="accr-head"><i class="fa-solid fa-clapperboard"></i> ريلز</div><div class="accr-rail" id="accrRail"></div><div class="accr-foot"><span class="accr-count" id="accrCount"></span></div>';
+    sec.innerHTML='<div class="accr-head"><i class="fa-solid fa-clapperboard"></i><b class="accv-t">ريلز</b><span class="accv-rule"></span><i class="accv-dot"></i></div><div class="accr-rail" id="accrRail"></div>';
     var honor=document.querySelector('section.honor-wrap');
     if(honor&&honor.parentNode) honor.parentNode.insertBefore(sec,honor); else document.body.insertBefore(sec,document.body.firstChild);
     rail=sec.querySelector('#accrRail');
@@ -14103,6 +14102,17 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
 })();
 </script>
 
+<style id="accReelHeadV4">
+/* 31 Dec, his pick from the five frames: white bar, gradient hairline pink to mint, icon in a pale
+   mint tile. Same colours as the app, nothing heavy, and the heading stays clear of the card. */
+#accrWrap .accr-head{width:auto;margin:0 16px 18px;padding:8px 14px;min-height:56px;box-sizing:border-box;gap:11px;text-shadow:none;border-radius:18px;border:1.5px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#F9A8D4,#5EEAD4) border-box;}
+#accrWrap .accr-head>i{background:linear-gradient(150deg,#FDECF1,#E7F5F3);box-shadow:none;}
+#accrWrap .accr-head .accv-t{font-size:20px;font-weight:900;letter-spacing:-.2px;color:#332B24;}
+#accrWrap .accr-head .accv-rule{flex:1 1 0%;height:1px;border-radius:1px;background:linear-gradient(270deg,rgba(181,79,124,.22),rgba(181,79,124,.02));}
+#accrWrap .accr-head .accv-dot{width:8px;height:8px;border-radius:50%;flex:0 0 8px;background:#9FE7DC;}
+#accrWrap .accr-rail .accr-item{transform-origin:top center;}
+#accrWrap .accr-rail .accr-item.on{border-radius:18px;box-shadow:0 0 0 1.5px rgba(236,72,153,.30),0 22px 40px -26px rgba(236,72,153,.45);}
+</style>
 <style id="accHomeRhythmCss">
 /* ===== HOME RHYTHM: one spacing scale, one hierarchy per block ===== */
 header.hero{margin:0 0 26px;}
@@ -14532,12 +14542,6 @@ header.hero .hero-name,header.hero h1{text-shadow:0 2px 0 rgba(255,255,255,.6),0
     }catch(e){}
   }
   function watchNumbers(){
-    var c = document.getElementById('accrCount');
-    if(c && !c.dataset.pvWatched){
-      c.dataset.pvWatched = '1';
-      c.dataset.pvPrev = c.textContent.trim();
-      new MutationObserver(function(){ roll(c); }).observe(c, {childList:true, characterData:true, subtree:true});
-    }
     var s = document.getElementById('accShScore');
     if(s && !s.dataset.pvWatched){
       s.dataset.pvWatched = '1';
