@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="493">
+<meta name="acc-build" content="494">
 <link rel="preload" as="script" href="js/voice.js?v=477">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
@@ -1592,7 +1592,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=493">
+<link rel="manifest" href="manifest.json?v=494">
 <meta name="theme-color" content="#E1654B">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1974,6 +1974,7 @@ html.accr-locked,body.accr-locked{overflow:hidden!important;overscroll-behavior:
   }
   function playMuted(n){
     if(n<0||n>=FEED.length||n===playing) return;
+    try{ window.__accStopAll && window.__accStopAll(); }catch(e){}
     stopPlay();
     var it=items[n], r=FEED[n], box=it.querySelector('[data-vbox]'), img=box.querySelector('img');
     var f=document.createElement('iframe');
@@ -5073,10 +5074,21 @@ function speakText(text, cardEl, currentRepeat = 1, onFinish = null){
 
 
 /* ===== مشغل واحد للبرنامج: مفيش صوتين شغالين مع بعض ===== */
-window.__accStopAll = function(except){
+window.__accStopAll = function(except, keepIframe){
   try{ window.speechSynthesis && window.speechSynthesis.cancel(); }catch(e){}
   var list = document.querySelectorAll('audio');
   for(var i = 0; i < list.length; i++){ if(list[i] !== except){ try{ list[i].pause(); }catch(e){} } }
+  /* ٣١ ديسمبر: قاعدة الصوت الواحد بقت تشمل مشغلي يوتيوب — أي حاجة تبدأ، التانية تقف */
+  try{
+    var fr = document.querySelectorAll('iframe');
+    for(var j = 0; j < fr.length; j++){
+      var f = fr[j]; if(f === keepIframe) continue;
+      var src = f.getAttribute('src') || '';
+      if(!/youtube|youtu\.be|vimeo/.test(src)) continue;
+      try{ f.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}','*'); }catch(e){}
+      try{ f.contentWindow.postMessage('{"event":"command","func":"stopVideo","args":""}','*'); }catch(e){}
+    }
+  }catch(e){}
 };
 /* نطق العربي: مفيش تسجيل عربي، فصوت الجهاز هو المتاح */
 window.speakArabic = function(t){
@@ -14067,6 +14079,44 @@ section.honor-wrap{margin:26px auto 0;}
   });
   try{ document.addEventListener('touchstart',unlock,{once:true,passive:true}); }catch(e){}
   try{ document.addEventListener('click',unlock,{once:true}); }catch(e){}
+})();
+</script>
+
+<script id="accOneAudio">
+/* ٣١ ديسمبر: قاعدة الصوت الواحد — أي مشغل جديد يبدأ، كل اللي قبله يقف، في الصفحة كلها */
+(function(){
+  function pauseOthers(keep){
+    try{
+      var fr = document.querySelectorAll('iframe');
+      for(var i=0;i<fr.length;i++){
+        var f = fr[i]; if(f===keep) continue;
+        var src = f.getAttribute('src')||'';
+        if(!/youtube|youtu\.be|vimeo/.test(src)) continue;
+        try{ f.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}','*'); }catch(e){}
+        try{ f.contentWindow.postMessage('{"event":"command","func":"stopVideo","args":""}','*'); }catch(e){}
+      }
+    }catch(e){}
+  }
+  window.__accPauseOtherPlayers = pauseOthers;
+  function scan(node){
+    if(!node || node.nodeType!==1) return;
+    var frames = [];
+    if(node.tagName==='IFRAME') frames=[node];
+    else if(node.querySelectorAll) frames = node.querySelectorAll('iframe');
+    for(var i=0;i<frames.length;i++){
+      var f = frames[i];
+      if(!/autoplay=1/.test(f.getAttribute('src')||'')) continue;
+      setTimeout(function(fr){ return function(){ pauseOthers(fr); }; }(f), 0);
+    }
+  }
+  try{
+    new MutationObserver(function(muts){
+      for(var m=0;m<muts.length;m++){
+        var add = muts[m].addedNodes||[];
+        for(var i=0;i<add.length;i++) scan(add[i]);
+      }
+    }).observe(document.documentElement,{childList:true,subtree:true});
+  }catch(e){}
 })();
 </script>
 </body>
