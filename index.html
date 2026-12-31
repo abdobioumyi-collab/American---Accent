@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="484">
+<meta name="acc-build" content="485">
 <link rel="preload" as="script" href="js/voice.js?v=477">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
@@ -13546,7 +13546,8 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
       });
     });
     var pl2=host.querySelector('.accw-playbtn');
-    if(pl2) pl2.addEventListener('click',function(e){ e.stopPropagation(); if(playing){ playing=false; cmd('pauseVideo'); clearInterval(poll); paint(); zoomOut(); } else { go(cur); zoomIn(); } });
+    /* the card stays small: the round button only plays and pauses, it never opens the enlarged black screen */
+    if(pl2) pl2.addEventListener('click',function(e){ e.stopPropagation(); if(playing){ playing=false; cmd('pauseVideo'); clearInterval(poll); paint(); } else { go(cur); } });
     attachLines();
     var tr=document.getElementById('accWTrack');
     if(tr){
@@ -13602,7 +13603,9 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
     v.style.transition='transform .16s cubic-bezier(.22,.8,.24,1)';
     v.style.transform= on ? 'scale(.972)' : 'none';
   }
+  var ZOOM_ENABLED=false; /* he asked for the small card only: the enlarged black state is off */
   function zoomIn(){
+    if(!ZOOM_ENABLED) return;
     if(zoomed) return;
     var v=document.getElementById('accWVid'), host=document.getElementById('accWideHome');
     if(!v||!host) return;
