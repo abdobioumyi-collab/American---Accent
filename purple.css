@@ -320,3 +320,10 @@ html.dark-theme,html.s-night{--bg-1:#F4F1FF!important;--bg-2:#F7F4FF!important;-
 #accrWrap .accr-card span:not([style*="none"]){display:block !important;margin-top:2px;font-size:11px;}
 /* a toast never lands on a reel card */
 .toast.acc-toast-top{top:10px !important;bottom:auto !important;}
+/* action buttons: one grouped cluster, not three floating circles (his note, 31 Dec) */
+#accrOvActs{gap:0 !important;padding:5px !important;border-radius:30px !important;
+  background:rgba(12,5,28,.62) !important;border:1px solid rgba(255,255,255,.18) !important;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 26px rgba(0,0,0,.42) !important;}
+#accrOvActs .accr-b{width:48px !important;height:48px !important;margin:5px 0 !important;border:0 !important;
+  background:transparent !important;box-shadow:none !important;border-radius:50% !important;}
+#accrOvActs .accr-b.on{background:rgba(124,58,237,.9) !important;}
