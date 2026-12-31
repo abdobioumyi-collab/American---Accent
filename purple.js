@@ -130,11 +130,11 @@
     }
     img.style.display='';
     if(f){ f.style.zIndex='1'; f.style.opacity='1'; }
-    clearTimeout(window.__posterT); window.__posterT=setTimeout(dropPoster,1500);
+    clearTimeout(window.__posterT); window.__posterT=setTimeout(dropPoster,3000);
   }
   function dropPoster(){
-    var img=document.getElementById('accrOvPoster');
-    if(wrap) wrap.style.display='none';
+    var w=document.getElementById('accrOvPoster');
+    if(w) w.style.display='none';
   }
   var tick=null;
   function attach(){
