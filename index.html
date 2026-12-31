@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="478">
+<meta name="acc-build" content="479">
 <link rel="preload" as="script" href="js/voice.js?v=477">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
@@ -12830,7 +12830,11 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
     navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
       stream=st; chunks=[]; rec=new MediaRecorder(st);
       rec.ondataavailable=function(e){ if(e.data&&e.data.size) chunks.push(e.data); };
-      rec.onstop=function(){ setLbl('اضغط وسجل صوتك','اتسجلت. التقييم بيتوصل في الخطوة الجاية'); };
+      rec.onstop=function(){
+        var blob=null; try{ blob=new Blob(chunks,{type:(chunks[0]&&chunks[0].type)||'audio/webm'}); }catch(e){}
+        setLbl('بنجهز تقييمك...','ثانية واحدة');
+        scoreTake(blob);
+      };
       rec.start();
       t0=Date.now();
       var card=document.getElementById('accShCard'); if(card) card.classList.add('rec');
@@ -12839,6 +12843,41 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
       timer=setInterval(function(){ var s=Math.round((Date.now()-t0)/1000); setLbl('بنسجل صوتك... '+s+'ث','سيبه يخلص الجملة'); },500);
       setTimeout(function(){ if(rec&&rec.state==='recording') stopRec(); },12000);
     }).catch(function(){ setLbl('محتاج إذن الميكروفون','اسمح للميكروفون وجرب تاني'); });
+  }
+  function scoreShow(pct,b1,b2,b3,pass){
+    var c=document.getElementById('accShScore'); if(!c) return;
+    c.classList.add('show');
+    var h=c.querySelector('.accsh-sc-h'), sub=c.querySelector('.accsh-sc-s');
+    if(h) h.textContent= pass? 'أحسنت يا بطل!' : 'حاول تاني يا بطل';
+    if(sub) sub.textContent= pass? 'قربت جدًا من النطق الأمريكي الصح' : 'اسمعه تاني وكرر وراه';
+    var p=document.getElementById('accShPct'); if(p) p.textContent=pct+'%';
+    [['accShB1','accShV1',b1],['accShB2','accShV2',b2],['accShB3','accShV3',b3]].forEach(function(t){
+      var bar=document.getElementById(t[0]), v=document.getElementById(t[1]);
+      if(bar) bar.style.width=Math.max(0,Math.min(100,t[2]))+'%';
+      if(v) v.textContent=Math.round(t[2])+'%';
+    });
+  }
+  function scoreWith(txt){
+    var L=data&&data.lines[cur]; if(!L||!txt) return null;
+    var r=null;
+    try{ if(window.PronScore&&window.PronScore.score){ r=window.PronScore.score(L.text,txt,{sentencePass:70}); } }catch(e){}
+    if(!r) return null;
+    var words=r.words||[], n=words.length||1;
+    var bad=(r.hardBad||0)+(r.softBad||0);
+    var acc=Math.max(0,Math.min(100,100-Math.round(bad/n*100)));
+    scoreShow(Math.round(r.score||0),Math.round(r.score||0),Math.round(r.coverage||0),acc,!!r.pass);
+    return r;
+  }
+  function scoreTake(blob){
+    var L=data&&data.lines[cur]; if(!L) return;
+    if(!blob||!window.__accSTT||!window.__accSTT.transcribe){ setLbl('اضغط وسجل صوتك','التقييم مش متاح دلوقتي — جرب تاني'); return; }
+    window.__accSTT.transcribe(blob,{}).then(function(res){
+      if(res&&res.text&&String(res.text).trim()){
+        var r=scoreWith(res.text);
+        if(r){ setLbl('اضغط وسجل صوتك',''); return; }
+      }
+      setLbl('اضغط وسجل صوتك','مسِمعتش التسجيل — جرّب تاني');
+    }).catch(function(){ setLbl('اضغط وسجل صوتك','التقييم مش متاح دلوقتي — جرب تاني'); });
   }
   function build(){
     if(document.getElementById('accShHome')) return;
@@ -12849,9 +12888,11 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
     wrap.parentNode.insertBefore(sec,wrap.nextSibling);
     render();
   }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){setTimeout(build,900);}); else setTimeout(build,900);
-  setTimeout(build,2200); setTimeout(build,4200);
-  window.__accShHome={rebuild:function(){cur=0;data=null;var h=document.getElementById('accShHome');if(h)h.remove();build();},pick:pick};
+  var tries=0;
+  function tryBuild(){ build(); if(document.getElementById('accShHome')||++tries>60) clearInterval(iv); }
+  var iv=setInterval(tryBuild,700);
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){setTimeout(tryBuild,600);}); else setTimeout(tryBuild,600);
+  window.__accShHome={rebuild:function(){cur=0;data=null;var h=document.getElementById('accShHome');if(h)h.remove();build();},pick:pick,scoreWith:scoreWith};
 })();
 </script>
 
