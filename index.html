@@ -2,8 +2,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="524">
-<link rel="preload" as="script" href="js/voice.js?v=524">
+<meta name="acc-build" content="526">
+<link rel="preload" as="script" href="js/voice.js?v=526">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
 #accVerSplash .sp{width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#E1654B;animation:accSpin .8s linear infinite}
@@ -1592,7 +1592,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=524">
+<link rel="manifest" href="manifest.json?v=526">
 <meta name="theme-color" content="#E1654B">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2078,6 +2078,8 @@ html.accr-locked,body.accr-locked{overflow:hidden!important;overscroll-behavior:
     loadYtApi();
     if(!(window.YT && window.YT.Player)){ fallbackFrame(r); return; }
     var host=document.getElementById('accrOvPlayer'); if(!host) return;
+    /* 31 Dec: one sound at a time — the reel is about to start, so everything else stops */
+    try{ window.__accStopAll && window.__accStopAll(null, null); }catch(e){}
     host.innerHTML='';
     yt=new YT.Player(host,{
       videoId:r.yt,
@@ -12964,6 +12966,8 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
     var mic=host.querySelector('#accShMic'); if(mic) mic.addEventListener('click',toggleRec);
     var mb=host.querySelector('#accShMine'); if(mb) mb.addEventListener('click',function(e){e.stopPropagation();playMine();});
     refreshMine();
+    /* 31 Dec (his note): build the player now, not on the tap — the first tap should only start playback */
+    try{ if(!shReady && window.__accShHome) shPlayer(function(){}); }catch(e){}
     var card=host.querySelector('#accShCard');
     if(card){
       var sx=0,sy=0,sw=false;
@@ -13065,6 +13069,15 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
       try{
         var st=Math.max(0,Number(L.start)||0);
         var en=(Number(L.end)>st?Number(L.end):st+3);
+        /* 31 Dec (his note): the sentence must stop on its own last word, never read into the next line.
+           The caption end times overlap the next line on almost every line, so cut at the next start. */
+        try{
+          var all=(window.__shBuildLines?window.__shBuildLines({videoId:(data&&data.video?data.video.videoId:'')}):[])||[];
+          var nxt=null;
+          for(var q=0;q<all.length;q++){ var s0=Number(all[q].start); if(s0>st+0.05&&(nxt===null||s0<nxt)) nxt=s0; }
+          if(nxt!==null&&nxt-0.12>st+0.35&&nxt-0.12<en) en=nxt-0.12;
+        }catch(e){}
+        try{ window.__accStopAll && window.__accStopAll(null, (shYt&&shYt.getIframe)?shYt.getIframe():null); }catch(e){}
         try{ shYt.unMute(); shYt.setVolume(100); }catch(e){}
         shYt.seekTo(st,true);
         shYt.playVideo();
@@ -13613,6 +13626,7 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
     paint();
     var L=data.lines[i];
     var fire=function(){
+      try{ window.__accStopAll && window.__accStopAll(null, (yt&&yt.getIframe)?yt.getIframe():null); }catch(e){}
       try{ if(yt&&ytReady){ yt.setPlaybackRate(rate); yt.seekTo(L.start,true); yt.playVideo(); } }catch(e){}
       startPoll();
     };
