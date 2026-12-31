@@ -2,8 +2,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="503">
-<link rel="preload" as="script" href="js/voice.js?v=503">
+<meta name="acc-build" content="504">
+<link rel="preload" as="script" href="js/voice.js?v=504">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
 #accVerSplash .sp{width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#E1654B;animation:accSpin .8s linear infinite}
@@ -84,7 +84,7 @@
   }catch(e){}
 })();
 </script>
-<script src="js/mc-captions.js?v=503"></script><script src="js/mc-captions-ar.js?v=503"></script><script src="js/mc-cap-off.js?v=503"></script>
+<script src="js/mc-captions.js?v=504"></script><script src="js/mc-captions-ar.js?v=504"></script><script src="js/mc-cap-off.js?v=504"></script>
 <script>/* ٢٤ ديسمبر: مفيش أي قفل اتجاه على مستوى الصفحة — نسيب النظام يعرض زرار اللف زي أي موقع */
 try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}</script>
 <title>منصة مستر عبد الرحمن بيومي - تعلم مع المرح! 🎓</title>
@@ -1592,7 +1592,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=503">
+<link rel="manifest" href="manifest.json?v=504">
 <meta name="theme-color" content="#E1654B">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12539,8 +12539,16 @@ function closeBookPreview(){
   function toggleLevel(n){
     var st=stateOf(n);
     if(st==='locked'){ var it=q('.acc-lvl-item[data-lv="'+n+'"]'); if(it){ it.style.transform='scale(.9) rotate(-1deg)'; setTimeout(function(){ it.style.transform=''; },180); } return; }
+    /* ٣١ ديسمبر (طلبه): دوسة المستوى في الرئيسية بتروح لكورساتي وتعرض المستوى هناك،
+       مش بتفتح محتوى المستوى جوه الرئيسية. جوه كورساتي نفسها السلوك زي ما هو. */
+    if(!document.body.classList.contains('acc-tab-courses')){
+      if(n!==curLv()){ window.__accForceLv=n; try{ if(typeof chooseLevel==='function') chooseLevel(n); }catch(e){} }
+      paintRail();
+      if(window.__accTabs && typeof window.__accTabs.show==='function'){ window.__accTabs.show('courses', false); }
+      return;
+    }
     var same=(n===curLv())&&drawerOpen();
-    if(same){ if(document.body.classList.contains('acc-tab-courses')){ openDrawer(); return; } closeDrawer(); return; }
+    if(same){ openDrawer(); return; }
     if(n!==curLv()){ window.__accForceLv=n; try{ if(typeof chooseLevel==='function') chooseLevel(n); }catch(e){} }
     paintRail();
     setTimeout(openDrawer,60);
