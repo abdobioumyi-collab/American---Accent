@@ -307,5 +307,5 @@ html.dark-theme,html.s-night{--bg-1:#F4F1FF!important;--bg-2:#F7F4FF!important;-
 #accrOvGuide .once{position:absolute;left:0;right:0;top:22%;text-align:center;color:rgba(255,255,255,.72);font-size:10.5px;font-weight:700;}
 /* wide screens: crop the player's own top/bottom chrome, never the 9:16 picture */
 @media (min-aspect-ratio: 3/4){
-  #accrOvVbox iframe{width:100vw !important;height:auto !important;min-width:0 !important;aspect-ratio:16/9 !important;}
+  #accrOvVbox iframe{width:107vw !important;height:auto !important;min-width:0 !important;aspect-ratio:16/9 !important;}
 }
