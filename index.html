@@ -2,8 +2,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="521">
-<link rel="preload" as="script" href="js/voice.js?v=505">
+<meta name="acc-build" content="523">
+<link rel="preload" as="script" href="js/voice.js?v=523">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
 #accVerSplash .sp{width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#E1654B;animation:accSpin .8s linear infinite}
@@ -1592,7 +1592,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=521">
+<link rel="manifest" href="manifest.json?v=523">
 <meta name="theme-color" content="#E1654B">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13096,20 +13096,10 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
     window.__accShLast={mode:'video',start:L.start,end:L.end,vid:(data.video?data.video.videoId:null)};
     shPlay(L,function(ok){
       if(ok) return;
-      try{ if(window.__accNativeSpeak && window.__accNativeSpeak(L.text)){ window.__accShLast={mode:'native'}; return; } }catch(e){}
-      try{
-        var ut=new SpeechSynthesisUtterance(L.text); ut.lang='en-US'; ut.rate=0.95;
-        try{
-          var vs=window.speechSynthesis.getVoices()||[];
-          var en=vs.filter(function(v){return /^en(-|_)?/i.test(v.lang||'');});
-          var us=en.filter(function(v){return /US/i.test(v.lang||'');})[0]||en[0];
-          if(us) ut.voice=us;
-        }catch(e){}
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(ut);
-        window.__accShLast={mode:'tts'};
-        setTimeout(function(){ if(!window.speechSynthesis.speaking && !window.speechSynthesis.pending){ setLbl('اضغط وسجل صوتك','الصوت مش شغال على الجهاز ده'); } },700);
-      }catch(e){ window.__accShLast={mode:'none'}; }
+      /* ٣١ ديسمبر: مفيش صوت جهاز. سكوت + حالة تحميل، والصوت بتاعنا لما يوصل. */
+      window.__accShLast={mode:'waiting'};
+      setLbl('بيحضّر الصوت…','استنى ثانية والصوت هيشتغل');
+      setTimeout(function(){ setLbl('اضغط وسجل صوتك','هنقيّم نطقك على طول بعد التسجيل'); },2600);
     });
   }
   function setLbl(a,b){var l=document.getElementById('accShLbl'),s=document.getElementById('accShSub');if(l)l.textContent=a;if(s)s.textContent=b;}
@@ -14573,6 +14563,69 @@ header.hero .hero-name,header.hero h1{text-shadow:0 2px 0 rgba(255,255,255,.6),0
     watchNumbers();
     if(ticks > 24) clearInterval(t);
   }, 5000);
+})();
+</script>
+
+<style id="accTapAudioCss">
+.acc-tap-loading{position:relative}
+.acc-tap-loading::after{content:"";position:absolute;top:6px;inset-inline-start:6px;width:12px;height:12px;border-radius:50%;border:2px solid rgba(181,79,124,.25);border-top-color:#EC4899;animation:accTapSpin .7s linear infinite;pointer-events:none;z-index:5}
+@keyframes accTapSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.acc-tap-loading::after{animation-duration:1.4s}}
+</style>
+<script id="accTapAudio">
+/* 31 Dec (his note): the first tap must behave like the second.
+   Unlock audio on the very first pointer interaction with a primed silent clip, resume the audio
+   clock, keep one warm element instead of building one per tap, and pre-decode the clip the tap is
+   about to need so the buffer is already in memory. No device voice anywhere. */
+(function(){
+  var WARM=null, CTX=null, BUF={}, unlocked=false;
+  var SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+  function ensureWarm(){
+    if(WARM) return WARM;
+    try{ WARM=new Audio(); WARM.preload='auto'; WARM.src=SILENT; WARM.volume=0.001; WARM.setAttribute('playsinline',''); }catch(e){}
+    return WARM;
+  }
+  function unlock(){
+    var first=!unlocked; unlocked=true;
+    var w=ensureWarm();
+    if(w){ try{ w.currentTime=0; var pr=w.play(); if(pr&&pr.catch) pr.catch(function(){}); }catch(e){} }
+    try{ if(!CTX){ var AC=window.AudioContext||window.webkitAudioContext; if(AC) CTX=new AC(); } if(CTX&&CTX.state==='suspended') CTX.resume(); }catch(e){}
+    if(first){ window.__accAudioUnlockedAt=Date.now(); }
+  }
+  function preload(u){
+    if(!u||BUF[u]!==undefined) return;
+    BUF[u]=0;
+    try{
+      fetch(u,{mode:'cors'}).then(function(r){ return r.arrayBuffer(); }).then(function(b){
+        if(!CTX){ var AC=window.AudioContext||window.webkitAudioContext; if(AC) CTX=new AC(); }
+        if(!CTX) return null;
+        return new Promise(function(res){ CTX.decodeAudioData(b, function(x){ res(x); }, function(){ res(null); }); });
+      }).then(function(buf){ BUF[u]=buf||-1; }).catch(function(){ BUF[u]=-1; });
+    }catch(e){ BUF[u]=-1; }
+  }
+  window.__accPreloadAudio=preload;
+  window.__accWarmAudio=ensureWarm;
+  window.__accAudioState=function(){ var b=0; for(var k in BUF){ if(BUF[k]&&BUF[k]!==-1) b++; } return {unlocked:unlocked,ctx:CTX?CTX.state:'none',buffers:b}; };
+
+  document.addEventListener('pointerdown', unlock, true);
+  document.addEventListener('touchstart', unlock, true);
+  document.addEventListener('keydown', unlock, true);
+
+  document.addEventListener('pointerdown', function(e){
+    window.__accTapT0=performance.now();
+    var el=e.target&&e.target.closest?e.target.closest('[data-w],[data-word],.word-card,.accsh-act,.accw-playbtn,.accr-item'):null;
+    if(!el) return;
+    var w=el.getAttribute('data-w')||el.getAttribute('data-word')||'';
+    if(w&&window.__wordClipURL){ try{ preload(window.__wordClipURL(w)); }catch(e){} }
+    el.classList.add('acc-tap-loading');
+    clearTimeout(el.__accLT);
+    el.__accLT=setTimeout(function(){ el.classList.remove('acc-tap-loading'); },4500);
+  }, true);
+
+  function clearAll(){ var n=document.querySelectorAll('.acc-tap-loading'); for(var i=0;i<n.length;i++) n[i].classList.remove('acc-tap-loading'); }
+  document.addEventListener('playing', function(){ if(window.__accTapT0){ window.__accTapMs=Math.round(performance.now()-window.__accTapT0); window.__accTapT0=0; } clearAll(); }, true);
+  document.addEventListener('ended', clearAll, true);
+  window.addEventListener('acc:audio-missing', clearAll);
 })();
 </script>
 </body>
