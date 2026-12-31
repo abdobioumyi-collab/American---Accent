@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="497">
+<meta name="acc-build" content="498">
 <link rel="preload" as="script" href="js/voice.js?v=477">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
@@ -1592,7 +1592,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=497">
+<link rel="manifest" href="manifest.json?v=498">
 <meta name="theme-color" content="#E1654B">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2006,6 +2006,7 @@ html.accr-locked,body.accr-locked{overflow:hidden!important;overscroll-behavior:
         if(e.target.closest('[data-like]')){var a=liked(),k=a.indexOf(r.yt);if(k>=0)a.splice(k,1);else a.push(r.yt);setLiked(a);
           var b=e.target.closest('[data-like]');b.classList.toggle('on',a.indexOf(r.yt)>=0);b.querySelector('i').className='fa-'+(a.indexOf(r.yt)>=0?'solid':'regular')+' fa-heart';return;}
         if(e.target.closest('[data-save]')){var s=saved(),k2=s.indexOf(r.yt);if(k2>=0)s.splice(k2,1);else s.push(r.yt);setSaved(s);
+          try{ if(window.accSavedCloud){ if(s.indexOf(r.yt)>=0) window.accSavedCloud.push(r.yt, r.t||r.ch||''); else window.accSavedCloud.remove(r.yt); } }catch(_e){}
           var b2=e.target.closest('[data-save]');b2.classList.toggle('on',s.indexOf(r.yt)>=0);b2.querySelector('i').className='fa-'+(s.indexOf(r.yt)>=0?'solid':'regular')+' fa-bookmark';return;}
         if(e.target.closest('[data-share]')){var u='https://youtu.be/'+r.yt; if(navigator.share){navigator.share({title:r.t||'',url:u}).catch(function(){});} else if(navigator.clipboard){navigator.clipboard.writeText(u);} return;}
         openOv(idx);
@@ -14194,6 +14195,48 @@ header.hero .hero-name,header.hero h1{text-shadow:0 2px 0 rgba(255,255,255,.6),0
       }
     }).observe(document.documentElement,{childList:true,subtree:true});
   }catch(e){}
+})();
+</script>
+
+<script id="accSavedCloud">
+/* ٣١ ديسمبر: الحفظ بيتسجل في الداتابيز باسم الطالب — مش على الجهاز بس.
+   لو الجدول لسه مش موجود، الكود بيسكت ويفضل الحفظ المحلي شغال زي ما هو. */
+(function(){
+  function code(){
+    try{ if(typeof studentCode !== 'undefined' && studentCode) return String(studentCode); }catch(e){}
+    try{ var v=localStorage.getItem('bayomyiLastCode')||localStorage.getItem('bayomyiVerifiedCode'); return v?String(v):null; }catch(e){ return null; }
+  }
+  function db(){ return (window._supabase && window._supabase.from) ? window._supabase : null; }
+  function push(yt, title){
+    var c=code(); if(!c||!yt) return;
+    var d=db(); if(!d) return;
+    d.from('saved_reels').upsert({ student_code: c, item_id: String(yt), kind: 'reel', title: String(title||'').slice(0,200) }, { onConflict: 'student_code,item_id' })
+      .then(function(r){ if(r && r.error) console.warn('[saves] cloud save skipped:', r.error.message); })
+      .catch(function(){});
+  }
+  function remove(yt){
+    var c=code(); if(!c||!yt) return;
+    var d=db(); if(!d) return;
+    d.from('saved_reels').delete().eq('student_code', c).eq('item_id', String(yt))
+      .then(function(r){ if(r && r.error) console.warn('[saves] cloud remove skipped:', r.error.message); })
+      .catch(function(){});
+  }
+  function load(){
+    var c=code(); if(!c) return Promise.resolve(0);
+    var d=db(); if(!d) return Promise.resolve(0);
+    return d.from('saved_reels').select('item_id').eq('student_code', c).then(function(r){
+      if(!r || r.error || !r.data) return 0;
+      var ids=r.data.map(function(x){ return x.item_id; });
+      try{
+        var cur=JSON.parse(localStorage.getItem('accr_saved')||'[]');
+        ids.forEach(function(id){ if(cur.indexOf(id)<0) cur.push(id); });
+        localStorage.setItem('accr_saved', JSON.stringify(cur));
+      }catch(e){}
+      return ids.length;
+    }).catch(function(){ return 0; });
+  }
+  window.accSavedCloud = { push: push, remove: remove, load: load, code: code };
+  setTimeout(function(){ try{ load(); }catch(e){} }, 2500);
 })();
 </script>
 </body>
