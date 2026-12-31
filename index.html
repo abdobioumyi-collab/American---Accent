@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="511">
+<meta name="acc-build" content="512">
 <link rel="preload" as="script" href="js/voice.js?v=505">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
@@ -1592,7 +1592,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=511">
+<link rel="manifest" href="manifest.json?v=512">
 <meta name="theme-color" content="#E1654B">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14080,15 +14080,14 @@ body.acc-present #wordsContainer .mc-dark{max-width:none!important;margin-left:0
 </style>
 
 <style id="accWordGrid">
-/* ===== build 511 (31 Dec, his note: on a big screen the word cards stay one narrow line with
-   empty width either side). The word-card list only — three across when there is room, fewer
-   when the screen narrows, one column on a phone. No scaling of anything, no change outside
-   this list. Nothing here touches the lesson video card (.mc-wrap). ===== */
-@media (min-width:700px){
-  #wordsContainer:has(> .word-card){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))!important;gap:14px!important;align-items:start!important}
-  #wordsContainer:has(> .word-card) > .word-card{width:auto!important;max-width:none!important;margin:0!important}
-  #wordsContainer:has(> .word-card) > .qz-btn-wrap{grid-column:1/-1!important}
-}
+/* ===== build 512 (31 Dec, his notes): the word-card list only. As many cards side by side as
+   the width can hold — no desktop-only gate, so a phone gets two across when two fit and one
+   when they do not. Every card is the same size: all grid rows share one height. No scaling of
+   anything, no change outside this list, and nothing here can reach the lesson video card
+   (.mc-wrap), which keeps its own rules. ===== */
+#wordsContainer:has(> .word-card){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))!important;grid-auto-rows:1fr!important;gap:14px!important;align-items:stretch!important}
+#wordsContainer:has(> .word-card) > .word-card{width:auto!important;max-width:none!important;margin:0!important;height:100%!important;align-self:stretch!important}
+#wordsContainer:has(> .word-card) > .qz-btn-wrap{grid-column:1/-1!important}
 </style>
 <script id="accRotUnlock">
 /* ٣١ ديسمبر: اللف يشتغل فعلاً — قفل الاتجاه بيتشال عند التحميل، والرجوع للتطبيق، والريزايز، وأول لمسة */
