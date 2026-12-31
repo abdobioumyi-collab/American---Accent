@@ -130,6 +130,7 @@
     }
     img.style.display='';
     if(f){ f.style.zIndex='1'; f.style.opacity='1'; }
+    clearTimeout(window.__posterT); window.__posterT=setTimeout(dropPoster,1500);
   }
   function dropPoster(){
     var img=document.getElementById('accrOvPoster');
