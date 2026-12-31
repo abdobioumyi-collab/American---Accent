@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="494">
+<meta name="acc-build" content="495">
 <link rel="preload" as="script" href="js/voice.js?v=477">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
@@ -1592,7 +1592,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=494">
+<link rel="manifest" href="manifest.json?v=495">
 <meta name="theme-color" content="#E1654B">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14119,6 +14119,14 @@ section.honor-wrap{margin:26px auto 0;}
   }catch(e){}
 })();
 </script>
+<style id="accTitleGlow">
+/* ٣١ ديسمبر: ظل ناعم على عنوان الرئيسية، وريل التركيز بيكبر فورًا من غير أنيميشن بطيء */
+header.hero .hero-title{text-shadow:0 2px 0 rgba(255,255,255,.65),0 10px 24px rgba(51,43,36,.22),0 2px 10px rgba(225,101,75,.18);}
+header.hero .hero-name,header.hero h1{text-shadow:0 2px 0 rgba(255,255,255,.6),0 8px 22px rgba(51,43,36,.22);}
+.accr-head,.accsh-h,.accw-h{text-shadow:0 1px 0 rgba(255,255,255,.9),0 8px 18px rgba(51,43,36,.20);}
+#accrWrap .accr-rail .accr-item{transition:transform .06s linear,opacity .06s linear!important;}
+#accrWrap .accr-rail .accr-item.on{transform:scale(1.045)!important;transition:transform .06s linear!important;z-index:3;}
+</style>
 </body>
 </html>
 
