@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="483">
+<meta name="acc-build" content="484">
 <link rel="preload" as="script" href="js/voice.js?v=477">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
@@ -13785,14 +13785,37 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
       return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
     }catch(e){ return hex; }
   }
+  var ANCHOR=null;
+  function anchorOf(){
+    if(ANCHOR) return ANCHOR;
+    var el=document.querySelector(SEC[0].sel);
+    ANCHOR = el ? el.previousElementSibling : null;
+    return ANCHOR;
+  }
+  /* only reorder when a saved order actually differs from the default: on a fresh device nothing moves,
+     so the home page keeps its original order (hero first) exactly as it shipped */
+  function reorder(c){
+    if(!c || !c.order) return;
+    var same = c.order.length===DEF.order.length && c.order.every(function(k,i){ return k===DEF.order[i]; });
+    if(same) return;
+    var firstEl=null, i;
+    for(i=0;i<SEC.length;i++){ var e0=document.querySelector(SEC[i].sel); if(e0){ firstEl=e0; break; } }
+    if(!firstEl) return;
+    var parent=firstEl.parentNode, cursor=anchorOf();
+    c.order.forEach(function(k){
+      var d=SEC.filter(function(x){return x.k===k;})[0]; if(!d) return;
+      var el=document.querySelector(d.sel); if(!el || el.parentNode!==parent) return;
+      try{ parent.insertBefore(el, cursor ? cursor.nextSibling : parent.firstChild); cursor=el; }catch(e){}
+    });
+  }
   function apply(){
     var c=cfg();
     c.order.forEach(function(k){
       var d=SEC.filter(function(x){return x.k===k;})[0]; if(!d) return;
       var el=document.querySelector(d.sel); if(!el) return;
       el.style.display = c.hidden[k] ? 'none' : '';
-      try{ el.parentNode.appendChild(el); }catch(e){}
     });
+    reorder(c);
     var st=document.getElementById('accHomeAdminStyle');
     if(!st){ st=document.createElement('style'); st.id='accHomeAdminStyle'; document.head.appendChild(st); }
     st.textContent =
