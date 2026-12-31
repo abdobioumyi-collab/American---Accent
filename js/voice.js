@@ -165,6 +165,9 @@
       AUDIO_MAN = d.words;
       try{ if(typeof prefetchSoon === 'function') prefetchSoon(0); }catch(e){}
       try{ if(typeof startPreloadOnce === 'function') startPreloadOnce(8000); }catch(e){}
+      /* 31 Dec (his note): the real total must be known before any download starts,
+         so the menu never reads "0 of 0" while the manifest is still arriving */
+      try{ if(typeof preloadList === 'function'){ var _l = preloadList(); if(_l && _l.length) window.__accAudioTotal = _l.length; } }catch(e){}
       return true;
     }
     try{
@@ -1237,7 +1240,7 @@
     return cachedAudioURLs().then(function(cached){
       var done = 0;
       list.forEach(function(u){ if(cached[u]) done++; });
-      var total = list.length;
+      var total = list.length || window.__accAudioTotal || 0;
       return { done:done, total:total, remaining:Math.max(0,total-done),
                pct: total ? Math.round(done*100/total) : 0,
                ready: !!AUDIO_MAN, phase:_preloadLastPhase || '',

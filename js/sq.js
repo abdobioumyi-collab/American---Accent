@@ -85,6 +85,7 @@
     +'<div class="sq-h"><i class="fa-solid fa-palette"></i> الألوان (سيمز)</div><div class="sq-pal">'+dots+'</div>'
     +'<div class="sq-h"><i class="fa-solid fa-text-height"></i> حجم الخط</div><div class="sq-size"><button onclick="sqSize(-6)">A−</button><b>'+(LS('sq_size')||'100')+'%</b><button onclick="sqSize(6)">A+</button></div>'
     +'<div style="text-align:center;font-size:.7rem;opacity:.55;margin-top:10px">إصدار الاختبارات: QZ-5</div>';
+    try{ if(window.sqAudioPaint) window.sqAudioPaint(); if(window.__sqAudioPoll) window.__sqAudioPoll(); }catch(e){}
   }
   document.addEventListener('click',function(e){if(!e.target.closest('#sqPanel,#sqBtn,#accSide,#accScrim'))sqClose()});
   window.addEventListener('scroll',function(){$('sqTop').classList.toggle('show',window.scrollY>500)},{passive:true});
@@ -94,6 +95,32 @@
   SS('sq_lastopen',new Date().toISOString());
   sync(false);
 })();  function sqAudioStats(cb){ try{ var f=window.__accAudioStats; if(typeof f==='function'){ var r=f(); if(r&&typeof r.then==='function'){ r.then(cb,function(){cb(null)}); return; } cb(r); return; } }catch(e){} cb(null); }
-  window.sqAudioPaint=function(){ var row=document.getElementById('sqAudio'); if(!row) return; sqAudioStats(function(s){ var tx=document.getElementById('sqAudioTx'), ic=document.getElementById('sqAudioIc'); if(!s){ if(tx)tx.textContent='مشغّل الصوت مش جاهز'; return; } var st=s.complete?'ok':((s.phase==='downloading'||s.done>0)?'mid':'none'); row.dataset.st=st; if(tx)tx.textContent = st==='ok'?'متكامل على الجهاز':(st==='mid'?('بينزل '+(s.pct||0)+'%'):'لسه ما بدأش'); if(ic){ ic.style.background = st==='ok'?'#2E9C6A':(st==='mid'?'#E8A33D':'#9a9a9a'); ic.style.color='#fff'; } }); };
+  window.sqAudioPaint=function(){
+    var row=document.getElementById('sqAudio'); if(!row) return;
+    sqAudioStats(function(s){
+      var tx=document.getElementById('sqAudioTx'), ic=document.getElementById('sqAudioIc');
+      if(!s || !s.total){
+        /* the manifest has not arrived yet: say so, never show 0 of 0 */
+        row.dataset.st='wait';
+        if(tx) tx.textContent='بيتحقق…';
+        if(ic){ ic.style.background='#9a9a9a'; ic.style.color='#fff'; }
+        return;
+      }
+      var st = s.complete ? 'ok' : ((s.done>0 || s.phase==='downloading') ? 'mid' : 'none');
+      row.dataset.st=st;
+      if(tx) tx.textContent = st==='ok' ? ('متكامل · '+s.total+' ملف')
+                              : (st==='mid' ? ((s.pct||0)+'% من '+s.total)
+                                            : ('0 من '+s.total));
+      if(ic){ ic.style.background = st==='ok' ? '#2E9C6A' : (st==='mid' ? '#E8A33D' : '#9a9a9a'); ic.style.color='#fff'; }
+    });
+  };
+  window.__sqAudioPoll=function(){
+    try{ clearInterval(window.__sqAudioTimer); }catch(e){}
+    window.sqAudioTimer=setInterval(function(){
+      var p=document.getElementById('sqPanel');
+      if(!p||!p.offsetParent){ clearInterval(window.sqAudioTimer); return; }
+      window.sqAudioPaint();
+    },1500);
+  };
   window.sqAudioTap=function(){ var row=document.getElementById('sqAudio'), tx=document.getElementById('sqAudioTx'); if(!row) return; if(row.dataset.open==='1'){ row.dataset.open='0'; window.sqAudioPaint(); return; } sqAudioStats(function(s){ if(!s){ if(tx)tx.textContent='مشغّل الصوت مش جاهز'; return; } row.dataset.open='1'; function show(mb){ if(tx) tx.textContent = s.total+' ملف · فاضل '+s.remaining+' · '+(mb!=null?(mb+' ميجا'):((s.pct||0)+'%')); } try{ if(navigator.storage&&navigator.storage.estimate){ navigator.storage.estimate().then(function(e){ show(e&&e.usage?Math.round(e.usage/1048576):null); },function(){ show(null); }); return; } }catch(e){} show(null); }); };
 
