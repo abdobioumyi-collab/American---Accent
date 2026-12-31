@@ -351,3 +351,13 @@ html.dark-theme,html.s-night{--bg-1:#F4F1FF!important;--bg-2:#F7F4FF!important;-
 #accrOvActs .accr-b[data-like]{background:#7C3AED !important;}
 #accrOvActs .accr-b[data-like] i{color:#fff !important;}
 #accrOvActs .accr-b.on[data-like]{background:#6D28D9 !important;}
+
+/* build 578: reel action cluster at real phone size with crisp vector icons */
+#accrOvActs{position:absolute;right:12px;bottom:140px !important;display:flex !important;flex-direction:column;gap:24px;align-items:center;z-index:6;margin:0 !important}
+#accrOvActs .accr-b{position:relative;width:60px;height:60px;min-width:60px;border-radius:50% !important;display:flex;align-items:center;justify-content:center;background:#F2F0F6 !important;border:0 !important;box-shadow:none !important;padding:0 !important;transition:transform .2s ease,background .2s ease}
+#accrOvActs .accr-b[data-like]{background:#7C3AED !important}
+#accrOvActs .accr-b[data-like].on{background:#6D28D9 !important}
+#accrOvActs .accr-b .accr-ico{width:26px;height:26px;display:block;color:#2B2333}
+#accrOvActs .accr-b[data-like] .accr-ico{color:#fff}
+#accrOvActs .accr-b span{position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);font-size:12.5px;line-height:1;font-weight:800;color:#fff !important;text-shadow:0 1px 4px rgba(0,0,0,.75);white-space:nowrap;pointer-events:none}
+#accrOvActs .accr-b:active{transform:scale(.94)}
