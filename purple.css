@@ -227,3 +227,18 @@ html.dark-theme,html.s-night{--bg-1:#F4F1FF!important;--bg-2:#F7F4FF!important;-
 .accw-cell.on:after{background:#EDE4FF !important;}
 .accw-cell>span{color:#4C1D95 !important;}
 .accw-cell i{color:#6D28D9 !important;}
+
+/* no black text on violet: every label inside a section pill is white and optically centred */
+.accr-head,.accw-h,.accsh-h,.honor-h,.lvl-head-t{
+  justify-content:center !important;text-align:center !important;
+  padding-left:22px !important;padding-right:22px !important;
+}
+.accr-head *,.accw-h *,.accsh-h *,.honor-h *,.lvl-head-t *{color:#FFFFFF !important;}
+.accr-head>i,.accw-h>i,.accsh-h>i,.honor-h>i{display:none !important;}
+.accr-head .accv-rule,.accr-head .accv-dot,
+.accw-h .accv-rule,.accw-h .accv-dot,
+.accsh-h .accv-rule,.accsh-h .accv-dot,
+.honor-h .accv-rule,.honor-h .accv-dot{display:none !important;}
+.accr-head .accv-t,.accw-h .accv-t,.accsh-h .accv-t,.honor-h .accv-t,
+.accr-head b,.accw-h b,.accsh-h b,.honor-h b{color:#FFFFFF !important;margin:0 !important;line-height:1 !important;}
+.accw-h em,.honor-h em{color:#FFFFFF !important;background:rgba(255,255,255,.18) !important;}
