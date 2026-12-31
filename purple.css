@@ -242,3 +242,9 @@ html.dark-theme,html.s-night{--bg-1:#F4F1FF!important;--bg-2:#F7F4FF!important;-
 .accr-head .accv-t,.accw-h .accv-t,.accsh-h .accv-t,.honor-h .accv-t,
 .accr-head b,.accw-h b,.accsh-h b,.honor-h b{color:#FFFFFF !important;margin:0 !important;line-height:1 !important;}
 .accw-h em,.honor-h em{color:#FFFFFF !important;background:rgba(255,255,255,.18) !important;}
+
+/* the evaluation card itself, not just its contents */
+.accsh-score{background:#F4F1FF !important;border-color:rgba(109,40,217,.22) !important;}
+.accsh-score.win{border-color:rgba(109,40,217,.50) !important;box-shadow:0 0 0 4px rgba(109,40,217,.10) !important;}
+.accsh-score .accsh-ring,.accsh-ring{color:#5B21B6 !important;}
+.accsh-score .accsh-bars2 i,.accsh-score .accsh-bar i{background:#6D28D9 !important;}
