@@ -327,3 +327,10 @@ html.dark-theme,html.s-night{--bg-1:#F4F1FF!important;--bg-2:#F7F4FF!important;-
 #accrOvActs .accr-b{width:48px !important;height:48px !important;margin:5px 0 !important;border:0 !important;
   background:transparent !important;box-shadow:none !important;border-radius:50% !important;}
 #accrOvActs .accr-b.on{background:rgba(124,58,237,.9) !important;}
+/* action cluster: white surface, purple glyphs and labels, no shadow, no dark panel (his note, 31 Dec) */
+#accrOvActs{background:#fff !important;border:0 !important;box-shadow:none !important;border-radius:30px !important;
+  -webkit-backdrop-filter:none;backdrop-filter:none;}
+#accrOvActs .accr-b{background:transparent !important;border:0 !important;box-shadow:none !important;}
+#accrOvActs .accr-b i{color:#7C3AED !important;text-shadow:none !important;}
+#accrOvActs .accr-b span{color:#5B21B6 !important;text-shadow:none !important;}
+#accrOvActs .accr-b.on{background:#F1E9FF !important;}
