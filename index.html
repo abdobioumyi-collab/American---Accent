@@ -2,8 +2,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="526">
-<link rel="preload" as="script" href="js/voice.js?v=526">
+<meta name="acc-build" content="529">
+<link rel="preload" as="script" href="js/voice.js?v=529">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
 #accVerSplash .sp{width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#E1654B;animation:accSpin .8s linear infinite}
@@ -1592,7 +1592,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=526">
+<link rel="manifest" href="manifest.json?v=529">
 <meta name="theme-color" content="#E1654B">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14327,8 +14327,8 @@ body.acc-present #wordsContainer .mc-dark{max-width:none!important;margin-left:0
 header.hero .hero-title{text-shadow:0 2px 0 rgba(255,255,255,.65),0 10px 24px rgba(51,43,36,.22),0 2px 10px rgba(225,101,75,.18);}
 header.hero .hero-name,header.hero h1{text-shadow:0 2px 0 rgba(255,255,255,.6),0 8px 22px rgba(51,43,36,.22);}
 .accr-head,.accsh-h,.accw-h{text-shadow:0 1px 0 rgba(255,255,255,.9),0 8px 18px rgba(51,43,36,.20);}
-#accrWrap .accr-rail .accr-item{transition:transform .06s linear,opacity .06s linear!important;}
-#accrWrap .accr-rail .accr-item.on{transform:scale(1.045)!important;transition:transform .06s linear!important;z-index:3;}
+#accrWrap .accr-rail .accr-item{transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .30s ease!important;}
+#accrWrap .accr-rail .accr-item.on{transform:scale(1.045)!important;transition:transform .34s cubic-bezier(.22,1,.36,1)!important;z-index:3;}
 </style>
 
 <script id="accOffscreenPause">
@@ -14636,6 +14636,25 @@ header.hero .hero-name,header.hero h1{text-shadow:0 2px 0 rgba(255,255,255,.6),0
     el.__accLT=setTimeout(function(){ el.classList.remove('acc-tap-loading'); },4500);
   }, true);
 
+  /* 31 Dec (his note): the first word of an open unit must already be in memory, not fetched on the tap */
+  function prefetchUnit(){
+    try{
+      var cards=document.querySelectorAll('#wordsContainer .word-card, #wordsContainer [data-w], #wordsContainer [data-word]');
+      for(var i=0;i<Math.min(8,cards.length);i++){
+        var el=cards[i];
+        var t=el.getAttribute&&(el.getAttribute('data-w')||el.getAttribute('data-word'));
+        if(!t){ var wb=el.querySelector&&el.querySelector('b,.word-en'); t=wb?(wb.textContent||'').trim():(el.textContent||'').trim().split(/\s+/)[0]; }
+        if(t&&window.__wordClipURL){ try{ preload(window.__wordClipURL(t)); }catch(e){} }
+      }
+    }catch(e){}
+  }
+  window.__accPrefetchUnit=prefetchUnit;
+  try{
+    var wc=document.getElementById('wordsContainer');
+    if(wc) new MutationObserver(function(){ prefetchUnit(); }).observe(wc,{childList:true});
+    setTimeout(prefetchUnit,2500);
+    setTimeout(prefetchUnit,6000);
+  }catch(e){}
   function clearAll(){ var n=document.querySelectorAll('.acc-tap-loading'); for(var i=0;i<n.length;i++) n[i].classList.remove('acc-tap-loading'); }
   document.addEventListener('playing', function(){ if(window.__accTapT0){ window.__accTapMs=Math.round(performance.now()-window.__accTapT0); window.__accTapT0=0; } clearAll(); }, true);
   document.addEventListener('ended', clearAll, true);
