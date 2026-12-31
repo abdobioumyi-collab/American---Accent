@@ -227,3 +227,27 @@
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
   setTimeout(boot,2500);
 })();
+
+/* double tap on an open reel likes it (his note, 31 Dec) */
+(function(){
+  var lastTap=0, sx=0, sy=0;
+  document.addEventListener('touchstart',function(e){
+    var o=document.getElementById('accrOv');
+    if(!o||o.style.display==='none'||!e.touches||!e.touches[0]) return;
+    sx=e.touches[0].clientX; sy=e.touches[0].clientY;
+  },{passive:true,capture:true});
+  document.addEventListener('touchend',function(e){
+    var o=document.getElementById('accrOv');
+    if(!o||o.style.display==='none') return;
+    var t=e.changedTouches&&e.changedTouches[0]; if(!t) return;
+    if(Math.abs(t.clientX-sx)>12||Math.abs(t.clientY-sy)>12) return;
+    var now=Date.now();
+    if(now-lastTap<320){
+      lastTap=0;
+      try{
+        var b=document.querySelector('#accrOvActs [data-like]');
+        if(b && !b.classList.contains('on')) b.click();
+      }catch(err){}
+    } else lastTap=now;
+  },{passive:true,capture:true});
+})();

@@ -334,3 +334,15 @@ html.dark-theme,html.s-night{--bg-1:#F4F1FF!important;--bg-2:#F7F4FF!important;-
 #accrOvActs .accr-b i{color:#7C3AED !important;text-shadow:none !important;}
 #accrOvActs .accr-b span{color:#5B21B6 !important;text-shadow:none !important;}
 #accrOvActs .accr-b.on{background:#F1E9FF !important;}
+/* action buttons: three separate circles exactly as his screenshot (31 Dec) */
+#accrOvActs{background:transparent !important;border:0 !important;box-shadow:none !important;
+  padding:0 !important;border-radius:0 !important;gap:34px !important;-webkit-backdrop-filter:none;backdrop-filter:none;}
+#accrOvActs .accr-b{position:relative;width:50px !important;height:50px !important;border-radius:50% !important;
+  background:#E9E7EE !important;border:0 !important;box-shadow:none !important;}
+#accrOvActs .accr-b i{color:#2B2333 !important;text-shadow:none !important;font-size:17px !important;}
+#accrOvActs .accr-b span{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);
+  white-space:nowrap;font-size:10px !important;font-weight:800 !important;color:#fff !important;
+  text-shadow:0 1px 3px rgba(0,0,0,.55) !important;}
+#accrOvActs .accr-b[data-like]{background:#7C3AED !important;}
+#accrOvActs .accr-b[data-like] i{color:#fff !important;}
+#accrOvActs .accr-b.on[data-like]{background:#6D28D9 !important;}
