@@ -2200,6 +2200,7 @@
       _presentLock = false;
       try{ document.documentElement.classList.remove('mc-present-lock'); }catch(e){}
       var b = document.getElementById('mcExitPresent'); if(b && b.parentNode) b.parentNode.removeChild(b);
+      try{ document.body.classList.remove('acc-present'); }catch(e){}
       try{ if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); }catch(e){}
       try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
       window.__mcPresentLocked = false;
@@ -2210,14 +2211,12 @@
       window.__mcPresentLocked = true;
       try{ document.documentElement.classList.add('mc-present-lock'); }catch(e){}
       /* الكارت نفسه هو اللي بيبقى ملء الشاشة، فمفيش قفزة لبعيد ولا صفحة تانية وراه */
+      /* build 510: no element fullscreen here either — on a phone the browser letterboxes it
+         (black bands down the sides) and the bottom nav stays. Presentation is CSS only. */
       try{
         var wrap = document.querySelector('.mc-wrap');
-        if(wrap){
-          wrap.scrollIntoView({ block: 'start' });
-          if(!document.fullscreenElement && wrap.requestFullscreen){
-            var rq = wrap.requestFullscreen(); if(rq && rq.catch) rq.catch(function(){});
-          }
-        }
+        if(wrap){ wrap.scrollIntoView({ block: 'start' }); }
+        document.body.classList.add('acc-present');
       }catch(e){}
       var b = document.createElement('button');
       b.type = 'button'; b.id = 'mcExitPresent';
