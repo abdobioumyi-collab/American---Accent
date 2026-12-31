@@ -222,3 +222,8 @@ html.dark-theme,html.s-night{--bg-1:#F4F1FF!important;--bg-2:#F7F4FF!important;-
 #accWideHome .accw-cell.on .accw-rate,
 #accWZoomPanel .accw-cell.on .accw-rate{background:#6D28D9 !important;color:#fff !important;}
 .accw-cell,.accw-ctrl{background:#FFFFFF !important;}
+
+/* the selected control cell uses a pseudo element for its tint */
+.accw-cell.on:after{background:#EDE4FF !important;}
+.accw-cell>span{color:#4C1D95 !important;}
+.accw-cell i{color:#6D28D9 !important;}
