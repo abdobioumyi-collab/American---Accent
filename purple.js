@@ -24,7 +24,7 @@
     }
     /* only if the label lives inside a wrapper element, and never inside em/i/b */
     if(!changed){
-      var kids=el.querySelectorAll('span,div');
+      var kids=el.querySelectorAll('b,strong,span,div,p,h2,h3,h4');
       for(var i=0;i<kids.length;i++){
         var k=kids[i];
         if(k.childElementCount===0 && isArabic(k.textContent||'')){ k.textContent=txt; changed=true; }
