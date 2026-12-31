@@ -165,3 +165,30 @@
   document.addEventListener('click',function(){ setTimeout(attach,60); },true);
   new MutationObserver(function(){ attach(); }).observe(document.body,{childList:true,subtree:false});
 })();
+
+/* toasts must not sit on a reel card (his note, 31 Dec) */
+(function(){
+  function reelsInView(){
+    var w=document.getElementById('accrWrap');
+    if(!w) return false;
+    var r=w.getBoundingClientRect();
+    return r.top < innerHeight && r.bottom > 0;
+  }
+  function fix(t){
+    if(!t) return;
+    if(t.classList.contains('show') && reelsInView()) t.classList.add('acc-toast-top');
+    else t.classList.remove('acc-toast-top');
+  }
+  var mo=new MutationObserver(function(muts){
+    for(var i=0;i<muts.length;i++){
+      var t=muts[i].target;
+      if(t && t.classList && t.classList.contains('toast')) fix(t);
+    }
+  });
+  function boot(){
+    var ts=document.querySelectorAll('.toast');
+    for(var i=0;i<ts.length;i++) mo.observe(ts[i],{attributes:true,attributeFilter:['class']});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+  setTimeout(boot,1500);
+})();

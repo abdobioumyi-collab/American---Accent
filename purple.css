@@ -309,3 +309,13 @@ html.dark-theme,html.s-night{--bg-1:#F4F1FF!important;--bg-2:#F7F4FF!important;-
 @media (min-aspect-ratio: 3/4){
   #accrOvVbox iframe{width:107vw !important;height:auto !important;min-width:0 !important;aspect-ratio:16/9 !important;}
 }
+/* fan card: the video frame is the card. actions live only in the opened reel (his note, 31 Dec) */
+#accrWrap .accr-rail{padding:22px 12px 14px;align-items:flex-start;}
+#accrWrap .accr-item{flex:0 0 58%;background:transparent !important;box-shadow:none !important;border:0 !important;overflow:visible;}
+#accrWrap .accr-item.on{border-radius:16px;box-shadow:none !important;}
+#accrWrap .accr-rail .accr-acts{display:none !important;}
+#accrWrap .accr-card{background:transparent !important;border-radius:0 !important;padding:8px 2px 0 !important;}
+#accrWrap .accr-card b{font-size:12.5px;line-height:1.35;}
+#accrWrap .accr-card span:not([style*="none"]){display:block !important;margin-top:2px;font-size:11px;}
+/* a toast never lands on a reel card */
+.toast.acc-toast-top{top:10px !important;bottom:auto !important;}
