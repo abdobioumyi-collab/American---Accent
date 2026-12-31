@@ -269,7 +269,7 @@ html.dark-theme,html.s-night{--bg-1:#F4F1FF!important;--bg-2:#F7F4FF!important;-
 #accrOv.show #accrOvStage{transform:scale(1);}
 #accrOvVbox{height:100dvh !important;max-height:100dvh;aspect-ratio:auto !important;border-radius:0 !important;box-shadow:none !important;background:#000 !important;background-size:cover !important;background-position:center !important;}
 #accrOvVbox iframe{height:100% !important;width:auto !important;min-width:100% !important;aspect-ratio:auto !important;}
-#accrOv .accr-ov-card{position:absolute;left:0;right:0;bottom:62px;padding:0 18px;background:transparent !important;
+#accrOv .accr-ov-card{position:absolute;z-index:5;left:0;right:0;bottom:62px;padding:0 18px;background:transparent !important;
   text-align:right;direction:rtl;pointer-events:none;}
 #accrOv .accr-ov-card b{color:#fff !important;font-size:15px;font-weight:900;text-shadow:0 2px 10px rgba(0,0,0,.55);}
 #accrOv .accr-ov-card span{color:#E6DDF8 !important;font-size:12px;text-shadow:0 2px 10px rgba(0,0,0,.55);}
