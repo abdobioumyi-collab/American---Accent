@@ -1208,14 +1208,24 @@
        ولو رفضه مفيش أي حاجة بتتغيّر — الدوسة عمرها ما تبقى ميتة. */
     if(exp) exp.onclick = function(){
       var wrap = document.querySelector('.mc-wrap');
-      var on = document.body.classList.contains('mc-land') || !!document.fullscreenElement;
+      var on = document.body.classList.contains('mc-land') || document.body.classList.contains('acc-present') || !!document.fullscreenElement;
       if(on){
         try{ if(document.fullscreenElement && document.exitFullscreen) { var ex = document.exitFullscreen(); if(ex && ex.catch) ex.catch(function(){}); } }catch(e){}
         document.body.classList.remove('mc-land');
+        /* build 508: presentation mode off — chrome back, and the rotation only if we added it */
+        document.body.classList.remove('acc-present');
+        var wOff = document.querySelector('.mc-wrap');
+        if(wOff && wOff.getAttribute('data-acc-pres-rot') === '1'){ wOff.classList.remove('mc-rot'); wOff.removeAttribute('data-acc-pres-rot'); try{ window.__mcPaintFlip && window.__mcPaintFlip(); }catch(e){} }
         try{ window.__mcFit && window.__mcFit(); }catch(e){}
         return;
       }
-      document.body.classList.add('mc-land');
+      /* build 508: the presentation look is the app's own flipped card, chrome off */
+      document.body.classList.add('acc-present');
+      var wOn = document.querySelector('.mc-wrap');
+      if(wOn && window.matchMedia && window.matchMedia('(orientation:portrait)').matches){
+        if(!wOn.classList.contains('mc-rot')){ wOn.classList.add('mc-rot'); wOn.setAttribute('data-acc-pres-rot','1'); }
+        try{ window.__mcPaintFlip && window.__mcPaintFlip(); }catch(e){}
+      }
       try{ window.__mcFit && window.__mcFit(); }catch(e){}
       try{
         if(wrap && wrap.requestFullscreen){
@@ -1231,6 +1241,9 @@
         if(!document.fullscreenElement && document.body.getAttribute('data-mc-fs') === '1'){
           document.body.removeAttribute('data-mc-fs');
           document.body.classList.remove('mc-land');
+          document.body.classList.remove('acc-present');
+          var wFs = document.querySelector('.mc-wrap');
+          if(wFs && wFs.getAttribute('data-acc-pres-rot') === '1'){ wFs.classList.remove('mc-rot'); wFs.removeAttribute('data-acc-pres-rot'); }
           try{ window.__mcFit && window.__mcFit(); }catch(e){}
         }
       });
