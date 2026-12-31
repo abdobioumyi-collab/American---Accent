@@ -113,12 +113,15 @@
     var src=f?f.getAttribute('src')||'':'';
     var m=src.match(/embed\/([A-Za-z0-9_-]{6,})/);
     var id=m?m[1]:'';
-    var img=document.getElementById('accrOvPoster');
-    if(!img){
-      img=document.createElement('img'); img.id='accrOvPoster'; img.alt='';
-      img.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2;';
-      vb.appendChild(img);
+    var wrap=document.getElementById('accrOvPoster');
+    if(!wrap){
+      wrap=document.createElement('div'); wrap.id='accrOvPoster';
+      wrap.style.cssText='position:absolute;left:50%;top:0;transform:translateX(-50%);height:100%;aspect-ratio:9/16;overflow:hidden;z-index:2;background:#000;';
+      var im=document.createElement('img'); im.id='accrOvPosterImg'; im.alt='';
+      im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;';
+      wrap.appendChild(im); vb.appendChild(wrap);
     }
+    var img=document.getElementById('accrOvPosterImg');
     if(id){
       img.onerror=function(){ img.onerror=null; img.src='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'; };
       img.src='https://i.ytimg.com/vi/'+id+'/maxresdefault.jpg';
@@ -128,7 +131,7 @@
   }
   function dropPoster(){
     var img=document.getElementById('accrOvPoster');
-    if(img) img.style.display='none';
+    if(wrap) wrap.style.display='none';
   }
   var tick=null;
   function attach(){
