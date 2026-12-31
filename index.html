@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="486">
+<meta name="acc-build" content="488">
 <link rel="preload" as="script" href="js/voice.js?v=477">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
@@ -13411,8 +13411,10 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
     var host=document.getElementById('accWideHome'); if(!host||!data) return;
     var L=data.lines[cur]||data.lines[0];
     var en=host.querySelector('.accw-en'), ar=host.querySelector('.accw-ar');
-    if(en) en.textContent=L.text;
-    if(ar) ar.textContent=L.ar;
+    var TIPp=TIPS[vi%TIPS.length];
+    var useTip=(cur===0 && TIPp);
+    if(en) en.textContent=useTip?TIPp.en:L.text;
+    if(ar) ar.textContent=useTip?TIPp.ar:L.ar;
     Array.prototype.slice.call(host.querySelectorAll('.accw-line')).forEach(function(row,i){
       row.classList.toggle('on', i===cur);
       row.classList.toggle('done', !!done[i] && i!==cur);
@@ -13509,8 +13511,10 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
     var L=data.lines[cur]||data.lines[0];
     /* at rest the card shows its own instruction line; while it plays the line follows the audio */
     var TIP=TIPS[vi%TIPS.length];
-    var capEn=(!playing && cur===0 && TIP)?TIP.en:L.text;
-    var capAr=(!playing && cur===0 && TIP)?TIP.ar:L.ar;
+    /* line 0 is the same intro sentence on every clip, so each card shows its own instruction line there;
+       from the second sentence on the card follows the audio as before */
+    var capEn=(cur===0 && TIP)?TIP.en:L.text;
+    var capAr=(cur===0 && TIP)?TIP.ar:L.ar;
     var slides='';
     for(var si=0;si<vids.length;si++){
       var sp='https://i.ytimg.com/vi/'+vids[si].video.videoId+'/hqdefault.jpg';
