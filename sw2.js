@@ -1,5 +1,5 @@
-const SHELL = 'acc-shell-v624';
-const BUILD = 561; /* v416: أرضية النسخة — أي صفحة/مانيفست أقدم من الرقم ده يترفض تخزينه وعرضه أونلاين */   /* ⬅️ زوّد الرقم ده في كل نشرة: كده النسخة القديمة بتتمسح والجديدة بتتحمّل */
+const SHELL = 'acc-shell-v625';
+const BUILD = 562; /* v416: أرضية النسخة — أي صفحة/مانيفست أقدم من الرقم ده يترفض تخزينه وعرضه أونلاين */   /* ⬅️ زوّد الرقم ده في كل نشرة: كده النسخة القديمة بتتمسح والجديدة بتتحمّل */
 /* ٢٥ ديسمبر: v2 — الكاش القديم كان بيحفظ ردود 404 كمان، فالكلمة اللي كانت ناقصة
    وقتها تفضل ساكتة للأبد حتى بعد ما الملف يتحط. النسخة الجديدة بتحفظ الردود الناجحة بس. */
 const AUDIO = 'accent-audio-v2';
@@ -431,6 +431,8 @@ self.addEventListener('fetch', (e) => {
                  كنا بنرجّع الصفحة القديمة نفسها. دلوقتي بنفضل نعيد المحاولة
                  بمهلة بتكبر، والطالب شايف دائرة تحميل بس لحد ما الجديد يوصل. */
               const tries = parseInt((url.searchParams.get('accr') || '0'), 10) || 0;
+              /* v625: بعد 3 محاولات نعرض أحدث صفحة عندنا بدل دائرة لا تنتهي */
+              if (tries >= 3) { const kh = await c.match(key); if (kh) return kh; }
               const wait = Math.min(1500 + tries * 1000, 8000);
               return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="background:#FBF5E9;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0"><div style="width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#E1654B;animation:s .8s linear infinite"></div><style>@keyframes s{to{transform:rotate(360deg)}}</style><script>setTimeout(function(){location.replace(location.pathname+"?accr=' + (tries + 1) + '&accfresh="+Date.now())},' + wait + ')</' + 'script>',
                 { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
@@ -441,7 +443,8 @@ self.addEventListener('fetch', (e) => {
       /* v419: الرجوع للكاش أونلاين بس لو الصفحة المخزنة >= BUILD؛
          الأقدم منها بتتعرض أوفلاين بس (أحسن من شاشة فاضية في الحصة). */
       const hit = (await c.match(key)) || (await c.match('./')) || (await c.match(req, { ignoreSearch: true }));
-      if (hit && ((await cachedBuild(c)) >= BUILD || (self.navigator && self.navigator.onLine === false))) return hit;
+      const _tries = parseInt((url.searchParams.get('accr') || '0'), 10) || 0;
+      if (hit && ((await cachedBuild(c)) >= BUILD || (self.navigator && self.navigator.onLine === false) || _tries >= 3)) return hit;
       if (self.navigator && self.navigator.onLine !== false) {
         const tries = parseInt((url.searchParams.get('accr') || '0'), 10) || 0;
         const wait = Math.min(1500 + tries * 1000, 8000);
