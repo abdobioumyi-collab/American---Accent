@@ -90,7 +90,9 @@
       if(d.indexOf('playerState')<0) return;
       if(!/"playerState":\s*1/.test(d)) return;
       var f=document.querySelector('#accrOvVbox iframe');
-      if(f){ f.style.opacity='1'; f.setAttribute('data-rev','1'); } dropPoster();
+      if(!f) return;
+      if(e.source && e.source!==f.contentWindow) return;
+      f.style.opacity='1'; f.setAttribute('data-rev','1'); dropPoster();
     }catch(err){}
   });
   window.addEventListener('touchmove',killGuide,{passive:true,capture:true});
