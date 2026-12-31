@@ -116,7 +116,7 @@
     var img=document.getElementById('accrOvPoster');
     if(!img){
       img=document.createElement('img'); img.id='accrOvPoster'; img.alt='';
-      img.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;';
+      img.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2;';
       vb.appendChild(img);
     }
     if(id){
