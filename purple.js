@@ -84,6 +84,15 @@
     try{ localStorage.setItem(GKEY,'1'); }catch(e){}
     g.classList.remove('on');
   }
+  window.addEventListener('message',function(e){
+    try{
+      var d=e.data; if(typeof d!=='string') return;
+      if(d.indexOf('playerState')<0) return;
+      if(!/"playerState":\s*1/.test(d)) return;
+      var f=document.querySelector('#accrOvVbox iframe');
+      if(f){ f.style.opacity='1'; f.setAttribute('data-rev','1'); }
+    }catch(err){}
+  });
   window.addEventListener('touchmove',killGuide,{passive:true,capture:true});
   window.addEventListener('wheel',killGuide,{passive:true,capture:true});
   window.addEventListener('touchstart',function(){ setTimeout(killGuide,260); },{passive:true,capture:true});
@@ -97,15 +106,38 @@
     for(var k=0;k<segs.length;k++) segs[k].className=(k===idx)?'on':'';
     var num=q('#accrOvNum',top); if(num) num.textContent=(idx+1)+'/'+n;
   }
+  /* clean picture: never show YouTube's own start screen inside the reel */
+  function posterFor(ov){
+    var vb=document.getElementById('accrOvVbox'); if(!vb) return;
+    var f=vb.querySelector('iframe');
+    var src=f?f.getAttribute('src')||'':'';
+    var m=src.match(/embed\/([A-Za-z0-9_-]{6,})/);
+    if(m){
+      vb.style.backgroundImage='url(https://i.ytimg.com/vi/'+m[1]+'/maxresdefault.jpg)';
+      vb.style.backgroundSize='cover'; vb.style.backgroundPosition='center';
+    }
+    if(f){
+      f.style.opacity='0'; f.style.transition='opacity .25s ease';
+      f.setAttribute('data-rev','0');
+      setTimeout(function(){
+        if(f.getAttribute('data-rev')==='1') return;
+        try{ f.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}','*'); }catch(e){}
+      },260);
+    }
+  }
   var tick=null;
   function attach(){
     var ov=document.getElementById('accrOv'); if(!ov) return;
     if(ov.getAttribute('data-v2')==='1') return;
     ov.setAttribute('data-v2','1');
     buildTop(ov); syncTop(ov);
-    var seen=false;
+    var seen=false, lastSrc='';
     function loop(){
       syncTop(ov);
+      var vb=document.getElementById('accrOvVbox');
+      var f=vb?vb.querySelector('iframe'):null;
+      var cur=f?(f.getAttribute('src')||''):'';
+      if(vb&&cur&&cur!==lastSrc){ lastSrc=cur; posterFor(ov); }
       if(!seen){
         var shown=ov.classList.contains('show')&&ov.style.display!=='none';
         if(shown){ seen=true;
