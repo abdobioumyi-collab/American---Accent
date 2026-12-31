@@ -116,7 +116,7 @@
     var img=document.getElementById('accrOvPoster');
     if(!img){
       img=document.createElement('img'); img.id='accrOvPoster'; img.alt='';
-      img.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;';
+      img.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;';
       vb.appendChild(img);
     }
     if(id){
@@ -124,7 +124,7 @@
       img.src='https://i.ytimg.com/vi/'+id+'/maxresdefault.jpg';
     }
     img.style.display='';
-    if(f){ f.style.zIndex='1'; }
+    if(f){ f.style.zIndex='1'; f.style.opacity='1'; }
   }
   function dropPoster(){
     var img=document.getElementById('accrOvPoster');
