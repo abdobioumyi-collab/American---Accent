@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="516">
+<meta name="acc-build" content="517">
 <link rel="preload" as="script" href="js/voice.js?v=505">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
@@ -1592,7 +1592,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=516">
+<link rel="manifest" href="manifest.json?v=517">
 <meta name="theme-color" content="#E1654B">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14089,6 +14089,41 @@ body.acc-present #wordsContainer .mc-card,
 body.acc-present #wordsContainer .mc-dark{max-width:none!important;margin-left:0!important;margin-right:0!important}
 </style>
 
+<style id="accWordPhone517">
+/* ===== build 517 (31 Dec, his note): on a phone the word cards are two across and read as neat,
+   square-ish tiles - the letter, the word line, the sentence and the controls sit close together
+   inside the card instead of floating in a long box. Desktop keeps the grid it already has. ===== */
+@media (max-width:699px){
+  #wordsContainer:has(> .word-card){grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:1fr!important;gap:10px!important}
+  #wordsContainer:has(> .word-card) > .word-card{padding:14px 12px 32px!important;border-radius:16px!important}
+  #wordsContainer:has(> .word-card) > .word-card .word-block{padding:0!important}
+  #wordsContainer:has(> .word-card) > .word-card .word-en{font-size:1.5rem!important;line-height:1.15!important}
+  #wordsContainer:has(> .word-card) > .word-card .word-ar{font-size:.8rem!important;line-height:1.35!important;margin-top:4px!important}
+  #wordsContainer:has(> .word-card) > .word-card .example-block{padding-top:8px!important;margin-top:5px!important}
+  #wordsContainer:has(> .word-card) > .word-card .example-en{font-size:.82rem!important;line-height:1.4!important}
+  #wordsContainer:has(> .word-card) > .word-card .ex-sound{height:auto!important;font-size:.72rem!important}
+  #wordsContainer:has(> .word-card) > .word-card .tr-slot{font-size:.72rem!important}
+  #wordsContainer:has(> .word-card) > .word-card .example-ar{font-size:.72rem!important;line-height:1.4!important;margin-top:4px!important}
+  #wordsContainer:has(> .word-card) > .word-card .eye-hold{height:30px!important;width:30px!important;bottom:8px!important}
+  #wordsContainer:has(> .word-card) > .word-card .star-btn{font-size:14px!important;top:7px!important}
+  #wordsContainer:has(> .word-card) > .word-card > *{min-height:0!important}
+}
+</style>
+<script id="accWordTap517">
+/* build 517: the whole card plays the example sentence. The word at the top keeps its own tap for
+   the word audio, and the star, the eye, the sentence line and the buttons work exactly as before. */
+(function(){
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var card = t.closest('#wordsContainer .word-card');
+    if(!card) return;
+    if(t.closest('.word-block,.example-block,.tr-slot,.star-btn,.eye-hold,.speak-icon,button,a')) return;
+    var ex = card.querySelector('.example-block');
+    if(ex) ex.click();
+  }, false);
+})();
+</script>
 <style id="accHomeTitles515">
 /* ===== build 515 (31 Dec): home section titles in the heading pattern he sent from Miss Zeinab's
    platform — a short gradient bar, the title, an optional smaller word, then a thin line that fades
