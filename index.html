@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="507">
+<meta name="acc-build" content="508">
 <link rel="preload" as="script" href="js/voice.js?v=505">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
@@ -1592,7 +1592,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=507">
+<link rel="manifest" href="manifest.json?v=508">
 <meta name="theme-color" content="#E1654B">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14063,26 +14063,22 @@ section.honor-wrap{margin:26px auto 0;}
 }
 </style>
 <style id="accPresentMode">
-/* ===== build 507 (31 Dec, voice notes 322040840 + 322054082): presentation mode =====
-   The arrangement stays exactly the one the app already draws in a landscape lesson
-   (video in place, caption beside and under it, buttons strip on the left, same
-   proportions and spacing). The ONLY things this mode changes: the bottom nav and the
-   page chrome are hidden, and the card owns the screen. The program's own background
-   and card styling stay untouched — no dark surface, no new palette, no re-ordering.
-   #mcExp enters and exits it. */
-body.mc-land #accNav,body.mc-land #sqBtn,body.mc-land #buildStamp,
-body.mc-land header.hero,body.mc-land .controls-wrapper,
-body.mc-land .acc-lvl-drawer-in > *:not(#wordsContainer){display:none!important}
-body.mc-land{overflow:hidden!important}
-body.mc-land #accLvlDrawer{position:static!important;inset:auto!important;height:auto!important;max-height:none!important;
-  padding:0!important;margin:0!important;background:transparent!important;box-shadow:none!important;border:0!important;
-  transform:none!important;display:block!important;overflow:visible!important}
-body.mc-land #accLvlDrawer .acc-lvl-drawer-in{height:auto!important;max-height:none!important;padding:0!important;
-  margin:0!important;background:transparent!important;overflow:visible!important}
-body.mc-land #wordsContainer{position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;
-  width:auto!important;height:auto!important;z-index:2147483000!important;overflow:auto!important;padding:0!important;margin:0!important}
+/* ===== build 508 (31 Dec, voice notes 322040840 / 322054082 / 322063160): presentation mode =====
+   The arrangement is the app's own flipped (mc-rot) lesson card — the exact look in his
+   screenshot. This block changes only what he asked for: the bottom nav and the page chrome
+   go away. In landscape and on desktop the same card is pinned to fill the window instead of
+   rotating, so the shape stays the same in all four situations. The app's own background and
+   card styling are untouched. Entered and left with #mcExp. */
+body.acc-present #accNav,body.acc-present #sqBtn,body.acc-present #buildStamp,
+body.acc-present header.hero,body.acc-present .controls-wrapper{display:none!important}
+body.acc-present{overflow:hidden!important}
+@media (orientation:landscape){
+  body.acc-present #wordsContainer .mc-wrap{position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;
+    width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;margin:0!important;
+    overflow:auto!important;z-index:2147483000!important;background:#FDF8F0!important;border-radius:0!important}
+}
 @media (min-width:900px){
-  body.mc-land #wordsContainer{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(100%,760px)!important}
+  body.acc-present #wordsContainer .mc-dark{max-width:900px!important;margin:0 auto!important}
 }
 </style>
 
