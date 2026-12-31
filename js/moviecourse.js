@@ -1219,7 +1219,7 @@
         try{ window.__mcFit && window.__mcFit(); }catch(e){}
         return;
       }
-      /* build 508: the presentation look is the app's own flipped card, chrome off */
+      /* build 509: the presentation look is the app's own flipped card, nav hidden */
       document.body.classList.add('acc-present');
       var wOn = document.querySelector('.mc-wrap');
       if(wOn && window.matchMedia && window.matchMedia('(orientation:portrait)').matches){
@@ -1227,13 +1227,8 @@
         try{ window.__mcPaintFlip && window.__mcPaintFlip(); }catch(e){}
       }
       try{ window.__mcFit && window.__mcFit(); }catch(e){}
-      try{
-        if(wrap && wrap.requestFullscreen){
-          var pr = wrap.requestFullscreen();
-          if(pr && pr.then) pr.then(function(){ document.body.setAttribute('data-mc-fs','1'); }).catch(function(){});
-          else if(pr && pr.catch) pr.catch(function(){});
-        }
-      }catch(e){}
+      /* build 509: presentation mode is CSS only. No element fullscreen — on his phone it
+         clipped the card's own controls (play row, strip under the subtitle) and hid the way out. */
     };
     if(!window.__mcLandBound){
       window.__mcLandBound = true;
