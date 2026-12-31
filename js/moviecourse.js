@@ -538,15 +538,15 @@
           /* ٢٧ ديسمبر (أمر المستر: «الشريط ليه لازق في قلب النص؟ نزّله شويه كده»):
              صف الأزرار بينزل بقدر بروز زرار البلاي فوق حرفه، فمفيش كلمة من الترجمة
              تحت الزرار. الفيديو هو اللي بياخد الفرق، والصف بيفضل جوّه الشاشة من تحت. */
-          '.mc-wrap[data-lesson]{height:100dvh!important;max-height:100dvh!important;overflow:hidden!important}',
-          '.mc-wrap[data-lesson] .mc-dark{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important}',
-          '.mc-wrap[data-lesson] .mc-dark .mc-player{flex:1 1 auto!important;height:auto!important;min-height:48px!important;max-height:none!important}',
+          '.mc-wrap[data-lesson]{height:auto!important;max-height:none!important;overflow:visible!important}',
+          '.mc-wrap[data-lesson] .mc-dark{flex:0 0 auto!important;min-height:0!important;overflow:visible!important}',
+          '.mc-wrap[data-lesson] .mc-dark .mc-player{flex:0 0 auto!important;height:auto!important;min-height:150px!important;max-height:none!important}',
           '.mc-wrap[data-lesson] .mc-row{margin:50px auto 0!important;flex:0 0 auto!important}',
           /* الدرس بيتعرض جوّه #wordsContainer، والقواعد اللي بالـid بتغلب اللي بالكلاس —
              فالنزول والمساحة بيتكتبوا هنا كمان بنفس الـid. */
-          '#wordsContainer .mc-wrap[data-lesson]{height:100dvh!important;max-height:100dvh!important;overflow:hidden!important}',
-          '#wordsContainer .mc-wrap[data-lesson] .mc-dark{flex:1 1 0!important;height:auto!important;min-height:0!important;overflow:hidden!important}',
-          '#wordsContainer .mc-wrap[data-lesson] .mc-dark .mc-player{flex:1 1 auto!important;height:auto!important;min-height:28px!important;max-height:none!important}',
+          '#wordsContainer .mc-wrap[data-lesson]{height:auto!important;max-height:none!important;overflow:visible!important}',
+          '#wordsContainer .mc-wrap[data-lesson] .mc-dark{flex:0 0 auto!important;height:auto!important;min-height:0!important;overflow:visible!important}',
+          '#wordsContainer .mc-wrap[data-lesson] .mc-dark .mc-player{flex:0 0 auto!important;height:auto!important;min-height:150px!important;max-height:none!important}',
           '#wordsContainer .mc-wrap[data-lesson] .mc-row{margin:50px auto 0!important;flex:0 0 auto!important}',
           /* ٢٧ ديسمبر (طلبه: الفيديو ما يبقاش صغير ولا وحش): شريط التقدم أنحف وحشو الصف أقل،
              فالفيديو بياخد حوالي ٢٧px زيادة والتكوين يبان متوازن. */
@@ -1252,35 +1252,24 @@
         var stripEl = document.querySelector('.mc-strip');
         var liveEl = document.getElementById('mcLive');
         var rowEl = document.querySelector('.mc-row');
-        var pad = 0;
-        if(wrapEl){ var wcs = getComputedStyle(wrapEl); pad = (parseFloat(wcs.paddingTop) || 0) + (parseFloat(wcs.paddingBottom) || 0); }
-        var fixed = pad
-          + (headEl ? headEl.getBoundingClientRect().height : 0)
-          + (stripEl ? stripEl.getBoundingClientRect().height : 0)
-          + (liveEl ? liveEl.getBoundingClientRect().height : 0)
-          + (rowEl ? rowEl.getBoundingClientRect().height : 0)
-          + 50    /* نزول الصف بقدر بروز زرار البلاي فوق حرفه + مسافة عادية */
-          + 16;   /* المسافات بين الأجزاء (تنفّس بين الكارت والصف) */
-        var h = Math.round(window.innerHeight - fixed);
-        h = Math.max(28, Math.min(h, Math.round((window.innerWidth - 40) * 9 / 16)));
+        /* ٣١ ديسمبر (شكوى المستر: صورة الكورس في العرضي بقت صغيرة أوي وبتبان زي الجليتش):
+           قبل كده كان المقاس بيتحسب من «الفاضي اللي فاضل بعد العنوان والشريط والكارت
+           والصف»، فلو الديباج مش داخل الشاشة كان بيطلع رقم صغير أو بالسالب والفيديو
+           ينزل لحد ٢٨×١٦ بكسل. دلوقتي المقاس من عرض الكارت (16:9) بأرضية 150px،
+           والصفحة بتسكرول لو المحتوى أطول — مش الفيديو اللي يصغّر. */
+        var vw = window.innerWidth, vh = window.innerHeight;
+        var cardW = Math.min((wrapEl ? wrapEl.clientWidth : vw) - 24, vw - 24);
+        var h = Math.round(cardW * 9 / 16);
+        var capH = Math.round(vh * 0.58);
+        if(h > capH) h = capH;
+        var floorH = Math.max(150, Math.round(vh * 0.34));
+        if(h < floorH) h = floorH;
         var putH = function(hh){
-          /* ٢٧ ديسمبر (طلبه: تكوين متوازن مش صورة صغيرة في نص أبيض): الفيديو بياخد
-             نفس عرض الشريط والكارت، والارتفاع اللي فاضل — بيبان كلوح واحد مش صورة معلّقة. */
           pl.style.setProperty('width', Math.round(hh * 16 / 9) + 'px', 'important');
           pl.style.setProperty('height', hh + 'px', 'important');
         };
         if(rowEl){ rowEl.style.removeProperty('padding-top'); rowEl.style.removeProperty('padding-bottom'); rowEl.style.setProperty('margin-top','50px','important'); }
         putH(h);
-        /* ٢٧ ديسمبر (طلبه: تكوين متوازن): الهامش بين الكارت والصف ثابت ٥٠px (مسافة ٩px
-           بعد بروز الزرار)، والفيديو هو اللي بينقص لحد ما الصف يستقر جوّه الشاشة. */
-        if(rowEl){
-          for(var _it = 0; _it < 4; _it++){
-            var over = Math.round(rowEl.getBoundingClientRect().bottom - (window.innerHeight - 6));
-            if(over <= 0) break;
-            h = Math.max(16, h - over);
-            putH(h);
-          }
-        }
       };
       window.__mcFit = fit;
       window.addEventListener('resize', fit);
@@ -3339,3 +3328,4 @@
 
   window.__movieCourse = { courses: COURSES, boot: boot, lesson1: L1 };
 })();
+
