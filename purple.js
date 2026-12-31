@@ -148,15 +148,14 @@
       var f=vb?vb.querySelector('iframe'):null;
       var cur=f?(f.getAttribute('src')||''):'';
       if(vb&&cur&&cur!==lastSrc){ lastSrc=cur; posterFor(ov); }
-      if(!seen){
-        var shown=ov.classList.contains('show')&&ov.style.display!=='none';
-        if(shown){ seen=true;
-          var first=false; try{ first=!localStorage.getItem(GKEY); }catch(e){ first=true; }
-          var g=document.getElementById('accrOvGuide');
-          if(first&&g){ g.classList.add('on');
-            setTimeout(function(){ if(!g.classList.contains('on')) return; },6000); }
-        }
+      var shown=ov.classList.contains('show')&&ov.style.display!=='none';
+      var g=document.getElementById('accrOvGuide');
+      if(shown&&g){
+        var first=false; try{ first=!localStorage.getItem(GKEY); }catch(e){ first=true; }
+        if(first&&!g.classList.contains('on')){ g.classList.add('on'); try{ localStorage.setItem(GKEY,'1'); }catch(e){} }
+        if(!first&&g.classList.contains('on')) g.classList.remove('on');
       }
+      if(!shown&&g&&g.classList.contains('on')) g.classList.remove('on');
     }
     tick=setInterval(loop,120);
   }
