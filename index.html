@@ -12570,7 +12570,7 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
   function q(s){ return document.querySelector(s); }
   function panes(){
     return {
-      home:[q('header.hero'), document.getElementById('accrWrap'), q('section.honor-wrap'), q('.controls-wrapper'), document.getElementById('wordsContainer'), document.getElementById('buildStamp')],
+      home:[q('header.hero'), document.getElementById('accrWrap'), document.getElementById('accShHome'), q('section.honor-wrap'), q('.controls-wrapper'), document.getElementById('wordsContainer'), document.getElementById('buildStamp')],
       courses:[q('header.hero'), q('.controls-wrapper'), document.getElementById('accLvlDrawer'), document.getElementById('wordsContainer')],
       reels:[document.getElementById('accrWrap')],
       account:[document.getElementById('accAccount')]
@@ -12696,6 +12696,165 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
   window.__accTabs={show:show,cur:function(){return CUR;}};
 })();
 </script>
+
+<style id="accShCss">
+#accShHome{margin:16px 0 4px;direction:rtl;font-family:'Cairo',system-ui,sans-serif;}
+.accsh-h{display:flex;align-items:center;gap:8px;font-weight:900;font-size:17px;color:#b54f7c;margin:0 19px 10px;}
+.accsh-card{position:relative;overflow:hidden;background:linear-gradient(180deg,#FFF6F9,#FFFDF8);border:1px solid rgba(181,79,124,.14);border-radius:26px;margin:0 14px;padding:14px 14px 18px;box-shadow:0 18px 40px -28px rgba(120,40,70,.55);}
+.accsh-dots{display:flex;gap:6px;justify-content:center;margin-bottom:10px;}
+.accsh-dot{width:26px;height:5px;border-radius:3px;background:rgba(181,79,124,.18);border:0;padding:0;cursor:pointer;}
+.accsh-dot.on{background:#b54f7c;}
+.accsh-sent{background:#fff;border:1px solid rgba(181,79,124,.16);border-radius:20px;padding:16px 16px 14px;text-align:center;}
+.accsh-en{font-size:19px;font-weight:900;color:#2a212e;line-height:1.5;direction:ltr;unicode-bidi:isolate;}
+.accsh-en b{color:#c2185b;}
+.accsh-ar{margin-top:8px;font-size:12.5px;font-weight:800;color:#7a6b74;line-height:1.7;}
+.accsh-wave{display:flex;align-items:center;gap:10px;margin:14px 4px 0;direction:ltr;}
+.accsh-t{font-size:11px;font-weight:800;color:#a2909c;direction:ltr;}
+.accsh-bars{flex:1;display:flex;align-items:center;justify-content:center;gap:3px;height:34px;}
+.accsh-bars i{width:4px;border-radius:2px;background:#1F9086;display:block;}
+.accsh-bars i.dim{background:#F2C7D7;}
+.accsh-acts{display:flex;gap:9px;margin-top:16px;}
+.accsh-act{flex:1;background:#fff;border:1px solid rgba(181,79,124,.14);border-radius:18px;padding:11px 6px 9px;text-align:center;cursor:pointer;font-family:inherit;}
+.accsh-act span{display:flex;width:34px;height:34px;margin:0 auto 6px;border-radius:50%;align-items:center;justify-content:center;font-size:14px;}
+.accsh-act b{display:block;font-size:11.5px;font-weight:900;color:#332B24;}
+.accsh-act small{display:block;font-size:9.5px;color:#a2909c;font-weight:700;margin-top:2px;}
+.accsh-micwrap{display:flex;flex-direction:column;align-items:center;margin-top:20px;}
+.accsh-mic{position:relative;width:112px;height:112px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 28%,#D6407A,#B02356);color:#fff;font-size:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 18px 34px -14px rgba(176,35,86,.75),inset 0 2px 0 rgba(255,255,255,.35);}
+.accsh-mic:before,.accsh-mic:after{content:'';position:absolute;border-radius:50%;border:1px solid rgba(176,35,86,.22);pointer-events:none;}
+.accsh-mic:before{inset:-14px;}
+.accsh-mic:after{inset:-27px;border-color:rgba(176,35,86,.13);}
+.accsh-mic.rec{animation:accshPulse 1.15s ease-out infinite;}
+@keyframes accshPulse{0%{box-shadow:0 0 0 0 rgba(214,64,122,.55),0 18px 34px -14px rgba(176,35,86,.75)}70%{box-shadow:0 0 0 26px rgba(214,64,122,0),0 18px 34px -14px rgba(176,35,86,.75)}100%{box-shadow:0 0 0 0 rgba(214,64,122,0),0 18px 34px -14px rgba(176,35,86,.75)}}
+.accsh-lbl{font-size:15px;font-weight:900;color:#2a212e;margin-top:14px;}
+.accsh-sub{font-size:11px;font-weight:700;color:#a2909c;margin-top:5px;}
+.accsh-storm{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s;z-index:0;}
+.accsh-card.rec .accsh-storm{opacity:1;}
+.accsh-storm:before{content:'';position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 0%,rgba(90,10,45,.55),rgba(90,10,45,.12) 45%,transparent 70%);animation:accshFlash .85s steps(2,end) infinite;}
+.accsh-bolt{position:absolute;bottom:-14px;color:#FFE066;font-size:22px;text-shadow:0 0 14px rgba(255,224,102,.95),0 0 30px rgba(255,196,0,.55);animation:accshBolt 1.5s linear infinite;opacity:0;}
+@keyframes accshBolt{0%{transform:translateY(40px) scale(.6) rotate(-6deg);opacity:0}18%{opacity:1}55%{opacity:.85;transform:translateY(-70px) scale(1) rotate(4deg)}100%{transform:translateY(-190px) scale(1.15) rotate(-3deg);opacity:0}}
+@keyframes accshFlash{0%,100%{opacity:.3}45%{opacity:.75}55%{opacity:.4}}
+.accsh-card.rec{animation:accshShake .5s ease-in-out infinite;}
+@keyframes accshShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}
+.accsh-score{margin-top:16px;background:#EAF7F4;border:1px solid rgba(31,144,134,.22);border-radius:20px;padding:14px;display:none;}
+.accsh-score.show{display:block;}
+.accsh-sc-h{font-size:15px;font-weight:900;color:#14786F;text-align:right;}
+.accsh-sc-s{font-size:11px;font-weight:700;color:#3f7d77;margin-top:4px;text-align:right;}
+.accsh-sc-body{display:flex;align-items:center;gap:14px;margin-top:12px;}
+.accsh-ring{width:82px;height:82px;border-radius:50%;border:4px solid #14786F;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#14786F;font-weight:900;background:#fff;flex:0 0 auto;}
+.accsh-ring b{font-size:20px;line-height:1;}
+.accsh-ring small{font-size:8.5px;font-weight:800;margin-top:2px;}
+.accsh-bars2{flex:1;}
+.accsh-bar{display:flex;align-items:center;gap:8px;margin:7px 0;}
+.accsh-bar span{font-size:11px;font-weight:900;color:#332B24;width:44px;text-align:right;}
+.accsh-bar em{flex:1;height:8px;border-radius:5px;background:rgba(20,120,111,.14);overflow:hidden;display:block;}
+.accsh-bar em i{display:block;height:100%;border-radius:5px;background:#14786F;}
+.accsh-bar u{font-size:10.5px;font-weight:900;color:#14786F;width:32px;text-decoration:none;}
+</style>
+
+<script>
+/* ===== HOME SHADOWING SECTION (preview build) - the program's own lines and voice ===== */
+(function(){
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
+  function daySeed(){var d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();}
+  var LV={1:'a1',2:'a2',3:'b1'};
+  function level(){try{var v=parseInt(localStorage.getItem('bayomyiSelectedLevel')||'1',10);return (v>=1&&v<=3)?v:1;}catch(e){return 1;}}
+  function pick(){
+    var lv=level(), key=LV[lv]||'a1';
+    var list=((window.MC_VIDEOS||{})[key])||[];
+    if(!list.length) return null;
+    var r=mulberry32(daySeed()+lv*7);
+    var vid=list[Math.floor(r()*list.length)];
+    var lines=[];
+    try{ lines=(window.__shBuildLines?window.__shBuildLines({videoId:vid.videoId}):[])||[]; }catch(e){}
+    var arr=lines.filter(function(x){return x&&x.text&&x.ar;});
+    for(var i=arr.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=arr[i];arr[i]=arr[j];arr[j]=t;}
+    return {level:lv,video:vid,lines:arr.slice(0,4)};
+  }
+  function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function dur(s){var m=Math.floor(s/60),x=Math.round(s%60);return m+':'+(x<10?'0':'')+x;}
+  var cur=0, data=null, rec=null, chunks=[], stream=null, t0=0, timer=null;
+  function el(){return document.getElementById('accShHome');}
+  function wave(seed,n){var r=mulberry32(seed),h='';for(var i=0;i<n;i++){var v=6+Math.round(r()*22);h+='<i class="'+(r()>.35?'':'dim')+'" style="height:'+v+'px"></i>';}return h;}
+  function render(){
+    var host=el(); if(!host||!data) return;
+    var L=data.lines[cur]||{text:'',ar:'',start:0,end:0};
+    var en=esc(L.text||'').replace(/^(\w+)/,'<b>$1</b>');
+    var st=(L.end&&L.start!=null&&(L.end-L.start)>0)?(L.end-L.start):Math.max(2,(L.text||'').split(/\s+/).length/2.5);
+    host.innerHTML=
+      '<div class="accsh-h"><i class="fa-solid fa-microphone-lines"></i> شادونج اليوم</div>'+
+      '<div class="accsh-card" id="accShCard">'+
+        '<div class="accsh-storm">'+
+          '<i class="fa-solid fa-bolt accsh-bolt" style="left:12%;animation-delay:0s"></i>'+
+          '<i class="fa-solid fa-bolt accsh-bolt" style="left:38%;animation-delay:.45s"></i>'+
+          '<i class="fa-solid fa-bolt accsh-bolt" style="left:64%;animation-delay:.9s"></i>'+
+          '<i class="fa-solid fa-bolt accsh-bolt" style="left:86%;animation-delay:.25s"></i>'+
+        '</div>'+
+        '<div class="accsh-dots">'+data.lines.map(function(_,i){return '<button class="accsh-dot'+(i===cur?' on':'')+'" data-i="'+i+'" aria-label="جملة '+(i+1)+'"></button>';}).join('')+'</div>'+
+        '<div class="accsh-sent"><div class="accsh-en">'+en+'</div><div class="accsh-ar">'+esc(L.ar||'')+'</div></div>'+
+        '<div class="accsh-wave"><span class="accsh-t">0:00</span><div class="accsh-bars" id="accShBars">'+wave(daySeed()+cur,34)+'</div><span class="accsh-t">'+dur(st)+'</span></div>'+
+        '<div class="accsh-acts">'+
+          '<button class="accsh-act" data-a="say"><span style="background:#FDECF1;color:#c2185b"><i class="fa-solid fa-volume-high"></i></span><b>اسمع الجملة</b><small>الصوت الأمريكي</small></button>'+
+          '<button class="accsh-act" data-a="again"><span style="background:#E7F5F3;color:#14786F"><i class="fa-solid fa-rotate-right"></i></span><b>عيد الكلمة</b><small>كرر ورا الصوت</small></button>'+
+          '<button class="accsh-act" data-a="rec"><span style="background:#FDECF1;color:#c2185b"><i class="fa-solid fa-microphone"></i></span><b>كرر بصوتك</b><small>سجّل وقارن</small></button>'+
+        '</div>'+
+        '<div class="accsh-micwrap"><button class="accsh-mic" id="accShMic" aria-label="اضغط وسجل صوتك"><i class="fa-solid fa-microphone"></i></button>'+
+          '<div class="accsh-lbl" id="accShLbl">اضغط وسجل صوتك</div>'+
+          '<div class="accsh-sub" id="accShSub">هنقيّم نطقك على طول بعد التسجيل</div></div>'+
+        '<div class="accsh-score" id="accShScore">'+
+          '<div class="accsh-sc-h">أحسنت يا بطل!</div>'+
+          '<div class="accsh-sc-s">قربت جدًا من النطق الأمريكي الصح</div>'+
+          '<div class="accsh-sc-body"><div class="accsh-ring"><b id="accShPct">0%</b><small>تقييم النطق</small></div>'+
+          '<div class="accsh-bars2">'+
+            '<div class="accsh-bar"><span>النطق</span><em><i id="accShB1" style="width:0%"></i></em><u id="accShV1">0%</u></div>'+
+            '<div class="accsh-bar"><span>الطلاقة</span><em><i id="accShB2" style="width:0%"></i></em><u id="accShV2">0%</u></div>'+
+            '<div class="accsh-bar"><span>اللكنة</span><em><i id="accShB3" style="width:0%"></i></em><u id="accShV3">0%</u></div>'+
+          '</div></div>'+
+        '</div>'+
+      '</div>';
+    host.querySelectorAll('.accsh-dot').forEach(function(b){b.addEventListener('click',function(){cur=+b.getAttribute('data-i');render();});});
+    host.querySelectorAll('[data-a]').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();var a=b.getAttribute('data-a');if(a==='rec'){toggleRec();}else{say();}});});
+    var mic=host.querySelector('#accShMic'); if(mic) mic.addEventListener('click',toggleRec);
+  }
+  function say(){ var L=data&&data.lines[cur]; if(!L) return; try{ if(window.__accNativeSpeak) window.__accNativeSpeak(L.text); }catch(e){} }
+  function setLbl(a,b){var l=document.getElementById('accShLbl'),s=document.getElementById('accShSub');if(l)l.textContent=a;if(s)s.textContent=b;}
+  function stopRec(){
+    if(rec&&rec.state!=='inactive') rec.stop();
+    if(stream){stream.getTracks().forEach(function(t){t.stop();});stream=null;}
+    clearInterval(timer);
+    var card=document.getElementById('accShCard'); if(card) card.classList.remove('rec');
+    var mic=document.getElementById('accShMic'); if(mic) mic.classList.remove('rec');
+  }
+  function toggleRec(){
+    if(rec&&rec.state==='recording'){ stopRec(); return; }
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ setLbl('الميكروفون مش متاح','افتح الصفحة من المتصفح وجرب تاني'); return; }
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+      stream=st; chunks=[]; rec=new MediaRecorder(st);
+      rec.ondataavailable=function(e){ if(e.data&&e.data.size) chunks.push(e.data); };
+      rec.onstop=function(){ setLbl('اضغط وسجل صوتك','اتسجلت. التقييم بيتوصل في الخطوة الجاية'); };
+      rec.start();
+      t0=Date.now();
+      var card=document.getElementById('accShCard'); if(card) card.classList.add('rec');
+      var mic=document.getElementById('accShMic'); if(mic) mic.classList.add('rec');
+      setLbl('بنسجل صوتك...','سيبه يخلص الجملة');
+      timer=setInterval(function(){ var s=Math.round((Date.now()-t0)/1000); setLbl('بنسجل صوتك... '+s+'ث','سيبه يخلص الجملة'); },500);
+      setTimeout(function(){ if(rec&&rec.state==='recording') stopRec(); },12000);
+    }).catch(function(){ setLbl('محتاج إذن الميكروفون','اسمح للميكروفون وجرب تاني'); });
+  }
+  function build(){
+    if(document.getElementById('accShHome')) return;
+    var wrap=document.getElementById('accrWrap'); if(!wrap||!wrap.parentNode) return;
+    var d=pick(); if(!d||!d.lines.length) return;
+    data=d;
+    var sec=document.createElement('section'); sec.id='accShHome';
+    wrap.parentNode.insertBefore(sec,wrap.nextSibling);
+    render();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){setTimeout(build,900);}); else setTimeout(build,900);
+  setTimeout(build,2200); setTimeout(build,4200);
+  window.__accShHome={rebuild:function(){cur=0;data=null;var h=document.getElementById('accShHome');if(h)h.remove();build();},pick:pick};
+})();
+</script>
+
 </body>
 </html>
 
