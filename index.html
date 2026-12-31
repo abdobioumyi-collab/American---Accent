@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="489">
+<meta name="acc-build" content="490">
 <link rel="preload" as="script" href="js/voice.js?v=477">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
@@ -5527,6 +5527,9 @@ function adminVerifiedNow(){
 function applyKingMode(raw){
   const king = adminVerifiedNow();
   document.body.classList.toggle('is-king', king);
+  /* وضع الملك بيتغيّر بعد أول رسم؟ نعيد رسم المستويات على طول عشان الأقفال تختفي */
+  try{ if(window.__accLvlPaint) window.__accLvlPaint(); }catch(e){}
+  try{ if(typeof renderLevelSwitcher==='function') renderLevelSwitcher(); }catch(e){}
   return king;
 }
 
@@ -11467,6 +11470,8 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
         try{ adminUnlockedThisSession = true; }catch(e){}
       }
       document.body.classList.toggle('is-king', king);
+      try{ if(window.__accLvlPaint) window.__accLvlPaint(); }catch(e){}
+      try{ if(typeof renderLevelSwitcher==='function') renderLevelSwitcher(); }catch(e){}
       return king;
     };
   }
