@@ -1,37 +1,44 @@
 /* ===== PURPLE SYSTEM — build 535
-   Only two jobs here: put the section headings in English caps, and make sure
-   they land even when a section is built after first paint. No feature is
-   touched, nothing is hidden, nothing is removed. */
+   Only job here: put the section headings in English caps, and make sure they
+   land even when a section is built after first paint. No feature is touched,
+   nothing is hidden, nothing is removed. */
 (function(){
   'use strict';
+  var AR='\u0631\u064A\u0644\u0632';                 /* ريلز */
   var MAP=[
-    ['.accr-head','REELS'],
-    ['.accw-h','LEVEL VIDEOS'],
-    ['.accsh-h','SHADOWING'],
-    ['.honor-h','HONOUR BOARD']
+    ['.accr-head','REELS',[AR,'\u0627\u0644\u0631\u064A\u0644\u0632']],
+    ['.accw-h','LEVEL VIDEOS',['\u0641\u064A\u062F\u064A\u0648 \u0645\u0633\u062A\u0648\u0627\u0643','\u0641\u064A\u062F\u064A\u0648\u0647\u0627\u062A \u0645\u0646 \u0645\u0633\u062A\u0648\u0627\u0643']],
+    ['.accsh-h','SHADOWING',['\u0634\u0627\u062F\u0648\u0646\u062C \u0627\u0644\u064A\u0648\u0645','\u0634\u0627\u062F\u0648\u0646\u062C']],
+    ['.honor-h','HONOUR BOARD',['\u0644\u0648\u062D\u0629 \u0627\u0644\u0634\u0631\u0641']]
   ];
-  function setHead(el,txt){
-    if(!el) return false;
-    if(el.getAttribute('data-pill')===txt) return false;
-    var hit=false;
-    for(var i=0;i<el.childNodes.length;i++){
-      var n=el.childNodes[i];
-      if(n.nodeType===3 && n.nodeValue && n.nodeValue.replace(/\s+/g,'').length){
-        n.nodeValue=txt; hit=true;
+  function isArabic(t){ return /[\u0600-\u06FF]/.test(t); }
+  /* replace the text inside the deepest node that still carries the arabic label,
+     so icons and the level badge stay exactly where they are */
+  function setHead(el,txt,ar){
+    if(!el || el.getAttribute('data-pill')===txt) return false;
+    var changed=false;
+    var kids=el.querySelectorAll('*');
+    for(var i=0;i<kids.length;i++){
+      var k=kids[i];
+      if(k.childElementCount===0 && isArabic(k.textContent||'')){
+        k.textContent=txt; changed=true;
       }
     }
-    if(!hit){ el.appendChild(document.createTextNode(txt)); }
-    el.setAttribute('data-pill',txt);
-    return true;
+    if(!changed){
+      for(var j=0;j<el.childNodes.length;j++){
+        var n=el.childNodes[j];
+        if(n.nodeType===3 && isArabic(n.nodeValue||'')){ n.nodeValue=txt; changed=true; }
+      }
+    }
+    if(changed) el.setAttribute('data-pill',txt);
+    return changed;
   }
   function paint(){
-    var i,pair,els;
+    var i,j,els;
     for(i=0;i<MAP.length;i++){
-      pair=MAP[i];
-      els=document.querySelectorAll(pair[0]);
-      for(var j=0;j<els.length;j++) setHead(els[j],pair[1]);
+      els=document.querySelectorAll(MAP[i][0]);
+      for(j=0;j<els.length;j++) setHead(els[j],MAP[i][1],MAP[i][2]);
     }
-    /* the two control-group headings keep their own text nodes */
     var lv=document.querySelector('.acc-lvl-group .lvl-head-t');
     if(lv) setHead(lv,'YOUR LEVEL');
     var vo=document.querySelector('.acc-voice-group .lvl-head-t');
@@ -39,12 +46,12 @@
   }
   function run(){
     paint();
-    var n=0, iv=setInterval(function(){ paint(); if(++n>24) clearInterval(iv); },500);
+    var n=0, iv=setInterval(function(){ paint(); if(++n>30) clearInterval(iv); },500);
     if(window.MutationObserver){
       try{
         var mo=new MutationObserver(function(){ paint(); });
-        mo.observe(document.body,{childList:true,subtree:true});
-        setTimeout(function(){ try{mo.disconnect();}catch(e){} },45000);
+        mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+        setTimeout(function(){ try{mo.disconnect();}catch(e){} },60000);
       }catch(e){}
     }
   }
