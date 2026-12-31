@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="485">
+<meta name="acc-build" content="486">
 <link rel="preload" as="script" href="js/voice.js?v=477">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
@@ -13490,8 +13490,27 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
                '<button class="accw-rep" data-rep="'+i+'" aria-label="أعد الجملة"><i class="fa-solid fa-rotate-left"></i></button></div>';
       }).join('');
   }
+  /* a different instruction line for each video: adjacent cards never repeat the same sentence */
+  var TIPS=[
+    {en:'Listen once, then say it with me the second time.', ar:'اسمع مرة، وبعدين قولها معايا في المرة التانية.'},
+    {en:'Watch my mouth as I say it, then copy the shape.', ar:'بص على بُقي وأنا بقولها، وبعدين قلّد الشكل.'},
+    {en:'Say it out loud with me, not in your head.', ar:'قولها بصوت عالي معايا، مش في دماغك.'},
+    {en:'Slow it down first, speed comes later.', ar:'اهديها الأول، السرعة بتيجي بعدين.'},
+    {en:'Repeat after me twice before you move on.', ar:'كرّر ورايا مرتين قبل ما تكمّل.'},
+    {en:'Listen for the beat, not just the words.', ar:'اسمع الإيقاع، مش الكلمات بس.'},
+    {en:'One line at a time, no rushing.', ar:'سطر واحد كل مرة، من غير استعجال.'},
+    {en:'If it feels hard, say it slower and try again.', ar:'لو حسّيتها صعبة، قولها أبطأ وجرب تاني.'},
+    {en:'Copy my rhythm exactly, word for word.', ar:'قلّد الإيقاع بتاعي بالظبط، كلمة بكلمة.'},
+    {en:'Say the whole line without stopping.', ar:'قول السطر كله من غير ما تقف.'},
+    {en:'Listen to how the words join together.', ar:'خد بالك إزاي الكلمات بتربط ببعض.'},
+    {en:'Play it again until it comes out easy.', ar:'شغّلها تاني لحد ما تطلع سهلة.'}
+  ];
   function pieces(){
     var L=data.lines[cur]||data.lines[0];
+    /* at rest the card shows its own instruction line; while it plays the line follows the audio */
+    var TIP=TIPS[vi%TIPS.length];
+    var capEn=(!playing && cur===0 && TIP)?TIP.en:L.text;
+    var capAr=(!playing && cur===0 && TIP)?TIP.ar:L.ar;
     var slides='';
     for(var si=0;si<vids.length;si++){
       var sp='https://i.ytimg.com/vi/'+vids[si].video.videoId+'/hqdefault.jpg';
@@ -13508,7 +13527,7 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
         '<span class="accw-vtime" id="accWVTime">0:00</span>'+
         '<span class="accw-vcount">'+(vi+1)+' / '+vids.length+'</span>'+
       '</div>';
-    var cap='<div class="accw-cap"><div class="accw-en">'+esc(L.text)+'</div><div class="accw-ar">'+esc(L.ar)+'</div></div>';
+    var cap='<div class="accw-cap"><div class="accw-en">'+esc(capEn)+'</div><div class="accw-ar">'+esc(capAr)+'</div></div>';
     var lines='<div class="accw-lines">'+linesHTML()+'</div>';
     var ctrls='<div class="accw-cbar">'+
         '<button class="accw-cell" data-c="rep" type="button"><i class="fa-solid fa-rotate-left"></i><span>إعادة الجملة</span></button>'+
