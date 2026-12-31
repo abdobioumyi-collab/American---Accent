@@ -90,7 +90,7 @@
       if(d.indexOf('playerState')<0) return;
       if(!/"playerState":\s*1/.test(d)) return;
       var f=document.querySelector('#accrOvVbox iframe');
-      if(f){ f.style.opacity='1'; f.setAttribute('data-rev','1'); }
+      if(f){ f.style.opacity='1'; f.setAttribute('data-rev','1'); } dropPoster();
     }catch(err){}
   });
   window.addEventListener('touchmove',killGuide,{passive:true,capture:true});
@@ -112,18 +112,23 @@
     var f=vb.querySelector('iframe');
     var src=f?f.getAttribute('src')||'':'';
     var m=src.match(/embed\/([A-Za-z0-9_-]{6,})/);
-    if(m){
-      vb.style.backgroundImage='url(https://i.ytimg.com/vi/'+m[1]+'/maxresdefault.jpg)';
-      vb.style.backgroundSize='cover'; vb.style.backgroundPosition='center';
+    var id=m?m[1]:'';
+    var img=document.getElementById('accrOvPoster');
+    if(!img){
+      img=document.createElement('img'); img.id='accrOvPoster'; img.alt='';
+      img.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;';
+      vb.appendChild(img);
     }
-    if(f){
-      f.style.opacity='0'; f.style.transition='opacity .25s ease';
-      f.setAttribute('data-rev','0');
-      setTimeout(function(){
-        if(f.getAttribute('data-rev')==='1') return;
-        try{ f.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}','*'); }catch(e){}
-      },260);
+    if(id){
+      img.onerror=function(){ img.onerror=null; img.src='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'; };
+      img.src='https://i.ytimg.com/vi/'+id+'/maxresdefault.jpg';
     }
+    img.style.display='';
+    if(f){ f.style.zIndex='1'; }
+  }
+  function dropPoster(){
+    var img=document.getElementById('accrOvPoster');
+    if(img) img.style.display='none';
   }
   var tick=null;
   function attach(){
