@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="506">
+<meta name="acc-build" content="507">
 <link rel="preload" as="script" href="js/voice.js?v=505">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
@@ -1592,7 +1592,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=506">
+<link rel="manifest" href="manifest.json?v=507">
 <meta name="theme-color" content="#E1654B">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14063,10 +14063,13 @@ section.honor-wrap{margin:26px auto 0;}
 }
 </style>
 <style id="accPresentMode">
-/* ===== build 506 (31 Dec, voice note 321978936): video viewing / presentation mode =====
-   Entered with #mcExp (the expand button at the end of the strip). The bottom nav and the
-   page chrome go away, the video keeps its own 16:9 shape, the caption sits under it and the
-   strip under that, in every orientation and width. The same button brings everything back. */
+/* ===== build 507 (31 Dec, voice notes 322040840 + 322054082): presentation mode =====
+   The arrangement stays exactly the one the app already draws in a landscape lesson
+   (video in place, caption beside and under it, buttons strip on the left, same
+   proportions and spacing). The ONLY things this mode changes: the bottom nav and the
+   page chrome are hidden, and the card owns the screen. The program's own background
+   and card styling stay untouched — no dark surface, no new palette, no re-ordering.
+   #mcExp enters and exits it. */
 body.mc-land #accNav,body.mc-land #sqBtn,body.mc-land #buildStamp,
 body.mc-land header.hero,body.mc-land .controls-wrapper,
 body.mc-land .acc-lvl-drawer-in > *:not(#wordsContainer){display:none!important}
@@ -14077,20 +14080,7 @@ body.mc-land #accLvlDrawer{position:static!important;inset:auto!important;height
 body.mc-land #accLvlDrawer .acc-lvl-drawer-in{height:auto!important;max-height:none!important;padding:0!important;
   margin:0!important;background:transparent!important;overflow:visible!important}
 body.mc-land #wordsContainer{position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;
-  width:auto!important;height:auto!important;z-index:2147483000!important;background:#0b0b0f!important;
-  overflow:hidden!important;padding:0!important;margin:0!important;display:block!important}
-body.mc-land #wordsContainer .mc-wrap{width:100%!important;max-width:100%!important;height:100%!important;max-height:100%!important;
-  margin:0!important;padding:8px 10px 10px!important;background:transparent!important;border:0!important;box-shadow:none!important;
-  display:flex!important;flex-direction:column!important;gap:8px!important;overflow:hidden!important;box-sizing:border-box!important}
-body.mc-land #wordsContainer .mc-card{display:none!important}
-body.mc-land #wordsContainer .mc-dark{display:flex!important;flex-direction:column!important;gap:8px!important;
-  height:100%!important;max-height:100%!important;padding:0!important;margin:0!important;background:transparent!important;overflow:hidden!important}
-body.mc-land #wordsContainer .mc-player{order:1!important;flex:0 0 auto!important;margin:0 auto!important;max-width:100%!important;
-  border-radius:14px!important;overflow:hidden!important}
-body.mc-land #wordsContainer .mc-live{order:2!important;flex:1 1 auto!important;min-height:0!important;overflow:auto!important;margin:0!important}
-body.mc-land #wordsContainer .mc-strip{order:3!important;flex:0 0 auto!important;margin:0 auto!important;width:100%!important}
-body.mc-land #wordsContainer .mc-row{display:none!important}
-body.mc-land #wordsContainer .mc-fsheet,body.mc-land #wordsContainer .mc-takebar,body.mc-land #wordsContainer .mc-caps{display:none!important}
+  width:auto!important;height:auto!important;z-index:2147483000!important;overflow:auto!important;padding:0!important;margin:0!important}
 @media (min-width:900px){
   body.mc-land #wordsContainer{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(100%,760px)!important}
 }
