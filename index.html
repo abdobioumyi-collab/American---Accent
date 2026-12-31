@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="488">
+<meta name="acc-build" content="489">
 <link rel="preload" as="script" href="js/voice.js?v=477">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
@@ -2598,7 +2598,8 @@ function renderCategoryNav(){
   nav.innerHTML = '';
 
   getVisibleCategories().forEach(cat => {
-    const isLocked = cat.is_active === false;
+    const __king = (document.body.classList.contains('is-king')) || (typeof qgIsAdminView === 'function' && qgIsAdminView());
+    const isLocked = cat.is_active === false && !__king;
     const btn = document.createElement('div');
     btn.className = `unit-tab ${cat.id === currentCategoryId ? 'active' : ''} ${isLocked ? 'locked' : ''}`;
     btn.setAttribute('data-cat', cat.id);
@@ -2640,8 +2641,9 @@ function renderLessonsNav(){
   const nav = document.getElementById('lessonsNav');
   nav.innerHTML = '';
   lessons.forEach(lesson => {
-    const isLocked = lesson.is_active === false;
-    const quizLocked = !isLocked && QG.locked.has(lesson.id);
+    const __king = (document.body.classList.contains('is-king')) || (typeof qgIsAdminView === 'function' && qgIsAdminView());
+    const isLocked = lesson.is_active === false && !__king;
+    const quizLocked = !isLocked && !__king && QG.locked.has(lesson.id);
     const passedMark = !isLocked && !quizLocked && qgOn() && !qgIsAdminView() && qgPassed(lesson);
     const btn = document.createElement('div');
     btn.className = `unit-tab lesson-tab ${lesson.id === currentLessonId ? 'active' : ''} ${(isLocked || quizLocked) ? 'locked' : ''}`;
@@ -6155,6 +6157,8 @@ async function loadExamPassed(){
 }
 function isLevelLocked(lvl){
   if(!appSettings) return false;
+  /* المستوى اللي الطالب واصله أصلاً مش بيتقفل عليه، مهما كانت إعدادات القفل */
+  try{ var myLvNow = parseInt(selectedLevel,10)||0; if(myLvNow && Number(lvl)<=myLvNow) return false; }catch(e){}
   const manual = !!appSettings[`level_${lvl}_locked`];
   if(!manual) return false;
   /* الأدمن والمستر: مفيش قفل عليهم خالص، ولا حتى على المستوى الأول */
@@ -12443,6 +12447,12 @@ function closeBookPreview(){
   function stateOf(n){
     if(n===curLv()) return 'current';
     if(PASSED[n]) return 'done';
+    /* الملك/الأدمن: كل المستويات مفتوحة، مفيش قفل خالص */
+    try{ if(document.body.classList.contains('is-king')) return 'open'; }catch(e){}
+    try{ if(typeof qgIsAdminView==='function' && qgIsAdminView()) return 'open'; }catch(e){}
+    /* الطالب اللي واصل المستوى ده بالفعل مش بيتقفل عليه، حتى لو مفيش امتحان مسجّل */
+    var myLv=0; try{ myLv=parseInt(selectedLevel,10)||0; }catch(e){}
+    if(myLv && n<=myLv) return 'open';
     if(n>1 && !PASSED[n-1]) return 'locked';
     return 'open';
   }
