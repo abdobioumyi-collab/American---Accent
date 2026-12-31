@@ -208,3 +208,22 @@
     try{ window.__accrOv.step(dy<0?1:-1); }catch(err){}
   },{passive:true,capture:true});
 })();
+
+/* first paint of the fan: start on the second card so a neighbour shows on both sides */
+(function(){
+  var done=false;
+  function go(){
+    if(done) return;
+    var rail=document.getElementById('accrRail');
+    if(!rail) return;
+    var items=rail.querySelectorAll('.accr-item');
+    if(items.length<2) return;
+    var second=items[1];
+    var target=second.offsetLeft-(rail.clientWidth-second.offsetWidth)/2;
+    rail.scrollLeft=Math.max(0,target);
+    done=true;
+  }
+  function boot(){ go(); setTimeout(go,600); setTimeout(go,1600); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+  setTimeout(boot,2500);
+})();
