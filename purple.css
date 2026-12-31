@@ -313,7 +313,7 @@ html.dark-theme,html.s-night{--bg-1:#F4F1FF!important;--bg-2:#F7F4FF!important;-
 #accrWrap .accr-rail{padding:22px 12px 14px;align-items:flex-start;}
 #accrWrap .accr-item{flex:0 0 58%;background:transparent !important;box-shadow:none !important;border:0 !important;overflow:visible;}
 #accrWrap .accr-item.on{border-radius:16px;box-shadow:none !important;}
-#accrWrap .accr-rail .accr-acts{display:none !important;}
+#accrWrap #accrRail .accr-item .accr-acts{display:none !important;}
 #accrWrap .accr-card{background:transparent !important;border-radius:0 !important;padding:8px 2px 0 !important;}
 #accrWrap .accr-card b{font-size:12.5px;line-height:1.35;}
 #accrWrap .accr-card span:not([style*="none"]){display:block !important;margin-top:2px;font-size:11px;}
