@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="519">
+<meta name="acc-build" content="520">
 <link rel="preload" as="script" href="js/voice.js?v=505">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
@@ -1592,7 +1592,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=519">
+<link rel="manifest" href="manifest.json?v=520">
 <meta name="theme-color" content="#E1654B">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12815,6 +12815,8 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
 <style id="accShCss">
 #accShHome{margin:16px 0 4px;direction:rtl;font-family:'Cairo',system-ui,sans-serif;}
 .accsh-h{color:#332B24;}
+#accShFrame{position:absolute;left:0;top:0;width:160px;height:90px;opacity:.01;pointer-events:none;z-index:0;overflow:hidden;border-radius:10px}
+#accShFrame iframe{width:160px;height:90px;border:0}
 .accsh-card{position:relative;overflow:hidden;background:linear-gradient(180deg,#FFF6F9,#FFFDF8);border:1px solid rgba(181,79,124,.14);border-radius:26px;margin:0 14px;padding:14px 14px 18px;box-shadow:0 18px 40px -28px rgba(120,40,70,.55);}
 .accsh-dots{display:flex;gap:6px;justify-content:center;margin-bottom:10px;}
 .accsh-dot{width:26px;height:5px;border-radius:3px;background:rgba(181,79,124,.18);border:0;padding:0;cursor:pointer;}
@@ -12888,15 +12890,17 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
   var LV={1:'a1',2:'a2',3:'b1'};
   function level(){try{var v=parseInt(localStorage.getItem('bayomyiSelectedLevel')||'1',10);return (v>=1&&v<=3)?v:1;}catch(e){return 1;}}
   function lineAudioURL(txt){
-    try{
-      if(window.__accSeqExact){
-        var pos=window.__accSeqExact(String(txt||''));
-        if(pos!=null){
-          var g=(window.__acc&&window.__acc.currentGrade)?window.__acc.currentGrade():null;
-          if(g){ var u=window.__acc.clipURL(pos,g); if(u) return u; }
-        }
-      }
-    }catch(e){}
+    var g=null;
+    try{ g=(window.__acc&&window.__acc.currentGrade)?window.__acc.currentGrade():null; }catch(e){}
+    if(!g) return '';
+    function urlOf(pos){
+      if(pos==null) return '';
+      pos=Number(pos);
+      if(!(pos>0)) return '';            /* 0 and null both mean "no clip for this line" */
+      try{ return window.__acc.clipURL(pos,g)||''; }catch(e){ return ''; }
+    }
+    try{ if(window.__accSeqExact){ var u1=urlOf(window.__accSeqExact(String(txt||''))); if(u1) return u1; } }catch(e){}
+    try{ if(window.__acc&&window.__acc.seqForText){ var u2=urlOf(window.__acc.seqForText(String(txt||''))); if(u2) return u2; } }catch(e){}
     return '';
   }
   function pick(){
@@ -12999,6 +13003,7 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
     refreshMine();
   }
   function stopMine(){
+    shPause();
     try{ if(mineAudio){ mineAudio.pause(); mineAudio.currentTime=0; } }catch(e){}
     var b=document.getElementById('accShMine'); if(b) b.classList.remove('playing');
   }
@@ -13015,6 +13020,67 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
       if(b) b.classList.add('playing');
     }catch(e){}
   }
+  /* ---- sentence audio from the source video itself (the clip library only covers lesson words) ---- */
+  var shYt=null, shReady=false, shAsked=false, shVid=null, shPoll=null, shBusy=false;
+  function shAPI(cb){
+    if(window.YT&&window.YT.Player) return cb();
+    if(!shAsked){ shAsked=true; var s=document.createElement('script'); s.src='https://www.youtube.com/iframe_api'; document.head.appendChild(s); }
+    var t=setInterval(function(){ if(window.YT&&window.YT.Player){ clearInterval(t); cb(); } },150);
+    setTimeout(function(){ clearInterval(t); },9000);
+  }
+  function shPause(){ try{ if(shYt&&shReady) shYt.pauseVideo(); }catch(e){} clearInterval(shPoll); }
+  function shPlayer(cb){
+    var vid=data&&data.video?data.video.videoId:'';
+    var called=false;
+    function done(ok){ if(called) return; called=true; cb(!!ok); }
+    if(!vid) return done(false);
+    if(shYt&&shReady&&shVid===vid) return done(true);
+    var card=document.getElementById('accShCard');
+    if(!card) return done(false);
+    var host=document.getElementById('accShFrame');
+    if(!host){ host=document.createElement('div'); host.id='accShFrame'; card.appendChild(host); }
+    shAPI(function(){
+      if(shYt&&shReady&&shVid===vid) return done(true);
+      if(shYt){ try{ shYt.destroy(); }catch(e){} shYt=null; shReady=false; }
+      host.innerHTML='';
+      try{
+        shYt=new YT.Player(host,{
+          videoId:vid, width:'160', height:'90',
+          playerVars:{autoplay:0,mute:1,controls:0,modestbranding:1,rel:0,disablekb:1,fs:0,iv_load_policy:3,playsinline:1,cc_load_policy:0},
+          events:{ onReady:function(e){
+            shReady=true; shVid=vid;
+            try{ e.target.unloadModule('captions'); }catch(_){}
+            try{ e.target.unMute(); e.target.setVolume(100); }catch(_){}
+            done(true);
+          } }
+        });
+      }catch(e){ done(false); }
+    });
+    setTimeout(function(){ done(false); },8000);
+  }
+  function shPlay(L,done){
+    if(shBusy) return done(false);
+    shBusy=true;
+    shPlayer(function(ok){
+      if(!ok){ shBusy=false; return done(false); }
+      try{
+        var st=Math.max(0,Number(L.start)||0);
+        var en=(Number(L.end)>st?Number(L.end):st+3);
+        try{ shYt.unMute(); shYt.setVolume(100); }catch(e){}
+        shYt.seekTo(st,true);
+        shYt.playVideo();
+        clearInterval(shPoll);
+        var t0=Date.now();
+        shPoll=setInterval(function(){
+          var t=null; try{ t=shYt.getCurrentTime(); }catch(e){}
+          if(t!=null&&t>=en-0.08){ clearInterval(shPoll); try{ shYt.pauseVideo(); }catch(e){} }
+          if(Date.now()-t0>Math.max(4000,(en-st)*1000+3000)) clearInterval(shPoll);
+        },120);
+        shBusy=false;
+        done(true);
+      }catch(e){ shBusy=false; done(false); }
+    });
+  }
   function say(){
     var L=data&&data.lines[cur]; if(!L) return;
     var u=lineAudioURL(L.text);
@@ -13028,20 +13094,24 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
         return;
       }catch(e){}
     }
-    try{ if(window.__accNativeSpeak && window.__accNativeSpeak(L.text)){ window.__accShLast={mode:'native'}; return; } }catch(e){}
-    try{
-      var ut=new SpeechSynthesisUtterance(L.text); ut.lang='en-US'; ut.rate=0.95;
+    window.__accShLast={mode:'video',start:L.start,end:L.end,vid:(data.video?data.video.videoId:null)};
+    shPlay(L,function(ok){
+      if(ok) return;
+      try{ if(window.__accNativeSpeak && window.__accNativeSpeak(L.text)){ window.__accShLast={mode:'native'}; return; } }catch(e){}
       try{
-        var vs=window.speechSynthesis.getVoices()||[];
-        var en=vs.filter(function(v){return /^en(-|_)?/i.test(v.lang||'');});
-        var us=en.filter(function(v){return /US/i.test(v.lang||'');})[0]||en[0];
-        if(us) ut.voice=us;
-      }catch(e){}
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(ut);
-      window.__accShLast={mode:'tts'};
-      setTimeout(function(){ if(!window.speechSynthesis.speaking && !window.speechSynthesis.pending){ setLbl('اضغط وسجل صوتك','الصوت مش شغال على الجهاز ده'); } },700);
-    }catch(e){ window.__accShLast={mode:'none'}; }
+        var ut=new SpeechSynthesisUtterance(L.text); ut.lang='en-US'; ut.rate=0.95;
+        try{
+          var vs=window.speechSynthesis.getVoices()||[];
+          var en=vs.filter(function(v){return /^en(-|_)?/i.test(v.lang||'');});
+          var us=en.filter(function(v){return /US/i.test(v.lang||'');})[0]||en[0];
+          if(us) ut.voice=us;
+        }catch(e){}
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(ut);
+        window.__accShLast={mode:'tts'};
+        setTimeout(function(){ if(!window.speechSynthesis.speaking && !window.speechSynthesis.pending){ setLbl('اضغط وسجل صوتك','الصوت مش شغال على الجهاز ده'); } },700);
+      }catch(e){ window.__accShLast={mode:'none'}; }
+    });
   }
   function setLbl(a,b){var l=document.getElementById('accShLbl'),s=document.getElementById('accShSub');if(l)l.textContent=a;if(s)s.textContent=b;}
   function stopRec(){
@@ -13189,7 +13259,7 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
   function tryBuild(){ build(); if(document.getElementById('accShHome')||++tries>60) clearInterval(iv); }
   var iv=setInterval(tryBuild,700);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){setTimeout(tryBuild,600);}); else setTimeout(tryBuild,600);
-  window.__accShHome={rebuild:function(){cur=0;data=null;done={};takes={};stopMine();var h=document.getElementById('accShHome');if(h)h.remove();build();},go:go,advance:advance,setTake:setTake,cur:function(){return cur;},mine:function(){return {has:!!(takes[cur]&&mineURLs[cur]),playing:!!(mineAudio&&!mineAudio.paused),t:mineAudio?Math.round(mineAudio.currentTime*100)/100:0};},pick:pick,scoreWith:scoreWith,sound:function(){return {pass:SND.pass,fail:SND.fail,ctx:AC?AC.state:'none'};},say:say,last:function(){return window.__accShLast||null;},clip:function(){var L=data&&data.lines[cur];return L?lineAudioURL(L.text):'';}};
+  window.__accShHome={rebuild:function(){cur=0;data=null;done={};takes={};stopMine();var h=document.getElementById('accShHome');if(h)h.remove();build();},go:go,advance:advance,setTake:setTake,cur:function(){return cur;},mine:function(){return {has:!!(takes[cur]&&mineURLs[cur]),playing:!!(mineAudio&&!mineAudio.paused),t:mineAudio?Math.round(mineAudio.currentTime*100)/100:0};},pick:pick,scoreWith:scoreWith,sound:function(){return {pass:SND.pass,fail:SND.fail,ctx:AC?AC.state:'none'};},say:say,last:function(){return window.__accShLast||null;},aud:function(){var o={mode:(window.__accShLast||{}).mode||null,ready:!!shReady};try{o.state=shYt.getPlayerState();o.t=Math.round(shYt.getCurrentTime()*100)/100;o.muted=shYt.isMuted();o.vol=shYt.getVolume();}catch(e){}return o;},clip:function(){var L=data&&data.lines[cur];return L?lineAudioURL(L.text):'';}};
 })();
 </script>
 
