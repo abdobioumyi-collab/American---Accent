@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="492">
+<meta name="acc-build" content="493">
 <link rel="preload" as="script" href="js/voice.js?v=477">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
@@ -1592,7 +1592,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=492">
+<link rel="manifest" href="manifest.json?v=493">
 <meta name="theme-color" content="#E1654B">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14000,71 +14000,57 @@ section.honor-wrap{margin:26px auto 0;}
 #accrWrap .accr-card span{display:none!important;}
 #accrWrap .accr-card b{min-height:38px;}
 </style>
-<style id="accWideLayout3">
-/* ===== WIDE / PROJECTOR LAYOUT v3 (laptop + projector share one shape). Phones untouched. ===== */
+<style id="accWideLayout4">
+/* ===== WIDE / PROJECTOR v4 (31 Dec, his voice note): photo alone, reels full width, words three across ===== */
 @media (min-width:900px){
-  body{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(300px,370px)!important;
-       gap:18px 24px!important;align-content:start!important;max-width:1400px;margin:0 auto!important;
-       padding:18px 26px 90px!important;box-sizing:border-box;}
-  /* right rail: the teacher card only */
-  body > header.hero{grid-column:2!important;grid-row:1!important;max-width:none!important;width:auto!important;margin:0!important;}
-  header.hero{--hero-h:min(40vh,320px)!important;}
+  body{display:flex!important;flex-direction:column!important;gap:18px!important;align-items:stretch!important;
+       max-width:1400px;margin:0 auto!important;padding:18px 26px 90px!important;box-sizing:border-box;}
+  /* 1) the teacher card alone, nothing beside it */
+  body > header.hero{order:1!important;width:100%!important;max-width:780px!important;margin:0 auto!important;
+       --hero-h:min(42vh,340px)!important;}
   header.hero .hero-photo-wrap{height:var(--hero-h)!important;max-width:none!important;}
   header.hero .hero-card{width:100%!important;max-width:none!important;margin-top:-16px!important;padding-bottom:8px!important;}
-  /* the level chooser leaves the video column: one slim full-width strip under the first row */
-  body > .controls-wrapper{grid-column:1 / -1!important;grid-row:2!important;max-width:none!important;
-       width:auto!important;margin:0!important;padding:0!important;}
+  /* the level chooser: one slim full-width bar under the photo */
+  body > .controls-wrapper{order:2!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;}
   .controls-wrapper .controls-card{flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;
-       gap:12px 16px!important;padding:10px 14px!important;border-radius:18px!important;border-top-width:2px!important;}
+       gap:12px 18px!important;padding:10px 14px!important;border-radius:18px!important;border-top-width:2px!important;}
   .controls-wrapper .control-group{flex-direction:row!important;align-items:center!important;gap:10px!important;
        border-bottom:none!important;padding-bottom:0!important;flex:0 0 auto!important;}
   .controls-wrapper .acc-lvl-group{flex-wrap:wrap!important;}
-  .controls-wrapper .lvl-head-s{display:none!important;}
-  .controls-wrapper .lvl-head-t{font-size:.95rem!important;}
-  .controls-wrapper .lvl-head-btn{width:30px!important;height:30px!important;}
-  .controls-wrapper .lvl-now{padding:7px 12px!important;border-radius:12px!important;}
-  .controls-wrapper .lvl-now-name{font-size:.95rem!important;}
-  .controls-wrapper .lvl-now-sub{display:none!important;}
-  .controls-wrapper .lvl-circles{display:flex!important;gap:6px!important;}
-  .controls-wrapper .lvl-now{display:none!important;}
-  .controls-wrapper #accAffWrap{display:none!important;}
-  .controls-wrapper .lvl-name,.controls-wrapper .lvl-name-sub{display:none!important;}
-  .controls-wrapper .lvl-circles{flex:0 0 auto!important;justify-content:flex-start!important;gap:8px!important;margin:0!important;}
-  .controls-wrapper .lvl-circle{flex:0 0 auto!important;width:34px!important;height:34px!important;aspect-ratio:auto!important;font-size:.85rem!important;}
   .controls-wrapper .lvl-head{margin:0!important;}
-  .controls-wrapper .control-label{font-size:.82rem!important;}
+  .controls-wrapper .lvl-head-t{font-size:.95rem!important;}
+  .controls-wrapper .lvl-head-s{display:none!important;}
   .controls-wrapper .lvl-head-btn{display:none!important;}
+  .controls-wrapper .lvl-now{display:none!important;}
+  .controls-wrapper .lvl-name,.controls-wrapper .lvl-name-sub{display:none!important;}
+  .controls-wrapper #accAffWrap{display:none!important;}
   .controls-wrapper #lvlCircles{display:none!important;}
   .controls-wrapper #accLvlRail{display:flex!important;flex-wrap:nowrap!important;gap:8px!important;overflow:visible!important;margin:0!important;padding:0!important;}
-  .controls-wrapper #accLvlRail .acc-lvl-item{flex:0 0 auto!important;width:auto!important;height:auto!important;min-height:0!important;padding:7px 12px!important;border-radius:12px!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:7px!important;font-size:.82rem!important;line-height:1!important;}
-  .controls-wrapper #accLvlRail .acc-lvl-item i{font-size:11px!important;}
-  /* reels and the wide video get the whole remaining width */
-  body > #accrWrap{grid-column:1!important;grid-row:1!important;}
-  body > #accWideHome{grid-column:1!important;grid-row:3!important;}
-  body > #accShHome{grid-column:1!important;grid-row:4!important;}
-  body > section.honor-wrap,body > #wordsContainer,body > #accLvlDrawer,
-  body > #unitsNav,body > #lessonsNav,body > #buildStamp{grid-column:1 / -1!important;}
+  .controls-wrapper #accLvlRail .acc-lvl-item{flex:0 0 auto!important;width:auto!important;height:auto!important;min-height:0!important;
+       padding:7px 12px!important;border-radius:12px!important;display:flex!important;flex-direction:row!important;
+       align-items:center!important;gap:7px!important;font-size:.82rem!important;line-height:1!important;}
+  .controls-wrapper .control-label{font-size:.82rem!important;}
+  /* 2) reels: full width, straight row that scrolls */
+  body > #accrWrap{order:3!important;width:100%!important;margin:6px 0 0!important;}
   #accrWrap .accr-rail{gap:14px!important;}
   #accrWrap .accr-item{flex:0 0 calc(25% - 11px)!important;transform:none!important;opacity:1!important;}
   #accrWrap .accr-item.on{transform:none!important;}
   #accrWrap .accr-vbox{aspect-ratio:9/16!important;}
-  #accWideHome{max-width:100%!important;}
+  body > #accWideHome{order:4!important;width:100%!important;max-width:100%!important;}
   #accWideHome .accw-slide{aspect-ratio:16/9!important;}
-  /* words + letters: six across, as he asked */
-  #wordsContainer{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
-                  gap:12px!important;align-items:start!important;margin-top:18px;}
-  #wordsContainer > .word-card{margin-bottom:0!important;padding:12px 10px!important;}
+  body > #accShHome{order:5!important;width:100%!important;}
+  body > section.honor-wrap,body > #buildStamp,body > #unitsNav,body > #lessonsNav{order:6!important;width:100%!important;}
+  /* 4) words and letters: three per row, bigger and clearer */
+  #wordsContainer{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+                  gap:18px!important;align-items:start!important;margin-top:20px;}
+  #wordsContainer > .word-card{margin-bottom:0!important;padding:20px 18px!important;}
   #wordsContainer > .locked-view,#wordsContainer > .vid-hero,#wordsContainer > .vid-group-title{grid-column:1 / -1!important;}
-  #wordsContainer .word-en{font-size:clamp(1rem,1.32vw,1.45rem);overflow-wrap:anywhere;line-height:1.25;}
-  #wordsContainer .word-ar{font-size:.9rem;}
-  #unitsNav{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))!important;gap:12px!important;max-width:none!important;}
+  #wordsContainer .word-en{font-size:2.15rem;line-height:1.22;}
+  #wordsContainer .word-ar{font-size:1.2rem;}
+  #unitsNav{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))!important;gap:14px!important;max-width:none!important;}
   #unitsNav .unit-tab{flex:none!important;max-width:none!important;width:auto!important;}
-  #lessonsNav{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))!important;gap:12px!important;}
-  .accr-head,.accsh-h,.accw-h{font-size:21px;}
-}
-@media (min-width:1500px){
-  body{max-width:1560px!important;}
-  #wordsContainer{gap:14px!important;}
+  #lessonsNav{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))!important;gap:14px!important;}
+  .accr-head,.accsh-h,.accw-h{font-size:22px;}
 }
 </style>
 
