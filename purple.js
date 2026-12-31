@@ -16,18 +16,18 @@
      so icons and the level badge stay exactly where they are */
   function setHead(el,txt,ar){
     if(!el || el.getAttribute('data-pill')===txt) return false;
-    var changed=false;
-    var kids=el.querySelectorAll('*');
-    for(var i=0;i<kids.length;i++){
-      var k=kids[i];
-      if(k.childElementCount===0 && isArabic(k.textContent||'')){
-        k.textContent=txt; changed=true;
-      }
+    var changed=false, j, n;
+    /* first: the heading's own text nodes; the level badge and icons are left alone */
+    for(j=0;j<el.childNodes.length;j++){
+      n=el.childNodes[j];
+      if(n.nodeType===3 && isArabic(n.nodeValue||'')){ n.nodeValue=txt; changed=true; }
     }
+    /* only if the label lives inside a wrapper element, and never inside em/i/b */
     if(!changed){
-      for(var j=0;j<el.childNodes.length;j++){
-        var n=el.childNodes[j];
-        if(n.nodeType===3 && isArabic(n.nodeValue||'')){ n.nodeValue=txt; changed=true; }
+      var kids=el.querySelectorAll('span,div');
+      for(var i=0;i<kids.length;i++){
+        var k=kids[i];
+        if(k.childElementCount===0 && isArabic(k.textContent||'')){ k.textContent=txt; changed=true; }
       }
     }
     if(changed) el.setAttribute('data-pill',txt);
