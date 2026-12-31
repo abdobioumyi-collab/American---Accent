@@ -2,8 +2,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="527">
-<link rel="preload" as="script" href="js/voice.js?v=527">
+<meta name="acc-build" content="531">
+<link rel="preload" as="script" href="js/voice.js?v=531">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
 #accVerSplash .sp{width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#E1654B;animation:accSpin .8s linear infinite}
@@ -1592,7 +1592,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=527">
+<link rel="manifest" href="manifest.json?v=531">
 <meta name="theme-color" content="#E1654B">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1976,6 +1976,19 @@ html.accr-locked,body.accr-locked{overflow:hidden!important;overscroll-behavior:
     try{ window.__accStopAll && window.__accStopAll(); }catch(e){}
     stopPlay();
     var it=items[n], r=FEED[n], box=it.querySelector('[data-vbox]'), img=box.querySelector('img');
+    /* 31 Dec: if this reel was warmed while it sat next door, start it instead of building it */
+    var warm=box.querySelector('iframe[data-warm]');
+    if(warm){
+      try{
+        warm.removeAttribute('data-warm');
+        warm.style.opacity='1';
+        warm.contentWindow.postMessage('{"event":"command","func":"unMute","args":""}','*');
+        warm.contentWindow.postMessage('{"event":"command","func":"setVolume","args":[100]}','*');
+        warm.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}','*');
+      }catch(e){}
+      var pb=it.querySelector('.accr-play'); if(pb) pb.style.display='none';
+      playing=n; return;
+    }
     var f=document.createElement('iframe');
     f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture'); f.setAttribute('allowfullscreen',''); f.frameBorder='0';
     f.src='https://www.youtube.com/embed/'+r.yt+'?autoplay=1&mute=1&controls=0&rel=0&modestbranding=1&playsinline=1&loop=1&playlist='+r.yt+'&iv_load_policy=3&fs=0&disablekb=1';
@@ -1983,11 +1996,38 @@ html.accr-locked,body.accr-locked{overflow:hidden!important;overscroll-behavior:
     var b=it.querySelector('.accr-play'); if(b) b.style.display='none';
     playing=n;
   }
+  function warmAround(i){
+    if(!rail) return;
+    /* keep only the two neighbours warm: anything else is torn down so we never hold a pile of players */
+    try{
+      items.forEach(function(it,idx){
+        if(idx===i-1||idx===i+1) return;
+        var w=it.querySelector('iframe[data-warm]');
+        if(w) w.parentNode.removeChild(w);
+      });
+    }catch(e){}
+    [i-1,i+1].forEach(function(k){
+      if(k<0||k>=FEED.length) return;
+      var it=items[k]; if(!it) return;
+      var box=it.querySelector('[data-vbox]'); if(!box) return;
+      if(box.querySelector('iframe')) return;
+      if(!box.querySelector('img')) return;
+      var r=FEED[k]; if(!r||!r.yt) return;
+      var f=document.createElement('iframe');
+      f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture');
+      f.setAttribute('allowfullscreen',''); f.frameBorder='0';
+      f.setAttribute('data-warm','1');
+      f.style.opacity='0';
+      f.src='https://www.youtube.com/embed/'+r.yt+'?autoplay=1&mute=1&controls=0&rel=0&modestbranding=1&playsinline=1&loop=1&playlist='+r.yt+'&iv_load_policy=3&fs=0&disablekb=1';
+      box.appendChild(f);   /* the poster image stays visible underneath, so never a black frame */
+    });
+  }
   function settle(){
     if(!rail) return;
     var mid=rail.scrollLeft+rail.clientWidth/2, best=0, bd=1e9;
     items.forEach(function(it,idx){var c=it.offsetLeft+it.offsetWidth/2, d=Math.abs(c-mid); if(d<bd){bd=d;best=idx;}});
     markActive(best);
+    try{ warmAround(best); }catch(e){}
     clearTimeout(dwellT);
     dwellT=setTimeout(function(){ playMuted(best); },1000);
   }
@@ -2222,6 +2262,17 @@ html.accr-locked,body.accr-locked{overflow:hidden!important;overscroll-behavior:
     if(!ov) return;
     var n=ovIdx;
     try{ if(yt && yt.pauseVideo) yt.pauseVideo(); }catch(e){}
+    /* 31 Dec (his note): the overlay closing must actually stop the sound, not just report paused */
+    try{
+      var of=document.querySelector('#accrOvVbox iframe');
+      if(of&&of.contentWindow){
+        of.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}','*');
+        of.contentWindow.postMessage('{"event":"command","func":"stopVideo","args":""}','*');
+      }
+    }catch(e){}
+    try{ if(yt && yt.destroy) yt.destroy(); }catch(e){}
+    yt=null;
+    try{ var h=document.getElementById('accrOvPlayer'); if(h) h.innerHTML=''; }catch(e){}
     ov.classList.remove('show');
     unlockScroll();
     setTimeout(function(){ ov.style.display='none'; },220);
@@ -14327,8 +14378,8 @@ body.acc-present #wordsContainer .mc-dark{max-width:none!important;margin-left:0
 header.hero .hero-title{text-shadow:0 2px 0 rgba(255,255,255,.65),0 10px 24px rgba(51,43,36,.22),0 2px 10px rgba(225,101,75,.18);}
 header.hero .hero-name,header.hero h1{text-shadow:0 2px 0 rgba(255,255,255,.6),0 8px 22px rgba(51,43,36,.22);}
 .accr-head,.accsh-h,.accw-h{text-shadow:0 1px 0 rgba(255,255,255,.9),0 8px 18px rgba(51,43,36,.20);}
-#accrWrap .accr-rail .accr-item{transition:transform .06s linear,opacity .06s linear!important;}
-#accrWrap .accr-rail .accr-item.on{transform:scale(1.045)!important;transition:transform .06s linear!important;z-index:3;}
+#accrWrap .accr-rail .accr-item{transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .30s ease!important;}
+#accrWrap .accr-rail .accr-item.on{transform:scale(1.045)!important;transition:transform .34s cubic-bezier(.22,1,.36,1)!important;z-index:3;}
 </style>
 
 <script id="accOffscreenPause">
@@ -14636,6 +14687,25 @@ header.hero .hero-name,header.hero h1{text-shadow:0 2px 0 rgba(255,255,255,.6),0
     el.__accLT=setTimeout(function(){ el.classList.remove('acc-tap-loading'); },4500);
   }, true);
 
+  /* 31 Dec (his note): the first word of an open unit must already be in memory, not fetched on the tap */
+  function prefetchUnit(){
+    try{
+      var cards=document.querySelectorAll('#wordsContainer .word-card, #wordsContainer [data-w], #wordsContainer [data-word]');
+      for(var i=0;i<Math.min(8,cards.length);i++){
+        var el=cards[i];
+        var t=el.getAttribute&&(el.getAttribute('data-w')||el.getAttribute('data-word'));
+        if(!t){ var wb=el.querySelector&&el.querySelector('b,.word-en'); t=wb?(wb.textContent||'').trim():(el.textContent||'').trim().split(/\s+/)[0]; }
+        if(t&&window.__wordClipURL){ try{ preload(window.__wordClipURL(t)); }catch(e){} }
+      }
+    }catch(e){}
+  }
+  window.__accPrefetchUnit=prefetchUnit;
+  try{
+    var wc=document.getElementById('wordsContainer');
+    if(wc) new MutationObserver(function(){ prefetchUnit(); }).observe(wc,{childList:true});
+    setTimeout(prefetchUnit,2500);
+    setTimeout(prefetchUnit,6000);
+  }catch(e){}
   function clearAll(){ var n=document.querySelectorAll('.acc-tap-loading'); for(var i=0;i<n.length;i++) n[i].classList.remove('acc-tap-loading'); }
   document.addEventListener('playing', function(){ if(window.__accTapT0){ window.__accTapMs=Math.round(performance.now()-window.__accTapT0); window.__accTapT0=0; } clearAll(); }, true);
   document.addEventListener('ended', clearAll, true);
