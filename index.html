@@ -2,8 +2,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="584">
-<link rel="preload" as="script" href="js/voice.js?v=584">
+<meta name="acc-build" content="588">
+<link rel="preload" as="script" href="js/voice.js?v=588">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#F4F1FF!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#F4F1FF;visibility:visible!important}
 #accVerSplash .sp{width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#6D28D9;animation:accSpin .8s linear infinite}
@@ -1592,7 +1592,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=584">
+<link rel="manifest" href="manifest.json?v=588">
 <meta name="theme-color" content="#6D28D9">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1685,7 +1685,7 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
 </script>
 
 
-<link rel="stylesheet" href="purple.css?v=584">
+<link rel="stylesheet" href="purple.css?v=588">
 </head>
 <body>
 
@@ -1932,12 +1932,19 @@ html.accr-locked,body.accr-locked{overflow:hidden!important;overscroll-behavior:
 <script>
 /* 31 Dec (his note: covers look dirty): always ask YouTube for the biggest frame it has.
    maxresdefault first, then sddefault, then hqdefault. A card never shows a stretched 480px frame. */
-window.__ytCover=function(id){ return 'https://i.ytimg.com/vi/'+id+'/maxresdefault.jpg'; };
+/* 1 Jan (his rule, second time): a card either has a real frame or it is not in the feed.
+   i.ytimg.com answers a missing maxresdefault with a 404 that still carries YouTube's grey
+   placeholder JPEG, so onerror never fires and the card shows the three dots. Each reel now
+   carries the size that actually exists for it, checked one by one. sddefault is a real 640x480
+   frame from the video, so it is the safe default and never the placeholder. */
+window.__ytCoverBest={"Sypxmedu3do": "sddefault", "y3mo3dfhgb0": "sddefault"};
+window.__ytCover=function(id){ var b=(window.__ytCoverBest||{})[id]||'sddefault'; return 'https://i.ytimg.com/vi/'+id+'/'+b+'.jpg'; };
 window.__ytCoverChain=function(img,id){
-  var steps=['maxresdefault','sddefault','hqdefault','mqdefault'], k=0;
+  var steps=['sddefault','hqdefault'], k=0;
   img.onerror=function(){
     k++;
     if(k<steps.length){ img.src='https://i.ytimg.com/vi/'+id+'/'+steps[k]+'.jpg'; return; }
+    /* a card with no real frame does not stay in the feed */
     img.onerror=null;
     var it=img.closest?img.closest('.accr-item'):null;
     if(it&&it.parentNode) it.parentNode.removeChild(it);
@@ -2198,6 +2205,22 @@ window.__ytCoverChain=function(img,id){
       '</div></div>';
     document.body.appendChild(ov);
 
+    /* 1 Jan: the tiles answer on pointerup and capture first, so a tap can never be swallowed by the tap layer */
+    (function(){
+      var acts=ov.querySelector('#accrOvActs');
+      if(!acts) return;
+      var hit=function(e){
+        var b=e.target&&e.target.closest?e.target.closest('.accr-b'):null;
+        if(!b) return;
+        var r=FEED[ovIdx]; if(!r) return;
+        e.preventDefault(); e.stopPropagation();
+        if(b.hasAttribute('data-like')) actToggle('like',r,b);
+        else if(b.hasAttribute('data-save')) actToggle('save',r,b);
+        else if(b.hasAttribute('data-share')) actShare(r);
+      };
+      acts.addEventListener('pointerup',hit,true);
+      acts.addEventListener('click',hit,true);
+    })();
     ov.addEventListener('click',function(e){
       var r=FEED[ovIdx]; if(!r) return;
       var lb=e.target.closest('[data-like]'), sb=e.target.closest('[data-save]'), sh=e.target.closest('[data-share]');
@@ -2268,11 +2291,31 @@ window.__ytCoverChain=function(img,id){
     if(btn){ btn.classList.toggle('on',on); var ic=btn.querySelector('i');
       if(ic) ic.className='fa-'+(on?'solid':'regular')+' fa-'+(kind==='like'?'heart':'bookmark'); }
   }
-  function actShare(r){
-    var u='https://youtu.be/'+r.yt;
-    if(navigator.share){ navigator.share({title:r.t||'',url:u}).catch(function(){}); }
-    else if(navigator.clipboard){ navigator.clipboard.writeText(u); }
+  /* 1 Jan (his note): share must open that reel inside his own app, never youtube.com */
+  function reelLink(r){
+    try{
+      var u=new URL(location.href);
+      u.search=''; u.hash='';
+      u.searchParams.set('reel', r.yt);
+      return u.toString();
+    }catch(e){ return 'https://americanaccent.vercel.app/?reel='+r.yt; }
   }
+  function actShare(r){
+    var u=reelLink(r);
+    var payload={title:(r.t||r.ch||'American Accent'), text:(r.t||''), url:u};
+    if(navigator.share){ navigator.share(payload).catch(function(){}); return; }
+    try{ if(navigator.clipboard){ navigator.clipboard.writeText(u); } }catch(e){}
+  }
+  /* 1 Jan: a shared link carries ?reel=<id> and opens the app straight on that reel */
+  try{
+    (function(){
+      var want=new URLSearchParams(location.search).get('reel');
+      if(!want) return;
+      var idx=FEED.map(function(x){return x.yt;}).indexOf(want);
+      if(idx<0) return;
+      setTimeout(function(){ try{ openOv(idx); }catch(e){} }, 900);
+    })();
+  }catch(e){}
   function ovRender(n){
     if(!ov||n<0||n>=FEED.length) return;
     ovIdx=n; var r=FEED[n];
@@ -12174,7 +12217,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 /* الأجزاء اللي مش محتاجة تتحمّل قبل أول رسم: الإدارة، القواعد، الامتحان، الصوت، القصص.
    بتتحمّل بالترتيب بعد ما التطبيق يرسم أول شاشة، فالشاشة الأولى مش مستنياها. */
 (function(){
-  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=584'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
+  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=588'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
   /* v227: كورس الفيديوهات كان آخر الطابور التسلسلي، فعلى نت بطيء ممكن ياخد
      وقت طويل قبل ما يظهر في الشريط. بيتحمّل دلوقتي بالتوازي مع باقي الإضافات،
      وboot بتاعه بيعيد رسم الشريط أول ما يوصل. */
@@ -14781,7 +14824,7 @@ header.hero .hero-name,header.hero h1{text-shadow:0 2px 0 rgba(255,255,255,.6),0
   window.addEventListener('acc:audio-missing', clearAll);
 })();
 </script>
-<script src="purple.js?v=584" defer></script>
+<script src="purple.js?v=588" defer></script>
 </body>
 </html>
 

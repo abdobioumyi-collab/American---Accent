@@ -380,3 +380,7 @@ html.dark-theme,html.s-night{--bg-1:#F4F1FF!important;--bg-2:#F7F4FF!important;-
 #accrOv #accrOvActs{height:auto !important;max-height:none !important;min-height:0 !important}
 #accrOv #accrOvActs .accr-b{flex:0 0 auto !important;width:53px !important;height:53px !important;min-width:53px !important;min-height:53px !important;max-height:none !important}
 #accrOv #accrOvActs .accr-b span{font-size:14px !important;font-weight:900 !important;line-height:1 !important;color:#fff !important;text-shadow:0 1px 3px rgba(0,0,0,.85),0 2px 8px rgba(0,0,0,.55) !important}
+
+/* build 587: the tiles answer every tap and sit above the tap layer */
+#accrOvActs{z-index:9 !important;pointer-events:auto !important}
+#accrOvActs .accr-b{pointer-events:auto !important;cursor:pointer}
