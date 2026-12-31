@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="495">
+<meta name="acc-build" content="496">
 <link rel="preload" as="script" href="js/voice.js?v=477">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
@@ -1592,7 +1592,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=495">
+<link rel="manifest" href="manifest.json?v=496">
 <meta name="theme-color" content="#E1654B">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2872,12 +2872,12 @@ function renderWordsGrid(){
         const slot = document.createElement('div');
         slot.className = 'tr-slot';
         const inner = document.createElement('div');
-        wordAr.onclick = (ev) => { ev.stopPropagation(); window.speakArabic(w.word_ar); };
+        if(!/الحرف الصغير/.test(w.word_ar||'')){ wordAr.onclick = (ev) => { ev.stopPropagation(); window.speakArabic(w.word_ar); }; } else { wordAr.onclick = (ev) => { ev.stopPropagation(); }; wordAr.style.cursor='default'; }
         inner.appendChild(wordAr);
         slot.appendChild(inner);
         wordBlock.appendChild(slot);
         trSlots.push(slot);
-      } else { wordAr.onclick = (ev) => { ev.stopPropagation(); window.speakArabic(w.word_ar); }; wordBlock.appendChild(wordAr); }
+      } else { if(!/الحرف الصغير/.test(w.word_ar||'')){ wordAr.onclick = (ev) => { ev.stopPropagation(); window.speakArabic(w.word_ar); }; } else { wordAr.onclick = (ev) => { ev.stopPropagation(); }; wordAr.style.cursor='default'; } wordBlock.appendChild(wordAr); }
     }
     card.appendChild(wordBlock);
     accentClipsBlock(w, card);
@@ -7579,12 +7579,12 @@ function renderWordsGrid(){
         const slot = document.createElement('div');
         slot.className = 'tr-slot';
         const inner = document.createElement('div');
-        wordAr.onclick = (ev) => { ev.stopPropagation(); window.speakArabic(w.word_ar); };
+        if(!/الحرف الصغير/.test(w.word_ar||'')){ wordAr.onclick = (ev) => { ev.stopPropagation(); window.speakArabic(w.word_ar); }; } else { wordAr.onclick = (ev) => { ev.stopPropagation(); }; wordAr.style.cursor='default'; }
         inner.appendChild(wordAr);
         slot.appendChild(inner);
         wordBlock.appendChild(slot);
         trSlots.push(slot);
-      } else { wordAr.onclick = (ev) => { ev.stopPropagation(); window.speakArabic(w.word_ar); }; wordBlock.appendChild(wordAr); }
+      } else { if(!/الحرف الصغير/.test(w.word_ar||'')){ wordAr.onclick = (ev) => { ev.stopPropagation(); window.speakArabic(w.word_ar); }; } else { wordAr.onclick = (ev) => { ev.stopPropagation(); }; wordAr.style.cursor='default'; } wordBlock.appendChild(wordAr); }
     }
     card.appendChild(wordBlock);
     accentClipsBlock(w, card);
@@ -9799,10 +9799,8 @@ async function enterVidFull(auto){
     }catch(e){ vidNative = false; }
   }
   if(vidNative){
-    try{
-      const wantOrientation = (vidCurrent && vidCurrent.vertical) ? 'portrait' : 'landscape';
-      if(screen.orientation && screen.orientation.lock) await screen.orientation.lock(wantOrientation);
-    }catch(e){}
+    /* ٣١ ديسمبر: مفيش قفل اتجاه خالص — البرنامج بيلف مع الموبايل زي أي صفحة */
+    try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
   }
   vidSyncUi();
 }
@@ -14127,6 +14125,45 @@ header.hero .hero-name,header.hero h1{text-shadow:0 2px 0 rgba(255,255,255,.6),0
 #accrWrap .accr-rail .accr-item{transition:transform .06s linear,opacity .06s linear!important;}
 #accrWrap .accr-rail .accr-item.on{transform:scale(1.045)!important;transition:transform .06s linear!important;z-index:3;}
 </style>
+
+<script id="accOffscreenPause">
+/* ٣١ ديسمبر: أي مشغل يخرج من الشاشة يقف — مش بيتموت، بيقف. بيشتغل مع قاعدة الصوت الواحد */
+(function(){
+  function isYT(f){ return /youtube|youtu\.be|vimeo/.test(f.getAttribute('src')||''); }
+  function pauseFrame(f){
+    try{ f.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}','*'); }catch(e){}
+  }
+  var io = null;
+  try{
+    io = new IntersectionObserver(function(entries){
+      for(var i=0;i<entries.length;i++){
+        var e = entries[i];
+        if(e.isIntersecting) continue;
+        var t = e.target;
+        if(t.tagName === 'IFRAME'){ if(isYT(t)) pauseFrame(t); }
+        else if(t.querySelectorAll){ var fr=t.querySelectorAll('iframe'); for(var j=0;j<fr.length;j++){ if(isYT(fr[j])) pauseFrame(fr[j]); } }
+      }
+    },{threshold:0.15});
+  }catch(e){ io = null; }
+  function watch(node){
+    if(!io || !node || node.nodeType!==1) return;
+    if(node.tagName==='IFRAME'){ if(isYT(node)) io.observe(node); return; }
+    if(!node.querySelectorAll) return;
+    var fr = node.querySelectorAll('iframe');
+    for(var i=0;i<fr.length;i++){ if(isYT(fr[i])) io.observe(fr[i]); }
+  }
+  try{
+    var all = document.querySelectorAll('iframe');
+    for(var i=0;i<all.length;i++) watch(all[i]);
+    new MutationObserver(function(muts){
+      for(var m=0;m<muts.length;m++){
+        var add = muts[m].addedNodes||[];
+        for(var k=0;k<add.length;k++) watch(add[k]);
+      }
+    }).observe(document.documentElement,{childList:true,subtree:true});
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
 
