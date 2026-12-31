@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="517">
+<meta name="acc-build" content="518">
 <link rel="preload" as="script" href="js/voice.js?v=505">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
@@ -1592,7 +1592,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=517">
+<link rel="manifest" href="manifest.json?v=518">
 <meta name="theme-color" content="#E1654B">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14332,6 +14332,173 @@ header.hero .hero-name,header.hero h1{text-shadow:0 2px 0 rgba(255,255,255,.6),0
 #accrWrap .accr-acts{display:none!important;}
 #accrWrap .accr-item.on .accr-acts{display:flex!important;}
 </style>
+<style id="accHome518">
+/* ===== build 518 (31 Dec, his نفذ): home motion and polish =====
+   Nothing here changes layout, size, colour or a heading. Only translate, opacity, box-shadow
+   and a light blur on the small chips animate. The page looks the same at rest. ===== */
+/* reel cards: hover lift + glass edge + soft top highlight */
+#accrRail .accr-item{transition:translate .45s cubic-bezier(.22,1,.36,1)}
+#accrRail .accr-item:hover{translate:0 -6px}
+#accrRail .accr-card{position:relative;isolation:isolate}
+#accrRail .accr-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;opacity:0;
+  background:radial-gradient(130% 90% at 22% 0%,rgba(255,255,255,.55),rgba(255,255,255,.12) 42%,transparent 68%);
+  transition:opacity .45s cubic-bezier(.22,1,.36,1)}
+#accrRail .accr-item:hover .accr-card::after{opacity:1}
+#accrRail .accr-item:hover .accr-card{box-shadow:0 26px 46px -26px rgba(120,40,80,.55),inset 0 0 0 1px rgba(255,255,255,.7)}
+/* the small chips under a reel: light glass on hover only */
+#accrRail .accr-acts button,#accrRail .accr-acts a{transition:transform .35s cubic-bezier(.22,1,.36,1),background .3s}
+#accrRail .accr-acts button:hover,#accrRail .accr-acts a:hover{transform:scale(1.08);
+  backdrop-filter:blur(9px) saturate(150%);-webkit-backdrop-filter:blur(9px) saturate(150%);
+  background:color-mix(in srgb,#fff 58%,transparent)}
+/* شادونج "جديد" badge: slow shine sweep in the app's own colours */
+.acc-hx-title.sh small{position:relative;overflow:hidden;isolation:isolate}
+.acc-hx-title.sh small::after{content:"";position:absolute;top:-40%;bottom:-40%;left:-60%;width:45%;z-index:-1;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.9),transparent);
+  animation:accShine518 3.2s cubic-bezier(.22,1,.36,1) infinite}
+@keyframes accShine518{0%{transform:translateX(-40%)}55%,100%{transform:translateX(320%)}}
+/* rolling numbers */
+.acc-pv-num{display:inline-block;font-variant-numeric:tabular-nums;overflow:hidden;vertical-align:bottom}
+.acc-pv-roll{display:inline-block;will-change:transform}
+/* the شادونج card gets a glass edge while it is the section in front of him */
+#accShCard{transition:box-shadow .5s cubic-bezier(.22,1,.36,1)}
+#accShCard.acc-pv-lit{box-shadow:0 0 0 1px rgba(255,255,255,.7) inset,0 30px 60px -40px rgba(176,35,86,.55)}
+@media (prefers-reduced-motion:reduce){
+  .acc-hx-title.sh small::after{animation:none}
+  #accrRail .accr-item{transition:none}
+}
+</style>
+<script id="accHome518">
+/* ===== build 518 (31 Dec, his نفذ): home page motion and polish =====
+   Four things, nothing else: section entry motion, rolling numbers on the reel counter and the
+   شادونج score, hover polish on the reel cards, and a slow shine on the شادونج "جديد" badge.
+   Only opacity / transform / translate / box-shadow / filter animate, so the page looks exactly
+   the same at rest. No dependency, no build step, no React. */
+(function(){
+  if(window.__accHome518) return;
+  window.__accHome518 = true;
+
+  var EASE = 'cubic-bezier(.22,1,.36,1)';
+  var reduced = false;
+  try{ reduced = window.matchMedia('(prefers-reduced-motion:reduce)').matches; }catch(e){}
+
+  var GROUPS = [
+    {sel:'.hero-card', kids:false},
+    {sel:'#accrWrap .accr-head', kids:false},
+    {sel:'#accrRail', kids:true, max:7, step:70},
+    {sel:'#hx-accWideHome', kids:false},
+    {sel:'#accWideHome', kids:false},
+    {sel:'#hx-accShHome', kids:false},
+    {sel:'#accShHome', kids:false}
+  ];
+  var seen = new WeakSet();
+
+  function targets(g){
+    var root = document.querySelector(g.sel);
+    if(!root) return [];
+    if(!g.kids) return [root];
+    return [].slice.call(root.children, 0, g.max || 6);
+  }
+
+  function anim(el, delay){
+    if(!el || reduced || seen.has(el)) return;
+    seen.add(el);
+    var a;
+    try{
+      /* the rail and the cards already carry their own transform, so the rise uses the separate
+         translate property and never fights it or clears it */
+      a = el.animate(
+        [{opacity:0, translate:'0 22px'}, {opacity:1, translate:'0 0'}],
+        {duration:620, delay:delay||0, easing:EASE, fill:'both'}
+      );
+    }catch(e){ return; }
+    a.onfinish = function(){ try{ a.cancel(); }catch(e){} };
+  }
+
+  function setup(){
+    if(!('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(!en.isIntersecting) return;
+        var g = GROUPS.filter(function(x){ return document.querySelector(x.sel) === en.target; })[0];
+        if(!g) return;
+        if(g.kids){ targets(g).forEach(function(el,i){ anim(el, i*(g.step||70)); }); }
+        else anim(en.target, 0);
+        try{ io.unobserve(en.target); }catch(e){}
+      });
+    }, {threshold:.15});
+    GROUPS.forEach(function(g){
+      var el = document.querySelector(g.sel);
+      if(el) { try{ io.observe(el); }catch(e){} }
+    });
+
+    /* the شادونج card gets its glass edge while it is the section in front of him */
+    var sh = document.getElementById('accShCard');
+    if(sh){
+      try{
+        new IntersectionObserver(function(es){
+          es.forEach(function(e){ sh.classList.toggle('acc-pv-lit', e.isIntersecting); });
+        }, {threshold:.35}).observe(sh);
+      }catch(e){}
+    }
+  }
+
+  /* ---- rolling numbers: the reel counter and the شادونج score ---- */
+  function roll(node){
+    if(!node || reduced) return;
+    var txt = node.textContent.trim();
+    if(node.dataset.pvPrev === undefined){ node.dataset.pvPrev = txt; return; }
+    if(node.dataset.pvPrev === txt) return;
+    node.dataset.pvPrev = txt;
+    var wrap = document.createElement('span'); wrap.className = 'acc-pv-num';
+    var inner = document.createElement('span'); inner.className = 'acc-pv-roll'; inner.textContent = txt;
+    wrap.appendChild(inner);
+    node.textContent = '';
+    node.appendChild(wrap);
+    try{
+      inner.animate([{transform:'translateY(72%)', opacity:.15}, {transform:'translateY(0)', opacity:1}],
+        {duration:420, easing:EASE, fill:'both'});
+    }catch(e){}
+  }
+  function watchNumbers(){
+    var c = document.getElementById('accrCount');
+    if(c && !c.dataset.pvWatched){
+      c.dataset.pvWatched = '1';
+      c.dataset.pvPrev = c.textContent.trim();
+      new MutationObserver(function(){ roll(c); }).observe(c, {childList:true, characterData:true, subtree:true});
+    }
+    var s = document.getElementById('accShScore');
+    if(s && !s.dataset.pvWatched){
+      s.dataset.pvWatched = '1';
+      s.dataset.pvPrev = s.textContent.trim();
+      new MutationObserver(function(){ roll(s); }).observe(s, {childList:true, characterData:true, subtree:true});
+    }
+  }
+
+  function start(){
+    setup();
+    watchNumbers();
+  }
+
+  /* the home is built by script after boot, so wait for it (about 12s of tries at most) */
+  (function waitForHome(tries){
+    if(document.getElementById('accrWrap') && document.getElementById('accShHome')){
+      start();
+      return;
+    }
+    if((tries||0) > 48) return;
+    setTimeout(function(){ waitForHome((tries||0)+1); }, 250);
+  })();
+
+  /* a rebuilt شادونج card gets fresh number nodes: re-attach to them for the first couple of
+     minutes without touching anything else, so nothing can ever re-animate or flicker */
+  var ticks = 0;
+  var t = setInterval(function(){
+    ticks++;
+    watchNumbers();
+    if(ticks > 24) clearInterval(t);
+  }, 5000);
+})();
+</script>
 </body>
 </html>
 
