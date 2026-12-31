@@ -146,9 +146,14 @@
   /* ٢٦ ديسمبر (شكوى المستر: الدرجة تقعد على «بسمع التسجيل…» وما تخلصش):
      كل محرك له سقف زمني، ومحرك السحابة بيتخطى خالص لما الجهاز أوفلاين —
      كان بيستنى رد مش جاي، فالتحليل كله يقف مكانه. */
-  var STT_TIMEOUT = { vosk: 12000, cloud: 5000, browser: 8000 };
+  /* 31 Dec (his report: the score card never showed on his phone): the vosk model is a
+     41 MB download, so a cold first recording could never finish inside 12 s and the
+     card never rendered. Cold start now gets 60 s, warm runs 20 s. */
+  var STT_WARM = false;
+  var STT_TIMEOUT = { vosk: 60000, cloud: 5000, browser: 8000 };
+  function sttTimeout(name){ if(name==='vosk') return STT_WARM ? 20000 : 60000; return STT_TIMEOUT[name] || 8000; }
   function sttCap(name, p){
-    var ms = STT_TIMEOUT[name] || 8000;
+    var ms = sttTimeout(name);
     return Promise.race([p, new Promise(function(res){ setTimeout(function(){ res({ text: '', words: null, engine: name, error: 'timeout' }); }, ms); })]);
   }
   STT.transcribe = function(blob, opts){
@@ -165,13 +170,13 @@
       if(!fn) return tryAt(i + 1);
       return sttCap(name, Promise.resolve().then(function(){ return fn(blob, opts); }))
         .then(function(r){
-          if(r && r.text && String(r.text).trim()){ r.engine = name; return r; }
+          if(r && r.text && String(r.text).trim()){ r.engine = name; if(name==='vosk') STT_WARM = true; return r; }
           if(r && r.error) lastErr = name + ': ' + r.error;
           /* المحرك المختار بيتجرب مرتين قبل ما ننزل لمحرك أبطأ — التسجيل التاني
              كان بيروح للمسار البطيء لما فاضي أول مرة، وده اللي كان بيوصل ٢٠ ثانية */
           tries[name] = (tries[name] || 0) + 1;
           if(r && r.error === 'timeout') return tryAt(i + 1);
-          if(name === want && tries[name] < 2) return tryAt(i);
+          if(name === want && tries[name] < 1) return tryAt(i);
           return tryAt(i + 1);
         })
         .catch(function(err){ lastErr = name + ': ' + ((err && err.message) || 'failed'); return tryAt(i + 1); });
