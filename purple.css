@@ -1,0 +1,215 @@
+/* ===== PURPLE SYSTEM — build 535 =====
+   Colour-only reskin. Nothing here removes or hides a feature:
+   every rule below repaints an element that already exists. */
+
+:root{
+  --bg-1:#F4F1FF;
+  --bg-2:#F7F4FF;
+  --bg-3:#EFEAFF;
+  --card-bg:#FFFFFF;
+  --primary:#6D28D9;
+  --secondary:#7C3AED;
+  --accent:#A78BFA;
+  --purple:#6D28D9;
+  --text-dark:#2B1065;
+  --text-light:#6B5B8C;
+  --p-deep:#2B1065;
+  --p-mid:#4C1D95;
+  --p-main:#6D28D9;
+  --p-lite:#7C3AED;
+  --p-soft:#EDE4FF;
+  --p-soft2:#F4F1FF;
+  --p-edge:rgba(109,40,217,.18);
+}
+
+html,body{background:#F4F1FF !important;}
+body{color:#2B1065;}
+html.dark-theme,html.s-night{--bg-1:#F4F1FF!important;--bg-2:#F7F4FF!important;--bg-3:#EFEAFF!important;--card-bg:#FFFFFF!important;--text-dark:#2B1065!important;--text-light:#6B5B8C!important;}
+
+/* ---------- hero ---------- */
+.hero-eyebrow{
+  background:linear-gradient(135deg,#5520A8,#7C3AED) !important;
+  color:#fff !important;border-color:transparent !important;
+  font-weight:900 !important;letter-spacing:.10em;
+  box-shadow:0 14px 26px -16px rgba(85,32,168,.95);
+}
+.hero-title{
+  background:linear-gradient(100deg,#3B0F7A 0%,#6D28D9 48%,#A855F7 100%);
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent !important;-webkit-text-fill-color:transparent;
+  text-shadow:none !important;
+}
+.hero-divider{background:linear-gradient(90deg,transparent,#6D28D9,transparent) !important;}
+.motivation-text{color:#5B21B6 !important;}
+
+/* ---------- social tiles: violet, white icons, real weight ---------- */
+.social-links{gap:12px !important;}
+.social-btn{
+  width:52px !important;height:52px !important;
+  background:linear-gradient(160deg,#7C3AED 0%,#5B21B6 100%) !important;
+  border:2px solid #fff !important;
+  color:#fff !important;font-size:1.15rem !important;
+  box-shadow:0 14px 26px -12px rgba(76,29,149,.55),0 0 0 1px rgba(109,40,217,.20) !important;
+}
+.social-btn i{color:#fff !important;}
+.social-btn:hover,.social-btn:focus-visible{
+  background:linear-gradient(160deg,#8B5CF6 0%,#6D28D9 100%) !important;
+  box-shadow:0 20px 34px -14px rgba(76,29,149,.70) !important;
+  transform:translateY(-4px);
+}
+.whatsapp,.facebook,.instagram,.tiktok,.youtube,.telegram,.x-twitter,.twitter{color:#fff !important;}
+
+/* ---------- section headings: small purple pills, english caps ---------- */
+.accr-head,.accsh-h,.accw-h,.honor-h,.lvl-head-t{
+  display:flex !important;align-items:center !important;justify-content:center !important;
+  gap:8px !important;width:max-content !important;max-width:92% !important;
+  margin:24px auto 12px !important;padding:9px 22px !important;
+  background:linear-gradient(135deg,#6D28D9 0%,#5B21B6 100%) !important;
+  color:#fff !important;border-radius:999px !important;
+  font-family:'Cairo',system-ui,sans-serif !important;
+  font-size:12.5px !important;font-weight:900 !important;
+  letter-spacing:.14em !important;text-transform:uppercase !important;
+  text-shadow:none !important;
+  box-shadow:0 16px 28px -18px rgba(76,29,149,.95) !important;
+}
+.accr-head>i,.accsh-h>i,.accw-h>i,.honor-h>i{display:none !important;}
+.accw-h em,.honor-h em{
+  background:rgba(255,255,255,.18) !important;color:#fff !important;
+  border:1px solid rgba(255,255,255,.30) !important;
+  margin-inline-start:0 !important;font-size:10px !important;
+}
+.honor-sub,.honor-king-hint{color:#6B5B8C !important;}
+.lvl-head-t{font-size:11.5px !important;}
+.lvl-head-s{color:#6B5B8C !important;}
+
+/* ---------- reels ---------- */
+.accr-wrap,.accr-rail{background:transparent !important;}
+.accr-card,.accr-slide,.accr-item{border-color:rgba(109,40,217,.18) !important;}
+.accr-ctrl,.accr-chip,.accr-btn{background:#fff !important;border-color:var(--p-edge) !important;color:#4C1D95 !important;}
+.accr-ctrl.on,.accr-chip.on{background:#EDE4FF !important;color:#5B21B6 !important;}
+
+/* ---------- level videos card ---------- */
+.accw-card{background:#FFFFFF !important;box-shadow:0 24px 46px -30px rgba(43,16,101,.45) !important;border:1px solid rgba(109,40,217,.10);}
+.accw-vid{border-color:rgba(109,40,217,.20) !important;box-shadow:0 20px 38px -28px rgba(43,16,101,.55),inset 0 0 0 4px #F4F1FF !important;}
+.accw-tag{background:rgba(43,16,101,.72) !important;border-color:rgba(255,255,255,.20) !important;}
+.accw-cap{background:linear-gradient(180deg,#FFFFFF,#F7F4FF) !important;border-top:1px solid rgba(109,40,217,.10) !important;}
+.accw-en{color:#2B1065 !important;}
+.accw-ar{color:#5B4A7E !important;}
+.accw-sub{
+  display:flex;align-items:center;gap:8px;margin-bottom:8px;
+  font-size:9.5px;font-weight:900;letter-spacing:.14em;color:#6D28D9;text-transform:uppercase;
+}
+.accw-sub b{background:#EDE4FF;border:1px solid rgba(109,40,217,.22);border-radius:999px;padding:3px 9px;font-size:9.5px;letter-spacing:.12em;}
+.accw-sub span{font-size:10.5px;letter-spacing:0;color:#7C3AED;font-weight:900;}
+.accw-tip{margin-top:8px;font-size:10.5px;font-weight:800;color:#7A6B9B;line-height:1.7;border-top:1px dashed rgba(109,40,217,.16);padding-top:7px;}
+.accw-bar{background:rgba(109,40,217,.14) !important;}
+.accw-bar i{background:linear-gradient(90deg,#6D28D9,#A78BFA) !important;}
+.accw-lines{background:#FBF9FF !important;border-top:1px solid rgba(109,40,217,.08) !important;}
+.accw-line{background:#fff !important;border-color:rgba(109,40,217,.12) !important;}
+.accw-line.on{background:#F1EAFF !important;border-color:rgba(109,40,217,.40) !important;}
+.accw-n{background:rgba(109,40,217,.12) !important;color:#5B21B6 !important;}
+.accw-line.done .accw-n{background:#6D28D9 !important;color:#fff !important;}
+.accw-tx{color:#332B57 !important;}
+.accw-ctrls{background:#FBF9FF !important;}
+.accw-ctrl{background:#fff !important;border-color:rgba(109,40,217,.16) !important;color:#4C1D95 !important;}
+.accw-ctrl i{color:#7C3AED !important;}
+.accw-ctrl.on{background:#EDE4FF !important;border-color:rgba(109,40,217,.45) !important;color:#5B21B6 !important;}
+.accw-playrow{background:#FBF9FF !important;}
+.accw-play2{background:linear-gradient(180deg,#7C3AED,#5B21B6) !important;box-shadow:0 14px 24px -12px rgba(76,29,149,.85) !important;}
+.accw-play2.on{background:linear-gradient(180deg,#6D28D9,#4C1D95) !important;}
+.accw-playrow .accw-mini{background:rgba(109,40,217,.14) !important;}
+.accw-playrow .accw-mini i{background:linear-gradient(90deg,#6D28D9,#A78BFA) !important;}
+.accw-vcount{color:#5B21B6 !important;background:rgba(109,40,217,.10) !important;}
+.accw-cbar{background:#FBF9FF !important;}
+.accw-cell{color:#4C1D95 !important;border-color:rgba(109,40,217,.14) !important;}
+.accw-cell i{color:#7C3AED !important;}
+.accw-cell.on{background:#EDE4FF !important;}
+.accw-cell.on .accw-rate{background:#6D28D9 !important;color:#fff !important;}
+.accw-foot{color:#6B5B8C !important;}
+.accw-open{color:#5B21B6 !important;}
+
+/* ---------- shadowing card ---------- */
+.accsh-card{background:linear-gradient(180deg,#FFFFFF,#F8F5FF) !important;border:1px solid rgba(109,40,217,.12) !important;box-shadow:0 22px 44px -32px rgba(43,16,101,.50) !important;}
+.accsh-h{background:linear-gradient(135deg,#6D28D9,#5B21B6) !important;}
+.accsh-sent{background:#fff !important;border-color:rgba(109,40,217,.20) !important;}
+.accsh-en{color:#2B1065 !important;}
+.accsh-en b{color:#6D28D9 !important;}
+.accsh-ar{color:#5B4A7E !important;}
+.accsh-t{color:#8A7BAA !important;}
+.accsh-bars i{background:#6D28D9 !important;}
+.accsh-bars i.dim{background:#DDD1F5 !important;}
+.accsh-act{background:#fff !important;border-color:rgba(109,40,217,.16) !important;}
+.accsh-act span{background:#EDE4FF !important;color:#6D28D9 !important;}
+.accsh-act b{color:#2B1065 !important;}
+.accsh-act small{color:#8A7BAA !important;}
+.accsh-mic{background:radial-gradient(circle at 35% 28%,#8B5CF6,#5B21B6) !important;box-shadow:0 18px 34px -14px rgba(76,29,149,.80),inset 0 2px 0 rgba(255,255,255,.35) !important;}
+.accsh-mic:before{border-color:rgba(109,40,217,.24) !important;}
+.accsh-mic:after{border-color:rgba(109,40,217,.14) !important;}
+.accsh-mine{background:#F1EAFF !important;border-color:rgba(109,40,217,.40) !important;color:#5B21B6 !important;}
+.accsh-mine.playing{background:#EDE4FF !important;border-color:rgba(109,40,217,.65) !important;}
+.accsh-sc-h{color:#2B1065 !important;}
+.accsh-sc-s{color:#6B5B8C !important;}
+.accsh-score{color:#5B21B6 !important;}
+.accsh-dot{background:#DDD1F5 !important;}
+.accsh-dot.on{background:#6D28D9 !important;}
+.accsh-conf,.accsh-sub{color:#6B5B8C !important;}
+
+/* ---------- honour board / podium ---------- */
+.honor-card{background:transparent !important;}
+.podium-card{
+  background:radial-gradient(120% 90% at 50% 0%,#3B1A78 0%,#2B1065 55%,#1E0B4A 100%) !important;
+  border:1px solid rgba(167,139,250,.28) !important;
+  box-shadow:0 20px 44px -22px rgba(43,16,101,.65) !important;
+}
+.podium-glow{background:radial-gradient(circle,rgba(167,139,250,.35),transparent 70%) !important;}
+.honor-toggle{
+  background:#fff !important;color:#5B21B6 !important;
+  border:1px solid rgba(109,40,217,.22) !important;
+  box-shadow:0 12px 24px -18px rgba(43,16,101,.55) !important;
+  font-weight:900 !important;
+}
+.honor-toggle i{color:#6D28D9 !important;}
+.honor-row{background:#fff !important;border-color:rgba(109,40,217,.12) !important;}
+.honor-more{background:transparent !important;}
+.howto-card{background:#F7F4FF !important;border-color:rgba(109,40,217,.14) !important;}
+
+/* ---------- your level / voice controls ---------- */
+.controls-card{background:#fff !important;border-color:rgba(109,40,217,.12) !important;}
+.lvl-head-btn{background:#EDE4FF !important;color:#5B21B6 !important;border-color:rgba(109,40,217,.20) !important;}
+.lvl-circle{background:#F4F1FF !important;border-color:rgba(109,40,217,.22) !important;color:#5B21B6 !important;}
+.lvl-circle.on{background:linear-gradient(160deg,#7C3AED,#5B21B6) !important;color:#fff !important;border-color:transparent !important;}
+.voice-seg{background:#F4F1FF !important;border-color:rgba(109,40,217,.16) !important;}
+.voice-seg button,.voice-seg .vs-item{color:#4C1D95 !important;}
+.voice-seg button.on,.voice-seg .vs-item.on,.voice-seg .active{background:linear-gradient(160deg,#7C3AED,#5B21B6) !important;color:#fff !important;}
+.level-chip{background:#fff !important;border-color:rgba(109,40,217,.18) !important;color:#5B21B6 !important;}
+.level-chip.active{background:linear-gradient(160deg,#7C3AED,#5B21B6) !important;color:#fff !important;border-color:transparent !important;}
+.acc-lvl-item{color:#4C1D95 !important;}
+.acc-lvl-item.done,.acc-lvl-item.current{color:#5B21B6 !important;}
+
+/* ---------- bottom bar: colours only, the raised 3D selected item is untouched ---------- */
+.nv-bar,.nav-bar,.bottom-nav,#bottomNav{background:linear-gradient(180deg,#2B1065,#1E0B4A) !important;box-shadow:0 -12px 30px -18px rgba(43,16,101,.75) !important;}
+.nv-inner{background:linear-gradient(180deg,#2B1065,#1E0B4A) !important;}
+.nv-item{color:#C7B8E8 !important;}
+.nv-item i{color:#C7B8E8 !important;}
+.nv-item span{color:#C7B8E8 !important;}
+.nv-item.active,.nv-item.on{color:#fff !important;}
+.nv-item.active i,.nv-item.on i,.nv-item.active span,.nv-item.on span{color:#fff !important;}
+
+/* ---------- generic surfaces: cards, chips, buttons, tabs ---------- */
+.control-group,.card,.course-card,.word-card,.lesson-card{background:var(--card-bg);}
+.btn-primary,.acc-btn-primary,.primary-btn{background:linear-gradient(160deg,#7C3AED,#5B21B6) !important;color:#fff !important;}
+.chip,.badge,.pill{color:#5B21B6 !important;}
+.view-tab{color:#5B21B6 !important;}
+.view-tab.on,.view-tab.active{background:linear-gradient(160deg,#7C3AED,#5B21B6) !important;color:#fff !important;}
+.acc-cat-name{color:#2B1065 !important;}
+.acc-cat-bar i{background:linear-gradient(90deg,#6D28D9,#A78BFA) !important;}
+.switch input:checked + .slider-toggle{background:#6D28D9 !important;}
+.spinner{border-color:rgba(109,40,217,.25) !important;border-top-color:#6D28D9 !important;}
+
+/* the subtitle label sits on top of the sentence under the level video */
+.accw-cap::before{
+  content:"SUBTITLE · الترجمة";
+  display:block;margin-bottom:7px;
+  font-size:9.5px;font-weight:900;letter-spacing:.16em;color:#6D28D9;
+}
+#accWZoomPanel .accw-cap::before{color:#C7B8E8;}
