@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="512">
+<meta name="acc-build" content="513">
 <link rel="preload" as="script" href="js/voice.js?v=505">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#FBF5E9!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#FBF5E9;visibility:visible!important}
@@ -1592,7 +1592,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=512">
+<link rel="manifest" href="manifest.json?v=513">
 <meta name="theme-color" content="#E1654B">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2013,6 +2013,15 @@ html.accr-locked,body.accr-locked{overflow:hidden!important;overscroll-behavior:
       });
     });
     rail.addEventListener('scroll',function(){
+      /* build 513: the focused card grows and its neighbours shrink WITH the swipe, not 90ms later */
+      if(!window.__accrRaf){
+        window.__accrRaf=requestAnimationFrame(function(){
+          window.__accrRaf=0;
+          var mid=rail.scrollLeft+rail.clientWidth/2, best=0, bd=1e9;
+          items.forEach(function(it,idx){var c=it.offsetLeft+it.offsetWidth/2, d=Math.abs(c-mid); if(d<bd){bd=d;best=idx;}});
+          markActive(best);
+        });
+      }
       stopPlay(); clearTimeout(dwellT); clearTimeout(scrollT);
       scrollT=setTimeout(settle,90);
     },{passive:true});
@@ -14057,9 +14066,10 @@ section.honor-wrap{margin:26px auto 0;}
    same order, same proportions — centred in one column and widened. Nothing re-arranged, nothing moved
    above anything, nothing packed side by side that is stacked on mobile. ===== */
 @media (min-width:900px){
+  /* build 513: he rejected the side gaps — the page uses the full window width now */
   html{background:linear-gradient(160deg,var(--bg-1) 0%,var(--bg-2) 45%,var(--bg-3) 100%);background-attachment:fixed;}
-  body{max-width:720px!important;margin:0 auto!important;}
-  #accNav{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:calc(min(720px,100vw) - 36px)!important;}
+  body{max-width:none!important;margin:0!important;}
+  #accNav{left:18px!important;right:18px!important;transform:none!important;width:auto!important;}
 }
 </style>
 <style id="accPresentMode">
@@ -14079,6 +14089,47 @@ body.acc-present #wordsContainer .mc-card,
 body.acc-present #wordsContainer .mc-dark{max-width:none!important;margin-left:0!important;margin-right:0!important}
 </style>
 
+<style id="accHome513">
+/* ===== build 513 (31 Dec, his notes): scrolling must work from anywhere on the home screen,
+   including with the finger on the video card and on the reels; and every home section carries
+   its own title. Nothing else about the sections changes. ===== */
+#accWideHome,#accWideHome .accw-track,#accWideHome .accw-slide,
+#accrWrap,#accrWrap .accr-rail{touch-action:auto!important;overscroll-behavior-x:contain}
+.acc-sec-title{display:flex;align-items:center;gap:8px;direction:rtl;font-family:'Cairo',system-ui,sans-serif;
+  font-weight:900;font-size:1.02rem;color:#332B24;margin:18px 6px 8px}
+.acc-sec-title i{font-size:.95rem;color:#b54f7c}
+.acc-sec-title.sh{background:linear-gradient(135deg,#8B5CF6,#EC4899);color:#fff;border-radius:999px;
+  padding:9px 16px;margin:20px 6px 10px;box-shadow:0 14px 28px -14px rgba(139,92,246,.75);justify-content:space-between}
+.acc-sec-title.sh i{color:#fff}
+.acc-sec-title.sh b{font-size:.66rem;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45);
+  border-radius:999px;padding:3px 9px;font-weight:900}
+</style>
+<script id="accHomeTitles">
+/* build 513: the three home sections get their own titles. شادونج is the newest section, so it
+   gets the loud one; the other two keep the app's own quiet style. Titles sit just above their
+   section and follow it when a tab hides it. */
+(function(){
+  function addTitle(secId, text, icon, loud, badge){
+    var sec=document.getElementById(secId); if(!sec||!sec.parentNode) return;
+    var t=document.getElementById('t-'+secId);
+    if(!t){
+      t=document.createElement('div'); t.id='t-'+secId;
+      t.className='acc-sec-title'+(loud?' sh':'');
+      t.innerHTML='<span><i class="fa-solid '+icon+'"></i> '+text+'</span>'+(badge?'<b>'+badge+'</b>':'');
+      sec.parentNode.insertBefore(t,sec);
+      try{ new MutationObserver(function(){ t.style.display=(sec.style.display==='none')?'none':''; })
+        .observe(sec,{attributes:true,attributeFilter:['style']}); }catch(e){}
+    }
+  }
+  function run(){
+    addTitle('accrWrap','ريلز','fa-clapperboard',false,'');
+    addTitle('accShHome','شادونج','fa-microphone-lines',true,'جديد');
+    addTitle('accWideHome','فيديوهات من مستواك','fa-film',false,'');
+  }
+  var n=0, iv=setInterval(function(){ run(); if(++n>40) clearInterval(iv); },500);
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',run); else run();
+})();
+</script>
 <style id="accWordGrid">
 /* ===== build 512 (31 Dec, his notes): the word-card list only. As many cards side by side as
    the width can hold — no desktop-only gate, so a phone gets two across when two fit and one
