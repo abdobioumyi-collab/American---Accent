@@ -1883,6 +1883,30 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
   </div>
 </div>
 
+<style id="accProfileCss">
+.acc-pf{padding:14px 14px 12px}
+.acc-pf-h{display:flex;align-items:center;gap:10px}
+.acc-pf-av{width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#EDE4FB,#DCCEF8);color:#5B21B6;font-size:18px}
+.acc-pf-id{min-width:0;flex:1}
+.acc-pf-id b{display:block;font-size:15px;font-weight:900;color:#2B1065;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acc-pf-id span{display:block;font-size:11px;font-weight:800;color:#a2909c;margin-top:2px}
+.acc-pf-lv{flex:0 0 auto;font-size:10.5px;font-weight:900;color:#5B21B6;background:rgba(109,40,217,.08);border:1px solid rgba(109,40,217,.16);border-radius:999px;padding:5px 10px}
+.acc-pf-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}
+.acc-pf-stat{background:#F7F4FF;border:1px solid rgba(109,40,217,.08);border-radius:13px;padding:8px 4px;text-align:center}
+.acc-pf-stat b{display:block;font-size:14px;font-weight:900;color:#2B1065;line-height:1.1}
+.acc-pf-stat span{display:block;font-size:9.5px;font-weight:800;color:#8a7f8f;margin-top:3px}
+.acc-pf-btn{width:100%;margin-top:11px;border:0;border-radius:13px;background:linear-gradient(135deg,#6D28D9,#4C1D95);color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;padding:11px;display:flex;align-items:center;justify-content:center;gap:7px}
+.acc-pf-takes{margin-top:12px;border-top:1px solid rgba(51,43,36,.07);padding-top:10px}
+.acc-pf-t{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:900;color:#2B1065;margin-bottom:8px}
+.acc-pf-t i{color:#6D28D9;font-size:.8rem}
+.acc-pf-t b{margin-inline-start:auto;font-size:11px;font-weight:800;color:#a2909c}
+.acc-pf-take{width:100%;display:flex;align-items:center;gap:9px;border:1px solid rgba(109,40,217,.10);background:#FBFAFE;border-radius:11px;padding:9px 11px;margin-bottom:6px;font-family:inherit;font-size:11.5px;font-weight:800;color:#3a3340;text-align:start}
+.acc-pf-take i{color:#6D28D9;font-size:11px}
+.acc-pf-take span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acc-pf-sk{height:44px;border-radius:12px;background:linear-gradient(90deg,#F2EEFA,#E9E3F7,#F2EEFA);background-size:200% 100%;animation:accPfSk 1.1s linear infinite}
+.acc-pf-sk.s2{height:56px;margin-top:10px}
+@keyframes accPfSk{from{background-position:0 0}to{background-position:-200% 0}}
+</style>
 <header class="hero">
   <div class="hero-eyebrow" id="headerBadgeText">AMERICAN ACCENT</div>
   <div class="hero-photo-wrap"><div class="hero-photo" id="brandLogo"><img src="assets/teacher.jpg" width="750" height="1000" alt="" fetchpriority="high" decoding="async"></div></div>
@@ -13150,6 +13174,8 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
       return b?b.textContent:'';
     };
     var html='<div class="acc-acct-h"><i class="fa-solid fa-user"></i> حسابي</div>';
+    /* v672 (طلبه): حسابي بقى بروفايل الطالب — اسمه ورقمه ومستواه ونقاطه وترتيبه وأيامه وتسجيلاته */
+    html+='<div class="acc-acct-card acc-pf" id="accPfCard"><div class="acc-pf-sk"></div><div class="acc-pf-sk s2"></div></div>';
     html+='<div class="acc-acct-card"><div class="acc-acct-t"><i class="fa-solid fa-clapperboard"></i> ريلز محفوظة <b>'+saved.length+'</b></div>';
     html+= saved.length ? '<div class="acc-acct-rail">'+saved.map(function(id){return reelCard(id,titleOf(id));}).join('')+'</div>'
                         : '<div class="acc-acct-empty">مفيش ريلز محفوظة لسه</div>';
@@ -13167,6 +13193,8 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
     sec.innerHTML=html;
     var nav=document.getElementById('accNav');
     if(nav) document.body.insertBefore(sec,nav); else document.body.appendChild(sec);
+    /* البروفايل بيتملي بعد ما القسم يدخل الصفحة، مش قبلها */
+    try{ (window.accFillProfile||accFillProfile)(sec); }catch(e){}
     syncHonorToAccount(); setTimeout(syncHonorToAccount,1200); setTimeout(syncHonorToAccount,3500);
     sec.addEventListener('click',function(e){
       var c=e.target.closest('[data-reel]'); if(!c) return;
@@ -13175,6 +13203,112 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
     });
   }
 
+  /* ===== v672: بروفايل الطالب جوه تاب حسابي ===== */
+  function accProfileCode(){
+    try{ if(typeof studentCode!=='undefined' && studentCode) return String(studentCode); }catch(e){}
+    try{ return String(localStorage.getItem('bayomyiVerifiedCode')||localStorage.getItem('bayomyiLastCode')||''); }catch(e){ return ''; }
+  }
+  function accProfileName(){
+    try{ if(typeof studentName!=='undefined' && studentName) return String(studentName); }catch(e){}
+    try{ return String(localStorage.getItem('bayomyiLastName')||''); }catch(e){ return ''; }
+  }
+  function accPtsOf(st,cfgIn){
+    var cfg=cfgIn||(function(){ try{ return window.ptsCfg?window.ptsCfg():ptsCfg(); }catch(e){ return {open:1,word:1,sentence:2,minute:1,lesson:20,quiz:10,levelExam:100}; } })();
+    var lessonsDone = st.__lessons||0, quizzes = st.__quizzes||0, levelsPassed = st.__levels||0;
+    return Math.round((st.total_opens||0)*cfg.open + (st.total_words_heard||0)*cfg.word + (st.total_sentences_heard||0)*cfg.sentence
+      + ((st.total_seconds_active||0)/60)*cfg.minute + lessonsDone*cfg.lesson + quizzes*cfg.quiz + levelsPassed*cfg.levelExam);
+  }
+  function accDaysOf(dates){
+    var seen={}, n=0;
+    dates.forEach(function(t){ if(!t) return; var d=String(t).slice(0,10); if(!seen[d]){ seen[d]=1; n++; } });
+    return n;
+  }
+  function accFillProfile(sec){
+    var card=document.getElementById('accPfCard'); if(!card) return;
+    var code='', name='';
+    try{ code=String((typeof studentCode!=='undefined'&&studentCode)||localStorage.getItem('bayomyiVerifiedCode')||localStorage.getItem('bayomyiLastCode')||''); }catch(e){ code=''; }
+    try{ name=String((typeof studentName!=='undefined'&&studentName)||localStorage.getItem('bayomyiLastName')||''); }catch(e){ name=''; }
+    if(!code){
+      card.innerHTML='<div class="acc-pf-h"><div class="acc-pf-av"><i class="fa-solid fa-user"></i></div>'
+        +'<div class="acc-pf-id"><b>حسابك</b><span>سجّل دخولك برقمك عشان بروفايلك يظهر هنا</span></div></div>';
+      return;
+    }
+    var sb=null; try{ sb=window._supabase||_supabase; }catch(e){ sb=window._supabase||null; }
+    if(!sb){ return; }
+    var N=function(n){ try{ return window.arNum?window.arNum(n):String(n); }catch(e){ return String(n); } };
+    var E=function(t){ try{ return window.escapeHtml?window.escapeHtml(t):String(t==null?'':t); }catch(e){ return String(t==null?'':t); } };
+    var PCFG=(function(){ try{ return window.ptsCfg?window.ptsCfg():ptsCfg(); }catch(e){ return {open:1,word:1,sentence:2,minute:1,lesson:20,quiz:10,levelExam:100}; } })();
+    Promise.all([
+      sb.from('students').select('id,student_code,full_name,status,created_at,last_seen_at,total_opens,total_words_heard,total_sentences_heard,total_seconds_active').eq('student_code',code).maybeSingle(),
+      sb.from('lesson_progress').select('lesson_id,updated_at,passed,quiz_passed').eq('student_code',code),
+      sb.from('exam_results').select('level,percentage,disqualified,created_at').eq('student_code',code),
+      sb.from('students').select('id,student_code,full_name,total_opens,total_words_heard,total_sentences_heard,total_seconds_active').limit(2000)
+    ]).then(function(res){
+      var st=(res[0]&&res[0].data)||null;
+      var prog=(res[1]&&res[1].data)||[];
+      var exams=(res[2]&&res[2].data)||[];
+      var all=(res[3]&&res[3].data)||[];
+      if(!st){ st={student_code:code, full_name:name}; }
+      var lessons=0, quizzes=0;
+      prog.forEach(function(r){ if(r.quiz_passed) quizzes++; if(r.quiz_passed&&r.passed) lessons++; });
+      var passPct=(appSettings&&appSettings.exam_pass_percent)||60;
+      var passedLevels={}; exams.forEach(function(e){ if(!e.disqualified && e.percentage>=passPct) passedLevels[e.level]=1; });
+      st.__lessons=lessons; st.__quizzes=quizzes; st.__levels=Object.keys(passedLevels).length;
+      var myPts=accPtsOf(st,PCFG);
+      /* الترتيب: نفس حساب النقاط على كل الطلبة */
+      var rows=all.map(function(r){ return {code:String(r.student_code||''), pts:accPtsOf(r,PCFG)}; }).sort(function(a,b){ return b.pts-a.pts; });
+      var rank=0; for(var i=0;i<rows.length;i++){ if(rows[i].code===String(code)){ rank=i+1; break; } }
+      var days=accDaysOf(prog.map(function(r){ return r.updated_at; }).concat(exams.map(function(e){ return e.created_at; })).concat([st.created_at]));
+      var lvl=1; var lvls=Object.keys(passedLevels).map(Number); if(lvls.length) lvl=Math.min(3,Math.max.apply(null,lvls)+1);
+      var nm=String(st.full_name||name||'').trim()||'طالب';
+      card.innerHTML=
+        '<div class="acc-pf-h"><div class="acc-pf-av"><i class="fa-solid fa-user"></i></div>'
+        +'<div class="acc-pf-id"><b>'+E(nm)+'</b><span dir="ltr">'+E(String(code))+'</span></div>'
+        +'<div class="acc-pf-lv">المستوى '+['','الأول','الثاني','الثالث'][lvl]+'</div></div>'
+        +'<div class="acc-pf-stats">'
+        +'<div class="acc-pf-stat"><b>'+N(myPts)+'</b><span>نقطة</span></div>'
+        +'<div class="acc-pf-stat"><b>'+(rank?('#'+N(rank)):'—')+'</b><span>ترتيبك</span></div>'
+        +'<div class="acc-pf-stat"><b>'+N(days)+'</b><span>يوم شغل</span></div>'
+        +'<div class="acc-pf-stat"><b>'+N(lessons)+'</b><span>درس خلصته</span></div>'
+        +'</div>'
+        +'<button type="button" class="acc-pf-btn" id="accPfOpen">افتح بروفايلي كامل <i class="fa-solid fa-arrow-left"></i></button>'
+        +'<div class="acc-pf-takes" id="accPfTakes"><div class="acc-pf-t"><i class="fa-solid fa-microphone"></i> تسجيلاتي</div><div class="acc-acct-empty">بجيب تسجيلاتك…</div></div>';
+      var ob=card.querySelector('#accPfOpen');
+      if(ob) ob.onclick=function(){ try{ if(window.__accProfile) window.__accProfile({full_name:nm}); }catch(e){} };
+      accFillTakes(card.querySelector('#accPfTakes'), code);
+    }).catch(function(e){
+      console.error('profile card',e);
+      try{ card.innerHTML='<div class="acc-pf-h"><div class="acc-pf-av"><i class="fa-solid fa-user"></i></div><div class="acc-pf-id"><b>'+String(name||'حسابك')+'</b><span>مش قادر أجيب بياناتك دلوقتي</span></div></div>'; }catch(_e){}
+    });
+  }
+  function accFillTakes(box, code){
+    if(!box) return;
+    var sb=null; try{ sb=window._supabase||_supabase; }catch(e){ sb=window._supabase||null; }
+    if(!sb||!code) return;
+    var N2=function(n){ try{ return window.arNum?window.arNum(n):String(n); }catch(e){ return String(n); } };
+    sb.storage.from('accent-audio').list('takes/'+code, {limit:200, sortBy:{column:'name', order:'desc'}}).then(function(r){
+      var lessons=((r&&r.data)||[]).filter(function(f){ return f && f.name && !/\.[a-z0-9]+$/i.test(f.name); });
+      if(!lessons.length){ box.innerHTML='<div class="acc-pf-t"><i class="fa-solid fa-microphone"></i> تسجيلاتي</div><div class="acc-acct-empty">لسه مفيش تسجيلات — سجّل فقرة من القصة وهتلاقيها هنا.</div>'; return; }
+      var jobs=lessons.slice(0,6).map(function(f){
+        return sb.storage.from('accent-audio').list('takes/'+code+'/'+f.name,{limit:20,sortBy:{column:'created_at',order:'desc'}})
+          .then(function(rr){ return ((rr&&rr.data)||[]).filter(function(x){ return /\.(webm|m4a|mp4|ogg|wav)$/i.test(x.name||''); }).map(function(x){ return {lesson:f.name, name:x.name}; }); }, function(){ return []; });
+      });
+      Promise.all(jobs).then(function(lists){
+        var files=[]; lists.forEach(function(l){ files=files.concat(l); });
+        if(!files.length){ box.innerHTML='<div class="acc-pf-t"><i class="fa-solid fa-microphone"></i> تسجيلاتي</div><div class="acc-acct-empty">لسه مفيش تسجيلات.</div>'; return; }
+        var head='<div class="acc-pf-t"><i class="fa-solid fa-microphone"></i> تسجيلاتي <b>'+N2(files.length)+'</b></div>';
+        box.innerHTML=head+files.slice(0,5).map(function(f,i){
+          var p='takes/'+code+'/'+f.lesson+'/'+f.name, url='';
+          try{ url=sb.storage.from('accent-audio').getPublicUrl(p).data.publicUrl; }catch(e){}
+          return '<button type="button" class="acc-pf-take" data-take="'+esc(url)+'"><i class="fa-solid fa-play"></i><span>'+esc(f.lesson)+'</span></button>';
+        }).join('');
+        Array.prototype.forEach.call(box.querySelectorAll('[data-take]'),function(b){
+          b.onclick=function(){ try{ window.__vtPlay ? window.__vtPlay(b.getAttribute('data-take')) : new Audio(b.getAttribute('data-take')).play(); }catch(e){} };
+        });
+      });
+    }, function(){ box.innerHTML='<div class="acc-pf-t"><i class="fa-solid fa-microphone"></i> تسجيلاتي</div><div class="acc-acct-empty">مش قادر أجيب التسجيلات دلوقتي.</div>'; });
+  }
+  try{ window.accFillProfile = accFillProfile; }catch(e){}
   var _reelsNode = null, _reelsNext = null;
   /* v635: مفيش فك من الـDOM ومفيش إعادة تركيب. العقدة بتفضل مكانها، والتابات بتخفيها. */
   function unmountReels(){ return; }
