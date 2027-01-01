@@ -1907,6 +1907,9 @@
   var _prefetchSoonAt = 0;
   function prefetchSoon(tries){
     tries = tries || 0;
+    /* ١ يناير (طلب المستر — الأقسام تحمّل لما تتفتح بس): مفيش تحميل صوت قبل ما
+       يكون في درس مفتوح. أول ما الدرس يرسم، __accLessonOpen بيتظبط وبنحمّل. */
+    if(!window.__accLessonOpen) return;
     if(!tries && Date.now() - _prefetchSoonAt < 3000) return;
     if(!tries) _prefetchSoonAt = Date.now();
     var n = document.querySelectorAll('#wordsContainer .word-card').length;
@@ -1923,6 +1926,7 @@
   if(typeof origRender === 'function'){
     window.renderWordsGrid = function(){
       origRender.apply(null, arguments);
+      try{ window.__accLessonOpen = true; }catch(e){}
       try{ decorate(); }catch(e){ console.error(e); }
       try{ prefetchSoon(0); }catch(e){}   /* v279: التسخين فورًا مع رسم الدرس */
     };
