@@ -1822,6 +1822,7 @@
     return a;
   }
   function accCenterChip(){
+    if(window.__aaUserScrolling) return; /* v611: التوسيط ما يحاربش الصباع */
     if(CHIP_BUSY && Date.now() - CHIP_BUSY < 350) return;
     var rail = document.getElementById('lessonsNav');
     var a = accChipActive();
