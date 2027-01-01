@@ -2,8 +2,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="624">
-<link rel="preload" as="script" href="js/voice.js?v=624">
+<meta name="acc-build" content="625">
+<link rel="preload" as="script" href="js/voice.js?v=625">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#F4F1FF!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#F4F1FF;visibility:visible!important}
 #accVerSplash .sp{width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#6D28D9;animation:accSpin .8s linear infinite}
@@ -1592,7 +1592,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=624">
+<link rel="manifest" href="manifest.json?v=625">
 <meta name="theme-color" content="#6D28D9">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1685,7 +1685,7 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
 </script>
 
 
-<link rel="stylesheet" href="purple.css?v=624">
+<link rel="stylesheet" href="purple.css?v=625">
 </head>
 <body>
 
@@ -1985,6 +1985,10 @@ window.__ytCoverChain=function(img,id){
   function shuffledFeed(){ var arr=FEED.slice(), rnd=mulberry32(daySeed());
     for(var i=arr.length-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)); var tmp=arr[i]; arr[i]=arr[j]; arr[j]=tmp; }
     return arr; }
+  /* ١ يناير (طلب المستر — بند ٦٢٥): مكتبة Cake English — ٢٤ رابط من القناة،
+     اتشال منها ٧ لأن شاشتها زحمة أو جودتها ضعيفة. نفس مسار المشغّل ونفس الغلاف. */
+  var CAKE_FEED=[{"yt": "cA79qOginsw", "t": "3 Ways to Answer 'How does that sound?'💡", "ch": "CAKE ENGLISH", "ar": ""}, {"yt": "OKTZJkhFfVc", "t": "English Fruit names", "ch": "CAKE ENGLISH", "ar": ""}, {"yt": "04m005JlMnY", "t": "4 Animal Idioms 🐭🐴😺", "ch": "CAKE ENGLISH", "ar": ""}, {"yt": "w1EJE8eA_pc", "t": "Tongue Twister Challenge 💥", "ch": "CAKE ENGLISH", "ar": ""}, {"yt": "sltxHQaNkvc", "t": "Meaning of \"I've got a lot on my plate\"🍽️", "ch": "CAKE ENGLISH", "ar": ""}, {"yt": "ySMtlJWE3h4", "t": "Say this instead of 'I don't understand'", "ch": "CAKE ENGLISH", "ar": ""}, {"yt": "It_l5Z_eMiw", "t": "Do you know any words that rhyme with 'CAKE'?", "ch": "CAKE ENGLISH", "ar": ""}, {"yt": "qZdIQd22Dh0", "t": "Do you know any of these homophones?", "ch": "CAKE ENGLISH", "ar": ""}, {"yt": "V9NUe4NvpmQ", "t": "How well do you know your vocabulary?", "ch": "CAKE ENGLISH", "ar": ""}, {"yt": "h7ybc3n1bR8", "t": "Difference between Lend vs Borrow?", "ch": "CAKE ENGLISH", "ar": ""}, {"yt": "dbS6PqnISLM", "t": "US🇺🇸 vs UK🇬🇧 Vocabulary | Save for more!", "ch": "CAKE ENGLISH", "ar": ""}, {"yt": "1PMC-9OHXzw", "t": "Meaning of 'Iffy'?", "ch": "CAKE ENGLISH", "ar": ""}, {"yt": "tQA0j6D3j30", "t": "English Frequency Adverbs", "ch": "CAKE ENGLISH", "ar": ""}, {"yt": "TIxl56muPIc", "t": "How to Answer Negative Questions", "ch": "CAKE ENGLISH", "ar": ""}, {"yt": "1drCsorB4w0", "t": "Stop saying 'VERY' ❌", "ch": "CAKE ENGLISH", "ar": ""}, {"yt": "m47VpfiRfj0", "t": "Pharmacy & Medicine English Expressions 💊", "ch": "CAKE ENGLISH", "ar": ""}, {"yt": "QYXwFVXTKws", "t": "Essential Informal English Contractions 💡", "ch": "CAKE ENGLISH", "ar": ""}];
+  FEED=FEED.concat(CAKE_FEED);
   FEED=shuffledFeed();
   /* two of the five "How to Reduce" reels are held back so the rail does not read as five of the same card;
      remove an id here and it is back in the pool on the next load */
@@ -2447,6 +2451,7 @@ window.__ytCoverChain=function(img,id){
     ovIdx=-1;
     if(n>=0) centerOn(n);
   }
+  try{ window.__accrCloseOv = closeOv; }catch(e){}
   window.__accrStill={
     stop:function(){ stopPlay(); clearTimeout(dwellT); clearTimeout(scrollT); },
     playing:function(){ return playing; },
@@ -2873,7 +2878,7 @@ function renderLessonsNav(){
   const nav = document.getElementById('lessonsNav');
   /* ١ يناير (طلب المستر — بند ١٠): شريط الدروس ما يرجعش لأول كارت لوحده.
      بنحفظ مكان التمرير قبل إعادة الرسم ونرجّعه بعده. */
-  const __keepX = nav.scrollLeft || 0;
+  const __keepX = (window.__navTouching ? 0 : (nav.scrollLeft || 0));
   nav.innerHTML = '';
   lessons.forEach(lesson => {
     const __king = (document.body.classList.contains('is-king')) || (typeof qgIsAdminView === 'function' && qgIsAdminView());
@@ -7590,7 +7595,7 @@ function renderLessonsNav(){
   const nav = document.getElementById('lessonsNav');
   /* ١ يناير (طلب المستر — بند ١٠): شريط الدروس ما يرجعش لأول كارت لوحده.
      بنحفظ مكان التمرير قبل إعادة الرسم ونرجّعه بعده. */
-  const __keepX = nav.scrollLeft || 0;
+  const __keepX = (window.__navTouching ? 0 : (nav.scrollLeft || 0));
   nav.innerHTML = '';
   lessons.forEach(lesson => {
     const isLocked = lesson.is_active === false;
@@ -12371,7 +12376,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 /* الأجزاء اللي مش محتاجة تتحمّل قبل أول رسم: الإدارة، القواعد، الامتحان، الصوت، القصص.
    بتتحمّل بالترتيب بعد ما التطبيق يرسم أول شاشة، فالشاشة الأولى مش مستنياها. */
 (function(){
-  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=624'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
+  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=625'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
   /* v227: كورس الفيديوهات كان آخر الطابور التسلسلي، فعلى نت بطيء ممكن ياخد
      وقت طويل قبل ما يظهر في الشريط. بيتحمّل دلوقتي بالتوازي مع باقي الإضافات،
      وboot بتاعه بيعيد رسم الشريط أول ما يوصل. */
@@ -12781,7 +12786,7 @@ function closeBookPreview(){
 <style>
 /* PREVIEW ONLY: level squares carousel + level drawer */
 #lvlCircles{display:none!important;}
-.acc-lvl-rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+.acc-lvl-rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
   padding:8px 6px 12px;margin:2px 0 0;scrollbar-width:none;align-items:flex-start;}
 .acc-lvl-rail::-webkit-scrollbar{display:none;}
 .acc-lvl-item{flex:0 0 44%;scroll-snap-align:center;cursor:pointer;transform-origin:center top;
@@ -14708,6 +14713,25 @@ body.acc-present #wordsContainer .mc-dark{max-width:none!important;margin-left:0
 @media (orientation:landscape) and (min-width:600px){#wordsContainer:has(> .word-card){grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 #wordsContainer:has(> .word-card) > .qz-btn-wrap{grid-column:1/-1!important}
 </style>
+<script id="accStripTouch">
+/* ١ يناير (طلب المستر — بند ١٠): الشريط يتبع الصباع، ومفيش توسيط أثناء السحب. */
+(function(){
+  function bind(){
+    var nav=document.getElementById('lessonsNav');
+    if(!nav) return setTimeout(bind, 500);
+    var end=function(){ setTimeout(function(){ window.__navTouching=false; }, 120); };
+    nav.addEventListener('touchstart', function(){ window.__navTouching=true; }, {passive:true});
+    nav.addEventListener('touchend', end, {passive:true});
+    nav.addEventListener('touchcancel', end, {passive:true});
+    var rail=document.getElementById('accLvlRail');
+    if(rail){
+      rail.addEventListener('touchstart', function(){ rail.style.scrollSnapType='none'; }, {passive:true});
+      rail.addEventListener('touchend', function(){ setTimeout(function(){ rail.style.scrollSnapType=''; }, 140); }, {passive:true});
+    }
+  }
+  if(document.readyState!=='loading') bind(); else document.addEventListener('DOMContentLoaded', bind);
+})();
+</script>
 <script id="accBackGuard">
 /* ١ يناير (طلب المستر — بند ٤): زرار الرجوع يرجّع خطوة جوه التطبيق
    (يقفل الريل المفتوح، أو يرجع للرئيسية) بدل ما يخرج من التطبيق.
@@ -14715,12 +14739,10 @@ body.acc-present #wordsContainer .mc-dark{max-width:none!important;margin-left:0
 (function(){
   function closeReel(){
     try{
-      var ov=document.querySelector('.accr-ov');
-      if(!ov) return false;
-      var open = ov.classList.contains('open') || ov.style.display==='block';
-      if(!open) return false;
-      if(typeof window.accrClose==='function'){ window.accrClose(); return true; }
-      ov.classList.remove('open'); ov.style.display='none';
+      var ov=document.getElementById('accrOv');
+      if(!ov || !ov.classList.contains('show')) return false;
+      if(typeof window.__accrCloseOv==='function'){ window.__accrCloseOv(); return true; }
+      ov.classList.remove('show');
       try{ document.body.style.overflow=''; }catch(e){}
       return true;
     }catch(e){ return false; }
@@ -15125,9 +15147,9 @@ header.hero .hero-name,header.hero h1{text-shadow:0 2px 0 rgba(255,255,255,.6),0
   window.addEventListener('acc:audio-missing', clearAll);
 })();
 </script>
-<script src="purple.js?v=624" defer></script>
-<link rel="stylesheet" href="css/aa-smooth.css?v=624">
-<script src="js/aa-smooth.js?v=624" defer></script>
+<script src="purple.js?v=625" defer></script>
+<link rel="stylesheet" href="css/aa-smooth.css?v=625">
+<script src="js/aa-smooth.js?v=625" defer></script>
 </body>
 </html>
 
