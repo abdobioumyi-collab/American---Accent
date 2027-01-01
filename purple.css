@@ -202,6 +202,8 @@ html.dark-theme,html.s-night{--bg-1:#F4F1FF!important;--bg-2:#F7F4FF!important;-
 .view-tab{color:#5B21B6 !important;}
 .view-tab.on,.view-tab.active{background:linear-gradient(160deg,#7C3AED,#5B21B6) !important;color:#fff !important;}
 .acc-cat-name{color:#2B1065 !important;}
+#unitsNav .unit-tab.active .acc-cat-name,
+#unitsNav .unit-tab.active .acc-cat-name *{color:#FFFFFF !important;font-weight:900 !important;letter-spacing:.1px;}
 .acc-cat-bar i{background:linear-gradient(90deg,#6D28D9,#A78BFA) !important;}
 .switch input:checked + .slider-toggle{background:#6D28D9 !important;}
 .spinner{border-color:rgba(109,40,217,.25) !important;border-top-color:#6D28D9 !important;}

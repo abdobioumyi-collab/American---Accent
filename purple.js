@@ -174,21 +174,34 @@
     var r=w.getBoundingClientRect();
     return r.top < innerHeight && r.bottom > 0;
   }
-  function fix(t){
-    if(!t) return;
-    if(t.classList.contains('show') && reelsInView()) t.classList.add('acc-toast-top');
-    else t.classList.remove('acc-toast-top');
+var watched=[], mo=null, busy=false;
+function observeAll(){
+  if(!mo) return;
+  mo.disconnect();
+  for(var i=0;i<watched.length;i++){
+    try{ mo.observe(watched[i],{attributes:true,attributeFilter:['class']}); }catch(e){}
   }
-  var mo=new MutationObserver(function(muts){
-    for(var i=0;i<muts.length;i++){
-      var t=muts[i].target;
-      if(t && t.classList && t.classList.contains('toast')) fix(t);
-    }
-  });
-  function boot(){
-    var ts=document.querySelectorAll('.toast');
-    for(var i=0;i<ts.length;i++) mo.observe(ts[i],{attributes:true,attributeFilter:['class']});
+}
+function fix(t){
+  if(!t || busy) return;
+  var want = t.classList.contains('show') && reelsInView();
+  if(t.classList.contains('acc-toast-top') === want) return;
+  busy = true;
+  if(mo) mo.disconnect();
+  try{ t.classList.toggle('acc-toast-top', want); }catch(e){}
+  setTimeout(function(){ busy = false; observeAll(); }, 0);
+}
+mo = new MutationObserver(function(muts){
+  for(var i=0;i<muts.length;i++){
+    var t=muts[i].target;
+    if(t && t.classList && t.classList.contains('toast')) fix(t);
   }
+});
+function boot(){
+  var ts=document.querySelectorAll('.toast');
+  for(var i=0;i<ts.length;i++){ if(watched.indexOf(ts[i]) < 0) watched.push(ts[i]); }
+  observeAll();
+}
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
   setTimeout(boot,1500);
 })();
