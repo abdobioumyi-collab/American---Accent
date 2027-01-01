@@ -2,8 +2,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="665">
-<link rel="preload" as="script" href="js/voice.js?v=665">
+<meta name="acc-build" content="666">
+<link rel="preload" as="script" href="js/voice.js?v=666">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#F4F1FF!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#F4F1FF;visibility:visible!important}
 #accVerSplash .sp{width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#6D28D9;animation:accSpin .8s linear infinite}
@@ -86,7 +86,7 @@
 </script>
 <!-- v627 (بند ٣): ملفات الترجمة مش بتتحمّل مع فتح التطبيق. الفهرس الصغير بس هو اللي بيوصل،
      والنص (٦٤٠ كيلو) بييجي لما قسم الفيديوهات يتفتح أو فيديو يتفتح. -->
-<script src="js/mc-cap-index.js?v=665"></script>
+<script src="js/mc-cap-index.js?v=666"></script>
 <script src="js/mc-cap-off.js?v=505"></script>
 <script>/* ٢٤ ديسمبر: مفيش أي قفل اتجاه على مستوى الصفحة — نسيب النظام يعرض زرار اللف زي أي موقع */
 try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}</script>
@@ -1609,7 +1609,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=665">
+<link rel="manifest" href="manifest.json?v=666">
 <meta name="theme-color" content="#6D28D9">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1702,7 +1702,7 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
 </script>
 
 
-<link rel="stylesheet" href="purple.css?v=665">
+<link rel="stylesheet" href="purple.css?v=666">
 </head>
 <body>
 
@@ -12470,7 +12470,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 /* الأجزاء اللي مش محتاجة تتحمّل قبل أول رسم: الإدارة، القواعد، الامتحان، الصوت، القصص.
    بتتحمّل بالترتيب بعد ما التطبيق يرسم أول شاشة، فالشاشة الأولى مش مستنياها. */
 (function(){
-  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=665'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
+  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=666'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
   /* v227: كورس الفيديوهات كان آخر الطابور التسلسلي، فعلى نت بطيء ممكن ياخد
      وقت طويل قبل ما يظهر في الشريط. بيتحمّل دلوقتي بالتوازي مع باقي الإضافات،
      وboot بتاعه بيعيد رسم الشريط أول ما يوصل. */
@@ -14134,21 +14134,23 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
      فمفيش انتظار تحميل وقت اللمس. */
   function warmBox(){
     var b=document.getElementById('accWWarm');
-    if(!b){ b=document.createElement('div'); b.id='accWWarm'; b.className='accw-slide';
-      /* مقاس حقيقي: يوتيوب مابيعملش إطار جوه صندوق ٠×٠.
-         وكلاس accw-slide مقصود: طبقة السلاسة بتحوّل أي إطار يوتيوب جديد لبوستر،
-         ودي واحدة من الأماكن المستثناة — من غير ما نلمس ملفها. */
-      b.style.cssText='position:fixed;left:-9999px;top:0;width:320px;height:180px;overflow:hidden;opacity:.01;pointer-events:none;z-index:-1';
-      document.body.appendChild(b); }
+    if(!b){
+      /* v665: المشغّل بيتولد جوه الإطار نفسه، مخفي ورا البوستر، وبس يتكشف عند اللمس.
+         مفيش نقل للـiframe في الصفحة — النقل بيعيد تحميل الإطار في كروم وده كان
+         هيضيّع كل التحميل اللي في الخلفية. */
+      var st=document.getElementById('accWStage');
+      b=document.createElement('div'); b.id='accWWarm'; b.className='accw-slide';
+      b.style.cssText='position:absolute;inset:0;z-index:1;overflow:hidden;opacity:0;pointer-events:none;background:#000';
+      (st||document.body).appendChild(b);
+    }
     return b;
   }
   function ensureFrame(){
     if(!window.__accWideTapped) return;   /* ١ يناير: مفيش لاعب قبل اللمس */
     if(!data) return;
     if(yt){
-      /* مشغّل جاهز من التحميل اللي في الخلفية: بيتنقل للإطار، وما بيتعملش واحد جديد */
-      try{ var f=yt.getIframe?yt.getIframe():null, h=document.getElementById('accWStage');
-           if(f&&h&&f.parentNode!==h) h.appendChild(f); }catch(e){}
+      /* المشغّل الجاهز بيتكشف في مكانه — مفيش نقل إطار ولا إعادة تحميل */
+      try{ var _b=document.getElementById('accWWarm'); if(_b){ _b.style.opacity='1'; _b.style.zIndex='4'; _b.style.pointerEvents='auto'; } }catch(e){}
       if(ytReady){ try{ yt.unMute(); yt.setPlaybackRate(rate); }catch(e){} }
       return;
     }
@@ -14170,9 +14172,9 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
             try{ e.target.setPlaybackRate(rate); }catch(_){}
             /* muted start keeps YouTube's mobile overlay off the picture; the tap that started this is the gesture that unmutes it */
             try{ e.target.unMute(); }catch(_){}
-            /* v663: لو اللمس حصل والمشغّل لسه بيجهز، أول ما يجهز بيتنقل للإطار فورًا */
-            try{ if(window.__accWideTapped){ var _f=e.target.getIframe?e.target.getIframe():null, _h=document.getElementById('accWStage');
-                 if(_f&&_h&&_f.parentNode!==_h) _h.appendChild(_f); } }catch(_e){}
+            /* v665: لو اللمس حصل والمشغّل لسه بيجهز، أول ما يجهز بيتكشف في مكانه */
+            try{ if(window.__accWideTapped){ var _b=e.target.getIframe?e.target.getIframe():null;
+                 var _w=document.getElementById('accWWarm'); if(_w){ _w.style.opacity='1'; _w.style.zIndex='4'; _w.style.pointerEvents='auto'; } } }catch(_e){}
             if(playing){ try{ e.target.playVideo(); }catch(_){} }
           },
           onStateChange:function(e){
@@ -14652,6 +14654,7 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
       },350);
     }
     function warmPlayer(){
+      try{ if(yt && (!yt.getIframe || !document.contains(yt.getIframe()))){ try{ yt.destroy(); }catch(e){} yt=null; ytReady=false; } }catch(e){ yt=null; ytReady=false; }
       if(yt||!data||!data.video) return;
       try{ window.__accWideTapped=false; }catch(e){}
       /* ensureFrame بيرجع فورًا لو مفيش لمس، فبنعمل المشغّل هنا مباشرة في الصندوق المخفي */
@@ -14670,8 +14673,7 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
               try{ e.target.unloadModule('captions'); e.target.setOption('captions','track',{}); }catch(_){}
               try{ e.target.seekTo(W0.start,true); }catch(_){}
               try{ e.target.setPlaybackRate(rate); }catch(_){}
-              try{ if(window.__accWideTapped){ var _f=e.target.getIframe?e.target.getIframe():null, _h=document.getElementById('accWStage');
-                   if(_f&&_h&&_f.parentNode!==_h) _h.appendChild(_f); } }catch(_e){}
+              try{ if(window.__accWideTapped){ var _w=document.getElementById('accWWarm'); if(_w){ _w.style.opacity='1'; _w.style.zIndex='4'; _w.style.pointerEvents='auto'; } } }catch(_e){}
               if(playing){ try{ e.target.unMute(); e.target.playVideo(); }catch(_){} }
             },
             onStateChange:function(e){
@@ -16064,9 +16066,9 @@ header.hero .hero-name,header.hero h1{text-shadow:0 2px 0 rgba(255,255,255,.6),0
   window.addEventListener('acc:audio-missing', clearAll);
 })();
 </script>
-<script src="purple.js?v=665" defer></script>
-<link rel="stylesheet" href="css/aa-smooth.css?v=665">
-<script src="js/aa-smooth.js?v=665" defer></script>
+<script src="purple.js?v=666" defer></script>
+<link rel="stylesheet" href="css/aa-smooth.css?v=666">
+<script src="js/aa-smooth.js?v=666" defer></script>
 </body>
 </html>
 
