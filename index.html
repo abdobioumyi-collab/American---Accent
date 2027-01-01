@@ -2,8 +2,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="664">
-<link rel="preload" as="script" href="js/voice.js?v=664">
+<meta name="acc-build" content="665">
+<link rel="preload" as="script" href="js/voice.js?v=665">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#F4F1FF!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#F4F1FF;visibility:visible!important}
 #accVerSplash .sp{width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#6D28D9;animation:accSpin .8s linear infinite}
@@ -86,7 +86,7 @@
 </script>
 <!-- v627 (بند ٣): ملفات الترجمة مش بتتحمّل مع فتح التطبيق. الفهرس الصغير بس هو اللي بيوصل،
      والنص (٦٤٠ كيلو) بييجي لما قسم الفيديوهات يتفتح أو فيديو يتفتح. -->
-<script src="js/mc-cap-index.js?v=664"></script>
+<script src="js/mc-cap-index.js?v=665"></script>
 <script src="js/mc-cap-off.js?v=505"></script>
 <script>/* ٢٤ ديسمبر: مفيش أي قفل اتجاه على مستوى الصفحة — نسيب النظام يعرض زرار اللف زي أي موقع */
 try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}</script>
@@ -1242,6 +1242,11 @@ html,body{overflow-x:clip;max-width:100%}
 .hero-photo img{opacity:0;transition:opacity .25s ease;}
 .hero.acc-hero-ready .hero-photo img{opacity:1;}
 .hero-title{visibility:hidden;}
+/* v665 (بند ١١): اسم المستر في نص الكارت تحت الصورة، وما بيتقصش ولا يطلع بره الشاشة
+   على ٣٩٠ ولا أقل. نفس الخط ونفس المقاس؛ لو ضاق المكان بينزل سطر تاني بدل ما يتقص. */
+.hero-card .hero-title{text-align:center;margin-left:auto;margin-right:auto;max-width:100%;
+  white-space:normal;overflow-wrap:break-word;word-break:break-word;overflow:visible}
+@media (max-width:430px){.hero-card .hero-title{padding-left:4px;padding-right:4px;line-height:1.18}}
 .hero.acc-hero-ready .hero-title{visibility:visible;}
 .hero-photo{width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;font-size:5rem;color:color-mix(in srgb,var(--primary) 30%,transparent)}
 .hero-photo>i{align-self:center}
@@ -1604,7 +1609,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=664">
+<link rel="manifest" href="manifest.json?v=665">
 <meta name="theme-color" content="#6D28D9">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1697,7 +1702,7 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
 </script>
 
 
-<link rel="stylesheet" href="purple.css?v=664">
+<link rel="stylesheet" href="purple.css?v=665">
 </head>
 <body>
 
@@ -2343,18 +2348,25 @@ window.__ytCoverChain=function(img,id){
       var idx=n+k; if(idx<0||idx>=FEED.length) continue;
       if(preFrames[idx]) continue;
       var r=FEED[idx]; if(!r) continue;
+      /* v665: الغلاف بياخد كلاس accr-item عشان طبقة السلاسة ما تحوّلش الإطار لبوستر */
+      var wrap=document.createElement('div');
+      wrap.className='accr-item';
+      wrap.setAttribute('aria-hidden','true');
+      wrap.style.cssText='position:fixed;left:-9999px;top:0;width:270px;height:480px;overflow:hidden;opacity:.01;pointer-events:none;z-index:-1';
       var f=document.createElement('iframe');
       f.setAttribute('aria-hidden','true');
       f.setAttribute('tabindex','-1');
-      f.style.cssText='position:fixed;left:-2px;top:-2px;width:2px;height:2px;opacity:.01;border:0;pointer-events:none;z-index:-1';
+      f.style.cssText='width:100%;height:100%;border:0;display:block';
       f.allow='autoplay; encrypted-media';
       f.src='https://www.youtube-nocookie.com/embed/'+r.yt+'?autoplay=0&mute=1&controls=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&fs=0&disablekb=1&origin='+encodeURIComponent(location.origin);
-      document.body.appendChild(f);
+      wrap.appendChild(f);
+      document.body.appendChild(wrap);
+      f.__wrap=wrap;
       preFrames[idx]=f;
     }
     Object.keys(preFrames).forEach(function(k2){
       var i2=+k2;
-      if(i2<n-1 || i2>n+3){ try{ preFrames[k2].remove(); }catch(e){} delete preFrames[k2]; }
+      if(i2<n-1 || i2>n+3){ try{ (preFrames[k2].__wrap||preFrames[k2]).remove(); }catch(e){} delete preFrames[k2]; }
     });
   }
 
@@ -12458,7 +12470,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 /* الأجزاء اللي مش محتاجة تتحمّل قبل أول رسم: الإدارة، القواعد، الامتحان، الصوت، القصص.
    بتتحمّل بالترتيب بعد ما التطبيق يرسم أول شاشة، فالشاشة الأولى مش مستنياها. */
 (function(){
-  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=664'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
+  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=665'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
   /* v227: كورس الفيديوهات كان آخر الطابور التسلسلي، فعلى نت بطيء ممكن ياخد
      وقت طويل قبل ما يظهر في الشريط. بيتحمّل دلوقتي بالتوازي مع باقي الإضافات،
      وboot بتاعه بيعيد رسم الشريط أول ما يوصل. */
@@ -14122,8 +14134,10 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
      فمفيش انتظار تحميل وقت اللمس. */
   function warmBox(){
     var b=document.getElementById('accWWarm');
-    if(!b){ b=document.createElement('div'); b.id='accWWarm';
-      /* لازم مقاس حقيقي: يوتيوب مابيعملش إطار جوه صندوق ٠×٠ */
+    if(!b){ b=document.createElement('div'); b.id='accWWarm'; b.className='accw-slide';
+      /* مقاس حقيقي: يوتيوب مابيعملش إطار جوه صندوق ٠×٠.
+         وكلاس accw-slide مقصود: طبقة السلاسة بتحوّل أي إطار يوتيوب جديد لبوستر،
+         ودي واحدة من الأماكن المستثناة — من غير ما نلمس ملفها. */
       b.style.cssText='position:fixed;left:-9999px;top:0;width:320px;height:180px;overflow:hidden;opacity:.01;pointer-events:none;z-index:-1';
       document.body.appendChild(b); }
     return b;
@@ -16050,9 +16064,9 @@ header.hero .hero-name,header.hero h1{text-shadow:0 2px 0 rgba(255,255,255,.6),0
   window.addEventListener('acc:audio-missing', clearAll);
 })();
 </script>
-<script src="purple.js?v=664" defer></script>
-<link rel="stylesheet" href="css/aa-smooth.css?v=664">
-<script src="js/aa-smooth.js?v=664" defer></script>
+<script src="purple.js?v=665" defer></script>
+<link rel="stylesheet" href="css/aa-smooth.css?v=665">
+<script src="js/aa-smooth.js?v=665" defer></script>
 </body>
 </html>
 
