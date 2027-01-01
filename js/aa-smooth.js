@@ -100,17 +100,34 @@
     (root || document).querySelectorAll('.lessons-nav,.units-nav,.aa-rail,[data-aa-rail]')
       .forEach(function (rail) {
         if (rail.dataset.aaGuarded) return; rail.dataset.aaGuarded = '1';
-        var t;
-        rail.addEventListener('touchstart', function () {
+        var t = null, cap = null;
+        /* v629 (بنده ٥): الحماية بتقعد طول الإيماءة وطول القصور اللي بعدها.
+           قبل كده كانت بتفك بعد ٤٥٠ مللي ثابتة، والسحبة السريعة بتكمل بعدها،
+           فالتوسيط كان بيزق الشريط في نص القصور. دلوقتي بتفك بعد ٢٠٠ مللي
+           من آخر حركة تمرير، ومعاها سقف أمان عشان ما تعلقش أبدًا. */
+        function release() {
+          clearTimeout(t); clearTimeout(cap); t = cap = null;
+          window.__aaUserScrolling = false; rail.classList.remove('aa-user-scrolling');
+        }
+        function settle(grace) {
+          if (!window.__aaUserScrolling) return;
+          clearTimeout(t); t = setTimeout(release, grace || 200);
+        }
+        function hold() {
           window.__aaUserScrolling = true; rail.classList.add('aa-user-scrolling');
-          clearTimeout(t);
+          clearTimeout(t); clearTimeout(cap); cap = setTimeout(release, 3000);
+        }
+        /* المستمع بيتغلف في دالة: تمرير settle نفسه كان بياخد الحدث كـ"سماحية" */
+        rail.addEventListener('scroll', function () { settle(); }, { passive: true });
+        rail.addEventListener('touchstart', function () { hold(); }, { passive: true });
+        rail.addEventListener('touchmove', function () { settle(); }, { passive: true });
+        /* بعد رفع الصباع: ٣٥٠ مللي سماحية، وأي حركة تمرير فيهم (قصور) بتمدها */
+        rail.addEventListener('touchend', function () { settle(350); }, { passive: true });
+        rail.addEventListener('touchcancel', function () { settle(350); }, { passive: true });
+        rail.addEventListener('pointerdown', function (e) {
+          if (e.pointerType === 'mouse' || e.pointerType === 'pen') hold();
         }, { passive: true });
-        rail.addEventListener('touchend', function () {
-          clearTimeout(t);
-          t = setTimeout(function () {
-            window.__aaUserScrolling = false; rail.classList.remove('aa-user-scrolling');
-          }, 450);
-        }, { passive: true });
+        rail.addEventListener('pointerup', function () { settle(); }, { passive: true });
       });
   }
 

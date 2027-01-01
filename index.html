@@ -2,8 +2,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="628">
-<link rel="preload" as="script" href="js/voice.js?v=628">
+<meta name="acc-build" content="629">
+<link rel="preload" as="script" href="js/voice.js?v=629">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#F4F1FF!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#F4F1FF;visibility:visible!important}
 #accVerSplash .sp{width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#6D28D9;animation:accSpin .8s linear infinite}
@@ -86,7 +86,7 @@
 </script>
 <!-- v627 (بند ٣): ملفات الترجمة مش بتتحمّل مع فتح التطبيق. الفهرس الصغير بس هو اللي بيوصل،
      والنص (٦٤٠ كيلو) بييجي لما قسم الفيديوهات يتفتح أو فيديو يتفتح. -->
-<script src="js/mc-cap-index.js?v=628"></script>
+<script src="js/mc-cap-index.js?v=629"></script>
 <script src="js/mc-cap-off.js?v=505"></script>
 <script>/* ٢٤ ديسمبر: مفيش أي قفل اتجاه على مستوى الصفحة — نسيب النظام يعرض زرار اللف زي أي موقع */
 try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}</script>
@@ -1597,7 +1597,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=628">
+<link rel="manifest" href="manifest.json?v=629">
 <meta name="theme-color" content="#6D28D9">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1690,7 +1690,7 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
 </script>
 
 
-<link rel="stylesheet" href="purple.css?v=628">
+<link rel="stylesheet" href="purple.css?v=629">
 </head>
 <body>
 
@@ -2197,7 +2197,23 @@ window.__ytCoverChain=function(img,id){
     f.setAttribute('allowfullscreen',''); f.frameBorder='0';
     f.src='https://www.youtube-nocookie.com/embed/'+r.yt+'?autoplay=1&mute=1&controls=0&rel=0&modestbranding=1&showinfo=0&playsinline=1&loop=1&playlist='+r.yt+'&iv_load_policy=3&fs=0&disablekb=1&enablejsapi=1&origin='+encodeURIComponent(location.origin);
     box.appendChild(f);
-    setTimeout(function(){ try{ var _ps=document.getElementById('accrOvPoster'); if(_ps) _ps.classList.add('hide'); }catch(e){} },900);
+    /* v629 (بنده ٣): البوستر بيتشال لما الفريم يوصل فعلاً (رسالة التشغيل من يوتيوب)، مش بعد ٩٠٠ مللي */
+    if(!window.__accrFrameWatch){
+      window.__accrFrameWatch = true;
+      window.addEventListener('message', function(ev){
+        try{
+          if(!/youtube(-nocookie)?\.com$/.test(String(ev.origin||'').replace(/^https?:\/\//,''))) return;
+          var d = ev.data;
+          if(typeof d === 'string'){
+            if(/"event"\s*:\s*"onStateChange"[^}]*"info"\s*:\s*1/.test(d) || /"info"\s*:\s*1/.test(d)){
+              var ps=document.getElementById('accrOvPoster'); if(ps) ps.classList.add('hide');
+            }
+          } else if(d && d.event === 'onStateChange' && Number(d.info) === 1){
+            var ps2=document.getElementById('accrOvPoster'); if(ps2) ps2.classList.add('hide');
+          }
+        }catch(e){}
+      });
+    }
     var n=0, t=setInterval(function(){
       try{ f.contentWindow.postMessage('{"event":"command","func":"unMute","args":""}','*');
            f.contentWindow.postMessage('{"event":"command","func":"setVolume","args":[100]}','*');
@@ -12394,7 +12410,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 /* الأجزاء اللي مش محتاجة تتحمّل قبل أول رسم: الإدارة، القواعد، الامتحان، الصوت، القصص.
    بتتحمّل بالترتيب بعد ما التطبيق يرسم أول شاشة، فالشاشة الأولى مش مستنياها. */
 (function(){
-  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=628'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
+  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=629'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
   /* v227: كورس الفيديوهات كان آخر الطابور التسلسلي، فعلى نت بطيء ممكن ياخد
      وقت طويل قبل ما يظهر في الشريط. بيتحمّل دلوقتي بالتوازي مع باقي الإضافات،
      وboot بتاعه بيعيد رسم الشريط أول ما يوصل. */
@@ -14023,6 +14039,8 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
   function go(i){
     if(!data) return;
     cur=i; playing=true; started=true; gotTime=false; lastT=data.lines[i].start;
+    /* v629 (بنده ٢): البوستر يرجع يغطي أول ما نبدأ مقطع جديد — الفريم القديم مش فريم المقطع الجديد */
+    try{ var _st=document.getElementById('accWStage'); if(_st) _st.classList.remove('framed'); }catch(e){}
     ensureFrame();
     paint();
     var L=data.lines[i];
@@ -14801,7 +14819,14 @@ body.acc-present #wordsContainer .mc-dark{max-width:none!important;margin-left:0
     try{ localStorage.setItem(KEY, JSON.stringify(out)); }catch(e){}
   }
   function clearSkeleton(){
-    IDS.forEach(function(id){ var n = el(id); if(n && n.children.length){ n.classList.remove('acc-sk'); } });
+    /* v629 (بنده ٤): الحجز بيتشال مع الشكل أول ما المحتوى الحقيقي يوصل — مش بيفضل بعديه */
+    IDS.forEach(function(id){
+      var n = el(id); if(!n) return;
+      if(n.children.length && n.scrollHeight > 40){
+        n.classList.remove('acc-sk');
+        n.style.minHeight = '';
+      }
+    });
   }
   reserve();
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', reserve);
@@ -14842,10 +14867,20 @@ body.acc-present #wordsContainer .mc-dark{max-width:none!important;margin-left:0
   function bind(){
     var nav=document.getElementById('lessonsNav');
     if(!nav) return setTimeout(bind, 500);
-    var end=function(){ setTimeout(function(){ window.__navTouching=false; }, 120); };
-    nav.addEventListener('touchstart', function(){ window.__navTouching=true; }, {passive:true});
-    nav.addEventListener('touchend', end, {passive:true});
-    nav.addEventListener('touchcancel', end, {passive:true});
+    /* v629 (بنده ٥): __navTouching بيفضل شغال طول السحبة وطول القصور اللي بعدها،
+       ويفك بعد ٢٠٠ مللي من آخر تمرير — مش بعد وقت ثابت والصباع لسه ماشي. */
+    var t=null, cap=null;
+    var release=function(){ clearTimeout(t); clearTimeout(cap); window.__navTouching=false; };
+    var settle=function(grace){ if(!window.__navTouching) return; clearTimeout(t); t=setTimeout(release, grace||200); };
+    var hold=function(){ window.__navTouching=true; clearTimeout(t); clearTimeout(cap); cap=setTimeout(release,3000); };
+    /* ملاحظة: المستمع بيتغلف في دالة، لأن تمرير settle نفسه كان بياخد الحدث كـ"سماحية" */
+    nav.addEventListener('scroll', function(){ settle(); }, {passive:true});
+    nav.addEventListener('touchstart', function(){ hold(); }, {passive:true});
+    nav.addEventListener('touchmove', function(){ settle(); }, {passive:true});
+    nav.addEventListener('touchend', function(){ settle(350); }, {passive:true});
+    nav.addEventListener('touchcancel', function(){ settle(350); }, {passive:true});
+    nav.addEventListener('pointerdown', function(e){ if(e.pointerType==='mouse'||e.pointerType==='pen') hold(); }, {passive:true});
+    nav.addEventListener('pointerup', function(){ settle(); }, {passive:true});
     var rail=document.getElementById('accLvlRail');
     if(rail){
       rail.addEventListener('touchstart', function(){ rail.style.scrollSnapType='none'; }, {passive:true});
@@ -14873,23 +14908,41 @@ body.acc-present #wordsContainer .mc-dark{max-width:none!important;margin-left:0
   function inLesson(){
     try{ return document.querySelectorAll('#wordsContainer .word-card').length > 0; }catch(e){ return false; }
   }
-  /* v627 (بند ٦): الرجوع من قسم الكورسات يرجّع للرئيسية جوه التطبيق، مش يخرج منه */
-  function onCourses(){
-    try{ return !!document.querySelector('#accNav .nv-item[data-tab="courses"].on'); }catch(e){ return false; }
-  }
-  function toHome(){
+  /* v629 (بنده ١): الرجوع بيشتغل فعلاً — الدالة بتقرا القسم الظاهر، بترجّع للرئيسية
+     بنفس زرار التاب، وبتتأكد إن الرئيسية بقت هي الظاهرة قبل ما تقول إنها اتعملت. */
+  function activeTab(){
     try{
-      var b=document.querySelector('#accNav .nv-item[data-tab="home"]');
-      if(b){ b.click(); return true; }
-    }catch(e){}
-    return false;
+      var b = document.querySelector('#accNav .nv-item.on');
+      return b ? String(b.getAttribute('data-tab') || '') : '';
+    }catch(e){ return ''; }
   }
+  function goHome(){
+    try{
+      if(activeTab() === 'home') return true;
+      var b = document.querySelector('#accNav .nv-item[data-tab="home"]');
+      if(b){
+        b.click();                                  /* نفس مسار المستر بالظبط */
+        if(activeTab() === 'home') return true;
+        b.dispatchEvent(new MouseEvent('click', {bubbles:true, cancelable:true, view:window}));
+        if(activeTab() === 'home') return true;
+      }
+      return false;
+    }catch(e){ return false; }
+  }
+  /* خطوة واحدة للخلف: الريل المفتوح، وبعده أي قسم مش الرئيسية، وبعده الدرس */
+  function backStep(){
+    if(closeReel()) return 'reel';
+    var tab = activeTab();
+    if(tab && tab !== 'home' && goHome()) return 'tab:' + tab;
+    if(inLesson() && goHome()) return 'lesson';
+    return '';
+  }
+  try{ window.__accBackStep = backStep; }catch(e){}
   try{ history.pushState({accGuard:1}, ''); }catch(e){}
   window.addEventListener('popstate', function(){
-    var handled=false;
-    if(closeReel()) handled=true;
-    else if((inLesson() || onCourses()) && toHome()) handled=true;
-    if(handled){ try{ history.pushState({accGuard:1}, ''); }catch(e){} }
+    var did = '';
+    try{ did = backStep(); }catch(e){}
+    if(did){ try{ history.pushState({accGuard:1}, ''); }catch(e){} }
   });
 })();
 </script>
@@ -15274,9 +15327,9 @@ header.hero .hero-name,header.hero h1{text-shadow:0 2px 0 rgba(255,255,255,.6),0
   window.addEventListener('acc:audio-missing', clearAll);
 })();
 </script>
-<script src="purple.js?v=628" defer></script>
-<link rel="stylesheet" href="css/aa-smooth.css?v=628">
-<script src="js/aa-smooth.js?v=628" defer></script>
+<script src="purple.js?v=629" defer></script>
+<link rel="stylesheet" href="css/aa-smooth.css?v=629">
+<script src="js/aa-smooth.js?v=629" defer></script>
 </body>
 </html>
 
