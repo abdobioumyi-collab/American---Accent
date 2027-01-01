@@ -453,7 +453,47 @@
   }
   window.__accLines = linesFromCues;
 
+  /* v631: بنك جمل التأسيس (مستويين مع بعض) — الشادونج بياخد منه ٤ جمل كل يوم */
+  var FOUND = null, FOUND_P = null;
+  function loadFound(){
+    if(FOUND) return Promise.resolve(FOUND);
+    if(FOUND_P) return FOUND_P;
+    FOUND_P = fetch('data/shadow-sent.json', {cache:'force-cache'})
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        FOUND = [];
+        [1,2].forEach(function(lv){ (d[lv]||[]).forEach(function(x){ if(x && x.text && x.clip) FOUND.push(x); }); });
+        window.__SHADOW_SENT = FOUND;
+        return FOUND;
+      })
+      .catch(function(){ FOUND = []; return FOUND; });
+    return FOUND_P;
+  }
+  try{ loadFound(); }catch(e){}
+  function dailyFour(){
+    var arr = FOUND || [];
+    if(!arr.length) return [];
+    var d = new Date();
+    var day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+    var rnd = (function(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; })(day*2654435761 % 2147483647);
+    var pool = arr.slice(), out = [];
+    for(var i=pool.length-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)); var t2=pool[i]; pool[i]=pool[j]; pool[j]=t2; }
+    for(var k=0;k<4 && k<pool.length;k++) out.push(pool[k]);
+    return out;
+  }
+  window.__shDailyFour = dailyFour;
+
   function buildLines(lesson){
+    /* v631 (طلبه): جمل الشادونج من دروس التأسيس، ٤ كل يوم، عشوائي من المستويين مع بعض.
+       مفيش جملة من فيديو بقى. */
+    if(lesson && lesson.__shadow){
+      var four = dailyFour();
+      if(four.length){
+        return four.map(function(x, i){
+          return { text:x.text, ar:x.ar||'', start:0, end:0, clip:x.clip, from:x.lesson||'', idx:i };
+        });
+      }
+    }
     var vid = lesson && lesson.videoId;
     var shared = (vid && window.MC_CAPTIONS && window.MC_CAPTIONS[vid]) || null;
     var sharedAr = (vid && window.MC_CAPTIONS_AR && window.MC_CAPTIONS_AR[vid]) || null;
@@ -463,6 +503,18 @@
     return linesFromCues(cues, sharedAr, pairs);
   }
 
+  function shCover(lesson){
+    /* v631: مفيش فيديو في الشادونج — صورة الدرس نفسه، ولو مفيش، غلاف هادي باسم الدرس */
+    try{
+      var img = lesson && (lesson.image_url || lesson.image || lesson.cover);
+      if(img) return img;
+    }catch(e){}
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#0d0a0d"/>' +
+      '<text x="50%" y="47%" fill="#FFFFFF" font-family="Cairo,Arial" font-size="30" font-weight="700" text-anchor="middle">' +
+      String((lesson && lesson.name) || 'Shadowing').replace(/[<>&]/g,'') + '</text>' +
+      '<text x="50%" y="60%" fill="#C9B8E8" font-family="Cairo,Arial" font-size="18" text-anchor="middle">Shadowing</text></svg>');
+  }
   function shView(lesson){
     var lines = buildLines(lesson);
     window.__shLines = lines;
@@ -471,7 +523,7 @@
       + '<div class="sh-pill" id="shPill">سطر 1 من ' + lines.length + '</div>'
       + '<div class="sh-pts" id="shPts">0 نقطة</div></div>'
       + '<div class="sh-dark">'
-      + '<div class="sh-vid"><div class="sh-poster" id="shPoster" style="background-image:url(https://i.ytimg.com/vi/' + esc(lesson.videoId) + '/hqdefault.jpg)"><i class="fa-solid fa-play"></i></div><iframe id="shFrame" src="https://www.youtube.com/embed/' + esc(lesson.videoId) + '?rel=0&modestbranding=1&playsinline=1&enablejsapi=1&cc_load_policy=0&cc=0&origin=' + encodeURIComponent(location.origin) + '" title="' + esc(lesson.name) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>'
+      + '<div class="sh-vid"><div class="sh-poster" id="shPoster" style="background-image:url(' + esc(shCover(lesson)) + ')"><i class="fa-solid fa-play"></i></div></div>'
       + '<button type="button" class="sh-more" id="shMore" aria-label="أدوات تانية">⋯</button>'
       + '<div class="sh-menu" id="shMenu">'
       + '<button type="button" id="shMFull"><i class="fa-solid fa-expand"></i> تكبير الشاشة</button>'
@@ -550,7 +602,7 @@
     inject();
     window.__shActive = true;
     var already = document.querySelector('.sh-wrap');
-    if(already && already.getAttribute('data-lesson') === String(lesson.id) && document.getElementById('shFrame')) return;
+    if(already && already.getAttribute('data-lesson') === String(lesson.id) && document.getElementById('shPoster')) return;   /* v631: مفيش iframe بقى */
     try{ if(window.__mcPlayer && window.__mcPlayer.pauseVideo) window.__mcPlayer.pauseVideo(); }catch(e){}
     var box = document.getElementById('wordsContainer');
     if(!box) return;
@@ -633,7 +685,9 @@
     yt(function(){
       try{ if(window.__shPlayer && window.__shPlayer.destroy) window.__shPlayer.destroy(); }catch(e){}
       try{
-        window.__shPlayer = new window.YT.Player(document.getElementById('shFrame'), { events: {
+        var _fr = document.getElementById('shFrame');
+        if(!_fr) return;   /* v631: الشادونج مبقاش فيه فيديو، فمفيش لاعب يتعمل */
+        window.__shPlayer = new YT.Player(_fr, { events: {
           onReady: function(ev){ player = ev.target; SH_PLAYER = player; try{ player.setPlaybackRate(liveRate()); }catch(e){} },
           onStateChange: function(ev){}
         }});
@@ -643,7 +697,8 @@
     function clip(i){
       var l = lines[i];
       if(!l) return;
-      if(!player){ yt(function(){ clip(i); }); return; }
+      /* v631: مفيش فيديو في الشادونج، فمفيش استنى لاعب — السطر بيتشغل من مقطعه */
+      if(!player){ if(!document.getElementById('shFrame')) { playLineAudio(i); return; } yt(function(){ clip(i); }); return; }
       var po = document.getElementById('shPoster'); if(po) po.classList.add('hide');
       try{
         player.seekTo(l.start, true);
@@ -806,6 +861,8 @@
     })();
     function sentenceURL(l){
       if(!l) return '';
+      /* v631: جملة التأسيس بتيجي ومعاها مسار مقطعها من البنك */
+      if(l.clip) return l.clip;
       /* ١) ملف السطر نفسه لو موجود في بنك السطور (data/line-audio.json) */
       try{
         var k = LINE_KEY(l.text);
