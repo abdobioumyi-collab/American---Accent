@@ -384,3 +384,8 @@ html.dark-theme,html.s-night{--bg-1:#F4F1FF!important;--bg-2:#F7F4FF!important;-
 /* build 587: the tiles answer every tap and sit above the tap layer */
 #accrOvActs{z-index:9 !important;pointer-events:auto !important}
 #accrOvActs .accr-b{pointer-events:auto !important;cursor:pointer}
+
+/* build 589: player slots stack inside the reel player host */
+#accrOvPlayer{position:absolute !important;inset:0 !important;overflow:hidden}
+#accrOvPlayer .accr-pslot{position:absolute;inset:0}
+#accrOvPlayer .accr-pslot iframe{width:100% !important;height:100% !important;border:0}
