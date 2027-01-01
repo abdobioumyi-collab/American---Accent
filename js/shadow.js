@@ -1534,7 +1534,7 @@
     try{
       var sb = window._supabase || (typeof _supabase !== 'undefined' ? _supabase : null);
       if(!sb) return Promise.resolve([]);
-      return sb.from('course').select('*').eq('lesson_id', id).order('order_index', { ascending: true })
+      return sb.from('course').select('id,word_en,word_ar,example_en,example_ar,order_index,created_at,lesson_id,level,image_url,video_url,video_title').eq('lesson_id', id).order('order_index', { ascending: true })
         .then(function(r){ var rows = (r && r.data) || []; SW.cache[id] = rows; return rows; }, function(){ return []; });
     }catch(e){ return Promise.resolve([]); }
   }

@@ -2,8 +2,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="668">
-<link rel="preload" as="script" href="js/voice.js?v=668">
+<meta name="acc-build" content="669">
+<link rel="preload" as="script" href="js/voice.js?v=669">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#F4F1FF!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#F4F1FF;visibility:visible!important}
 #accVerSplash .sp{width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#6D28D9;animation:accSpin .8s linear infinite}
@@ -86,7 +86,7 @@
 </script>
 <!-- v627 (بند ٣): ملفات الترجمة مش بتتحمّل مع فتح التطبيق. الفهرس الصغير بس هو اللي بيوصل،
      والنص (٦٤٠ كيلو) بييجي لما قسم الفيديوهات يتفتح أو فيديو يتفتح. -->
-<script src="js/mc-cap-index.js?v=668"></script>
+<script src="js/mc-cap-index.js?v=669"></script>
 <script src="js/mc-cap-off.js?v=505"></script>
 <script>/* ٢٤ ديسمبر: مفيش أي قفل اتجاه على مستوى الصفحة — نسيب النظام يعرض زرار اللف زي أي موقع */
 try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}</script>
@@ -1609,7 +1609,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=668">
+<link rel="manifest" href="manifest.json?v=669">
 <meta name="theme-color" content="#6D28D9">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1702,7 +1702,7 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
 </script>
 
 
-<link rel="stylesheet" href="purple.css?v=668">
+<link rel="stylesheet" href="purple.css?v=669">
 </head>
 <body>
 
@@ -3825,10 +3825,18 @@ function dcSave(){
     DC.ready = true;
   }catch(e){}
 })();
+/* v669 (أمان): مفيش select('*') على جداول المحتوى — كل طلب بيسمّي أعمدته بالظبط */
+const DC_COLS = {
+  course_categories:'id,name,order_index,created_at,is_active,badge,level,quiz_gate,quiz_enabled',
+  lessons:'id,category_id,name,order_index,created_at,is_active,quiz_skip,english_only',
+  course:'id,word_en,word_ar,example_en,example_ar,order_index,created_at,lesson_id,level,image_url,video_url,video_title',
+  lesson_videos:'id,lesson_id,level,title,url,order_index,created_at'
+};
 async function dcPage(table, col){
   let all=[], from=0; const size=1000;
+  const _cols = DC_COLS[table] || '*';
   for(;;){
-    const { data, error } = await _supabase.from(table).select('*').order(col,{ascending:true}).range(from, from+size-1);
+    const { data, error } = await _supabase.from(table).select(_cols).order(col,{ascending:true}).range(from, from+size-1);
     if(error) throw error;
     all = all.concat(data||[]);
     if(!data || data.length < size) break;
@@ -4280,7 +4288,7 @@ async function startExamActual(level, certName){
   overlay.classList.add('show');
 
   try{
-    const { data, error } = await _supabase.from('exam_questions').select('*').eq('level', level);
+    const { data, error } = await _supabase.from('exam_questions').select('id,level,question_text,option_a,option_b,option_c,option_d,correct_option,order_index,created_at').eq('level', level);
     if(error) throw error;
     if(!data || data.length === 0){
       overlay.classList.remove('show');
@@ -5558,7 +5566,7 @@ async function loadAppSettings(){
   if(__settingsP) return __settingsP;
   __settingsP = (async function(){
   try{
-    const { data, error } = await _supabase.from('app_settings').select('*').eq('id', 1).single();
+    const { data, error } = await _supabase.from('app_settings').select('id,teacher_name,phone_number,whatsapp_url,facebook_url,instagram_url,youtube_url,admin_password,logo_url,theme_name,logo_shape,logo_size,header_badge_text,motivation_text,gate_word_threshold,level_1_lock_msg,level_2_lock_msg,level_3_lock_msg,exam_pass_percent,show_exam_button,exam_default_attempts,exam_duration_1,exam_duration_2,exam_duration_3,quiz_questions,quiz_enforce,pts_level_exam,pts_open,pts_word,pts_sentence,pts_minute,pts_lesson,pts_quiz,quiz_question_count,quiz_pass_score,exam_speak_count').eq('id', 1).single();
     if(error) throw error;
     appSettings = data;
         applyTheme(appSettings.theme_name || 'classic');
@@ -6083,7 +6091,7 @@ async function initGateOnLoad(){
   try{ if(localStorage.getItem('bayomyiDeviceId') !== savedDevice) localStorage.setItem('bayomyiDeviceId', savedDevice); }catch(e){}
   deviceId = savedDevice;
   try{
-    const { data, error } = await _supabase.from('students').select('*').eq('student_code', savedCode).maybeSingle();
+    const { data, error } = await _supabase.from('students').select('id,student_code,status,device_id,created_at,full_name,total_opens,total_words_heard,total_sentences_heard,total_seconds_active,last_seen_at,exam_allowed_1,exam_allowed_2,exam_allowed_3').eq('student_code', savedCode).maybeSingle();
     if(!error){
       const msg = gateKickMessage(data);
       if(msg){
@@ -6648,7 +6656,7 @@ async function loadCategories(){
     if(!DC.loading && Date.now() - (DC.lastPreloadAt || 0) > 90000) dcPreload();
   } else {
     try{
-      const q = _supabase.from('course_categories').select('*').order('order_index', { ascending: true });
+      const q = _supabase.from('course_categories').select('id,name,order_index,created_at,is_active,badge,level,quiz_gate,quiz_enabled').order('order_index', { ascending: true });
       const res = await Promise.race([q, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 2500))]);
       if(res.error) throw res.error;
       if(res.data && res.data.length) categories = accKeepMcCats(res.data);
@@ -7401,7 +7409,7 @@ async function admStudentProgress(code){
       _supabase.from('course_categories').select('id,name,level,order_index,quiz_gate').order('order_index', { ascending: true }),
       _supabase.from('lessons').select('id,name,category_id,order_index,is_active').order('order_index', { ascending: true }),
       _supabase.from('lesson_progress').select('*').eq('student_code', code),
-      _supabase.from('exam_results').select('*').eq('student_code', code).order('created_at', { ascending: true })
+      _supabase.from('exam_results').select('id,student_code,student_name,level,score,total,percentage,created_at,cert_name,disqualified').eq('student_code', code).order('created_at', { ascending: true })
     ]);
     const err = c.error || l.error || p.error || e.error; if(err) throw err;
     const prog = {}; (p.data || []).forEach(r => { prog[r.lesson_id] = r; });
@@ -7577,7 +7585,7 @@ async function loadLessonsForCategory(categoryId){
   } else try{
     const { data, error } = await accWithTimeout(_supabase
       .from('lessons')
-      .select('*')
+      .select('id,category_id,name,order_index,created_at,is_active,quiz_skip,english_only')
       .eq('category_id', categoryId)
       .order('order_index', { ascending: true }), (typeof navigator !== 'undefined' && navigator.onLine === false) ? 300 : 2500, { data: null, error: null });
     if(error) throw error;
@@ -7625,7 +7633,7 @@ async function loadLessonsForCategory(categoryId){
       const _dcVid = (DC.ready && DC.videosFor(allLessons.map(l => l.id)).length) ? DC.videosFor(allLessons.map(l => l.id)) : null;
       const { data: vdata, error: vErr } = _dcVid ? { data: _dcVid, error: null } : await accWithTimeout(_supabase
         .from('lesson_videos')
-        .select('*')
+        .select('id,lesson_id,level,title,url,order_index,created_at')
         .in('lesson_id', allLessons.map(l => l.id))
         .order('order_index', { ascending: true }), (typeof navigator !== 'undefined' && navigator.onLine === false) ? 300 : 2500, { data: null, error: null });
       if(vErr) throw vErr;
@@ -7744,7 +7752,7 @@ async function fetchWordsFromSupabase(){
   try{
     const { data, error } = await accWithTimeout(_supabase
       .from('course')
-      .select('*')
+      .select('id,word_en,word_ar,example_en,example_ar,order_index,created_at,lesson_id,level,image_url,video_url,video_title')
       .eq('lesson_id', _lid)
       .order('order_index', { ascending: true }), (typeof navigator !== 'undefined' && navigator.onLine === false) ? 300 : 2500, { data: null, error: new Error('offline/timeout') });
     if(_lid !== currentLessonId) return; /* الطالب اتنقل خلاص، ما نرسمش درس قديم */
@@ -8318,7 +8326,7 @@ async function loadLessonsForWordsTab(categoryId){
   try{
     const { data, error } = await _supabase
       .from('lessons')
-      .select('*')
+      .select('id,category_id,name,order_index,created_at,is_active,quiz_skip,english_only')
       .eq('category_id', categoryId)
       .order('order_index', { ascending: true });
     if(error) throw error;
@@ -8354,7 +8362,7 @@ async function loadLessonWordsToTextarea(lessonId){
   try{
     const { data, error } = await _supabase
       .from('course')
-      .select('*')
+      .select('id,word_en,word_ar,example_en,example_ar,order_index,created_at,lesson_id,level,image_url,video_url,video_title')
       .eq('lesson_id', lessonId)
       .order('order_index', { ascending: true });
     if(error) throw error;
@@ -8399,7 +8407,7 @@ async function renderWordImagesManager(lessonId){
   try{
     const { data: rawRows, error } = await _supabase
       .from('course')
-      .select('*')
+      .select('id,word_en,word_ar,example_en,example_ar,order_index,created_at,lesson_id,level,image_url,video_url,video_title')
       .eq('lesson_id', lessonId)
       .order('order_index', { ascending: true });
     if(error) throw error;
@@ -8839,7 +8847,7 @@ async function loadExamQuestionsForLevel(level){
   textarea.value = '⏳ جاري سحب الأسئلة الحالية...';
   textarea.disabled = true;
   try{
-    const { data, error } = await _supabase.from('exam_questions').select('*').eq('level', level).order('order_index', { ascending: true });
+    const { data, error } = await _supabase.from('exam_questions').select('id,level,question_text,option_a,option_b,option_c,option_d,correct_option,order_index,created_at').eq('level', level).order('order_index', { ascending: true });
     if(error) throw error;
     document.getElementById('examQCount').innerText = (data || []).length;
     if(data && data.length > 0){
@@ -8902,7 +8910,7 @@ async function loadExamResultsList(){
   const list = document.getElementById('examResultsList');
   list.innerHTML = '<div class="status-message" style="padding:20px;font-size:.85rem;">⏳ جاري تحميل النتائج...</div>';
   try{
-    const { data, error } = await _supabase.from('exam_results').select('*').order('created_at', { ascending: false }).limit(500);
+    const { data, error } = await _supabase.from('exam_results').select('id,student_code,student_name,level,score,total,percentage,created_at,cert_name,disqualified').order('created_at', { ascending: false }).limit(500);
     if(error) throw error;
     examResultsCache = data || [];
   }catch(e){
@@ -9038,7 +9046,7 @@ async function editCategoryLevel(id, currentLevel){
 
 async function moveCategory(id, direction){
   try{
-    const { data, error } = await _supabase.from('course_categories').select('*').order('order_index', { ascending: true });
+    const { data, error } = await _supabase.from('course_categories').select('id,name,order_index,created_at,is_active,badge,level,quiz_gate,quiz_enabled').order('order_index', { ascending: true });
     if(error) throw error;
     const list = data || [];
     const idx = list.findIndex(c => c.id === id);
@@ -9127,7 +9135,7 @@ async function loadStudentsList(){
   const list = document.getElementById('studentsList');
   list.innerHTML = '<div style="color:#888;font-size:.9rem;text-align:center;">⏳ جاري التحميل...</div>';
   try{
-    const { data, error } = await _supabase.from('students').select('*').order('created_at', { ascending: false });
+    const { data, error } = await _supabase.from('students').select('id,student_code,status,device_id,created_at,full_name,total_opens,total_words_heard,total_sentences_heard,total_seconds_active,last_seen_at,exam_allowed_1,exam_allowed_2,exam_allowed_3').order('created_at', { ascending: false });
     if(error) throw error;
     studentsCache = data || [];
     renderStudentsList();
@@ -9442,7 +9450,7 @@ async function loadPendingStudentsList(){
   const list = document.getElementById('pendingStudentsList');
   list.innerHTML = '<div style="color:#888;font-size:.9rem;text-align:center;">⏳ جاري التحميل...</div>';
   try{
-    const { data, error } = await _supabase.from('pending_students').select('*').order('created_at', { ascending: false });
+    const { data, error } = await _supabase.from('pending_students').select('id,student_code,full_name,created_at,request_type').order('created_at', { ascending: false });
     if(error) throw error;
     pendingStudentsCache = data || [];
     renderPendingStudentsList();
@@ -9604,7 +9612,7 @@ async function renderLessonsListForCategory(categoryId){
   try{
     const { data, error } = await _supabase
       .from('lessons')
-      .select('*')
+      .select('id,category_id,name,order_index,created_at,is_active,quiz_skip,english_only')
       .eq('category_id', categoryId)
       .order('order_index', { ascending: true });
     if(error) throw error;
@@ -9723,7 +9731,7 @@ async function editLessonName(id, currentName, categoryId){
 
 async function moveLesson(id, direction, categoryId){
   try{
-    const { data, error } = await _supabase.from('lessons').select('*').eq('category_id', categoryId).order('order_index', { ascending: true });
+    const { data, error } = await _supabase.from('lessons').select('id,category_id,name,order_index,created_at,is_active,quiz_skip,english_only').eq('category_id', categoryId).order('order_index', { ascending: true });
     if(error) throw error;
     const list = data || [];
     const idx = list.findIndex(l => l.id === id);
@@ -10417,9 +10425,9 @@ async function renderVideosAdmin(forceReload){
     root.innerHTML = '<div class="status-message" style="padding:20px;font-size:.85rem;">⏳ جاري تحميل الكورسات والدروس...</div>';
     try{
       const [c, l, v] = await Promise.all([
-        _supabase.from('course_categories').select('*').order('order_index', { ascending: true }),
-        _supabase.from('lessons').select('*').order('order_index', { ascending: true }),
-        _supabase.from('lesson_videos').select('*').order('order_index', { ascending: true })
+        _supabase.from('course_categories').select('id,name,order_index,created_at,is_active,badge,level,quiz_gate,quiz_enabled').order('order_index', { ascending: true }),
+        _supabase.from('lessons').select('id,category_id,name,order_index,created_at,is_active,quiz_skip,english_only').order('order_index', { ascending: true }),
+        _supabase.from('lesson_videos').select('id,lesson_id,level,title,url,order_index,created_at').order('order_index', { ascending: true })
       ]);
       if(c.error) throw c.error;
       if(l.error) throw l.error;
@@ -12470,7 +12478,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 /* الأجزاء اللي مش محتاجة تتحمّل قبل أول رسم: الإدارة، القواعد، الامتحان، الصوت، القصص.
    بتتحمّل بالترتيب بعد ما التطبيق يرسم أول شاشة، فالشاشة الأولى مش مستنياها. */
 (function(){
-  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=668'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
+  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=669'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
   /* v227: كورس الفيديوهات كان آخر الطابور التسلسلي، فعلى نت بطيء ممكن ياخد
      وقت طويل قبل ما يظهر في الشريط. بيتحمّل دلوقتي بالتوازي مع باقي الإضافات،
      وboot بتاعه بيعيد رسم الشريط أول ما يوصل. */
@@ -16072,9 +16080,9 @@ header.hero .hero-name,header.hero h1{text-shadow:0 2px 0 rgba(255,255,255,.6),0
   window.addEventListener('acc:audio-missing', clearAll);
 })();
 </script>
-<script src="purple.js?v=668" defer></script>
-<link rel="stylesheet" href="css/aa-smooth.css?v=668">
-<script src="js/aa-smooth.js?v=668" defer></script>
+<script src="purple.js?v=669" defer></script>
+<link rel="stylesheet" href="css/aa-smooth.css?v=669">
+<script src="js/aa-smooth.js?v=669" defer></script>
 </body>
 </html>
 

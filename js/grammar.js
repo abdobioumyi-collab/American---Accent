@@ -1618,7 +1618,7 @@
     var key = ids.join(',');
     if(GX.cacheKey === key && GX.rows.length){ var q = GX.cbs; GX.cbs = []; q.forEach(function(f){ try{ f(); }catch(e){} }); return; }
     GX.loading = true;
-    _supabase.from('course').select('*').in('lesson_id', ids).order('order_index', { ascending: true })
+    _supabase.from('course').select('id,word_en,word_ar,example_en,example_ar,order_index,created_at,lesson_id,level,image_url,video_url,video_title').in('lesson_id', ids).order('order_index', { ascending: true })
       .then(function(res){
         if(!res.error && res.data){ GX.rows = res.data; GX.cacheKey = key; }
         GX.loading = false;

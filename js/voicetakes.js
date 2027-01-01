@@ -523,7 +523,7 @@
       + '<div style="text-align:center;font-weight:900;color:#7d7388;padding:10px 0">بلاش تزعل مني… بجيب بياناته 🙈</div>';
     var x0 = b.querySelector('#vtX'); if(x0) x0.onclick = closeModal;
     var cl = sb(); if(!cl) return;
-    cl.from('students').select('*').eq('full_name', name).limit(1).then(function(r){
+    cl.from('students').select('id,student_code,status,device_id,created_at,full_name,total_opens,total_words_heard,total_sentences_heard,total_seconds_active,last_seen_at,exam_allowed_1,exam_allowed_2,exam_allowed_3').eq('full_name', name).limit(1).then(function(r){
       var st = (r && r.data && r.data[0]) || null;
       if(!st){ pfPaint(b, name, null, null, null, {}); return; }
       var code = String(st.student_code || '');

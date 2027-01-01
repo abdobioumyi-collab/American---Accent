@@ -572,7 +572,7 @@
 
     var st = null;
     try{
-      var r = await cl.from('students').select('*').eq('full_name', name).limit(1);
+      var r = await cl.from('students').select('id,student_code,status,device_id,created_at,full_name,total_opens,total_words_heard,total_sentences_heard,total_seconds_active,last_seen_at,exam_allowed_1,exam_allowed_2,exam_allowed_3').eq('full_name', name).limit(1);
       st = (r && r.data && r.data[0]) || null;
     }catch(e){ st = null; }
     if(!st){

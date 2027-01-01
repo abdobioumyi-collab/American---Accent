@@ -54,7 +54,7 @@
   /* ---------- قراءة ---------- */
   async function listEntries(){
     var s = sb(); if(!s) return [];
-    var r = await s.from(T).select('*').in('request_type', ENTRY_TYPES).order('created_at', { ascending: false }).limit(120);
+    var r = await s.from(T).select('id,student_code,full_name,created_at,request_type').in('request_type', ENTRY_TYPES).order('created_at', { ascending: false }).limit(120);
     if(r && r.error) throw r.error;
     return (r && r.data) || [];
   }

@@ -142,10 +142,10 @@
     try{ if(typeof examResultsCache !== 'undefined' && examResultsCache && examResultsCache.length) ex = examResultsCache.slice(); }catch(e){}
     if(cl){
       if(!stu.length){
-        try{ var r1 = await cl.from('students').select('*').order('created_at', { ascending:false }).limit(1000); stu = (r1 && r1.data) || []; }catch(e){}
+        try{ var r1 = await cl.from('students').select('id,student_code,status,device_id,created_at,full_name,total_opens,total_words_heard,total_sentences_heard,total_seconds_active,last_seen_at,exam_allowed_1,exam_allowed_2,exam_allowed_3').order('created_at', { ascending:false }).limit(1000); stu = (r1 && r1.data) || []; }catch(e){}
       }
       if(!ex.length){
-        try{ var r2 = await cl.from('exam_results').select('*').order('created_at', { ascending:false }).limit(500); ex = (r2 && r2.data) || []; }catch(e){}
+        try{ var r2 = await cl.from('exam_results').select('id,student_code,student_name,level,score,total,percentage,created_at,cert_name,disqualified').order('created_at', { ascending:false }).limit(500); ex = (r2 && r2.data) || []; }catch(e){}
       }
       try{
         var r3 = await cl.from('pending_students').select('student_code,full_name,request_type,created_at')
