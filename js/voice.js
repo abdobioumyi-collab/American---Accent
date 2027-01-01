@@ -493,7 +493,35 @@
   function wordKey(w){
     return norm(w).replace(/'/g, '-').replace(/[^a-z0-9-]/g, '').replace(/^-+|-+$/g, '');
   }
+  /* v633: رمز الصوت كان بيتقصّر لحروف فبياخد ملف الحرف (a / e / th ...)
+     كل رمز ليه ملفه في audio/ipa، والمفتاح نص الكارت بالحرف */
+  var IPA_OVR = {
+    "/ʃ/ (sh مثل الشين)": "/audio/ipa/sh.mp3",
+    "/aɪ/ (صوت آي المشدد)": "/audio/ipa/ai-diphthong.mp3",
+    "/aʊ/ (صوت آو المشدد)": "/audio/ipa/au-diphthong.mp3",
+    "/eɪ/ (صوت إي المشدد)": "/audio/ipa/ei-diphthong.mp3",
+    "/θ/": "/audio/ipa/th-voiceless.mp3",
+    "/ð/": "/audio/ipa/th-voiced.mp3",
+    "/p/": "/audio/ipa/p.mp3",
+    "/v/": "/audio/ipa/v.mp3",
+    "/ŋ/": "/audio/ipa/ng.mp3",
+    "/l/": "/audio/ipa/l.mp3",
+    "/ɪ/": "/audio/ipa/i-short.mp3",
+    "/iː/": "/audio/ipa/i-long.mp3",
+    "/æ/": "/audio/ipa/ae.mp3",
+    "/e/": "/audio/ipa/e-short.mp3",
+    "/ʌ/": "/audio/ipa/caret.mp3",
+    "/ɒ/": "/audio/ipa/o-short.mp3",
+    "/ə/": "/audio/ipa/schwa.mp3",
+    "/ɜː/": "/audio/ipa/er-long.mp3",
+    "/ɑː/": "/audio/ipa/aa-long.mp3",
+  };
+  function ipaPath(w){
+    var t = String(w == null ? '' : w).trim();
+    return IPA_OVR[t] || '';
+  }
   function wordClipURL(w){
+    var _ipa = ipaPath(w); if(_ipa) return BUCKET + _ipa;
     var k = wordKey(w); if(!k) return '';
     if(WORDLOCAL.has(k)) return APPW_BASE + k + '.mp3';
     return (WORDNEW.has(k) ? APPW_BASE : WORDS_BASE) + k + WORDS_EXT;
@@ -501,6 +529,7 @@
   window.__wordClipURL = wordClipURL;
   /* ٢٤ ديسمبر: مش بنفترض امتداد واحد — بنجرب wav ثم mp3، ومن ملفات التطبيق للبكت */
   function wordClipURLs(w){
+    var _ipa = ipaPath(w); if(_ipa) return [BUCKET + _ipa, (location.origin || '') + _ipa];
     var k = wordKey(w); if(!k) return [];
     /* ٢٦ ديسمبر (طلب المستر): الحرف الواحد (a / i) مالوش أي تسجيل — كل طلب عليه
        بيرجع 400، وده كان ٢٦ طلب فاشل في كل فتحة صفحة. مبنطلبهوش خالص. */
