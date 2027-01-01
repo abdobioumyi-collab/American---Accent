@@ -2,8 +2,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="640">
-<link rel="preload" as="script" href="js/voice.js?v=640">
+<meta name="acc-build" content="641">
+<link rel="preload" as="script" href="js/voice.js?v=641">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#F4F1FF!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#F4F1FF;visibility:visible!important}
 #accVerSplash .sp{width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#6D28D9;animation:accSpin .8s linear infinite}
@@ -86,7 +86,7 @@
 </script>
 <!-- v627 (بند ٣): ملفات الترجمة مش بتتحمّل مع فتح التطبيق. الفهرس الصغير بس هو اللي بيوصل،
      والنص (٦٤٠ كيلو) بييجي لما قسم الفيديوهات يتفتح أو فيديو يتفتح. -->
-<script src="js/mc-cap-index.js?v=640"></script>
+<script src="js/mc-cap-index.js?v=641"></script>
 <script src="js/mc-cap-off.js?v=505"></script>
 <script>/* ٢٤ ديسمبر: مفيش أي قفل اتجاه على مستوى الصفحة — نسيب النظام يعرض زرار اللف زي أي موقع */
 try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}</script>
@@ -1597,7 +1597,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=640">
+<link rel="manifest" href="manifest.json?v=641">
 <meta name="theme-color" content="#6D28D9">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1690,7 +1690,7 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
 </script>
 
 
-<link rel="stylesheet" href="purple.css?v=640">
+<link rel="stylesheet" href="purple.css?v=641">
 </head>
 <body>
 
@@ -12420,7 +12420,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 /* الأجزاء اللي مش محتاجة تتحمّل قبل أول رسم: الإدارة، القواعد، الامتحان، الصوت، القصص.
    بتتحمّل بالترتيب بعد ما التطبيق يرسم أول شاشة، فالشاشة الأولى مش مستنياها. */
 (function(){
-  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=640'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
+  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=641'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
   /* v227: كورس الفيديوهات كان آخر الطابور التسلسلي، فعلى نت بطيء ممكن ياخد
      وقت طويل قبل ما يظهر في الشريط. بيتحمّل دلوقتي بالتوازي مع باقي الإضافات،
      وboot بتاعه بيعيد رسم الشريط أول ما يوصل. */
@@ -13227,7 +13227,11 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
     nav.addEventListener('click',function(e){
       var b=e.target.closest('.nv-item'); if(!b) return;
       var t=b.getAttribute('data-tab');
-      if(t==='account'){ buildAccount(); syncHonorToAccount(); setTimeout(syncHonorToAccount,900); }
+      if(t==='account'){
+        /* v641 (بنده ١٣): الصفحة كانت بتتبني مرة واحدة وتفضل قديمة طول الجلسة */
+        try{ var _a=document.getElementById('accAccount'); if(_a&&_a.parentNode) _a.parentNode.removeChild(_a); }catch(e){}
+        buildAccount(); syncHonorToAccount(); setTimeout(syncHonorToAccount,900);
+      }
       show(t,false);
     });
     buildAccount();
@@ -15012,9 +15016,45 @@ body.acc-present #wordsContainer .mc-dark{max-width:none!important;margin-left:0
   }
   function txt(w){ return String((w && (w.word||w.text||w.en||w.name))||'').trim(); }
 
+  /* v641 (بنده ١٠): البحث كان بيدوّر في الكاش اللي اتحمّل بس، فكان بيرجع فاضي لكورسات موجودة.
+     الفهرس بقى من بيانات التطبيق نفسها (١١ كورس، ٥٧ درس، ٩٩٨ كلمة) وبيتبني مرة واحدة. */
+  var IDX=null;
+  function index(){
+    if(IDX) return IDX;
+    try{
+      var sc=document.getElementById('accSeed'); if(!sc) return null;
+      var d=JSON.parse(sc.textContent);
+      var cats=[], les=[], words=[], i;
+      for(i=0;i<(d.c||[]).length;i++){ var c={}; for(var a=0;a<d.ck.length;a++) c[d.ck[a]]=d.c[i][a]; cats.push(c); }
+      var cname={}; cats.forEach(function(c){ cname[c.id]=String(c.name||''); });
+      Object.keys(d.l||{}).forEach(function(cid){ (d.l[cid]||[]).forEach(function(r){
+        var L={}; for(var b=0;b<d.lk.length;b++) L[d.lk[b]]=r[b];
+        L.__cat=cid; L.__cname=cname[cid]||''; les.push(L);
+      }); });
+      Object.keys(d.w||{}).forEach(function(lid){ (d.w[lid]||[]).forEach(function(r){
+        var W={}; for(var c2=0;c2<d.wk.length;c2++) W[d.wk[c2]]=r[c2];
+        W.__lesson=lid; words.push(W);
+      }); });
+      IDX={cats:cats, les:les, words:words};
+    }catch(e){ IDX=null; }
+    return IDX;
+  }
+  function searchSeed(q){
+    var x=index(); if(!x) return null;
+    var res=[], seen={};
+    x.cats.forEach(function(c){ if(String(c.name||'').toLowerCase().indexOf(q)>=0) res.push({t:'كورس', label:String(c.name||''), cat:c.id, level:c.level}); });
+    x.les.forEach(function(L){ if(res.length<60 && String(L.name||'').toLowerCase().indexOf(q)>=0 && !seen['l'+L.id]){
+      seen['l'+L.id]=1; res.push({t:'درس', label:String(L.name||''), cat:L.__cat, lesson:L.id, cname:L.__cname}); } });
+    x.words.forEach(function(W){ if(res.length<80 && !seen['w'+W.id]){
+      var t=String(W.word_en||'');
+      if(t && t.toLowerCase().indexOf(q)>=0){ seen['w'+W.id]=1; res.push({t:'كلمة', label:t, cat:null, lesson:W.__lesson, word:t}); } } });
+    return res.slice(0,12);
+  }
   function search(q){
     q=String(q||'').trim().toLowerCase();
     if(q.length<2) return [];
+    var seedRes=searchSeed(q);
+    if(seedRes) return seedRes;
     var res=[], seen={}, i, j, k;
     var cats=catList();
     for(i=0;i<cats.length;i++){
@@ -15051,9 +15091,16 @@ body.acc-present #wordsContainer .mc-dark{max-width:none!important;margin-left:0
     return res.slice(0,12);
   }
 
-  function paint(list){
+  function paint(list, q){
     if(!out) return;
-    if(!list.length){ out.style.display='none'; out.innerHTML=''; return; }
+    if(!list.length){
+      if(q && String(q).trim().length>=2){
+        var qq=String(q).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});
+        out.innerHTML='<div class="acc-s-empty">مفيش نتائج لـ «'+qq+'» — جرّب كلمة أقصر</div>';
+        out.style.display='block'; out.__list=[];
+      } else { out.style.display='none'; out.innerHTML=''; }
+      return;
+    }
     out.innerHTML=list.map(function(r,i){
       var nm=String(r.label).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});
       var cn=r.cname?String(r.cname).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}):'';
@@ -15078,32 +15125,41 @@ body.acc-present #wordsContainer .mc-dark{max-width:none!important;margin-left:0
     }catch(e){}
     return false;
   }
+  /* v641 (بنده ١١): الفتح بقى بيستنى الحاجة تكون جاهزة، مش أرقام ثابتة بالمللي */
+  function waitFor(ok, then, cap){
+    var t0=Date.now();
+    (function tick(){
+      var v=null; try{ v=ok(); }catch(e){}
+      if(v){ try{ then(v); }catch(e){} return; }
+      if(Date.now()-t0 > (cap||4000)) return;
+      requestAnimationFrame(tick);
+    })();
+  }
   function openCat(id, level){
     try{ if(level && typeof window.chooseLevel==='function') window.chooseLevel(level); }catch(e){}
     var tab=document.querySelector('#accNav .nv-item[data-tab="courses"]');
     var wasThere=!!(tab && tab.classList.contains('on'));
     if(tab && !wasThere) tab.click();      /* التاب نفسه بيحمّل الكورسات، فمفيش نداء تاني */
-    if(wasThere) setTimeout(function(){
-      try{ if(id!=null && window.loadLessonsForCategory) window.loadLessonsForCategory(id); }catch(e){}
-    },180);
+    if(wasThere) waitFor(function(){ return typeof window.loadLessonsForCategory==='function'; },
+                         function(){ try{ if(id!=null) window.loadLessonsForCategory(id); }catch(e){} });
   }
   function openLesson(catId, lessonId, word){
     var tab=document.querySelector('#accNav .nv-item[data-tab="courses"]');
     if(tab && !tab.classList.contains('on')) tab.click();
-    setTimeout(function(){
-      try{ if(catId!=null && window.loadLessonsForCategory) window.loadLessonsForCategory(catId); }catch(e){}
-      setTimeout(function(){
-        try{ if(lessonId!=null && window.renderLesson) window.renderLesson(lessonId); }catch(e){}
-        if(word) setTimeout(function(){ scrollToWord(word); }, 700);
-      }, 340);
-    }, 160);
+    waitFor(function(){ return typeof window.loadLessonsForCategory==='function'; }, function(){
+      try{ if(catId!=null) window.loadLessonsForCategory(catId); }catch(e){}
+      waitFor(function(){ return typeof window.renderLesson==='function'; }, function(){
+        try{ if(lessonId!=null) window.renderLesson(lessonId); }catch(e){}
+        if(word) waitFor(function(){ return scrollToWord(word); }, function(){}, 6000);
+      });
+    });
   }
 
   function mount(){
     if(built) return;
     /* بيتحط جوه الهيدر بتاع الرئيسية: بيظهر ويختفي مع تاب الرئيسية زي أي حاجة تانية فيها */
     var host=document.querySelector('header.hero') || document.getElementById('accrWrap');
-    if(!host) return setTimeout(mount, 400);
+    if(!host){ requestAnimationFrame(mount); return; }   /* v641 (بنده ١١): مفيش مؤقت ثابت */
     built=true;
     box=document.createElement('div'); box.id='accSearch';
     box.innerHTML='<div class="acc-s-box"><i class="fa-solid fa-magnifying-glass"></i>'+
@@ -15113,23 +15169,22 @@ body.acc-present #wordsContainer .mc-dark{max-width:none!important;margin-left:0
     inp=box.querySelector('#accSearchIn'); out=box.querySelector('#accSearchOut');
     inp.addEventListener('input', function(){
       clearTimeout(tmr);
-      tmr=setTimeout(function(){ paint(search(inp.value)); }, 130);
+      tmr=setTimeout(function(){ paint(search(inp.value), inp.value); }, 130);
     });
-    inp.addEventListener('keydown', function(e){ if(e.key==='Escape'){ inp.value=''; paint([]); inp.blur(); } });
+    inp.addEventListener('keydown', function(e){ if(e.key==='Escape'){ inp.value=''; paint([],''); inp.blur(); } });
     out.addEventListener('click', function(e){
       var b=e.target.closest('.acc-sr'); if(!b) return;
       var r=out.__list && out.__list[+b.getAttribute('data-i')]; if(!r) return;
-      paint([]); inp.value='';
+      paint([],''); inp.value='';
       if(r.t==='كورس') openCat(r.cat, r.level);
       else openLesson(r.cat, r.lesson, r.word||'');
     });
     document.addEventListener('pointerdown', function(e){
-      if(box && !box.contains(e.target)) paint([]);
+      if(box && !box.contains(e.target)) paint([],'');
     }, {passive:true});
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', mount);
   else mount();
-  setTimeout(mount, 1200);
 })();
 </script>
 <style>
@@ -15138,9 +15193,11 @@ body.acc-present #wordsContainer .mc-dark{max-width:none!important;margin-left:0
 #accSearch .acc-s-box{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid rgba(51,43,36,.10);
   border-radius:16px;padding:0 13px;height:46px;box-shadow:0 10px 24px -18px rgba(40,10,30,.5);}
 #accSearch .acc-s-box i{color:#8b7bb5;font-size:13px;}
-#accSearch input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-family:inherit;font-size:13px;
+#accSearch input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-family:inherit;font-size:16px;
   font-weight:800;color:#1b1720;text-align:right;}
 #accSearch input::placeholder{color:#a2909c;font-weight:700;}
+#accSearch .acc-s-empty{padding:14px 13px;font-size:12.5px;font-weight:800;color:#a2909c;text-align:center;}
+body.acc-tab-courses #accSearch,body.acc-tab-reels #accSearch,body.acc-tab-account #accSearch{display:none!important;}
 #accSearch .acc-s-out{display:none;position:static;margin-top:8px;background:#fff;border-radius:16px;
   border:1px solid rgba(51,43,36,.10);box-shadow:0 20px 40px -24px rgba(40,10,30,.6);overflow:hidden;max-height:46vh;overflow-y:auto;}
 #accSearch .acc-sr{display:flex;flex-direction:column;align-items:stretch;gap:5px;width:100%;background:none;border:0;
@@ -15620,9 +15677,9 @@ header.hero .hero-name,header.hero h1{text-shadow:0 2px 0 rgba(255,255,255,.6),0
   window.addEventListener('acc:audio-missing', clearAll);
 })();
 </script>
-<script src="purple.js?v=640" defer></script>
-<link rel="stylesheet" href="css/aa-smooth.css?v=640">
-<script src="js/aa-smooth.js?v=640" defer></script>
+<script src="purple.js?v=641" defer></script>
+<link rel="stylesheet" href="css/aa-smooth.css?v=641">
+<script src="js/aa-smooth.js?v=641" defer></script>
 </body>
 </html>
 
