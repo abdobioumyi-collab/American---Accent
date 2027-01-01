@@ -1113,6 +1113,30 @@
     var tclip = (!isSingleWord && !pos && !useWordClip && !hpath) ? textClipURL(text) : '';
     var manHit = (AUDIO_MAN && AUDIO_MAN[key]) ? AUDIO_MAN[key] : null;
 
+    /* ١ يناير (طلب المستر — 1.93 ثانية للكلمة الناقصة): لو المانيفست مالوش مدخل
+       لهذا النص، يبقى مفيش ملف خالص. مفيش أي طلب شبكة، صوت الجهاز على طول.
+       الاستثناء الوحيد: ملف كلمة متحمّل خلاص في الذاكرة/الكاش — بنشغّله من غير طلب. */
+    var __manReady = false;
+    try{ __manReady = !!(AUDIO_MAN && Object.keys(AUDIO_MAN).length); }catch(e){}
+    if(__manReady && !manHit){
+      var __wl = wkey ? wordClipURLs(text) : null;
+      var __ready = '';
+      if(__wl) for(var __qi = 0; __qi < __wl.length; __qi++){ var __pv = peekReady(absURL(__wl[__qi])); if(__pv){ __ready = __pv; break; } }
+      if(__ready){
+        if(cardEl) cardEl.classList.add('playing');
+        playURI(__ready, cardEl, rep, onFinish, text);
+        return undefined;
+      }
+      try{ window.__accNoClipSkip = (window.__accNoClipSkip || 0) + 1; }catch(e){}
+      try{ window.__accGaps = window.__accGaps || []; if(window.__accGaps.indexOf(text) < 0) window.__accGaps.push(text); }catch(e){}
+      try{ if(window.__accStopAll) window.__accStopAll(); }catch(e){}
+      if(__dev){
+        if(cardEl) cardEl.classList.add('playing');
+        sayDevice(text, function(){ if(cardEl) cardEl.classList.remove('playing'); if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} } });
+      } else if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
+      return undefined;
+    }
+
     /* ٢٥ ديسمبر (طلب المستر — إعادة بناء مسار اللمسة):
        كل العناوين معروفة من الذاكرة، من غير أي await. بعد كده بنشغّل في نفس التاسك
        اللي جوه اللمسة: src + play() على طول، والتحميل بيحصل جوه التشغيل نفسه.
