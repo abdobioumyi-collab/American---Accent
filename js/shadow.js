@@ -470,20 +470,52 @@
     return FOUND_P;
   }
   try{ loadFound(); }catch(e){}
+  /* v672 (طلبه): الأربعة اليومية بقت ٣ جمل عادية + واحدة قشطة أطول وأصعب،
+     لكل مستوى لوحده، بتدور على اليوم بالتاريخ، وبتلف على البنك كله قبل أي تكرار.
+     مفيش جملة من القصص، ومفيش كلمة واحدة زي february، ومفيش مكرر. */
+  var SHADOW_POOL = null;
+  function shadowLevel(){ try{ return Number(selectedLevel || 1) || 1; }catch(e){ return 1; } }
+  function shadowPool(cb){
+    if(SHADOW_POOL) return cb(SHADOW_POOL);
+    try{
+      fetch('data/shadow-pool.json', { cache: 'force-cache' })
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(j){ SHADOW_POOL = j || null; cb(SHADOW_POOL); })
+        .catch(function(){ cb(null); });
+    }catch(e){ cb(null); }
+  }
+  window.__shPool = function(){ shadowPool(function(){}); };
   function dailyFour(){
+    var lvl = shadowLevel();
+    var P = SHADOW_POOL && (SHADOW_POOL['v' + lvl] || SHADOW_POOL.v1);
+    if(P && P.ordinary && P.ordinary.length){
+      var d = new Date();
+      var day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+      var o = P.ordinary, L = (P.long && P.long.length) ? P.long : o;
+      var n = o.length, s0 = (day * 3) % n, out = [];
+      function mk(x){ return { text:x.t, ar:x.ar || '', clip:x.clip, lesson:x.lesson || '' }; }
+      for(var i = 0; i < 3 && i < n; i++) out.push(mk(o[(s0 + i) % n]));
+      out.push(mk(L[day % L.length]));
+      return out;
+    }
+    /* الاحتياطي: لو ملف البنك ما وصلش، نفس السلوك القديم */
     var arr = FOUND || [];
     if(!arr.length) return [];
-    var d = new Date();
-    var day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
-    var rnd = (function(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; })(day*2654435761 % 2147483647);
-    var pool = arr.slice(), out = [];
-    for(var i=pool.length-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)); var t2=pool[i]; pool[i]=pool[j]; pool[j]=t2; }
-    for(var k=0;k<4 && k<pool.length;k++) out.push(pool[k]);
-    return out;
+    var d2 = new Date();
+    var day2 = Math.floor(Date.UTC(d2.getFullYear(), d2.getMonth(), d2.getDate()) / 86400000);
+    var rnd = (function(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; })(day2 * 2654435761);
+    var pool = arr.slice(), out2 = [];
+    for(var i2=pool.length-1;i2>0;i2--){ var j=Math.floor(rnd()*(i2+1)); var t2=pool[i2]; pool[i2]=pool[j]; pool[j]=t2; }
+    for(var k=0;k<4 && k<pool.length;k++) out2.push(pool[k]);
+    return out2;
   }
   window.__shDailyFour = dailyFour;
 
   function buildLines(lesson){
+    /* v672: بنجيب بنك الجمل مرة واحدة في الخلفية؛ أول ما يوصل بنعيد الرسم مرة */
+    if(!SHADOW_POOL){
+      shadowPool(function(){ try{ var h=document.getElementById('accShHome'); if(h){ h.setAttribute('data-built',''); } }catch(e){} });
+    }
     /* v631 (طلبه): جمل الشادونج من دروس التأسيس، ٤ كل يوم، عشوائي من المستويين مع بعض.
        مفيش جملة من فيديو بقى. */
     if(lesson && lesson.__shadow){
