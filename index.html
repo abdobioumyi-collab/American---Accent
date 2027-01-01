@@ -2,8 +2,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="645">
-<link rel="preload" as="script" href="js/voice.js?v=645">
+<meta name="acc-build" content="646">
+<link rel="preload" as="script" href="js/voice.js?v=646">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#F4F1FF!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#F4F1FF;visibility:visible!important}
 #accVerSplash .sp{width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#6D28D9;animation:accSpin .8s linear infinite}
@@ -86,7 +86,7 @@
 </script>
 <!-- v627 (بند ٣): ملفات الترجمة مش بتتحمّل مع فتح التطبيق. الفهرس الصغير بس هو اللي بيوصل،
      والنص (٦٤٠ كيلو) بييجي لما قسم الفيديوهات يتفتح أو فيديو يتفتح. -->
-<script src="js/mc-cap-index.js?v=645"></script>
+<script src="js/mc-cap-index.js?v=646"></script>
 <script src="js/mc-cap-off.js?v=505"></script>
 <script>/* ٢٤ ديسمبر: مفيش أي قفل اتجاه على مستوى الصفحة — نسيب النظام يعرض زرار اللف زي أي موقع */
 try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}</script>
@@ -1597,7 +1597,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=645">
+<link rel="manifest" href="manifest.json?v=646">
 <meta name="theme-color" content="#6D28D9">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1690,7 +1690,7 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
 </script>
 
 
-<link rel="stylesheet" href="purple.css?v=645">
+<link rel="stylesheet" href="purple.css?v=646">
 </head>
 <body>
 
@@ -12446,7 +12446,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 /* الأجزاء اللي مش محتاجة تتحمّل قبل أول رسم: الإدارة، القواعد، الامتحان، الصوت، القصص.
    بتتحمّل بالترتيب بعد ما التطبيق يرسم أول شاشة، فالشاشة الأولى مش مستنياها. */
 (function(){
-  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=645'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
+  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=646'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
   /* v227: كورس الفيديوهات كان آخر الطابور التسلسلي، فعلى نت بطيء ممكن ياخد
      وقت طويل قبل ما يظهر في الشريط. بيتحمّل دلوقتي بالتوازي مع باقي الإضافات،
      وboot بتاعه بيعيد رسم الشريط أول ما يوصل. */
@@ -15001,6 +15001,16 @@ body.acc-present #wordsContainer .mc-dark{max-width:none!important;margin-left:0
     }
   },400);
   setTimeout(function(){ clearInterval(guard); }, 45000);
+  /* v646 (بنده ٦٢): لو قسم ما اتملاش خالص، الهيكل بيتشال بعد ١٢ ثانية بدل ما يفضل
+     بلوك كبير فاضي طول الجلسة */
+  setTimeout(function(){
+    for(var i=0;i<WANT.length;i++){
+      var n=document.getElementById(WANT[i][0]);
+      if(n && !n.children.length && n.getAttribute('data-built')!=='1'){
+        n.classList.remove('acc-sk'); n.style.minHeight='0px';
+      }
+    }
+  }, 12000);
   window.__accSectionsEnsure=ensure;
   /* v639: أي تغيير مستوى بيعيد بناء فيديو المستوى والشادونج، في نفس العقدة */
   window.__accSectionsLevel=function(){
@@ -15012,10 +15022,12 @@ body.acc-present #wordsContainer .mc-dark{max-width:none!important;margin-left:0
 })();
 </script>
 <style>
-/* v635: ارتفاع الهيكل قبل ما المحتوى يوصل — مقاس من الصفحة الحقيقية على عرض ٣٩٠ و٩٠٠ */
-#accrWrap.acc-sk{min-height:clamp(360px,148vw,1050px)}
-#accWideHome.acc-sk{min-height:clamp(300px,204vw,1015px)}
-#accShHome.acc-sk{min-height:clamp(420px,143vw,560px)}
+/* v646 (بنده ٦١): الهيكل كان بارتفاع القسم الحقيقي فبيبان ضخم — بقى ارتفاع صغير معقول،
+   والقسم بيكبر لما المحتوى يوصل. اللمعة بقت أهدى كمان. */
+#accrWrap.acc-sk{min-height:190px}
+#accWideHome.acc-sk{min-height:220px}
+#accShHome.acc-sk{min-height:200px}
+#accrWrap.acc-sk,#accWideHome.acc-sk,#accShHome.acc-sk{animation-duration:2.2s;}
 </style>
 <script id="accNavScroll">
 /* v635 (طلبه): شريط التابات تحت بيختفي وهو بيسكرول وبيرجع أول ما يوقف أو يرجع لفوق. */
@@ -15751,9 +15763,9 @@ header.hero .hero-name,header.hero h1{text-shadow:0 2px 0 rgba(255,255,255,.6),0
   window.addEventListener('acc:audio-missing', clearAll);
 })();
 </script>
-<script src="purple.js?v=645" defer></script>
-<link rel="stylesheet" href="css/aa-smooth.css?v=645">
-<script src="js/aa-smooth.js?v=645" defer></script>
+<script src="purple.js?v=646" defer></script>
+<link rel="stylesheet" href="css/aa-smooth.css?v=646">
+<script src="js/aa-smooth.js?v=646" defer></script>
 </body>
 </html>
 
