@@ -89,6 +89,10 @@
   }catch(e){}
   function deviceVoice(lang){
     refreshVoices();
+    if(lang !== 'ar'){
+      /* v613 طوارئ: صوت الموبايل الأمريكي en-US الأول، وبعده أي إنجليزي */
+      for(var j=0;j<_voices.length;j++){ if(/^en[-_]US/i.test(String(_voices[j].lang||''))) return _voices[j]; }
+    }
     var re = lang === 'ar' ? /^ar/i : /^en/i;
     for(var i=0;i<_voices.length;i++){ if(re.test(String(_voices[i].lang||''))) return _voices[i]; }
     return null;
@@ -432,6 +436,51 @@
   var triedGrade = {};
   var hmem = {}, hgone = {};
   var wmem = {}, wgone = {};
+  /* v613: حد ذاكرة صارم للمقاطع المفكوكة — الأقدم يتحرر الأول، ومقطع اللمسة
+     عمره ما يترفض بسبب الحد: بيتحط دايمًا وغيره هو اللي يخرج. */
+  var MEM_MAX = 30, memOrder = [];
+  function memTouch(key){
+    try{
+      var i = memOrder.indexOf(key);
+      if(i >= 0) memOrder.splice(i, 1);
+      memOrder.push(key);
+      while(memOrder.length > MEM_MAX){
+        var evicted = false;
+        for(var j = 0; j < memOrder.length; j++){
+          var k = memOrder[j];
+          var urls = [];
+          [mem, wmem, hmem].forEach(function(s){ if(s && s[k]) urls.push(s[k]); });
+          var playing = urls.some(function(u){
+            var a = (typeof AU_POOL !== 'undefined') ? AU_POOL[u] : null;
+            return !!(a && !a.paused && !a.ended);
+          });
+          if(playing) continue;
+          memOrder.splice(j, 1);
+          urls.forEach(function(u){
+            try{ if(typeof AU_POOL !== 'undefined' && AU_POOL[u]){ AU_POOL[u].pause(); delete AU_POOL[u]; } }catch(e){}
+            try{ URL.revokeObjectURL(u); }catch(e){}
+          });
+          [mem, wmem, hmem].forEach(function(s){ if(s) delete s[k]; });
+          try{ if(typeof _warmSeen !== 'undefined') delete _warmSeen[k]; }catch(e){}
+          evicted = true;
+          break;
+        }
+        if(!evicted) break; /* الكل بيلعب: نسمح بتجاوز مؤقت بدل رفض لمسة */
+      }
+    }catch(e){}
+  }
+  function memPut(store, key, blob){
+    var old = store[key];
+    var url = URL.createObjectURL(blob);
+    store[key] = url;
+    if(old && old !== url){ try{ URL.revokeObjectURL(old); }catch(e){} }
+    memTouch(key);
+    return url;
+  }
+  window.__accMemStats = function(){
+    return { max: MEM_MAX, keys: memOrder.length,
+             mem: Object.keys(mem).length, wmem: Object.keys(wmem).length, hmem: Object.keys(hmem).length };
+  };
   function wordKey(w){
     return norm(w).replace(/'/g, '-').replace(/[^a-z0-9-]/g, '').replace(/^-+|-+$/g, '');
   }
@@ -471,7 +520,7 @@
   function prewarmWords(words, max){
     try{
       if(!words || !words.length) return 0;
-      max = max || 160;
+      max = Math.min(max || 30, MEM_MAX);
       var list = [];
       for(var q=0; q<words.length && list.length<max; q++){
         var w = words[q];
@@ -479,16 +528,16 @@
         w = String(w || '').trim();
         if(w) list.push(w);
       }
-      var i = 0;
+      var i = 0, gen = bgGen;
       var run = function(){
-        if(i >= list.length) return;
+        if(gen !== bgGen || i >= list.length) return;
         var cands = wordClipURLs(list[i++]);
         if(!cands || !cands.length) return void setTimeout(run, 0);
         for(var k=0;k<cands.length;k++){ if(peekReady(cands[k])) return void setTimeout(run, 0); }
         (function walk(ci){
           if(ci >= cands.length) return void setTimeout(run, 0);
           getStored(cands[ci]).then(function(bl){
-            if(bl){ try{ mem[absURL(cands[ci])] = URL.createObjectURL(bl); }catch(e){} setTimeout(run, 0); }
+            if(bl){ try{ memPut(mem, absURL(cands[ci]), bl); }catch(e){} setTimeout(run, 0); }
             else walk(ci + 1);
           }, function(){ walk(ci + 1); });
         })(0);
@@ -533,40 +582,42 @@
   function peekReady(u){
     if(!u) return '';
     var a = absURL(u);
-    return mem[a] || hmem[a] || wmem[a] || '';
+    var hit = mem[a] || hmem[a] || wmem[a] || '';
+    if(hit) memTouch(a);
+    return hit;
   }
   function getWordClip(w, prio){
     var url = wordClipURL(w);
     if(!url) return Promise.reject(new Error('no-key'));
-    if(wmem[url]) return Promise.resolve(wmem[url]);
+    if(wmem[url]){ memTouch(url); return Promise.resolve(wmem[url]); }
     if(wgone[url]) return Promise.reject(new Error('http 404'));
     if(pend[url]) return pend[url];
     return track(url, getStored(url).then(function(stored){
       if(stored) return stored;
       return acquire(prio).then(function(){
-        return fetchRetry(url).then(function(res){ return res.blob(); }).then(function(blob){
-          release();
+        return fetchRetry(url, 0, prio ? null : bgSignal()).then(function(res){ return res.blob(); }).then(function(blob){
+          release(prio);
           if(!realClip(blob)) throw new Error('http 404');
           saveStored(url, blob); return blob;
-        }, function(err){ release(); if(String((err && err.message) || '').indexOf('404') >= 0) wgone[url] = 1; throw err; });
+        }, function(err){ release(prio); if(String((err && err.message) || '').indexOf('404') >= 0) wgone[url] = 1; throw err; });
       });
-    }).then(function(blob){ var obj = URL.createObjectURL(blob); wmem[url] = obj; return obj; }));
+    }).then(function(blob){ return memPut(wmem, url, blob); }));
   }
   function getHostedClip(path, prio){
     var url = /^https?:/i.test(path) ? path : (location.origin || '') + path;
-    if(hmem[url]) return Promise.resolve(hmem[url]);
+    if(hmem[url]){ memTouch(url); return Promise.resolve(hmem[url]); }
     if(hgone[url]) return Promise.reject(new Error('http 404'));
     if(pend[url]) return pend[url];
     return track(url, getStored(url).then(function(stored){
       if(stored) return stored;
       return acquire(prio).then(function(){
-        return fetchRetry(url).then(function(res){ return res.blob(); }).then(function(blob){
-          release();
+        return fetchRetry(url, 0, prio ? null : bgSignal()).then(function(res){ return res.blob(); }).then(function(blob){
+          release(prio);
           if(!realClip(blob)) throw new Error('http 404');
           saveStored(url, blob); return blob;
-        }, function(err){ release(); if(String((err && err.message) || '').indexOf('404') >= 0) hgone[url] = 1; throw err; });
+        }, function(err){ release(prio); if(String((err && err.message) || '').indexOf('404') >= 0) hgone[url] = 1; throw err; });
       });
-    }).then(function(blob){ var obj = URL.createObjectURL(blob); hmem[url] = obj; return obj; }));
+    }).then(function(blob){ return memPut(hmem, url, blob); }));
   }
   /* بترجّع true لو الكلمة اتشغلت من ملفاتنا، وfalse لو مفيش لها ملف (من غير صوت موبايل) */
   window.__sayStoryWord = function(word, cardEl, onDone){
@@ -596,20 +647,90 @@
     return BUCKET + '/' + grade + '/' + (BASE[grade] + pos - 1) + '.mp3';
   }
 
-  /* ---- at most four background fetches in flight; a tap never queues behind them ---- */
-  var MAX = 4, MAX_TAP = 7, live = 0, waiting = [];
+  /* v613: بوابة خلفية واحدة لكل طلبات الصوت — طلب خلفية واحد بالكتير في أي لحظة،
+     وبيقف أثناء اللمس/السكرول ويكمل بعد ثانيتين هدوء. اللمسة نفسها أولوية
+     ومش بتستنى البوابة. السكرول أو تبديل كورس/مستوى بيلغي الجاري والمنتظر
+     ومفيش حاجة بترجع تشتغل لوحدها بعد الإلغاء. */
+  var live = 0, liveBg = 0, waiting = [], bgGen = 0, bgCtrls = [], _uiUntil = 0, _bgTimer = null;
+  function uiBusy(ms){
+    _uiUntil = Math.max(_uiUntil, Date.now() + (ms || 2000));
+    try{ window.__accUiUntil = Math.max(window.__accUiUntil || 0, _uiUntil); }catch(e){}
+  }
+  window.__accUiBusy = function(ms){ uiBusy(ms || 2000); };
+  try{
+    ['pointerdown','touchstart','touchmove','wheel'].forEach(function(ev){
+      document.addEventListener(ev, function(){ uiBusy(2000); }, { capture:true, passive:true });
+    });
+  }catch(e){}
+  function bgSignal(){
+    try{
+      var c = new AbortController();
+      bgCtrls.push(c);
+      return c.signal;
+    }catch(e){ return null; }
+  }
+  function canRun(prio){
+    if(prio) return live < 3;
+    if(liveBg > 0 || live > 0) return false;
+    /* الدرس المفتوح يبدأ فورًا؛ تحميل باقي الكورس هو اللي بيستنى الهدوء
+       في scheduleCourseFill/startCourseFill، والسكرول بيلغي الجاري فورًا. */
+    try{ if(typeof au !== 'undefined' && au && !au.paused && !au.ended) return false; }catch(e){}
+    return true;
+  }
+  function pumpAcquire(){
+    if(_bgTimer){ clearTimeout(_bgTimer); _bgTimer = null; }
+    for(var i = 0; i < waiting.length; i++){
+      var w = waiting[i];
+      if(!w.prio && w.gen !== bgGen){ waiting.splice(i, 1); i--; w.rej(new Error('cancelled')); continue; }
+      if(canRun(w.prio)){
+        waiting.splice(i, 1);
+        live++; if(!w.prio) liveBg++;
+        w.res();
+        i--;
+      }
+    }
+    if(waiting.some(function(w){ return !w.prio; }) && Date.now() < _uiUntil){
+      _bgTimer = setTimeout(pumpAcquire, Math.max(60, _uiUntil - Date.now() + 30));
+    }
+  }
   function acquire(prio){
-    return new Promise(function(res){
-      if(live < MAX || (prio && live < MAX_TAP)){ live++; res(); }
-      else if(prio){ waiting.unshift(res); }
-      else { waiting.push(res); }
+    return new Promise(function(res, rej){
+      var w = { prio: !!prio, gen: bgGen, res: res, rej: rej };
+      if(prio) waiting.unshift(w); else waiting.push(w);
+      pumpAcquire();
     });
   }
-  function release(){
-    live--;
-    var next = waiting.shift();
-    if(next){ live++; next(); }
+  function release(prio){
+    live = Math.max(0, live - 1);
+    if(!prio) liveBg = Math.max(0, liveBg - 1);
+    pumpAcquire();
   }
+  function cancelAudioBg(){
+    bgGen++;
+    bgCtrls.forEach(function(c){ try{ c.abort(); }catch(e){} });
+    bgCtrls = [];
+    try{ _warmQ.length = 0; _warmSeen = {}; }catch(e){}
+    try{
+      if(typeof _courseTimer !== 'undefined' && _courseTimer){ clearTimeout(_courseTimer); _courseTimer = null; }
+      if(typeof _courseCtx !== 'undefined') _courseCtx = null;
+      if(typeof _courseStats !== 'undefined' && _courseStats.phase === 'filling') _courseStats.phase = 'cancelled';
+    }catch(e){}
+    pumpAcquire();
+  }
+  window.__accCancelAudioBg = cancelAudioBg;
+  try{
+    document.addEventListener('scroll', function(){
+      if(liveBg || waiting.length || (typeof _warmQ !== 'undefined' && _warmQ && _warmQ.length)
+         || (typeof _courseRunning !== 'undefined' && _courseRunning)
+         || (typeof _courseTimer !== 'undefined' && _courseTimer)) cancelAudioBg();
+    }, { capture:true, passive:true });
+  }catch(e){}
+  window.__accBgAcquire = acquire;
+  window.__accBgRelease = release;
+  window.__accBgSignal = bgSignal;
+  window.__accAudioBgStats = function(){
+    return { live: live, liveBg: liveBg, waiting: waiting.length, gen: bgGen, uiUntil: _uiUntil };
+  };
 
   /* ---- cache: memory first, then the browser cache, then the network ---- */
   var mem = {};
@@ -617,12 +738,12 @@
     try{ if(!('caches' in window)) return Promise.resolve(null); return caches.open(CACHE_NAME); }
     catch(e){ return Promise.resolve(null); }
   }
-  function fetchT(url, ms){
+  function fetchT(url, ms, signal){
     return new Promise(function(res, rej){
       var done = false;
       var timer = setTimeout(function(){ if(!done){ done = true; rej(new Error('timeout')); } }, ms || 8000);
       var p;
-      try{ p = fetch(url, { cache: 'no-store' }); }catch(e){ done = true; clearTimeout(timer); rej(e); return; }
+      try{ p = fetch(url, signal ? { cache: 'no-store', signal: signal } : { cache: 'no-store' }); }catch(e){ done = true; clearTimeout(timer); rej(e); return; }
       p.then(function(r){
         if(done) return; done = true; clearTimeout(timer); res(r);
       }, function(e){
@@ -630,21 +751,23 @@
       });
     });
   }
-  function fetchRetry(url, tries){
+  function fetchRetry(url, tries, signal){
     tries = tries || 0;
-    return fetchT(url, 8000).then(function(r){
+    if(signal && signal.aborted) return Promise.reject(new Error('cancelled'));
+    return fetchT(url, 8000, signal).then(function(r){
       if(r.status === 429 && tries < 3){
         return new Promise(function(res){ setTimeout(res, 400 * Math.pow(2, tries)); })
-               .then(function(){ return fetchRetry(url, tries + 1); });
+               .then(function(){ return fetchRetry(url, tries + 1, signal); });
       }
       /* this bucket answers 400 (body statusCode 404) for a missing object,
          so normalise it: everything downstream tests for 404 */
       if(!r.ok) throw new Error('http ' + (r.status === 400 ? 404 : r.status));
       return r;
     }, function(err){
+      if(signal && signal.aborted) throw new Error('cancelled');
       if(tries < 2){
         return new Promise(function(res){ setTimeout(res, 400 * Math.pow(2, tries)); })
-               .then(function(){ return fetchRetry(url, tries + 1); });
+               .then(function(){ return fetchRetry(url, tries + 1, signal); });
       }
       throw err;
     });
@@ -704,23 +827,21 @@
   var lastTap = 0, tapToken = 0, lastText = '', retried = {};   /* a tap is being served: background work steps aside for a moment */
   function oneClip(pos, grade, prio){
     var url = clipURL(pos, grade);
-    if(mem[url]) return Promise.resolve(mem[url]);
+    if(mem[url]){ memTouch(url); return Promise.resolve(mem[url]); }
     if(gone[url]) return Promise.reject(new Error('http 404'));
     if(pend[url]) return pend[url];
     return track(url, getStored(url).then(function(stored){
       if(stored) return stored;
       return acquire(prio).then(function(){
-        return fetchRetry(url).then(function(res){ return res.blob(); }).then(function(blob){
-          release();
+        return fetchRetry(url, 0, prio ? null : bgSignal()).then(function(res){ return res.blob(); }).then(function(blob){
+          release(prio);
           if(!realClip(blob)) throw new Error('http 404');
           saveStored(url, blob);
           return blob;
-        }, function(err){ release(); if(String((err && err.message) || '').indexOf('404') >= 0) gone[url] = 1; throw err; });
+        }, function(err){ release(prio); if(String((err && err.message) || '').indexOf('404') >= 0) gone[url] = 1; throw err; });
       });
     }).then(function(blob){
-      var obj = URL.createObjectURL(blob);
-      mem[url] = obj;
-      return obj;
+      return memPut(mem, url, blob);
     }));
   }
 
@@ -827,7 +948,7 @@
   var origPause = window.pauseSpeaking;
 
   function halt(){
-    try{ window.speechSynthesis.cancel(); }catch(e){}
+    try{ if(NATIVE) NATIVE.cancel(); }catch(e){}
     try{ au.pause(); }catch(e){}
     try{ for(var k in AU_POOL){ if(AU_POOL[k] && !AU_POOL[k].paused) AU_POOL[k].pause(); } }catch(e){}
   }
@@ -882,9 +1003,9 @@
   }
   /* ===== جسر مؤقت (٢٤ ديسمبر): صوت الجهاز لحد ما نصلّح ملفات التسجيل ===== */
   function sayDevice(text, onDone){
-    /* ٣١ ديسمبر: مقفول نهائي — أي نداء قديم بيرجع من غير صوت */
-    if(typeof onDone==='function'){ try{ onDone(); }catch(e){} }
-    return false;
+    /* v613 (طلبه ١ يناير): صوت الموبايل الأمريكي للطوارئ فقط — ملف مش موجود/فشل/
+       أوفلاين من غير ملف محفوظ، أو وضع Classic اللي الطالب اختاره. ملفنا المسجل هو
+       الأصل دايمًا، وصوت الموبايل ما يشتغلش طول ما الملف سليم. */
     var _done=false; var _fin=function(){ if(_done) return; _done=true; if(typeof onDone==='function'){ try{ onDone(); }catch(e){} } };
     try{
       if(!text || !window.speechSynthesis || !window.SpeechSynthesisUtterance){ _fin(); return false; }
@@ -896,6 +1017,9 @@
       u.rate = ar ? 0.95 : 0.92; u.pitch = 1; u.volume = 1;
       var pick = deviceVoice(ar ? 'ar' : 'en');
       if(pick) u.voice = pick;
+      /* مفيش صوتين: أي ملف شغال/بيتحمّل يقف قبل صوت الطوارئ */
+      try{ au.pause(); }catch(e){}
+      try{ for(var _k in AU_POOL){ if(AU_POOL[_k] && !AU_POOL[_k].paused) AU_POOL[_k].pause(); } }catch(e){}
       /* v280: التسلسل يستنى صوت الجهاز يخلّص الكلمة لآخرها قبل اللي بعدها */
       u.onend = _fin; u.onerror = _fin;
       try{ if(NATIVE) NATIVE.cancel(); }catch(e){}
@@ -906,11 +1030,17 @@
   }
   window.__sayDevice = sayDevice;
   function fallback(text, cardEl, rep, onFinish){
-    /* ٣١ ديسمبر (طلبه): مفيش صوت جهاز خالص. لو الملف مش موجود أو لسه بيوصل،
-       بنسيب السكوت مع حالة التحميل، وبعدين بنشغّل ملفنا لما يوصل. */
+    /* v613 طوارئ: الملف فشل فعلًا — صوت الموبايل الأمريكي من نفس اللمسة بدل السكوت */
+    try{ window.dispatchEvent(new CustomEvent('acc:audio-missing',{detail:{text:String(text||'').slice(0,80)}})); }catch(e){}
+    if(text && hasDeviceVoice()){
+      sayDevice(text, function(){
+        if(cardEl) cardEl.classList.remove('playing');
+        if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
+      });
+      return;
+    }
     if(cardEl) cardEl.classList.remove('playing');
     if(typeof onFinish === 'function'){ try{ onFinish(); }catch(e){} }
-    try{ window.dispatchEvent(new CustomEvent('acc:audio-missing',{detail:{text:String(text||'').slice(0,80)}})); }catch(e){}
   }
 
   /* ٢٤ ديسمبر: القصص بقى ليها تسجيل طبيعي واحد لكل فقرة (Gacrux، أمريكاني، بمشاعر).
@@ -1022,8 +1152,8 @@
       if(token !== tapToken) return null;
       for(var bi = 0; bi < blobs.length; bi++){
         if(realClip(blobs[bi])){
-          try{ mem[absURL(cands[bi])] = URL.createObjectURL(blobs[bi]); }catch(e){}
-          playURI(mem[absURL(cands[bi])], cardEl, rep, onFinish, null);
+          try{ memPut(mem, absURL(cands[bi]), blobs[bi]); }catch(e){}
+          playURI(mem[absURL(cands[bi])], cardEl, rep, onFinish, text);
           return 'played';
         }
       }
@@ -1033,8 +1163,8 @@
       if(!blobs || blobs === 'played' || token !== tapToken) return;
       for(var bi = 0; bi < blobs.length; bi++){
         if(realClip(blobs[bi])){
-          try{ mem[absURL(cands[bi])] = URL.createObjectURL(blobs[bi]); }catch(e){}
-          playURI(mem[absURL(cands[bi])], cardEl, rep, onFinish, null);
+          try{ memPut(mem, absURL(cands[bi]), blobs[bi]); }catch(e){}
+          playURI(mem[absURL(cands[bi])], cardEl, rep, onFinish, text);
           return;
         }
       }
@@ -1088,6 +1218,14 @@
       }
       next();
     });
+    /* v613 طوارئ: ملف معلّق في الشبكة ما يسيبش اللمسة ساكتة — لو ما بدأش فعلًا
+       خلال ٢٫٨ ثانية نعدّي للي بعده، وآخرها صوت الموبايل الأمريكي. الجيل بيتلغي
+       فالملف المتأخر ما يتكلمش فوق صوت الطوارئ. */
+    setTimeout(function(){
+      if(_settled || myGen !== directGen) return;
+      try{ if(!au.paused && au.currentTime > 0) return; }catch(e){}
+      next();
+    }, 2800);
     function next(){
       /* v283: onerror ورفض play() بييجوا مع بعض لنفس الفشل، فمن غير الحارس ده
          كنا بنعدّي مرشّحين اتنين كل مرة ونخلّص القائمة ونقع لصوت الموبايل رغم وجود ملف سليم */
@@ -1106,8 +1244,8 @@
         if(_ci >= cands.length){ _device(); return; }
         getStored(cands[_ci++]).then(function(blob){
           if(myGen !== directGen) return;
-          if(blob){ try{ mem[absURL(cands[_ci-1])] = URL.createObjectURL(blob); }catch(e){}
-            playURI(mem[absURL(cands[_ci-1])], cardEl, rep, onFinish, null); }
+          if(blob){ try{ memPut(mem, absURL(cands[_ci-1]), blob); }catch(e){}
+            playURI(mem[absURL(cands[_ci-1])], cardEl, rep, onFinish, text); }
           else _stored();
         }, _stored);
       })();
@@ -1250,7 +1388,8 @@
   function preloadOne(url){
     return getStored(url).then(function(stored){
       if(realClip(stored)) return 'had';
-      return Promise.race([fetch(url, { cache:'no-store' }), new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('timeout')); }, 15000); })]).then(function(r){
+      return acquire(false).then(function(){
+        return Promise.race([fetch(url, { cache:'no-store', signal: bgSignal() }), new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('timeout')); }, 15000); })]).then(function(r){
         if(!r || !r.ok) throw new Error('http ' + (r ? r.status : 0));
         return r.blob();
       }).then(function(blob){
@@ -1261,10 +1400,13 @@
           if(!realClip(back)) throw new Error('store failed');
           return 'stored';
         });
+        }).then(function(x){ release(false); return x; }, function(e){ release(false); throw e; });
       });
     });
   }
-  function preloadQueue(){
+  function preloadQueue(force){
+    /* v613: مفيش تنزيل مكتبة في الخلفية لوحده — صريح بس، وبطلب واحد. */
+    if(!force) return;
     if(_preloadRunning || _preloadComplete || !AUDIO_MAN) return;
     /* v477: التحميل الجماعي ما يزاحمش أول لمسة ولا اللي بعدها */
     if(Date.now() - lastTap < 5000){ setTimeout(function(){ try{ preloadQueue(); }catch(e){} }, 2500); return; }
@@ -1291,7 +1433,7 @@
       var stopped = false;
       var stopPhase = 'waiting-network';
       var conn = navigator.connection || {};
-      var maxConcurrent = (conn.saveData || /(^|-)2g$/.test(String(conn.effectiveType || ''))) ? 1 : 2;
+      var maxConcurrent = 1;
       function state(phase){
         return { phase:phase, done:done, total:total, remaining:queue.length + inFlight,
                  failed:failed, listSize:total, finished:phase === 'done' };
@@ -1389,18 +1531,20 @@
       preloadUI({ phase:'error', done:0, total:list.length, remaining:list.length, failed:0, finished:false });
     });
   }
-  window.__accPreload = preloadQueue;
+  window.__accPreload = function(){ return preloadQueue(true); };
   try{
-    window.addEventListener('online', function(){ if(!_preloadComplete) setTimeout(preloadQueue, 800); });
+    /* v613: رجوع النت ما بيشغّلش تنزيل مكتبة لوحده */
     document.addEventListener('visibilitychange', function(){
       /* v226: الرجوع للواجهة ما يعيدش المسح؛ نكمل بس لو كنا واقفين على النت */
-      if(!document.hidden && !_preloadComplete && _preloadLastPhase === 'waiting-network') setTimeout(preloadQueue, 800);
+      /* v613: الرجوع للواجهة ما بيشغّلش تنزيل مكتبة لوحده */
     });
   }catch(e){}
   /* ٢٥ ديسمبر: التحميل لازم يبدأ من أول ما البرنامج يفتح، مهما كان وقت تحميل الملف ده.
      لو المانيفست لسه مجاش، بنستنى إشارته، ولو الصفحة خلصت تحميل قبل كده بنبدأ فورًا. */
   var _preloadStarted = false;
   function startPreloadOnce(delay){
+    /* v613: البدء التلقائي مقفول — التنزيل الجماعي عند الطلب الصريح بس */
+    return;
     if(_preloadStarted) return;
     _preloadStarted = true;
     setTimeout(function(){ try{ preloadQueue(); }catch(e){} }, delay || 0);
@@ -1420,32 +1564,148 @@
   function warmURL(u){
     u = absURL(u);
     if(!u || peekReady(u) || _warmSeen[u]) return;
+    if(_warmQ.length >= 24) return; /* درس مفتوح بس، وبسقف */
     _warmSeen[u] = 1;
     _warmQ.push(u);
     pumpWarm();
   }
   function pumpWarm(){
-    while(_warmActive < 3 && _warmQ.length){
+    while(_warmActive < 1 && _warmQ.length){
       (function(u){
+        var gen = bgGen;
         _warmActive++;
         var done = function(){ _warmActive--; pumpWarm(); };
         getStored(u).then(function(stored){
+          if(gen !== bgGen) throw new Error('cancelled');
           if(stored) return stored;
-          return acquire(true).then(function(){
-            return fetchRetry(u).then(function(res){ return res.blob(); }).then(function(blob){
-              release();
+          return acquire(false).then(function(){
+            return fetchRetry(u, 0, bgSignal()).then(function(res){ return res.blob(); }).then(function(blob){
+              release(false);
               if(!realClip(blob)) throw new Error('http 404');
               saveStored(u, blob);
               return blob;
-            }, function(err){ release(); throw err; });
+            }, function(err){ release(false); throw err; });
           });
         }).then(function(blob){
-          try{ mem[u] = URL.createObjectURL(blob); auFor(mem[u]); }catch(e){}
+          if(gen === bgGen){ try{ auFor(memPut(mem, u, blob)); }catch(e){} }
           done();
         }, function(){ delete _warmSeen[u]; done(); });
       })(_warmQ.shift());
     }
+    if(!_warmQ.length && !_warmActive) scheduleCourseFill();
   }
+
+  /* v613 (موافقته): الدرس المفتوح الأول فورًا، وبعد ما يخلص والطالب قاعد
+     مش بيقلب، باقي دروس الكورس تتحمل واحد واحد في الخلفية بطلب واحد بس
+     عشان الأوفلاين يجهز من غير تهنيج. سحب أو تبديل = إلغاء فوري، ومفيش
+     استئناف لوحده — بيبدأ من جديد مع فتح درس/كورس. */
+  var _courseCtx = null, _courseTimer = null, _courseRunning = false;
+  var _courseStats = { phase:'idle', course:null, lesson:null, done:0, total:0, stored:0, had:0, failed:0 };
+  window.__accCourseFillStats = function(){ return _courseStats; };
+  function ctxVal(name){
+    try{ return eval(name); }catch(e){ try{ return window[name]; }catch(_){ return null; } }
+  }
+  function setCourseCtx(){
+    var cid = ctxVal('currentCategoryId'), lid = ctxVal('currentLessonId');
+    if(cid == null) return null;
+    var key = String(cid) + ':' + String(lid);
+    if(!_courseCtx || _courseCtx.key !== key){
+      if(_courseCtx) cancelAudioBg(); /* تبديل درس/كورس يلغي اللي قبله */
+      _courseCtx = { key:key, course:cid, lesson:lid, gen:bgGen };
+      _courseStats = { phase:'waiting-lesson', course:cid, lesson:lid, done:0, total:0, stored:0, had:0, failed:0 };
+    }
+    return _courseCtx;
+  }
+  function scheduleCourseFill(){
+    if(!_courseCtx || _courseRunning) return;
+    if(_courseTimer) clearTimeout(_courseTimer);
+    var wait = Math.max(2100, _uiUntil - Date.now() + 100);
+    _courseTimer = setTimeout(function(){ _courseTimer = null; startCourseFill(); }, wait);
+  }
+  function lessonFillURLs(lid, seen){
+    var out = [];
+    try{
+      var D = window.DC;
+      var ws = (D && D.wordsFor) ? D.wordsFor(lid) : [];
+      ws.forEach(function(w){
+        if(!w) return;
+        var texts = [w.en || w.word_en || w.text_en || w.word || w.text || ''];
+        String(w.example_en || '').split(/\s*\/\s*/).forEach(function(p){
+          texts.push(p.replace(/\[\[|\]\]/g, '').trim());
+        });
+        texts.forEach(function(tx){
+          if(!tx) return;
+          var cs = accCandsFor(tx);
+          if(cs.length){
+            var u = absURL(cs[0]);
+            if(!seen[u]){ seen[u] = 1; out.push(u); }
+          }
+        });
+      });
+    }catch(e){}
+    return out;
+  }
+  function courseFillOne(url, gen){
+    return Promise.race([
+      getStored(url),
+      new Promise(function(res){ setTimeout(function(){ res(null); }, 1500); })
+    ]).then(function(stored){
+      if(gen !== bgGen) throw new Error('cancelled');
+      if(realClip(stored)){ _courseStats.had++; return 'had'; }
+      return acquire(false).then(function(){
+        return fetchRetry(url, 0, bgSignal()).then(function(res){ return res.blob(); }).then(function(blob){
+          release(false);
+          if(gen !== bgGen) throw new Error('cancelled');
+          if(!realClip(blob)) throw new Error('http 404');
+          return Promise.resolve(saveStored(url, blob)).then(function(){ _courseStats.stored++; return 'stored'; });
+        }, function(err){ release(false); throw err; });
+      });
+    });
+  }
+  function startCourseFill(){
+    if(_courseRunning || !_courseCtx) return;
+    if(_warmQ.length || _warmActive){ scheduleCourseFill(); return; }
+    if(Date.now() < _uiUntil){ scheduleCourseFill(); return; }
+    if(document.hidden || navigator.onLine === false) return;
+    var conn = navigator.connection || {};
+    if(conn.saveData || /(^|-)2g$/.test(String(conn.effectiveType || ''))) return;
+    var D = window.DC;
+    if(!D || !D.lessonsFor) return;
+    var ctx = _courseCtx, gen = bgGen;
+    var lessons = D.lessonsFor(ctx.course) || [];
+    if(!lessons.length) return;
+    /* الدرس المفتوح الأول يكمل، وبعده باقي الدروس بترتيبها */
+    var ordered = lessons.filter(function(l){ return String(l.id) === String(ctx.lesson); })
+      .concat(lessons.filter(function(l){ return String(l.id) !== String(ctx.lesson); }));
+    _courseRunning = true;
+    _courseStats.phase = 'filling';
+    var seen = {}, li = 0;
+    function nextLesson(){
+      if(gen !== bgGen || _courseCtx !== ctx){ _courseRunning = false; _courseStats.phase = 'cancelled'; return; }
+      if(li >= ordered.length){ _courseRunning = false; _courseStats.phase = 'done'; return; }
+      var urls = lessonFillURLs(ordered[li++].id, seen);
+      _courseStats.total += urls.length;
+      var ui = 0;
+      (function nextUrl(){
+        if(gen !== bgGen || _courseCtx !== ctx){ _courseRunning = false; _courseStats.phase = 'cancelled'; return; }
+        if(ui >= urls.length){ setTimeout(nextLesson, 60); return; }
+        var url = urls[ui++];
+        courseFillOne(url, gen).then(function(){
+          _courseStats.done++;
+        }, function(err){
+          if(String((err && err.message) || '') === 'cancelled') throw err;
+          _courseStats.failed++; _courseStats.done++;
+        }).then(function(){
+          setTimeout(nextUrl, 40);
+        }, function(){
+          _courseRunning = false; _courseStats.phase = 'cancelled';
+        });
+      })();
+    }
+    nextLesson();
+  }
+  window.__accCourseFill = function(){ setCourseCtx(); scheduleCourseFill(); };
+
   function warmText(txt){
     try{
       if(!txt) return;
@@ -1472,7 +1732,7 @@
   }catch(e){}
 
   window.accPrefetchWords = function(list){
-    (list || []).slice(0, 80).forEach(function(item){
+    (list || []).slice(0, 24).forEach(function(item){
       /* v279: نسخّن الكلمة وجملتها بنفس عناوين اللمسة */
       try{
         if(item && typeof item === 'object'){
@@ -1482,7 +1742,7 @@
         } else warmText(item);
       }catch(e){}
     });
-    (list || []).slice(0, 80).forEach(function(txt){   /* الدرس كله، مش أول ١٦ كلمة */
+    (list || []).slice(0, 24).forEach(function(txt){   /* v613: أول كلمات الدرس المفتوح بس */
       try{
         if(!txt) return;
         var key = norm(txt);
@@ -1490,10 +1750,10 @@
         var wkey = wordKey(txt), hpath = hostedPath(txt);
         var useWordClip = !!(wkey && (WORDNEW.has(wkey) || (!pos && WORDKEYS.has(wkey))));
         var tclip = (!pos && !useWordClip && !hpath) ? textClipURL(txt) : '';
-        if(tclip) getHostedClip(tclip, true);
-        else if(hpath) getHostedClip(hpath, true);
-        else if(useWordClip) getWordClip(txt, true);
-        else if(pos) getClip(pos, currentGrade(), true);
+        if(tclip) getHostedClip(tclip, false).catch(function(){});
+        else if(hpath) getHostedClip(hpath, false).catch(function(){});
+        else if(useWordClip) getWordClip(txt, false).catch(function(){});
+        else if(pos) getClip(pos, currentGrade(), false).catch(function(){});
       }catch(e){}
     });
   };
@@ -1549,6 +1809,7 @@
      and it stops the moment a tap arrives */
   function prefetch(){
     stats.prefetchRuns++;
+    try{ setCourseCtx(); }catch(e){}
     if(Date.now() - lastTap < 4000) return;   /* a tap just happened: keep the pipe free for the next one */
     var grade = currentGrade();
     if(grade !== FALLBACK_GRADE && gradeDead(grade)) grade = FALLBACK_GRADE;
@@ -1590,30 +1851,16 @@
       }
     }catch(e){}
     warmHosted(hq);
+    scheduleCourseFill();
   }
   function warmHosted(q){
-    var i = 0, active = 0;
-    function next(){
-      if(Date.now() - lastTap < 4000) return;
-      if(i >= q.length || active >= 3) return;
-      var p = q[i++]; active++;
-      getHostedClip(p).catch(function(){}).then(function(){ active--; setTimeout(next, 120); });
-    }
-    for(var k = 0; k < 3; k++) next();
+    /* v613: مقفولة — كانت بتمشي على قائمة مقاطع في الخلفية. صوت الدرس المفتوح
+       بييجي من warmText للكروت الظاهرة بس، وبوابة واحدة قابلة للإلغاء. */
+    return;
   }
   function warm(q, grade){
-    var i = 0, active = 0, stopped = false;
-    function next(){
-      if(stopped) return;
-      if(Date.now() - lastTap < 4000){ stopped = true; return; }
-      if(i >= q.length || active >= 4) return;
-      var pos = q[i++]; active++;
-      getClip(pos, grade).catch(function(){ stats.fetchFail++; }).then(function(){
-        active--;
-        setTimeout(next, 120);
-      });
-    }
-    for(var k = 0; k < 4; k++) next();
+    /* v613: مقفولة — نفس سبب warmHosted. */
+    return;
   }
   var stats = { prefetchRuns:0, prefetchPos:0, fetchOk:0, fetchFail:0, cachePuts:0 };
   var _prefetchSoonAt = 0;

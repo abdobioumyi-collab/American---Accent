@@ -1,5 +1,5 @@
-const SHELL = 'acc-shell-v612';
-const BUILD = 612; /* v416: أرضية النسخة — أي صفحة/مانيفست أقدم من الرقم ده يترفض تخزينه وعرضه أونلاين */   /* ⬅️ زوّد الرقم ده في كل نشرة: كده النسخة القديمة بتتمسح والجديدة بتتحمّل */
+const SHELL = 'acc-shell-v613';
+const BUILD = 613; /* v416: أرضية النسخة — أي صفحة/مانيفست أقدم من الرقم ده يترفض تخزينه وعرضه أونلاين */   /* ⬅️ زوّد الرقم ده في كل نشرة: كده النسخة القديمة بتتمسح والجديدة بتتحمّل */
 /* ٢٥ ديسمبر: v2 — الكاش القديم كان بيحفظ ردود 404 كمان، فالكلمة اللي كانت ناقصة
    وقتها تفضل ساكتة للأبد حتى بعد ما الملف يتحط. النسخة الجديدة بتحفظ الردود الناجحة بس. */
 const AUDIO = 'accent-audio-v2';
@@ -267,9 +267,7 @@ self.addEventListener('activate', (e) => {
         .map((k) => caches.delete(k)));
     }
     await self.clients.claim();
-    /* ٢٩ ديسمبر: تنزيل الصوت في الخلفية يبدأ بعد التفعيل — من غير waitUntil
-       (لو استنّيناه التفعيل هيتعلّق لحد ما ٢٠٧ ميجا تخلص). بيبدأ كمان مع كل fill-shell. */
-    fillAudio().catch(() => {});
+    /* v613: مفيش تنزيل مكتبة صوت في الخلفية عند التفعيل — الصوت عند الطلب بس. */
   })());
 });
 
@@ -280,6 +278,9 @@ self.addEventListener('activate', (e) => {
 const AUDIO_LIST = './data/audio-files.json';
 let _audioFill = null;
 async function fillAudio() {
+  /* v613: مقفولة افتراضيًا — كانت بتنزّل المكتبة كلها (آلاف الملفات) في الخلفية
+     وبتجمّد مركز الكورسات على الموبايلات الضعيفة. */
+  if (!self.__accAllowBulkAudio) return;
   if (_audioFill) return _audioFill;
   _audioFill = (async () => {
     let list = null;
@@ -302,7 +303,7 @@ async function fillAudio() {
       }
     } catch (err) {}
     const cache = await caches.open(AUDIO);
-    await pool(list, 3, async (u) => {
+    await pool(list, 1, async (u) => {
       const req = new Request(u, { mode: 'cors' });
       const have = await cache.match(new Request(u), { ignoreSearch: true });
       if (have) return;
@@ -326,7 +327,7 @@ self.addEventListener('message', (e) => {
   if (d.type === 'fill-shell') {
     e.waitUntil((async () => {
       await fillShell();
-      try { fillAudio(); } catch (err) {}
+      /* v613: fill-shell ما بيشغّلش تنزيل المكتبة */
       /* بعد اكتمال الشيل الجديد نمسح الشيلات القديمة (الصوت والكتب ما يتلمسوش) */
       const c = await caches.open(SHELL);
       const core = ['./index.html', './js/voice.js', './js/moviecourse.js', './js/shadow.js', './data/audio-manifest.json'];
