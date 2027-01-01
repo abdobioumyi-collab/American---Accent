@@ -12549,7 +12549,6 @@ function closeBookPreview(){
   }
 
   function start(force){
-    if(!window.__accAllowBulkDownload) return;
     if(running) return;
     if(!allowed()){ render(); return; }
     var urls = urlsForLesson();
@@ -12562,7 +12561,6 @@ function closeBookPreview(){
     setTimeout(pump, force ? 0 : 400);
   }
   function schedule(){
-    if(!window.__accAllowBulkDownload) return;
     clearTimeout(timer);
     timer = setTimeout(function(){ start(false); }, DEBOUNCE);
   }
@@ -12677,8 +12675,8 @@ function closeBookPreview(){
     document.addEventListener('visibilitychange', function(){ if(!document.hidden){ refresh(); schedule(); } });
   }
   window.__accOffline = { start: start, openSheet: openSheet, state: function(){ return { running: running, todo: todo, finished: finished, left: Math.max(0, q.length - qi), clips: clipCount, shell: shellOk, bytes: bytesUsed }; }, refresh: refresh };
-  /* v613: الوحدة التانية للتنزيل ما بتقومش لوحدها — كانت بتعمل boot بعد ١.٢ ثانية
-     وتزوّد الشغل على كل رسم للكلمات. مفيش تنزيل غير عند الطلب. */
+  if(document.readyState === 'complete' || document.readyState === 'interactive') setTimeout(boot, 1200);
+  else window.addEventListener('load', function(){ setTimeout(boot, 1200); });
 })();
 </script>
 

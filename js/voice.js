@@ -1265,8 +1265,6 @@
     });
   }
   function preloadQueue(){
-    /* v613: نقطة التحكم الأخيرة — مفيش طابور تنزيل خلفي مهما نادى عليه مين */
-    if(!window.__accAllowBulkDownload) return;
     if(_preloadRunning || _preloadComplete || !AUDIO_MAN) return;
     /* v477: التحميل الجماعي ما يزاحمش أول لمسة ولا اللي بعدها */
     if(Date.now() - lastTap < 5000){ setTimeout(function(){ try{ preloadQueue(); }catch(e){} }, 2500); return; }
@@ -1403,9 +1401,6 @@
      لو المانيفست لسه مجاش، بنستنى إشارته، ولو الصفحة خلصت تحميل قبل كده بنبدأ فورًا. */
   var _preloadStarted = false;
   function startPreloadOnce(delay){
-    /* v613 (طلبه): مفيش تنزيل للمكتبة كلها في الخلفية. كان بيبدأ بعد ٨ ثواني من التحميل
-       ويدخل ٧٢٦١ مقطع في الطابور على كل جهاز طالب. الصوت بقى عند الطلب بس. */
-    if(!window.__accAllowBulkDownload) return;
     if(_preloadStarted) return;
     _preloadStarted = true;
     setTimeout(function(){ try{ preloadQueue(); }catch(e){} }, delay || 0);
@@ -1596,22 +1591,29 @@
     }catch(e){}
     warmHosted(hq);
   }
-  /* ١ يناير (طلب المستر: "عايزه كله يتنزّل" — بس من غير ما يزعّل حد):
-     التنزيل الجماعي بقى واحد-واحد بفاصل صغير، وبس لما الصفحة ظاهرة والطالب
-     سايبها في إيده من غير لمس. أي لمسة بتوقّفه واللمسة نفسها بتسبق. */
-  function _bulkIdle(){
-    try{ if(document.hidden) return false; }catch(e){}
-    if(Date.now() - lastTap < 2500) return false;
-    return true;
-  }
   function warmHosted(q){
-    /* ١ يناير (طلب المستر): مفيش أي تنزيل من الصفحة — الشغل كله في الـ Service Worker.
-       الصفحة بتطلب مقطع واحد بس، وقت اللمسة. */
-    return;
+    var i = 0, active = 0;
+    function next(){
+      if(Date.now() - lastTap < 4000) return;
+      if(i >= q.length || active >= 3) return;
+      var p = q[i++]; active++;
+      getHostedClip(p).catch(function(){}).then(function(){ active--; setTimeout(next, 120); });
+    }
+    for(var k = 0; k < 3; k++) next();
   }
   function warm(q, grade){
-    /* ١ يناير (طلب المستر): مفيش أي تنزيل من الصفحة — الشغل كله في الـ Service Worker. */
-    return;
+    var i = 0, active = 0, stopped = false;
+    function next(){
+      if(stopped) return;
+      if(Date.now() - lastTap < 4000){ stopped = true; return; }
+      if(i >= q.length || active >= 4) return;
+      var pos = q[i++]; active++;
+      getClip(pos, grade).catch(function(){ stats.fetchFail++; }).then(function(){
+        active--;
+        setTimeout(next, 120);
+      });
+    }
+    for(var k = 0; k < 4; k++) next();
   }
   var stats = { prefetchRuns:0, prefetchPos:0, fetchOk:0, fetchFail:0, cachePuts:0 };
   var _prefetchSoonAt = 0;

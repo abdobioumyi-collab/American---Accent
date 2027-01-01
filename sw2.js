@@ -267,9 +267,9 @@ self.addEventListener('activate', (e) => {
         .map((k) => caches.delete(k)));
     }
     await self.clients.claim();
-    /* ١ يناير (طلب المستر): التحميل الجماعي للصوت اتقفل — الطالب بينزّل المقطع
-       لما يدوس عليه بس، والـ fetch handler بيكاشه من أول مرة. fillAudio موجودة
-       بس مش بتشتغل غير لو حد ظبّط self.__accAllowBulkAudio — ومفيش حاجة بتظبّطه. */
+    /* ٢٩ ديسمبر: تنزيل الصوت في الخلفية يبدأ بعد التفعيل — من غير waitUntil
+       (لو استنّيناه التفعيل هيتعلّق لحد ما ٢٠٧ ميجا تخلص). بيبدأ كمان مع كل fill-shell. */
+    fillAudio().catch(() => {});
   })());
 });
 
@@ -280,7 +280,6 @@ self.addEventListener('activate', (e) => {
 const AUDIO_LIST = './data/audio-files.json';
 let _audioFill = null;
 async function fillAudio() {
-  if (!self.__accAllowBulkAudio) return;   /* ١ يناير: مقفول — التحميل الجماعي مش شغال */
   if (_audioFill) return _audioFill;
   _audioFill = (async () => {
     let list = null;
@@ -327,8 +326,7 @@ self.addEventListener('message', (e) => {
   if (d.type === 'fill-shell') {
     e.waitUntil((async () => {
       await fillShell();
-      /* ١ يناير: fillAudio() اتشالت من هنا — كانت بتنزّل كل ملفات الصوت (٧٢٦١ ملف) */
-      if (self.__accAllowBulkAudio) { try { fillAudio(); } catch (err) {} }
+      try { fillAudio(); } catch (err) {}
       /* بعد اكتمال الشيل الجديد نمسح الشيلات القديمة (الصوت والكتب ما يتلمسوش) */
       const c = await caches.open(SHELL);
       const core = ['./index.html', './js/voice.js', './js/moviecourse.js', './js/shadow.js', './data/audio-manifest.json'];
