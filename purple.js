@@ -143,6 +143,25 @@
     var w=document.getElementById('accrOvPoster');
     if(w) w.style.display='none';
   }
+  /* v656 (بنده ٢٢): الريل بيلف من غير انتقال — عند لحظة اللف بنعمل غطسة قصيرة
+     للصورة فتبان كأنها قطعة جديدة، مش فريم بيرجع لنفسه */
+  try{
+    window.addEventListener('message', function(e){
+      var o=String(e.origin||'').replace(/^https?:\/\//,'');
+      if(!/youtube(-nocookie)?\.com$/.test(o)) return;
+      var d=e.data; if(typeof d!=='string') return;
+      var m=d.match(/"playerState"\s*:\s*(\d)/) || d.match(/"info"\s*:\s*(\d)/);
+      if(!m) return;
+      var st=+m[1];
+      var vb=document.getElementById('accrOvVbox'); if(!vb) return;
+      var f=vb.querySelector('iframe'); if(!f) return;
+      if(st===0){
+        f.style.transition='opacity .26s ease';
+        f.style.opacity='0.12';
+        setTimeout(function(){ f.style.opacity='1'; }, 130);
+      }
+    });
+  }catch(e){}
   var tick=null;
   function attach(){
     var ov=document.getElementById('accrOv'); if(!ov) return;
