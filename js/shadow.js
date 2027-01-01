@@ -902,7 +902,8 @@
     function stopAudio(){
       PLAY_TOKEN++;
       try{
-        if(window.__accStopAllAudio) window.__accStopAllAudio();
+        if(window.__accStopAll) window.__accStopAll(CUR);
+        else if(window.__accStopAllAudio) window.__accStopAllAudio();
         else if(CUR){ CUR.pause(); try{ CUR.currentTime = 0; }catch(e){} }
       }catch(e){}
       CUR = null;

@@ -1022,6 +1022,8 @@
 
   function playURI(uri, cardEl, rep, onFinish, fallbackText){
     halt();
+    /* v655 (بنده ٢٨): قاعدة الصوت الواحد — أي كلمة تبدأ، أي صوت أو فيديو تاني يقف */
+    try{ window.__accStopAll && window.__accStopAll(au); }catch(e){}
     document.querySelectorAll('.word-card').forEach(function(c){ c.classList.remove('playing'); });
     if(cardEl) cardEl.classList.add('playing');
     au = auFor(uri);
