@@ -559,7 +559,8 @@
     var wcs = document.querySelectorAll('.words-container');
     for(var wi = 0; wi < wcs.length; wi++) wcs[wi].classList.add('mc-single');
     wireSh(lesson);
-    setTimeout(function(){ try{ window.__accSTT && window.__accSTT.warmVosk(); }catch(e){} }, 1200);
+    /* ١ يناير (طلب المستر — بند ٦): موديل فوسك ٤٠ ميجا ما بيتحمّلش مع فتح الدرس.
+       بيتحمّل أول ما الطالب يسجّل فعلاً، والتحميل بيبدأ من STT.register('vosk') نفسه. */
 
     /* تسخين الدرس اللي جنبه: صورة الفيديو بتتحمّل قبل السحب */
     try{
@@ -1222,8 +1223,8 @@
         try{ if(r) r.stop(); }catch(e){}
         try{ if(url) URL.revokeObjectURL(url); }catch(e){}
         cb(v || '');
-        /* بعد ما التعرف يخلص، بنرجع نجهز المايك للتسجيل اللي بعده */
-        setTimeout(function(){ warmMic(function(){}); }, 400);
+        /* ١ يناير (بند ٦): المايك ما يفضلش شغال بعد التسجيل — بيتقفل ويترجع يفتح
+           عند أول لمسة تسجيل جديدة. */
       }
       /* المايك لازم يبقى فاضي للتعرف على الكلام: بنقفل الستريم الدافي الأول */
       try{ dropWarm(); }catch(e){}

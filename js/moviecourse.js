@@ -1416,6 +1416,7 @@
   var _mcTimers = [];
   function mcEvery(fn, ms){ var id = setInterval(fn, ms); _mcTimers.push(id); return id; }
   function mcClearTimers(){
+    try{ if(window.__mcStopRaf) window.__mcStopRaf(); }catch(e){}
     for(var i = 0; i < _mcTimers.length; i++){ try{ clearInterval(_mcTimers[i]); }catch(e){} }
     _mcTimers = [];
     if(_liveTimer){ try{ clearInterval(_liveTimer); }catch(e){} _liveTimer = null; }
@@ -1963,7 +1964,27 @@
       }
     }
     mcBindGroupTap();
-    _liveTimer = mcEvery(tick, 60);
+    /* ١ يناير (طلب المستر — بند ٥: الترجمة متأخرة ومش ناعمة):
+       بدل مؤقت ٦٠ مللي، الترجمة بتتحدّث مع إطارات الرسم (٣٠ مرة في الثانية كحد أقصى)،
+       فالسطر يظهر مع الصوت مش بعده. المؤقت القديم بيتشال. */
+    (function(){
+      var __last = 0, __raf = null, __alive = true;
+      function __step(ts){
+        if(!__alive) return;
+        __raf = requestAnimationFrame(__step);
+        if(ts - __last < 33) return;
+        __last = ts;
+        try{ tick(); }catch(e){}
+      }
+      window.__mcStopRaf = function(){ __alive = false; if(__raf){ try{ cancelAnimationFrame(__raf); }catch(e){} } __raf = null; };
+      __raf = requestAnimationFrame(__step);
+      try{
+        document.addEventListener('visibilitychange', function(){
+          if(document.hidden){ window.__mcStopRaf && window.__mcStopRaf(); }
+          else if(!__alive){ __alive = true; __last = 0; __raf = requestAnimationFrame(__step); }
+        });
+      }catch(e){}
+    })();
     tick();
   }
 
