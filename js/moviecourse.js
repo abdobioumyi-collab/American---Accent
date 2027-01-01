@@ -1480,7 +1480,9 @@
     /* الليد بالمللي وقت حقيقي: بنقسمه على سرعة التشغيل عشان الإحساس يبقى واحد
        على 0.5× و1× و1.5×. التقفيل (٤٠٠ مللي، مفيش تداخل) زي ما هو بعد التحويل. */
     var rate = (typeof window.__mcRate === 'number' && window.__mcRate > 0) ? window.__mcRate : 1;
-    var out = [], prevEnd = 0, sec = Math.max(0, lead) / 1000 / rate;
+    /* ١ يناير (قياس المستر: الترجمة لسه متأخرة ١٢٠ مللي): بنقدّم كل سطر ١٢٠ مللي
+       زيادة عن الليد المحفوظ، عشان السطر يقع مع الصوت مش بعده. */
+    var out = [], prevEnd = 0, sec = (Math.max(0, lead) + 120) / 1000 / rate;
     for(var i = 0; i < base.length; i++){
       var s = Math.max(prevEnd, Math.max(0, base[i].start - sec));
       var e = (i + 1 < base.length) ? Math.max(s, Math.max(0, base[i + 1].start - sec)) : Math.max(s + 0.4, base[i].end);

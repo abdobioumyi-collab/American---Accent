@@ -2,8 +2,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="625">
-<link rel="preload" as="script" href="js/voice.js?v=625">
+<meta name="acc-build" content="626">
+<link rel="preload" as="script" href="js/voice.js?v=626">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#F4F1FF!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#F4F1FF;visibility:visible!important}
 #accVerSplash .sp{width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#6D28D9;animation:accSpin .8s linear infinite}
@@ -298,7 +298,9 @@ input:checked + .slider-toggle:before{transform:translateX(24px);}
   border-color:transparent;cursor:pointer;opacity:0.8;box-shadow:none;
 }
 
-.lessons-nav{display:flex;overflow-x:auto;gap:9px;padding:0 15px 20px;margin-top:0;margin-bottom:18px;scrollbar-width:none;}
+.lessons-nav{display:flex;flex-wrap:nowrap;align-items:center;min-height:64px;overflow-x:auto;gap:9px;padding:0 15px 20px;margin-top:0;margin-bottom:18px;scrollbar-width:none;}
+/* ١ يناير (بند ٣): شريط الدروس ارتفاعه ثابت من أول رسم — كان بينزل من ٢٦٠ لـ٦٤ بعد فتح الدرس فيزق كل حاجة ٢٠٠ بكسل */
+.lessons-nav>*{flex:0 0 auto;}
 .lessons-nav::-webkit-scrollbar{display:none;}
 .lesson-tab{padding:8px 18px;font-size:.82rem;background:transparent;border:1.5px solid color-mix(in srgb, var(--accent) 38%, transparent);
   border-bottom:1.5px solid color-mix(in srgb, var(--accent) 38%, transparent);color:var(--text-light);border-radius:30px;font-weight:700;box-shadow:none;}
@@ -1592,7 +1594,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=625">
+<link rel="manifest" href="manifest.json?v=626">
 <meta name="theme-color" content="#6D28D9">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1685,7 +1687,7 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
 </script>
 
 
-<link rel="stylesheet" href="purple.css?v=625">
+<link rel="stylesheet" href="purple.css?v=626">
 </head>
 <body>
 
@@ -2001,7 +2003,7 @@ window.__ytCoverChain=function(img,id){
   var rail, items=[], active=-1, playing=-1, dwellT=null, scrollT=null;
   function cardHTML(r,idx){
     var lk=liked().indexOf(r.yt)>=0, sv=saved().indexOf(r.yt)>=0;
-    return '<div class="accr-vbox" data-vbox><img loading="eager" decoding="async" src="'+window.__ytCover(r.yt)+'" onerror="window.__ytCoverChain(this,\''+r.yt+'\')" alt=""><div class="accr-play"><i class="fa-solid fa-play"></i></div><div class="accr-tap" data-tap></div></div>'+
+    return '<div class="accr-vbox" data-vbox><img loading="'+(typeof idx==='number'&&idx<3?'eager':'lazy')+'" decoding="async" src="'+window.__ytCover(r.yt)+'" onerror="window.__ytCoverChain(this,\''+r.yt+'\')" alt=""><div class="accr-play"><i class="fa-solid fa-play"></i></div><div class="accr-tap" data-tap></div></div>'+
       '<div class="accr-card"><b>'+(r.t||r.ch||'')+'</b><span style="display:'+(r.ar?'':'none')+'">'+(r.ar||'')+'</span></div>'+
       '<div class="accr-acts">'+
         '<button class="accr-b'+(lk?' on':'')+'" data-like><i class="fa-'+(lk?'solid':'regular')+' fa-heart"></i><span>إعجاب</span></button>'+
@@ -12376,7 +12378,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 /* الأجزاء اللي مش محتاجة تتحمّل قبل أول رسم: الإدارة، القواعد، الامتحان، الصوت، القصص.
    بتتحمّل بالترتيب بعد ما التطبيق يرسم أول شاشة، فالشاشة الأولى مش مستنياها. */
 (function(){
-  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=625'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
+  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=626'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
   /* v227: كورس الفيديوهات كان آخر الطابور التسلسلي، فعلى نت بطيء ممكن ياخد
      وقت طويل قبل ما يظهر في الشريط. بيتحمّل دلوقتي بالتوازي مع باقي الإضافات،
      وboot بتاعه بيعيد رسم الشريط أول ما يوصل. */
@@ -13885,6 +13887,7 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
     if(f==='pauseVideo'){ yt.pauseVideo(); return; } }catch(e){} }
   function stage(){ return document.getElementById('accWStage'); }
   function ensureFrame(){
+    if(!window.__accWideTapped) return;   /* ١ يناير: مفيش لاعب قبل اللمس */
     if(yt||!data) return;
     var st=stage(); if(!st) return;
     loadAPI(function(){
@@ -14230,7 +14233,20 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
     if(tm&&data.lines.length) tm.textContent=mmss(data.lines[0].start)+' → '+mmss(data.lines[data.lines.length-1].end);
     var vt2=document.getElementById('accWVTime'); if(vt2) vt2.textContent='0:00';
     var bar2=document.getElementById('accWProg'); if(bar2) bar2.style.width='0%';
-    go(0);
+    /* ١ يناير (بند ٢ — أول فتحة تبقى سريعة): الفيديو العريض بوستر الأول.
+       مفيش إطار يوتيوب قبل ما الطالب يدوس — نفس اللي عملناه في الريلز. */
+    cur = 0; playing = false; started = false;
+    try{
+      var wv = document.getElementById('accWideHome');
+      if(wv && !wv.__accTapBound){
+        wv.__accTapBound = true;
+        wv.addEventListener('pointerdown', function(ev){
+          try{ if(ev.target && ev.target.closest && ev.target.closest('a,button')) return; }catch(e){}
+          window.__accWideTapped = true;
+          try{ go(cur || 0); }catch(e){}
+        }, {capture:true});
+      }
+    }catch(e){}
   }
   /* next/prev go through the same track, so they animate exactly like a finger swipe */
   /* v610: نفس إحساس سحب الريلز — حركة واحدة ناعمة بتقف مكانها بالظبط، والحركة
@@ -15147,9 +15163,9 @@ header.hero .hero-name,header.hero h1{text-shadow:0 2px 0 rgba(255,255,255,.6),0
   window.addEventListener('acc:audio-missing', clearAll);
 })();
 </script>
-<script src="purple.js?v=625" defer></script>
-<link rel="stylesheet" href="css/aa-smooth.css?v=625">
-<script src="js/aa-smooth.js?v=625" defer></script>
+<script src="purple.js?v=626" defer></script>
+<link rel="stylesheet" href="css/aa-smooth.css?v=626">
+<script src="js/aa-smooth.js?v=626" defer></script>
 </body>
 </html>
 
