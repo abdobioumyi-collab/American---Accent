@@ -2,8 +2,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="598">
-<link rel="preload" as="script" href="js/voice.js?v=598">
+<meta name="acc-build" content="607">
+<link rel="preload" as="script" href="js/voice.js?v=607">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#F4F1FF!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#F4F1FF;visibility:visible!important}
 #accVerSplash .sp{width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#6D28D9;animation:accSpin .8s linear infinite}
@@ -1592,7 +1592,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=598">
+<link rel="manifest" href="manifest.json?v=607">
 <meta name="theme-color" content="#6D28D9">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1685,7 +1685,7 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
 </script>
 
 
-<link rel="stylesheet" href="purple.css?v=598">
+<link rel="stylesheet" href="purple.css?v=607">
 </head>
 <body>
 
@@ -1900,6 +1900,15 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
 .accr-b{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:36px;border-radius:999px;
   border:1.5px solid rgba(181,79,124,.22);background:#fff;color:#7a3b5c;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;}
 .accr-b.on{background:#6D28D9;border-color:#6D28D9;color:#fff;}
+/* v601 (طلبه): الثلاث تايلز بنفس الشكل — تايل زجاج غامق، أيقونة بيضاء مفرّغة،
+   ولما يبقى مفعّل التايل يتملى بنفسجي والأيقونة تبقى مليانة بيضاء بحلقة. */
+.accr-ov #accrOvActs .accr-b{background:rgba(18,12,24,.62)!important;border:1.5px solid rgba(255,255,255,.22)!important;color:#fff!important;
+  -webkit-backdrop-filter:blur(10px) saturate(1.15);backdrop-filter:blur(10px) saturate(1.15);}
+.accr-ov #accrOvActs .accr-b .accr-ico path{fill:none!important;stroke:#fff!important;stroke-width:2.2!important;stroke-linejoin:round!important;stroke-linecap:round!important;}
+.accr-ov #accrOvActs .accr-b .accr-ico circle{fill:#fff!important;stroke:none!important;}
+.accr-ov #accrOvActs .accr-b.on{background:#6D28D9!important;border-color:#6D28D9!important;color:#fff!important;
+  box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.9),0 10px 22px -12px rgba(109,40,217,.95)!important;}
+.accr-ov #accrOvActs .accr-b.on .accr-ico path{fill:#fff!important;stroke:none!important;}
 .accr-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:2;pointer-events:none;}
 .accr-play i{width:52px;height:52px;border-radius:50%;background:rgba(26,14,22,.52);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;padding-left:3px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 10px 24px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.28);}
 .accr-foot{display:flex;justify-content:center;margin-top:4px;}
@@ -2265,7 +2274,7 @@ window.__ytCoverChain=function(img,id){
         e.preventDefault(); e.stopPropagation();
         if(b.hasAttribute('data-like')) actToggle('like',r,b);
         else if(b.hasAttribute('data-save')) actToggle('save',r,b);
-        else if(b.hasAttribute('data-share')) actShare(r);
+        else if(b.hasAttribute('data-share')){ actShare(r); b.classList.add('on'); setTimeout(function(){ b.classList.remove('on'); },700); }
       };
       var xb=ov.querySelector('#accrOvX2');
       if(xb) xb.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); closeOv(); });
@@ -12272,7 +12281,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 /* الأجزاء اللي مش محتاجة تتحمّل قبل أول رسم: الإدارة، القواعد، الامتحان، الصوت، القصص.
    بتتحمّل بالترتيب بعد ما التطبيق يرسم أول شاشة، فالشاشة الأولى مش مستنياها. */
 (function(){
-  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=598'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
+  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=607'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
   /* v227: كورس الفيديوهات كان آخر الطابور التسلسلي، فعلى نت بطيء ممكن ياخد
      وقت طويل قبل ما يظهر في الشريط. بيتحمّل دلوقتي بالتوازي مع باقي الإضافات،
      وboot بتاعه بيعيد رسم الشريط أول ما يوصل. */
@@ -13546,7 +13555,7 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
 #accWideHome .accw-slide>.accw-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
 /* ===== peek geometry (rail form) + zoomed stage ===== */
 #accWideHome .accw-vid{aspect-ratio:auto;background:transparent;border:0;box-shadow:none;border-radius:0;overflow:visible;}
-#accWideHome .accw-track{position:relative;inset:auto;display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 12%;align-items:center;touch-action:pan-x;}
+#accWideHome .accw-track{touch-action:pan-y!important;position:relative;inset:auto;display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 12%;align-items:center;touch-action:pan-x;}
 #accWideHome .accw-track::-webkit-scrollbar{display:none;}
 #accWideHome .accw-slide{flex:0 0 100%;width:100%;aspect-ratio:16/9;height:auto;scroll-snap-align:center;position:relative;overflow:hidden;border-radius:18px;background:#0d0a0d;box-shadow:0 18px 34px -24px rgba(60,20,40,.75),inset 0 0 0 1px rgba(181,79,124,.16);}
 #accWideHome .accw-slide>.accw-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
@@ -13887,7 +13896,7 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
           : '<img class="accw-poster" alt="" src="'+sp+'">')+
       '</div>';
     }
-    var stage='<div class="accw-vid" id="accWVid"><div class="accw-track" id="accWTrack">'+slides+'</div></div>';
+    var stage='<div class="accw-vid" id="accWVid"><div class="accw-track" id="accWTrack" style="touch-action:pan-y">'+slides+'</div></div>';
     var playrow='<div class="accw-playwrap"><button class="accw-playbtn'+(playing?' on':'')+'" type="button" aria-label="'+(playing?'وقف':'شغّل')+'"><i class="fa-solid '+(playing?'fa-pause':'fa-play')+'"></i></button></div>'+
         '<div class="accw-playrow">'+
         '<div class="accw-mini"><i id="accWProg"></i></div>'+
@@ -14113,6 +14122,35 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
   function tryBuild(){ build(); if(document.getElementById('accWideHome')||++tries>60) clearInterval(iv); }
   var iv=setInterval(tryBuild,700);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){setTimeout(tryBuild,700);}); else setTimeout(tryBuild,700);
+  /* v603 (طلبه: السحب مش بيعمل حاجة): بنمسك السحب بإيدينا على تراك الفيديوهات،
+     ما بنستناش الـpan الأفقي بتاع المتصفح. في RTL السحب لليمين = الفيديو اللي بعده. */
+  (function(){
+    var sx=0, sy=0, on=false, tr=null, ssl=0;
+    document.addEventListener('touchstart',function(e){
+      var t=(e.target&&e.target.closest)?e.target.closest('#accWTrack'):null;
+      if(!t||!e.touches||!e.touches[0]) return;
+      tr=t; sx=e.touches[0].clientX; sy=e.touches[0].clientY; on=true; ssl=tr.scrollLeft;
+    },{passive:true,capture:true});
+    document.addEventListener('touchmove',function(e){
+      if(!on||!tr||!e.touches||!e.touches[0]) return;
+      var dx=e.touches[0].clientX-sx, dy=e.touches[0].clientY-sy;
+      if(Math.abs(dx)>Math.abs(dy)+6 && e.cancelable) e.preventDefault();
+    },{passive:false,capture:true});
+    document.addEventListener('touchend',function(e){
+      if(!on) return; on=false;
+      var t=(e.changedTouches&&e.changedTouches[0]); if(!t||!tr) return;
+      var dx=t.clientX-sx, dy=t.clientY-sy;
+      if(Math.abs(dx)>36 && Math.abs(dx)>Math.abs(dy)){
+        /* بننقل على السلايد اللي بعدها فورًا ونثبّت السكرول على مكانه بالظبط —
+           من غير smooth scroll، عشان مايحصلش تسابق بين السكرول وعدّ السلايد */
+        var n=vi+(dx>0?1:-1);
+        if(n>=0 && n<vids.length){
+          try{ switchVidTo(n); }catch(_e){}
+          try{ tr.scrollLeft=-n*trackPitch(tr); }catch(_e){}
+        }
+      }
+    },{passive:true,capture:true});
+  })();
   window.__accWide={zoomIn:zoomIn,zoomOut:zoomOut,isZoomed:function(){return zoomed;},rebuild:function(){var h=document.getElementById('accWideHome');if(h)h.remove();frame=null;data=null;build();},
     pick:pick,
     state:function(){return data?{level:data.level,video:data.video.videoId,vi:vi,vids:vids.length,cur:cur,playing:playing,done:done.slice(),lines:data.lines.map(function(l){return {text:l.text,start:l.start,end:l.end};})}:null;},
@@ -14886,7 +14924,7 @@ header.hero .hero-name,header.hero h1{text-shadow:0 2px 0 rgba(255,255,255,.6),0
   window.addEventListener('acc:audio-missing', clearAll);
 })();
 </script>
-<script src="purple.js?v=598" defer></script>
+<script src="purple.js?v=607" defer></script>
 </body>
 </html>
 
