@@ -1595,10 +1595,10 @@
     if(!_warmQ.length && !_warmActive) scheduleCourseFill();
   }
 
-  /* v613 (موافقته): الدرس المفتوح الأول فورًا، وبعد ما يخلص والطالب قاعد
-     مش بيقلب، باقي دروس الكورس تتحمل واحد واحد في الخلفية بطلب واحد بس
-     عشان الأوفلاين يجهز من غير تهنيج. سحب أو تبديل = إلغاء فوري، ومفيش
-     استئناف لوحده — بيبدأ من جديد مع فتح درس/كورس. */
+  /* v614: الدرس المفتوح بس يتحمل ويقف. مفيش باقي دروس الكورس — اتقاس
+     في v613 إن تكملة الكورس عملت 112 طلب صوت عند 60 ثانية مقابل 56 أساسي
+     ولسه بيزيد، والصفحة وقفت مرتين أثناء الملء. سحب أو تبديل = إلغاء فوري،
+     ومفيش استئناف لوحده — بيبدأ من جديد مع فتح درس/كورس. */
   var _courseCtx = null, _courseTimer = null, _courseRunning = false;
   var _courseStats = { phase:'idle', course:null, lesson:null, done:0, total:0, stored:0, had:0, failed:0 };
   window.__accCourseFillStats = function(){ return _courseStats; };
@@ -1674,9 +1674,9 @@
     var ctx = _courseCtx, gen = bgGen;
     var lessons = D.lessonsFor(ctx.course) || [];
     if(!lessons.length) return;
-    /* الدرس المفتوح الأول يكمل، وبعده باقي الدروس بترتيبها */
-    var ordered = lessons.filter(function(l){ return String(l.id) === String(ctx.lesson); })
-      .concat(lessons.filter(function(l){ return String(l.id) !== String(ctx.lesson); }));
+    /* v614: الدرس المفتوح بس، وبعدين يقف. مفيش باقي دروس الكورس. */
+    var ordered = lessons.filter(function(l){ return String(l.id) === String(ctx.lesson); });
+    if(!ordered.length) return;
     _courseRunning = true;
     _courseStats.phase = 'filling';
     var seen = {}, li = 0;
