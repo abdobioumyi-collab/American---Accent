@@ -815,6 +815,11 @@
   function mcLoadWordAudio(){
     if(window.__mcWordsLoading || window.__mcWords) return;
     window.__mcWordsLoading = true;
+    /* v630 (بند ٧): لو طبقة الصوت حمّلت المانيفست بالفعل، بناخده منها بدل ما نطلبه تاني */
+    try{
+      var _m = (typeof window.__audioMan === 'function') ? window.__audioMan() : null;
+      if(_m && _m.words && Object.keys(_m.words).length){ window.__mcWords = _m.words; return; }
+    }catch(e){}
     fetch('./data/audio-manifest.json', { cache: 'force-cache' })
       .then(function(r){ return r.json(); })
       .then(function(m){ window.__mcWords = (m && m.words) || {}; })

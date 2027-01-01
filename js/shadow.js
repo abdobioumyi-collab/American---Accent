@@ -1326,15 +1326,8 @@
     window.__shSrErr = function(){ return SR_ERR; };
 
     var mic = document.getElementById('shMic');
-    /* المايك بيتفتح عند أول لمسة من المستخدم (أندرويد بيمنع الصوت قبل كده) ويفضل دافي بعدها */
-    var warmed = false;
-    function warmOnTouch(){
-      if(warmed) return;
-      warmed = true;
-      warmMic(function(){});
-    }
-    var wrapEl = document.querySelector('.sh-wrap');
-    if(wrapEl) wrapEl.addEventListener('pointerdown', warmOnTouch, { passive: true });
+    /* v630 (بنده ٨): المايك ما يتفتحش ولا يطلب إذن غير لما يدوس زرار التسجيل نفسه.
+       قبل كده كان بيتفتح مع أول لمسة على القسم — ولمسة كانت بتروح للتمرير. */
     var takeStart = 0;
     function beginWith(stream){
       var note = document.getElementById('shNote');
