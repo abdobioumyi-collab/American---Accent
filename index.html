@@ -2,8 +2,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="671">
-<link rel="preload" as="script" href="js/voice.js?v=671">
+<meta name="acc-build" content="672">
+<link rel="preconnect" href="https://i.ytimg.com">
+<link rel="preconnect" href="https://www.youtube-nocookie.com">
+<link rel="preconnect" href="https://www.youtube.com">
+<link rel="preload" as="script" href="js/voice.js?v=672">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#F4F1FF!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#F4F1FF;visibility:visible!important}
 #accVerSplash .sp{width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#6D28D9;animation:accSpin .8s linear infinite}
@@ -86,7 +89,7 @@
 </script>
 <!-- v627 (بند ٣): ملفات الترجمة مش بتتحمّل مع فتح التطبيق. الفهرس الصغير بس هو اللي بيوصل،
      والنص (٦٤٠ كيلو) بييجي لما قسم الفيديوهات يتفتح أو فيديو يتفتح. -->
-<script src="js/mc-cap-index.js?v=671"></script>
+<script src="js/mc-cap-index.js?v=672"></script>
 <script src="js/mc-cap-off.js?v=505"></script>
 <script>/* ٢٤ ديسمبر: مفيش أي قفل اتجاه على مستوى الصفحة — نسيب النظام يعرض زرار اللف زي أي موقع */
 try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}</script>
@@ -97,7 +100,6 @@ try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlo
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/DancingScript-700-latin.woff2" crossorigin>
 <link rel="stylesheet" href="assets/fa/all.min.css">
 <link rel="preload" as="image" href="assets/teacher.jpg" fetchpriority="high">
-<script src="js/supabase-v2.min.js"></script>
 <style>
 :root{
   --bg-1:#F4F1FF;
@@ -171,16 +173,19 @@ header,section,nav,main,.admin-modal,.toast{position:relative;z-index:1;}
   display:inline-block;padding:9px 24px;border-radius:30px;}
 .social-links{display:flex;justify-content:center;gap:14px;margin-bottom:38px;}
 .social-btn{
-  width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   font-size:1.1rem;text-decoration:none;transition:var(--transition);
   background:var(--card-bg);border:2px solid color-mix(in srgb, var(--text-light) 16%, transparent);
   box-shadow:0 4px 14px rgba(51,43,36,0.06);
 }
 .social-btn:hover{transform:translateY(-5px);box-shadow:0 12px 24px rgba(51,43,36,0.14);border-color:transparent;}
-.whatsapp{color:#25D366;} .whatsapp:hover{background:linear-gradient(45deg,#25D366,#128C7E);color:#fff;}
-.facebook{color:#1877F2;} .facebook:hover{background:linear-gradient(45deg,#1877F2,#0b59b6);color:#fff;}
-.instagram{color:#c8348e;} .instagram:hover{background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af);color:#fff;}
-.youtube{color:#FF0000;} .youtube:hover{background:linear-gradient(45deg,#FF0000,#cc0000);color:#fff;}
+.social-btn svg{width:23px;height:23px;fill:currentColor;display:block;flex:0 0 auto;}
+.social-btn svg[fill="none"]{fill:none;}
+.social-btn:active{transform:scale(.93);}
+.whatsapp{color:#128C7E;background:#E7FAEF;border-color:#BDEED2;} .whatsapp:hover{background:linear-gradient(45deg,#25D366,#128C7E);color:#fff;}
+.facebook{color:#1877F2;background:#EAF2FE;border-color:#C9DEFD;} .facebook:hover{background:linear-gradient(45deg,#1877F2,#0b59b6);color:#fff;}
+.instagram{color:#c8348e;background:#FDEEF6;border-color:#F6CDE3;} .instagram:hover{background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af);color:#fff;}
+.youtube{color:#E62117;background:#FFECEA;border-color:#FFD2CE;} .youtube:hover{background:linear-gradient(45deg,#FF0000,#cc0000);color:#fff;}
 
 /* Controls */
 .controls-wrapper{max-width:850px;margin:0 auto 30px;padding:0 15px;}
@@ -787,6 +792,7 @@ input:checked + .slider-toggle:before{transform:translateX(24px);}
 }
 .gate-whatsapp-box:hover{transform:translateY(-2px);box-shadow:0 10px 24px color-mix(in srgb, #25D366 30%, transparent);}
 .gate-whatsapp-box i{font-size:1.6rem;color:#25D366;flex-shrink:0;}
+.gate-whatsapp-box svg{width:30px;height:30px;fill:#25D366;flex-shrink:0;}
 .gate-whatsapp-box b{display:block;font-size:.86rem;color:var(--text-dark);margin-bottom:2px;}
 .gate-whatsapp-box span{font-size:.76rem;color:var(--text-light);font-weight:700;line-height:1.6;}
 .gate-whatsapp-box.hidden{display:none;}
@@ -1609,7 +1615,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=671">
+<link rel="manifest" href="manifest.json?v=672">
 <meta name="theme-color" content="#6D28D9">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1702,7 +1708,7 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
 </script>
 
 
-<link rel="stylesheet" href="purple.css?v=671">
+<link rel="stylesheet" href="purple.css?v=672">
 </head>
 <body>
 
@@ -1720,7 +1726,7 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
     <div class="gate-error" id="gateErrorMsg"></div>
     <div class="gate-pending-box" id="gatePendingBox"></div>
     <a class="gate-whatsapp-box" id="gateWhatsappBox" href="#" target="_blank" rel="noopener">
-      <i class="fa-brands fa-whatsapp"></i>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l1-1.2c.2-.3.4-.2.7-.1l2 .9c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3z"/></svg>
       <div>
         <b>لسه معملتش اشتراك؟</b>
         <span>تواصل مع <span id="gateWhatsappTeacherName">مستر عبد الرحمن بيومي</span> واتساب وابعتله رقمك</span>
@@ -1885,6 +1891,9 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
     <h1 class="hero-title" id="teacherNameTitle">Mr. Abdel Rahman Bayomyi</h1>
     <p class="motivation-text" id="motivationText" style="display:none">🌟 تعلّم الكلمة... واحفظ الجملة... وابقى واثق من نفسك! 🌟</p>
     <div class="social-links" id="socialLinks"></div>
+<script>/* v672: أيقونات السوشيال مرسومة جوه الصفحة وبتظهر من أول رسم من النسخة المحفوظة،
+   من غير انتظار خط الأيقونات ولا إعدادات السيرفر. الإعدادات لما توصل بتحدّث الروابط. */
+(function(){try{var L=JSON.parse(localStorage.getItem('acc_social_v1')||'[]');var host=document.getElementById('socialLinks');if(!host||!L.length)return;var IC={whatsapp:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l1-1.2c.2-.3.4-.2.7-.1l2 .9c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3z"/></svg>',facebook:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.6 21.5v-7.2h2.4l.4-2.9h-2.8V9.5c0-.8.3-1.4 1.5-1.4h1.4V5.5c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7v2.3H8.4v2.9h2.4v7.2h2.8z"/></svg>',instagram:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/></svg>',youtube:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.3 5 12 5 12 5s-6.3 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8c1.5.4 7.8.4 7.8.4s6.3 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15.2V8.8L15.5 12z"/></svg>'};var NM={whatsapp:'واتساب',facebook:'فيسبوك',instagram:'إنستجرام',youtube:'يوتيوب'};L.forEach(function(l){if(!l||!l.url||!IC[l.cls])return;var a=document.createElement('a');a.href=l.url;a.target='_blank';a.rel='noopener';a.className='social-btn '+l.cls;a.setAttribute('aria-label',NM[l.cls]||l.cls);a.innerHTML=IC[l.cls];host.appendChild(a);});}catch(e){}})();</script>
   </div>
 </header>
 
@@ -1904,7 +1913,7 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
   transition:transform .3s cubic-bezier(.22,.8,.24,1),opacity .3s cubic-bezier(.22,.8,.24,1);will-change:transform;}
 .accr-item:nth-child(even){transform:scale(.88) rotate(1.4deg);}
 .accr-item.on{transform:scale(1) rotate(0deg);opacity:1;}
-.accr-vbox{position:relative;width:100%;aspect-ratio:9/16;background:#2B1065;border-radius:16px 16px 0 0;overflow:hidden;
+.accr-vbox{position:relative;width:100%;aspect-ratio:9/16;background:linear-gradient(160deg,#EDE4FF,#F9E8F1);border-radius:16px 16px 0 0;overflow:hidden;
   box-shadow:0 14px 30px -20px rgba(40,10,30,.6);}
 .accr-vbox img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
 .accr-vbox iframe{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);height:100%;width:auto;aspect-ratio:16/9;min-width:177.78%;border:0;}
@@ -1941,7 +1950,7 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
 .accr-ov.show{opacity:1;}
 .accr-ov-stage{width:76vw;max-width:360px;transform:scale(.86);transition:transform .26s cubic-bezier(.2,.8,.2,1);}
 .accr-ov.show .accr-ov-stage{transform:scale(1);}
-.accr-ov-vbox{position:relative;width:100%;aspect-ratio:9/16;background:#000;border-radius:18px 18px 0 0;overflow:hidden;
+.accr-ov-vbox{position:relative;width:100%;aspect-ratio:9/16;background:linear-gradient(160deg,#EDE4FF,#F9E8F1);border-radius:18px 18px 0 0;overflow:hidden;
   box-shadow:0 26px 60px -18px rgba(0,0,0,.6);}
 .accr-ov-vbox iframe{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);height:100%;width:auto;
   aspect-ratio:16/9;min-width:177.78%;border:0;}
@@ -2031,7 +2040,7 @@ window.__ytCoverChain=function(img,id){
   var rail, items=[], active=-1, playing=-1, dwellT=null, scrollT=null;
   function cardHTML(r,idx){
     var lk=liked().indexOf(r.yt)>=0, sv=saved().indexOf(r.yt)>=0;
-    return '<div class="accr-vbox" data-vbox><img loading="'+(typeof idx==='number'&&idx<3?'eager':'lazy')+'" decoding="async" src="'+window.__ytCover(r.yt)+'" onerror="window.__ytCoverChain(this,\''+r.yt+'\')" alt=""><div class="accr-play"><i class="fa-solid fa-play"></i></div><div class="accr-tap" data-tap></div></div>'+
+    return '<div class="accr-vbox" data-vbox><img loading="'+(typeof idx==='number'&&idx<5?'eager':'lazy')+'"'+(idx===0?' fetchpriority="high"':'')+' decoding="async" src="'+window.__ytCover(r.yt)+'" onerror="window.__ytCoverChain(this,\''+r.yt+'\')" alt=""><div class="accr-play"><i class="fa-solid fa-play"></i></div><div class="accr-tap" data-tap></div></div>'+
       '<div class="accr-card"><b dir="auto">'+(r.t||r.ch||'')+'</b><span dir="auto" style="display:'+(r.ar?'':'none')+'">'+(r.ar||'')+'</span></div>'+
       '<div class="accr-acts">'+
         '<button class="accr-b'+(lk?' on':'')+'" data-like><i class="fa-'+(lk?'solid':'regular')+' fa-heart"></i><span>إعجاب</span></button>'+
@@ -2064,6 +2073,7 @@ window.__ytCoverChain=function(img,id){
     var done=false;
     function ok(){ if(done) return; done=true; try{ window.removeEventListener('message',onMsg); }catch(e){} try{ f.style.opacity='1'; }catch(e){} }
     function onMsg(e){
+      if(e.source!==f.contentWindow) return; /* v672: رسالة فيديو قديم ما تكشفش بوستر الجديد */
       var o=String(e.origin||'').replace(/^https?:\/\//,'');
       if(!/youtube(-nocookie)?\.com$/.test(o)) return;
       var d=e.data; if(typeof d!=='string') return;
@@ -2164,7 +2174,7 @@ window.__ytCoverChain=function(img,id){
       var d=document.createElement('div'); d.className='accr-item'; d.setAttribute('role','button'); d.tabIndex=0;
       d.setAttribute('aria-label','افتح الريل'); d.innerHTML=cardHTML(r,idx); rail.appendChild(d); items.push(d);
       var _dx0=0,_dy0=0,_moved=false;
-      d.addEventListener('pointerdown',function(e){ _dx0=e.clientX; _dy0=e.clientY; _moved=false; },{passive:true});
+      d.addEventListener('pointerdown',function(e){ _dx0=e.clientX; _dy0=e.clientY; _moved=false; try{ loadYtApi(); }catch(_e){} },{passive:true});
       d.addEventListener('pointermove',function(e){ if(Math.abs(e.clientX-_dx0)>8||Math.abs(e.clientY-_dy0)>8) _moved=true; },{passive:true});
       d.addEventListener('click',function(e){
         /* v642 (بنده ١٤): السحبة الأفقية ما تفتحش الريل — كان فيه معالجين على نفس اللمسة */
@@ -2218,8 +2228,8 @@ window.__ytCoverChain=function(img,id){
             if(id){ try{ var w=new Image(); w.decoding='async'; w.src=window.__ytCover(id); }catch(e){} }
             io.unobserve(it);
           });
-        },{root:rail, rootMargin:'0px 300px 0px 300px'});
-        items.forEach(function(it,i){ if(i>2) io.observe(it); });
+        },{root:rail, rootMargin:'0px 1400px 0px 1400px'});
+        items.forEach(function(it,i){ if(i>4) io.observe(it); });
       }catch(e){}
     })();
     rail.addEventListener('touchstart',function(){ rail.style.scrollSnapType='none'; },{passive:true});
@@ -2260,23 +2270,10 @@ window.__ytCoverChain=function(img,id){
     f.setAttribute('allowfullscreen',''); f.frameBorder='0';
     f.src='https://www.youtube-nocookie.com/embed/'+r.yt+'?autoplay=1&mute=1&controls=0&rel=0&modestbranding=1&showinfo=0&playsinline=1&loop=1&playlist='+r.yt+'&iv_load_policy=3&fs=0&disablekb=1&enablejsapi=1&origin='+encodeURIComponent(location.origin);
     box.appendChild(f);
-    /* v629 (بنده ٣): البوستر بيتشال لما الفريم يوصل فعلاً (رسالة التشغيل من يوتيوب)، مش بعد ٩٠٠ مللي */
-    if(!window.__accrFrameWatch){
-      window.__accrFrameWatch = true;
-      window.addEventListener('message', function(ev){
-        try{
-          if(!/youtube(-nocookie)?\.com$/.test(String(ev.origin||'').replace(/^https?:\/\//,''))) return;
-          var d = ev.data;
-          if(typeof d === 'string'){
-            if(/"event"\s*:\s*"onStateChange"[^}]*"info"\s*:\s*1/.test(d) || /"info"\s*:\s*1/.test(d)){
-              var ps=document.getElementById('accrOvPoster'); if(ps) ps.classList.add('hide');
-            }
-          } else if(d && d.event === 'onStateChange' && Number(d.info) === 1){
-            var ps2=document.getElementById('accrOvPoster'); if(ps2) ps2.classList.add('hide');
-          }
-        }catch(e){}
-      });
-    }
+    /* v672: البوستر يفضل فوق لحد ما الفريم يرسم، وبيتشال بس لو لسه على نفس الريل —
+       المراقب العام القديم كان بيخفي بوستر الريل الجديد برسالة تشغيل من الريل اللي قبله */
+    var _n0=ovIdx;
+    setTimeout(function(){ if(ovIdx===_n0){ var ps=document.getElementById('accrOvPoster'); if(ps) ps.classList.add('hide'); } },1500);
     var n=0, t=setInterval(function(){
       try{ f.contentWindow.postMessage('{"event":"command","func":"unMute","args":""}','*');
            f.contentWindow.postMessage('{"event":"command","func":"setVolume","args":[100]}','*');
@@ -2292,29 +2289,8 @@ window.__ytCoverChain=function(img,id){
       setTimeout(function(){ try{ if(yt && yt.isMuted && yt.isMuted()) sound(yt); }catch(e){} },600);
       return;
     }
-    /* v663 (الدوسة تشغّل مش تحمّل): لو الكارت ده كان بيتحمّل في الخلفية، مشغّله بيتنقل
-       زي ما هو للشاشة الكبيرة ويتشغّل — مفيش مشغّل جديد ومفيش تحميل وقت اللمس. */
-    try{
-      var pre=preFrames[n];
-      if(pre && pre.parentNode){
-        var hst=document.getElementById('accrOvPlayer');
-        if(hst){
-          delete preFrames[n];
-          try{ hst.innerHTML=''; }catch(e){}
-          pre.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;display:block;opacity:1';
-          pre.setAttribute('allow','autoplay; encrypted-media; picture-in-picture');
-          hst.appendChild(pre);
-          try{ window.__accStopAll && window.__accStopAll(null, pre); }catch(e){}
-          var _n=0, _t=setInterval(function(){
-            try{ pre.contentWindow.postMessage('{"event":"command","func":"unMute","args":""}','*');
-                 pre.contentWindow.postMessage('{"event":"command","func":"setVolume","args":[100]}','*');
-                 pre.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}','*'); }catch(e){}
-            if(++_n>12) clearInterval(_t);
-          },250);
-          return;
-        }
-      }
-    }catch(e){}
+    /* v672: مفيش نقل إطار مسخّن للشاشة الكبيرة — نقل الـiframe بيعيد تحميله في كروم
+       وده كان السواد. مشغّل واحد بيُعاد استخدامه بـloadVideoById، والبوستر فوقه لحد أول فريم. */
     loadYtApi();
     if(!(window.YT && window.YT.Player)){ fallbackFrame(r); return; }
     var host=document.getElementById('accrOvPlayer'); if(!host) return;
@@ -2343,31 +2319,14 @@ window.__ytCoverChain=function(img,id){
      segments are already fetched when his finger gets there. */
   var preFrames={};
   function prewarmReels(n){
-    /* v663: الكارت اللي هو واقف عليه بيجهز الأول (ده اللي هيدوس عليه)، وبعده اللي جاي */
-    for(var k=0;k<=2;k++){
-      var idx=n+k; if(idx<0||idx>=FEED.length) continue;
-      if(preFrames[idx]) continue;
-      var r=FEED[idx]; if(!r) continue;
-      /* v665: الغلاف بياخد كلاس accr-item عشان طبقة السلاسة ما تحوّلش الإطار لبوستر */
-      var wrap=document.createElement('div');
-      wrap.className='accr-item';
-      wrap.setAttribute('aria-hidden','true');
-      wrap.style.cssText='position:fixed;left:-9999px;top:0;width:270px;height:480px;overflow:hidden;opacity:.01;pointer-events:none;z-index:-1';
-      var f=document.createElement('iframe');
-      f.setAttribute('aria-hidden','true');
-      f.setAttribute('tabindex','-1');
-      f.style.cssText='width:100%;height:100%;border:0;display:block';
-      f.allow='autoplay; encrypted-media';
-      f.src='https://www.youtube-nocookie.com/embed/'+r.yt+'?autoplay=0&mute=1&controls=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&fs=0&disablekb=1&origin='+encodeURIComponent(location.origin);
-      wrap.appendChild(f);
-      document.body.appendChild(wrap);
-      f.__wrap=wrap;
-      preFrames[idx]=f;
-    }
-    Object.keys(preFrames).forEach(function(k2){
-      var i2=+k2;
-      if(i2<n-1 || i2>n+3){ try{ (preFrames[k2].__wrap||preFrames[k2]).remove(); }catch(e){} delete preFrames[k2]; }
+    /* v672: التسخين بوسترات الجيران بس، وبيبدأ فورًا مش بعد ٩٠٠ مللي.
+       مفيش لاعبين مخفيين ومفيش نقل إطارات — البوستر الجار جاهز قبل السوايب. */
+    [n-1,n+1,n+2].forEach(function(k){
+      if(k<0||k>=FEED.length) return;
+      var r=FEED[k]; if(!r||!r.yt) return;
+      try{ var im=new Image(); im.decoding='async'; im.src=window.__ytCover(r.yt); }catch(e){}
     });
+    try{ loadYtApi(); }catch(e){}
   }
 
   function ovBuild(){
@@ -2512,7 +2471,16 @@ window.__ytCoverChain=function(img,id){
     /* v627: بوستر الريل الجديد يظهر في نفس لحظة السحب، مش بعد ما اللاعب يجهز */
     try{
       var ps=document.getElementById('accrOvPoster');
-      if(ps){ ps.classList.remove('hide'); ps.src=window.__ytCover?window.__ytCover(r.yt):('https://i.ytimg.com/vi/'+r.yt+'/hqdefault.jpg'); }
+      if(ps){
+        /* v672: البوستر الجديد ما يبدّلش القديم غير لما يتحمّل ويتفك — تبديل src على طول
+           كان بيخلي الصورة فاضية فوق خلفية سوداء لحد ما تحمل، وهو السواد اللي شافه */
+        var _src=window.__ytCover?window.__ytCover(r.yt):('https://i.ytimg.com/vi/'+r.yt+'/hqdefault.jpg');
+        ps.dataset.yt=r.yt;
+        var _pre=new Image(); _pre.decoding='async';
+        var _show=function(){ if(ps.dataset.yt!==r.yt) return; ps.src=_src; ps.classList.remove('hide'); };
+        _pre.onload=_show; _pre.onerror=_show; _pre.src=_src;
+        if(_pre.complete && _pre.naturalWidth>0) _show();
+      }
     }catch(e){}
     ov.querySelector('#accrOvTitle').textContent=(r.t||r.ch||'');
     var __tt=ov.querySelector('#accrOvTopT'), __tc=ov.querySelector('#accrOvTopC');
@@ -2524,7 +2492,7 @@ window.__ytCoverChain=function(img,id){
     bl.classList.toggle('on',lk); var bli=bl.querySelector('i'); if(bli) bli.className='fa-'+(lk?'solid':'regular')+' fa-heart';
     bs.classList.toggle('on',sv); var bsi=bs.querySelector('i'); if(bsi) bsi.className='fa-'+(sv?'solid':'regular')+' fa-bookmark';
     playerFor(n);
-    setTimeout(function(){ try{ prewarmReels(n); }catch(e){} }, 900);
+    try{ prewarmReels(n); }catch(e){}
   }
   function openOv(n){
     ovBuild();
@@ -2541,22 +2509,22 @@ window.__ytCoverChain=function(img,id){
     var dir=(d>0)?-1:1;
     if(st){
       st.classList.remove('drag');
-      st.style.transition='transform .16s ease, opacity .16s ease';
-      st.style.transform='translateY('+(dir*110)+'px) scale(.96)';
-      st.style.opacity='0';
+      st.style.transition='transform .12s ease, opacity .12s ease';
+      st.style.transform='translateY('+(dir*72)+'px) scale(.98)';
+      st.style.opacity='.35'; /* v672: ما نطفيش الشاشة للسواد بين ريل وريل */
     }
     setTimeout(function(){
       ovRender(n);
       if(!st) return;
       st.style.transition='none';
-      st.style.transform='translateY('+(-dir*110)+'px) scale(.96)';
-      st.style.opacity='0';
+      st.style.transform='translateY('+(-dir*72)+'px) scale(.98)';
+      st.style.opacity='.35';
       void st.offsetHeight;
-      st.style.transition='transform .24s cubic-bezier(.2,.8,.2,1), opacity .2s ease';
+      st.style.transition='transform .2s cubic-bezier(.2,.8,.2,1), opacity .18s ease';
       st.style.transform='translateY(0) scale(1)';
       st.style.opacity='1';
       setTimeout(function(){ st.style.transition=''; st.style.transform=''; st.style.opacity=''; },280);
-    },170);
+    },125);
   }
   function closeOv(){
     if(!ov) return;
@@ -2599,9 +2567,10 @@ window.__ytCoverChain=function(img,id){
     }
   };
 
-  loadYtApi();
+  /* v672: واجهة يوتيوب بتتحمّل بعد ما الصفحة ترسم وتهدى، مش مع الفتح */
+  (function(){ var ric=window.requestIdleCallback||function(f){return setTimeout(f,1600);};
+    try{ ric(function(){ loadYtApi(); },{timeout:3000}); }catch(e){ setTimeout(loadYtApi,1600); } })();
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',build); else build();
-  setTimeout(build,1200);
 })();
 
 </script>
@@ -3786,6 +3755,7 @@ function renderWordsGrid(){
   </div>
 </div>
 
+<script src="js/supabase-v2.min.js"></script>
 <script>
 // ---------------------------------------------------------
 // 1. الاتصال بـ Supabase
@@ -6536,16 +6506,27 @@ function applySettingsToHeader(){
   const social = document.getElementById('socialLinks');
   social.innerHTML = '';
   const links = [
-    { url: appSettings.whatsapp_url, cls: 'whatsapp', icon: 'fa-whatsapp' },
-    { url: appSettings.facebook_url, cls: 'facebook', icon: 'fa-facebook-f' },
-    { url: appSettings.instagram_url, cls: 'instagram', icon: 'fa-instagram' },
-    { url: appSettings.youtube_url, cls: 'youtube', icon: 'fa-youtube' },
+    { url: appSettings.whatsapp_url, cls: 'whatsapp' },
+    { url: appSettings.facebook_url, cls: 'facebook' },
+    { url: appSettings.instagram_url, cls: 'instagram' },
+    { url: appSettings.youtube_url, cls: 'youtube' },
   ];
+  /* v672: أيقونة مرسومة جوه الصفحة (مش خط بيتحمّل)، والروابط بتتحفظ عشان تظهر
+     من أول رسم في الفتحة الجاية قبل ما الإعدادات توصل */
+  const SOCIAL_SVG = {
+    whatsapp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l1-1.2c.2-.3.4-.2.7-.1l2 .9c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3z"/></svg>',
+    facebook: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.6 21.5v-7.2h2.4l.4-2.9h-2.8V9.5c0-.8.3-1.4 1.5-1.4h1.4V5.5c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7v2.3H8.4v2.9h2.4v7.2h2.8z"/></svg>',
+    instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/></svg>',
+    youtube: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.3 5 12 5 12 5s-6.3 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8c1.5.4 7.8.4 7.8.4s6.3 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15.2V8.8L15.5 12z"/></svg>'
+  };
+  const SOCIAL_NAME = { whatsapp:'واتساب', facebook:'فيسبوك', instagram:'إنستجرام', youtube:'يوتيوب' };
+  try{ localStorage.setItem('acc_social_v1', JSON.stringify(links.filter(l=>l.url))); }catch(e){}
   links.forEach(l => {
     if(l.url){
       const a = document.createElement('a');
-      a.href = l.url; a.target = '_blank'; a.className = `social-btn ${l.cls}`;
-      a.innerHTML = `<i class="fa-brands ${l.icon}"></i>`;
+      a.href = l.url; a.target = '_blank'; a.rel = 'noopener'; a.className = `social-btn ${l.cls}`;
+      a.setAttribute('aria-label', SOCIAL_NAME[l.cls] || l.cls);
+      a.innerHTML = SOCIAL_SVG[l.cls] || '';
       social.appendChild(a);
     }
   });
@@ -12478,7 +12459,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 /* الأجزاء اللي مش محتاجة تتحمّل قبل أول رسم: الإدارة، القواعد، الامتحان، الصوت، القصص.
    بتتحمّل بالترتيب بعد ما التطبيق يرسم أول شاشة، فالشاشة الأولى مش مستنياها. */
 (function(){
-  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=671'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
+  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=672'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
   /* v227: كورس الفيديوهات كان آخر الطابور التسلسلي، فعلى نت بطيء ممكن ياخد
      وقت طويل قبل ما يظهر في الشريط. بيتحمّل دلوقتي بالتوازي مع باقي الإضافات،
      وboot بتاعه بيعيد رسم الشريط أول ما يوصل. */
@@ -13885,9 +13866,10 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
 .accw-foot{display:flex;align-items:center;gap:8px;padding:9px 14px 11px;background:#FFFFFF;}
 .accw-time{font-size:10px;font-weight:900;color:#a2909c;direction:ltr;}
 .accw-open{margin-inline-start:auto;font-size:10.5px;font-weight:900;color:#5B21B6;background:none;border:0;padding:0;font-family:inherit;cursor:pointer;}
-.accw-stage{position:absolute;inset:0;background:#0d0a0d;}
+.accw-stage{position:absolute;inset:0;background:transparent;}
 .accw-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;}
 .accw-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
+.accw-poster,.accr-vbox img,.accr-ov-poster{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;}
 .accw-stage .accw-poster{display:block;z-index:3;}   /* v627: البوستر يفضل فوق اللاعب لحد ما أول فريم حقيقي يرسم */
 .accw-stage #accWFrame{position:relative;z-index:1;}
 .accw-stage.framed .accw-poster{display:none;}
@@ -13928,9 +13910,9 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
 #accWideHome .accw-slide>.accw-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
 /* ===== peek geometry (rail form) + zoomed stage ===== */
 #accWideHome .accw-vid{aspect-ratio:auto;background:transparent;border:0;box-shadow:none;border-radius:0;overflow:visible;}
-#accWideHome .accw-track{touch-action:pan-y!important;position:relative;inset:auto;display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 12%;align-items:center;touch-action:auto;}
+#accWideHome .accw-track{touch-action:auto;position:relative;inset:auto;display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 12%;align-items:center;touch-action:auto;}
 #accWideHome .accw-track::-webkit-scrollbar{display:none;}
-#accWideHome .accw-slide{flex:0 0 100%;width:100%;aspect-ratio:16/9;height:auto;scroll-snap-align:center;position:relative;overflow:hidden;border-radius:18px;background:#0d0a0d;box-shadow:0 18px 34px -24px rgba(60,20,40,.75),inset 0 0 0 1px rgba(181,79,124,.16);}
+#accWideHome .accw-slide{flex:0 0 100%;width:100%;aspect-ratio:16/9;height:auto;scroll-snap-align:center;scroll-snap-stop:always;position:relative;overflow:hidden;border-radius:18px;background:linear-gradient(160deg,#EDE4FF,#F9E8F1);box-shadow:0 18px 34px -24px rgba(60,20,40,.75),inset 0 0 0 1px rgba(181,79,124,.16);}
 #accWideHome .accw-slide>.accw-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
 /* round play/pause, centred under the video */
 #accWideHome .accw-playwrap{display:flex;justify-content:center;padding:14px 0 2px;background:#FFFFFF;}
@@ -14148,7 +14130,7 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
          هيضيّع كل التحميل اللي في الخلفية. */
       var st=document.getElementById('accWStage');
       b=document.createElement('div'); b.id='accWWarm'; b.className='accw-slide';
-      b.style.cssText='position:absolute;inset:0;z-index:1;overflow:hidden;opacity:0;pointer-events:none;background:#000';
+      b.style.cssText='position:absolute;inset:0;z-index:1;overflow:hidden;opacity:0;pointer-events:none;background:transparent';
       (st||document.body).appendChild(b);
     }
     return b;
@@ -14156,16 +14138,17 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
   function ensureFrame(){
     if(!window.__accWideTapped) return;   /* ١ يناير: مفيش لاعب قبل اللمس */
     if(!data) return;
+    if(yt && yt.getIframe && !document.contains(yt.getIframe())){ try{ yt.destroy(); }catch(e){} yt=null; ytReady=false; }
     if(yt){
       /* المشغّل الجاهز بيتكشف في مكانه — مفيش نقل إطار ولا إعادة تحميل */
-      try{ var _b=document.getElementById('accWWarm'); if(_b){ _b.style.opacity='1'; _b.style.zIndex='4'; _b.style.pointerEvents='auto'; } }catch(e){}
+      try{ var _b=document.getElementById('accWWarm'); if(_b){ _b.style.opacity='1'; _b.style.zIndex='2'; _b.style.pointerEvents='auto'; } }catch(e){}
       if(ytReady){ try{ yt.unMute(); yt.setPlaybackRate(rate); }catch(e){} }
       return;
     }
     var st=stage(); if(!st) return;
     loadAPI(function(){
       var host=document.getElementById('accWStage'); if(!host||yt) return;
-      var d=document.createElement('div'); d.id='accWFrame'; host.appendChild(d);
+      var d=document.createElement('div'); d.id='accWFrame'; d.style.cssText='position:absolute;inset:0;z-index:2;overflow:hidden'; host.appendChild(d);
       var W0=data.lines[0], W1=data.lines[data.lines.length-1];
       yt=new YT.Player(d,{
         videoId:data.video.videoId, width:'100%', height:'100%',
@@ -14176,13 +14159,13 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
             try{ e.target.unloadModule('captions'); }catch(_){}
             try{ e.target.setOption('captions','track',{}); }catch(_){}
             setTimeout(function(){ try{ e.target.unloadModule('captions'); e.target.setOption('captions','track',{}); }catch(_){} },1200);
-            try{ e.target.seekTo(W0.start,true); }catch(_){}
+            try{ e.target.seekTo((data.lines[cur]||W0).start,true); }catch(_){}
             try{ e.target.setPlaybackRate(rate); }catch(_){}
             /* muted start keeps YouTube's mobile overlay off the picture; the tap that started this is the gesture that unmutes it */
             try{ e.target.unMute(); }catch(_){}
             /* v665: لو اللمس حصل والمشغّل لسه بيجهز، أول ما يجهز بيتكشف في مكانه */
             try{ if(window.__accWideTapped){ var _b=e.target.getIframe?e.target.getIframe():null;
-                 var _w=document.getElementById('accWWarm'); if(_w){ _w.style.opacity='1'; _w.style.zIndex='4'; _w.style.pointerEvents='auto'; } } }catch(_e){}
+                 var _w=document.getElementById('accWWarm'); if(_w){ _w.style.opacity='1'; _w.style.zIndex='2'; _w.style.pointerEvents='auto'; } } }catch(_e){}
             if(playing){ try{ e.target.playVideo(); }catch(_){} }
           },
           onStateChange:function(e){
@@ -14244,7 +14227,9 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
       var ls=(data&&data.lines)||[]; if(!ls.length) return;
       var last=ls[ls.length-1];
       if(t>=last.end-0.18){ finish(); return; }
-      if(cur<ls.length-1 && t>=ls[cur+1].start-0.06){ done[cur]=true; cur=cur+1; paint(); }
+      var _nc=cur;
+      for(var _k=0;_k<ls.length;_k++){ if(t>=ls[_k].start-0.06) _nc=_k; }
+      if(_nc!==cur){ for(var _d=0;_d<_nc;_d++) done[_d]=true; cur=_nc; paint(); }
       progress();
     },200);
   }
@@ -14282,7 +14267,8 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
       try{ if(yt&&ytReady){ yt.setPlaybackRate(rate); yt.seekTo(L.start,true); yt.playVideo(); } }catch(e){}
       startPoll();
     };
-    if(yt&&ytReady) fire(); else setTimeout(fire,700);
+    if(yt&&ytReady) fire();
+    else { var _fw=0, _ft=setInterval(function(){ if((yt&&ytReady)||++_fw>24){ clearInterval(_ft); if(yt&&ytReady) fire(); } },125); }
     clearTimeout(stepT);
     stepT=setTimeout(function(){ if(!gotTime) finish(); }, Math.round((L.end-L.start)*1000)+4000);
   }
@@ -14335,11 +14321,11 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
       var sp=window.__ytCover(vids[si].video.videoId);
       slides+='<div class="accw-slide" data-s="'+si+'">'+
         (si===vi
-          ? '<div class="accw-stage'+(started?' live':' paused')+'" id="accWStage"><img class="accw-poster" alt="" src="'+sp+'"></div>'
-          : '<img class="accw-poster" alt="" src="'+sp+'">')+
+          ? '<div class="accw-stage'+(started?' live':' paused')+'" id="accWStage"><img class="accw-poster" alt="" loading="eager" fetchpriority="high" decoding="async" src="'+sp+'"></div>'
+          : '<img class="accw-poster" alt="" loading="'+(si<3?'eager':'lazy')+'" decoding="async" src="'+sp+'">')+
       '</div>';
     }
-    var stage='<div class="accw-vid" id="accWVid"><div class="accw-track" id="accWTrack" style="touch-action:pan-y">'+slides+'</div></div>';
+    var stage='<div class="accw-vid" id="accWVid"><div class="accw-track" id="accWTrack">'+slides+'</div></div>';
     var playrow='<div class="accw-playwrap"><button class="accw-playbtn'+(playing?' on':'')+'" type="button" aria-label="'+(playing?'وقف':'شغّل')+'"><i class="fa-solid '+(playing?'fa-pause':'fa-play')+'"></i></button></div>'+
         '<div class="accw-playrow">'+
         '<div class="accw-mini"><i id="accWProg"></i></div>'+
@@ -14404,7 +14390,8 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
       pl2.classList.remove('failed'); pl2.classList.add('loading');
       clearTimeout(window.__accWLoadT);
       window.__accWLoadT=setTimeout(function(){
-        if(!playing){ pl2.classList.remove('loading'); pl2.classList.add('failed'); }
+        var _st=document.getElementById('accWStage');
+        if(!_st || !_st.classList.contains('framed')){ pl2.classList.remove('loading'); pl2.classList.add('failed'); playing=false; paint(); }
       }, 6000);
       go(cur);
     });
@@ -14426,6 +14413,27 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
       },{passive:true});
     }
 
+    /* v672: دوسة واحدة على الفيديو تشغّل، والسوايب سوايب — التشغيل على رفع الصباع
+       لو ما اتحركش، مش على أول لمسة (أول لمسة كانت بتشغّل وبعدين السوايب يهدّ المشغّل) */
+    if(!host.__accTapBound){
+      host.__accTapBound=true;
+      var _tx=0,_ty=0,_tt=0;
+      host.addEventListener('pointerdown',function(ev){
+        _tx=ev.clientX; _ty=ev.clientY; _tt=Date.now();
+        try{ if(!(window.YT&&window.YT.Player)) loadAPI(function(){}); }catch(_e){}
+      },{capture:true,passive:true});
+      host.addEventListener('pointerup',function(ev){
+        try{
+          if(ev.target && ev.target.closest && ev.target.closest('a,button,.accw-line,.accw-cbar')) return;
+          if(!ev.target || !ev.target.closest || !ev.target.closest('#accWTrack')) return;
+          if(Math.abs(ev.clientX-_tx)>10 || Math.abs(ev.clientY-_ty)>10) return;
+          if(Date.now()-_tt>500) return;
+          window.__accWideTapped=true;
+          if(playing){ playing=false; cmd('pauseVideo'); clearInterval(poll); paint(); return; }
+          go(cur||0);
+        }catch(_e){}
+      },{capture:true,passive:true});
+    }
     var op=host.querySelector('[data-open]');
     if(op) op.addEventListener('click',function(){
       try{
@@ -14534,6 +14542,9 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
     try{ if(yt&&yt.destroy) yt.destroy(); }catch(e){}
     yt=null; ytReady=false;
     var oldF=document.getElementById('accWFrame'); if(oldF) oldF.remove();
+    /* v672: صندوق التسخين ما يفضلش معلّم إنه اتعمل بعد ما المشغّل اتهدّ،
+       وإلا الفيديو اللي بعد السوايب ما يتسخّنش أبدًا والدوسة تحمل من الصفر */
+    try{ var _wb=document.getElementById('accWWarm'); if(_wb){ _wb.__made=0; _wb.innerHTML=''; _wb.style.opacity='0'; _wb.style.zIndex='1'; } }catch(e){}
     var host=document.getElementById('accWideHome'); if(!host) return;
     var tr=document.getElementById('accWTrack');
     var st=document.getElementById('accWStage');
@@ -14542,12 +14553,17 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
       for(var k=0;k<sl.length;k++){ if(k!==vi){ var s2=sl[k].querySelector('.accw-stage'); if(s2) s2.parentNode.removeChild(s2); } }
       var tgt=sl[vi];
       if(tgt){
-        var plain=tgt.querySelector(':scope > img.accw-poster'); if(plain) tgt.removeChild(plain);
+        /* v672: بوستر السلايد الجاهز بيفضل مكانه تحت الستيج، وبوستر الستيج ما يبدّلش
+           غير لما الجديد يتحمّل — مسح البوستر وتعيين src جديد كان السواد بعد السوايب */
         st.className='accw-stage paused';
         var im=st.querySelector('.accw-poster');
-        /* v657 (بنده ٦٤): لو البوستر اتشال مع أي تغيير، الفيديو بيفضل أسود — بنعيد عمله */
         if(!im){ im=document.createElement('img'); im.className='accw-poster'; im.alt=''; st.insertBefore(im, st.firstChild); }
-        im.src=window.__ytCover(v.video.videoId); window.__ytCoverChain(im,v.video.videoId);
+        var _src=window.__ytCover(v.video.videoId), _id=v.video.videoId;
+        im.dataset.yt=_id;
+        var _pre=new Image(); _pre.decoding='async';
+        var _show=function(){ if(im.dataset.yt!==_id) return; im.src=_src; window.__ytCoverChain(im,_id); };
+        _pre.onload=_show; _pre.onerror=_show; _pre.src=_src;
+        if(_pre.complete && _pre.naturalWidth>0) _show();
         tgt.appendChild(st);
       }
     }
@@ -14567,17 +14583,6 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
     /* ١ يناير (بند ٢ — أول فتحة تبقى سريعة): الفيديو العريض بوستر الأول.
        مفيش إطار يوتيوب قبل ما الطالب يدوس — نفس اللي عملناه في الريلز. */
     cur = 0; playing = false; started = false;
-    try{
-      var wv = document.getElementById('accWideHome');
-      if(wv && !wv.__accTapBound){
-        wv.__accTapBound = true;
-        wv.addEventListener('pointerdown', function(ev){
-          try{ if(ev.target && ev.target.closest && ev.target.closest('a,button')) return; }catch(e){}
-          window.__accWideTapped = true;
-          try{ go(cur || 0); }catch(e){}
-        }, {capture:true});
-      }
-    }catch(e){}
   }
   /* next/prev go through the same track, so they animate exactly like a finger swipe */
   /* v610: نفس إحساس سحب الريلز — حركة واحدة ناعمة بتقف مكانها بالظبط، والحركة
@@ -14647,7 +14652,7 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
       if(warmed) return; warmed=true;
       try{ if(!(window.YT&&window.YT.Player)){ var sc=document.createElement('script'); sc.src='https://www.youtube.com/iframe_api'; sc.async=true; document.head.appendChild(sc); } }catch(e){}
       try{
-        for(var i=0;i<vids.length && i<3;i++){
+        for(var i=0;i<vids.length;i++){
           (function(v){ try{ var im=new Image(); im.decoding='async'; im.src=window.__ytCover(v.video.videoId); }catch(e){} })(vids[i]);
         }
       }catch(e){}
@@ -14685,9 +14690,9 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
             onReady:function(e){
               ytReady=true;
               try{ e.target.unloadModule('captions'); e.target.setOption('captions','track',{}); }catch(_){}
-              try{ e.target.seekTo(W0.start,true); }catch(_){}
+              try{ e.target.seekTo((data.lines[cur]||W0).start,true); }catch(_){}
               try{ e.target.setPlaybackRate(rate); }catch(_){}
-              try{ if(window.__accWideTapped){ var _w=document.getElementById('accWWarm'); if(_w){ _w.style.opacity='1'; _w.style.zIndex='4'; _w.style.pointerEvents='auto'; } } }catch(_e){}
+              try{ if(window.__accWideTapped){ var _w=document.getElementById('accWWarm'); if(_w){ _w.style.opacity='1'; _w.style.zIndex='2'; _w.style.pointerEvents='auto'; } } }catch(_e){}
               if(playing){ try{ e.target.unMute(); e.target.playVideo(); }catch(_){} }
             },
             onStateChange:function(e){
@@ -14706,55 +14711,18 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
     }
     window.__accWideWarmPlayer=warmPlayer;
     var ric=window.requestIdleCallback||function(f){ return setTimeout(f,1400); };
-    try{ ric(warm,{timeout:2500}); }catch(e){ setTimeout(warm,1400); }
+    try{ ric(warm,{timeout:1500}); }catch(e){ setTimeout(warm,900); }
     window.__accWideWarm=warm;
   })();
   window.__accWideRebuild=function(){ var h=document.getElementById('accWideHome'); if(h) h.setAttribute('data-built',''); tries=0; build(); };
   var tries=0;
   function tryBuild(){ build(); var _h=document.getElementById('accWideHome'); if((_h&&_h.getAttribute('data-built')==='1')||++tries>300) clearInterval(iv); }
-  var iv=setInterval(tryBuild,700);
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){setTimeout(tryBuild,700);}); else setTimeout(tryBuild,700);
-  /* v603 (طلبه: السحب مش بيعمل حاجة): بنمسك السحب بإيدينا على تراك الفيديوهات،
-     ما بنستناش الـpan الأفقي بتاع المتصفح. في RTL السحب لليمين = الفيديو اللي بعده. */
-  (function(){
-    var sx=0, sy=0, on=false, tr=null, ssl=0;
-    /* v609: السجل للاختبار بس — بيتفعّل بـ?swipe=1، ومفيش أي إحداثيات بتتسجل في النسخة العادية */
-    var __SWLOG = (location.search.indexOf('swipe=1') >= 0);
-    window.__swipeLog=[];
-    function __lg(k,x,y,extra){ try{ if(!__SWLOG) return; if(window.__swipeLog.length<200) window.__swipeLog.push(k+' '+Math.round(x)+','+Math.round(y)+' tgt='+(extra||'?')); }catch(_e){} }
-    document.addEventListener('touchstart',function(e){
-      if(!e.touches||!e.touches[0]) return;
-      var x=e.touches[0].clientX, y=e.touches[0].clientY;
-      var t=(e.target&&e.target.closest)?e.target.closest('#accWTrack'):null;
-      var el=document.getElementById('accWTrack');
-      /* v608: مش شرط يكون الهدف نفسه جوه التراك — لو نقطة اللمس جوه مستطيل التراك بنمسكها */
-      if(!t && el){ var r=el.getBoundingClientRect(); if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom) t=el; }
-      __lg('start',x,y,(e.target&&e.target.id)||(e.target&&(''+e.target.className).slice(0,24)));
-      if(!t) return;
-      tr=t; sx=x; sy=y; on=true; ssl=tr.scrollLeft;
-    },{passive:true,capture:true});
-    document.addEventListener('touchmove',function(e){
-      if(!on||!tr||!e.touches||!e.touches[0]) return;
-      var dx=e.touches[0].clientX-sx, dy=e.touches[0].clientY-sy;
-      if(Math.abs(dx)>Math.abs(dy)+6 && e.cancelable) e.preventDefault();
-    },{passive:false,capture:true});
-    document.addEventListener('touchend',function(e){
-      if(!on) return; on=false;
-      var t=(e.changedTouches&&e.changedTouches[0]); if(!t||!tr) return;
-      var dx=t.clientX-sx, dy=t.clientY-sy;
-      __lg('end',t.clientX,t.clientY,'dx='+Math.round(dx)+' dy='+Math.round(dy));
-      if(Math.abs(dx)>36 && Math.abs(dx)>Math.abs(dy)){
-        /* بننقل على السلايد اللي بعدها فورًا ونثبّت السكرول على مكانه بالظبط —
-           من غير smooth scroll، عشان مايحصلش تسابق بين السكرول وعدّ السلايد */
-        var n=vi+(dx>0?1:-1);
-        __lg('switch',t.clientX,t.clientY,'n='+n+' vi='+vi+' len='+vids.length);
-        if(n>=0 && n<vids.length){
-          try{ switchVidTo(n); }catch(_e){}
-          try{ glideTo(n); }catch(_e){}
-        }
-      }
-    },{passive:true,capture:true});
-  })();
+  var iv=setInterval(tryBuild,250);
+  tryBuild(); /* v672: القسم بيتبني فورًا، مش بعد ٧٠٠ مللي */
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',tryBuild);
+  /* v672 (طلبه بالحرف): سوايب فيديو مستواك بنفس سرعة وحركات الريلز — سكرول أصلي
+     بيتحرك مع الصباع لحظة بلحظة وsnap ناعم، زي شريط الريلز بالظبط. المعالجات اليدوية
+     القديمة كانت بتمنع الحركة الأفقية وتستنى رفع الصباع وبعدين تعمل glide ثابت. */
   window.__accWide={zoomIn:zoomIn,zoomOut:zoomOut,isZoomed:function(){return zoomed;},rebuild:function(){var h=document.getElementById('accWideHome');if(h)h.remove();frame=null;data=null;build();},
     pick:pick,
     state:function(){return data?{level:data.level,video:data.video.videoId,vi:vi,vids:vids.length,cur:cur,playing:playing,done:done.slice(),lines:data.lines.map(function(l){return {text:l.text,start:l.start,end:l.end};})}:null;},
@@ -16080,9 +16048,9 @@ header.hero .hero-name,header.hero h1{text-shadow:0 2px 0 rgba(255,255,255,.6),0
   window.addEventListener('acc:audio-missing', clearAll);
 })();
 </script>
-<script src="purple.js?v=671" defer></script>
-<link rel="stylesheet" href="css/aa-smooth.css?v=671">
-<script src="js/aa-smooth.js?v=671" defer></script>
+<script src="purple.js?v=672" defer></script>
+<link rel="stylesheet" href="css/aa-smooth.css?v=672">
+<script src="js/aa-smooth.js?v=672" defer></script>
 </body>
 </html>
 
