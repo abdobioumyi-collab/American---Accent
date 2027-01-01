@@ -887,7 +887,11 @@
       var ol = window.loadLessonsForCategory;
       if(typeof ol === 'function' && !ol.__ccWrapped){
         var lw = function(catId){
-          if(isConvCat(catId)){ lessonList(catId); return Promise.resolve(); }
+          if(isConvCat(catId)){
+            /* v627: بيانات المحادثة بقت بتتحمّل وقت فتح القسم، مش مع فتح التطبيق */
+            try{ if(!LS.length && window.__accConvData) window.__accConvData(); }catch(e){}
+            lessonList(catId); return Promise.resolve();
+          }
           try{ var nv = document.getElementById('lessonsNav'); if(nv) nv.classList.remove('cc-lessons'); }catch(e){}
           return ol.apply(this, arguments);
         };
@@ -940,6 +944,15 @@
     var __ccPrev = window.accLevelsRefresh;
     window.accLevelsRefresh = function(){ try{ if(typeof __ccPrev === 'function') __ccPrev.apply(this, arguments); }catch(e){} ccOnLevelChange(); };
   }catch(e){}
+  /* v627: لما بيانات المحادثة توصل (وقت فتح القسم) بنطبّقها ونرسم من جديد */
+  window.addEventListener('accConvData', function(){
+    try{
+      ccApplyCourse();
+      try{ if(typeof window.renderCategoryNav === 'function') window.renderCategoryNav(); }catch(e){}
+      try{ if(CID !== null && window.__ccActive){ lessonList(CID); } }catch(e){}
+      try{ ccPrewarm(); }catch(e){}
+    }catch(e){}
+  });
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(boot, 0); });
   else setTimeout(boot, 0);
 })();

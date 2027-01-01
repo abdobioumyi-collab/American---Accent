@@ -3078,6 +3078,9 @@
         var capOff = !!(window.MC_CAP_OFF && window.MC_CAP_OFF[v.videoId]);
         var cap = capOff ? null : ((window.MC_CAPTIONS && window.MC_CAPTIONS[v.videoId]) || null);
         var capAr = (window.MC_CAPTIONS_AR && window.MC_CAPTIONS_AR[v.videoId]) || null;
+        /* v627: نص الترجمة مش موجود وقت البناء (مش بيتحمّل مع فتح التطبيق).
+           الفهرس بيقول إن للفيديو ترجمة، فالحصة بتتحفظ والترجمة بتوصل وقت الفتح. */
+        var capPend = (!cap && !capOff && window.MC_CAP_IDS && window.MC_CAP_IDS[v.videoId]) ? 1 : 0;
         /* ٢٥ ديسمبر: لو الكابشن جاي من يوتيوب، بنبني منه سطور الترجمة كمان
            (نص إنجليزي + ترجمة عربية لو موجودة في العنصر الرابع)، عشان السطر العربي
            يظهر تحت الإنجليزي بنفس منطق دروس المستوى الأول. */
@@ -3089,7 +3092,7 @@
           }
         }
         out.push({ id: prefix + '-' + n, num: n, name: v.name || ('Lesson ' + n), dur: v.dur || '',
-                   videoId: v.videoId, lines: lns, cues: cap, capOff: capOff ? 1 : 0,
+                   videoId: v.videoId, lines: lns, cues: cap, capOff: capOff ? 1 : 0, capPending: capPend,
                    questions: (v.questions && v.questions.length ? v.questions : (_qByVid[v.videoId] || [])) });
       });
       out.forEach(function(l, i){ if(!l.num) l.num = i + 1; });
@@ -3100,7 +3103,7 @@
       var _all = mk('mc-l1', V.a1, l1.lessons);
       /* ٢٥ ديسمبر: كورس «فيديوهات» مستوى ١ = الدروس اللي عندها كابشن كامل بس.
          الباقي بيتخزن في l1.extra عشان يرجع بسهولة لو المستر طلبه. */
-      var _kept = _all.filter(function(l){ return !l.capOff && l.cues && l.cues.length; });
+      var _kept = _all.filter(function(l){ return !l.capOff && ((l.cues && l.cues.length) || l.capPending); });
       l1.extra = _all.filter(function(l){ return _kept.indexOf(l) < 0; });
       _kept.forEach(function(l, i){ l.num = i + 1; });
       l1.lessons = _kept;
@@ -3355,6 +3358,44 @@
     }catch(e){}
   }
   window.__mcApplyExtraQ = mcApplyExtraQ;
+
+  /* ===== v627 (بند ٣): ملفات الترجمة مش بتتحمّل مع فتح التطبيق =====
+     الدرس بيعرف من الفهرس إن ليه ترجمة، والنص بييجي لما قسم الفيديوهات يتفتح
+     أو لما فيديو يتفتح. أول ما يوصل، الدروس بتتعبّى والفيديو المفتوح بيترسم تاني. */
+  var __capP = null;
+  function mcCapLoad(){
+    if(__capP) return __capP;
+    var add = function(u){ return new Promise(function(res){ var el=document.createElement('script'); el.src=u; el.async=false; el.onload=res; el.onerror=res; document.body.appendChild(el); }); };
+    __capP = add('js/mc-captions.js?v=627').then(function(){ return add('js/mc-captions-ar.js?v=627'); });
+    return __capP;
+  }
+  window.__mcCapLoad = mcCapLoad;
+  function mcCapHydrate(){
+    var filled = 0;
+    COURSES.forEach(function(c){ (c.lessons||[]).forEach(function(l){
+      if(!l || !l.videoId || l.cues || !l.capPending) return;
+      var cap = (window.MC_CAPTIONS && window.MC_CAPTIONS[l.videoId]) || null;
+      var capAr = (window.MC_CAPTIONS_AR && window.MC_CAPTIONS_AR[l.videoId]) || null;
+      if(!cap || !cap.length) return;
+      var lns = [];
+      for(var ci=0; ci<cap.length; ci++){ var cc = cap[ci]; lns.push({en:String(cc[2]||''), ar:String(cc[3]||(capAr&&capAr[ci])||'')}); }
+      l.cues = cap; l.lines = lns; l.capPending = 0; filled++;
+    }); });
+    /* الكروت الجاهزة اتبنت من غير ترجمة — تتشال عشان الكارت يرسم بالترجمة */
+    try{ Object.keys(MC_NODES).forEach(function(k){ delete MC_NODES[k]; }); }catch(e){}
+    return filled;
+  }
+  window.__mcCapHydrate = mcCapHydrate;
+  var __mcRender0 = renderMovie;
+  renderMovie = function(lesson){
+    if(lesson && lesson.capPending && !lesson.cues){
+      try{ __mcRender0(lesson); }catch(e){}   /* الشكل يظهر فورًا، والترجمة تلحق */
+      mcCapLoad().then(function(){ mcCapHydrate(); try{ __mcRender0(lesson); }catch(e){} });
+      return;
+    }
+    return __mcRender0(lesson);
+  };
+  try{ window.__mcRenderMovie = renderMovie; }catch(e){}
 
   window.__movieCourse = { courses: COURSES, boot: boot, lesson1: L1 };
 })();

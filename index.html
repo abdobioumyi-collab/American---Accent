@@ -84,7 +84,10 @@
   }catch(e){}
 })();
 </script>
-<script src="js/mc-captions.js?v=505"></script><script src="js/mc-captions-ar.js?v=505"></script><script src="js/mc-cap-off.js?v=505"></script>
+<!-- v627 (بند ٣): ملفات الترجمة مش بتتحمّل مع فتح التطبيق. الفهرس الصغير بس هو اللي بيوصل،
+     والنص (٦٤٠ كيلو) بييجي لما قسم الفيديوهات يتفتح أو فيديو يتفتح. -->
+<script src="js/mc-cap-index.js?v=627"></script>
+<script src="js/mc-cap-off.js?v=505"></script>
 <script>/* ٢٤ ديسمبر: مفيش أي قفل اتجاه على مستوى الصفحة — نسيب النظام يعرض زرار اللف زي أي موقع */
 try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}</script>
 <title>منصة مستر عبد الرحمن بيومي - تعلم مع المرح! 🎓</title>
@@ -1929,6 +1932,10 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
 .accr-item .accr-vbox iframe{pointer-events:none;}
 .accr-tap{position:absolute;inset:0;z-index:3;}
 .accr-ov-vbox iframe{pointer-events:none;}
+/* v627 (بنده ٢): بوستر الريل يظهر فورًا وقت السحب، والفيديو يتكشف لما أول فريم يرسم */
+.accr-ov-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;display:block;transition:opacity .16s ease;}
+.accr-ov-poster.hide{opacity:0;}
+#accrOvPlayer{position:absolute;inset:0;z-index:1;}
 .accr-ov-tap{position:absolute;inset:0;z-index:4;}
 /* v596 (طلبه): شريط يوتيوب فوق وتحت الريل بيتغطى بشريطنا، وعليه اسم القناة والدرس
    اللي عندنا أصلاً — ومفيش أي حاجة تتلمس تودّي على يوتيوب أو شورتس */
@@ -2187,6 +2194,7 @@ window.__ytCoverChain=function(img,id){
     f.setAttribute('allowfullscreen',''); f.frameBorder='0';
     f.src='https://www.youtube-nocookie.com/embed/'+r.yt+'?autoplay=1&mute=1&controls=0&rel=0&modestbranding=1&showinfo=0&playsinline=1&loop=1&playlist='+r.yt+'&iv_load_policy=3&fs=0&disablekb=1&enablejsapi=1&origin='+encodeURIComponent(location.origin);
     box.appendChild(f);
+    setTimeout(function(){ try{ var _ps=document.getElementById('accrOvPoster'); if(_ps) _ps.classList.add('hide'); }catch(e){} },900);
     var n=0, t=setInterval(function(){
       try{ f.contentWindow.postMessage('{"event":"command","func":"unMute","args":""}','*');
            f.contentWindow.postMessage('{"event":"command","func":"setVolume","args":[100]}','*');
@@ -2215,7 +2223,7 @@ window.__ytCoverChain=function(img,id){
       events:{
         onReady:function(e){ sound(e.target); },
         onStateChange:function(e){
-          if(e.data===1) sound(e.target);
+          if(e.data===1){ sound(e.target); try{ var _ps=document.getElementById('accrOvPoster'); if(_ps) _ps.classList.add('hide'); }catch(_e){} }
           /* mobile YouTube parks the video on its poster (and shows its own play/pause trio) when sound blocks the autoplay;
              start muted, then nudge it back to playing so the student never sees that chrome */
           if(e.data===2||e.data===-1){ setTimeout(function(){ try{ if(yt&&yt.getPlayerState&&yt.getPlayerState()!==1) sound(yt); }catch(err){} },400); }
@@ -2253,7 +2261,7 @@ window.__ytCoverChain=function(img,id){
     if(ov) return ov;
     ov=document.createElement('div'); ov.className='accr-ov'; ov.id='accrOv';
     ov.innerHTML='<div class="accr-ov-stage" id="accrOvStage">'+
-      '<div class="accr-ov-vbox" id="accrOvVbox"><div id="accrOvPlayer"></div>'+
+      '<div class="accr-ov-vbox" id="accrOvVbox"><img id="accrOvPoster" class="accr-ov-poster" alt=""><div id="accrOvPlayer"></div>'+
       '<div class="accr-ov-topbar" id="accrOvTop" style="background:linear-gradient(180deg,#0B0710 0%,#0B0710 84%,rgba(11,7,16,0) 100%)"><b id="accrOvTopT"></b><span id="accrOvTopC"></span></div>'+
       '<button type="button" class="accr-ov-x2" id="accrOvX2" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>'+
       '<div class="accr-ov-botbar" id="accrOvBot" style="background:linear-gradient(0deg,#0B0710 0%,#0B0710 80%,rgba(11,7,16,0) 100%)"></div>'+
@@ -2388,6 +2396,11 @@ window.__ytCoverChain=function(img,id){
   function ovRender(n){
     if(!ov||n<0||n>=FEED.length) return;
     ovIdx=n; var r=FEED[n];
+    /* v627: بوستر الريل الجديد يظهر في نفس لحظة السحب، مش بعد ما اللاعب يجهز */
+    try{
+      var ps=document.getElementById('accrOvPoster');
+      if(ps){ ps.classList.remove('hide'); ps.src=window.__ytCover?window.__ytCover(r.yt):('https://i.ytimg.com/vi/'+r.yt+'/hqdefault.jpg'); }
+    }catch(e){}
     ov.querySelector('#accrOvTitle').textContent=(r.t||r.ch||'');
     var __tt=ov.querySelector('#accrOvTopT'), __tc=ov.querySelector('#accrOvTopC');
     if(__tt) __tt.textContent=(r.t||r.ch||'');
@@ -2880,7 +2893,7 @@ function renderLessonsNav(){
   const nav = document.getElementById('lessonsNav');
   /* ١ يناير (طلب المستر — بند ١٠): شريط الدروس ما يرجعش لأول كارت لوحده.
      بنحفظ مكان التمرير قبل إعادة الرسم ونرجّعه بعده. */
-  const __keepX = (window.__navTouching ? 0 : (nav.scrollLeft || 0));
+  const __keepX = (nav.scrollLeft || 0);   /* v627: كان بيبقى 0 وقت اللمس، فالرسم الوسط السحب بيرجّع الشريط لأوله */
   nav.innerHTML = '';
   lessons.forEach(lesson => {
     const __king = (document.body.classList.contains('is-king')) || (typeof qgIsAdminView === 'function' && qgIsAdminView());
@@ -7597,7 +7610,7 @@ function renderLessonsNav(){
   const nav = document.getElementById('lessonsNav');
   /* ١ يناير (طلب المستر — بند ١٠): شريط الدروس ما يرجعش لأول كارت لوحده.
      بنحفظ مكان التمرير قبل إعادة الرسم ونرجّعه بعده. */
-  const __keepX = (window.__navTouching ? 0 : (nav.scrollLeft || 0));
+  const __keepX = (nav.scrollLeft || 0);   /* v627: كان بيبقى 0 وقت اللمس، فالرسم الوسط السحب بيرجّع الشريط لأوله */
   nav.innerHTML = '';
   lessons.forEach(lesson => {
     const isLocked = lesson.is_active === false;
@@ -12390,13 +12403,31 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
        لوحده 1.35MB كان بيأخّر المحادثة، والقواعد آخر طابور الإضافات. */
     S('js/mc-videos.js').then(function(){ return S('js/moviecourse.js'); }).then(function(){ return S('js/shadow.js'); });
     S('js/mc-ipa.js');
-    S('js/conv-data.js').then(function(){ return S('js/conv-data-L2.js'); }).then(function(){ return S('js/conv-data-L3.js'); }).then(function(){ return S('js/conv-audio.js'); }).then(function(){ return S('js/conv.js'); });
+    /* v627 (بند ٣): كود كورس المحادثة بيفضل مع الإقلاع لأنه بيلفّ التنقل،
+       لكن بياناته (٣.٦ ميجا) بقت بتتحمّل لما قسم المحادثة يتفتح. */
+    S('js/conv.js');
+    window.__accConvData = function(){
+      if(window.__accConvP) return window.__accConvP;
+      window.__accConvP = S('js/conv-data.js')
+        .then(function(){ return S('js/conv-data-L2.js'); })
+        .then(function(){ return S('js/conv-data-L3.js'); })
+        .then(function(){ return S('js/conv-audio.js'); })
+        .then(function(){ try{ window.dispatchEvent(new Event('accConvData')); }catch(e){} });
+      return window.__accConvP;
+    };
     S('js/gx-book-data.js').then(function(){ return S('js/grammar.js'); });
   }
   /* v477: طبقة الصوت فورًا بالتوازي مع أول رسم، مش بعد load وانتظار الشاشة الأساسية.
      قبل كده أول لمسة كانت تستنى __accVoiceReady لحد ٤ ثواني، وبعدها كل حاجة سريعة. */
   S('js/voice.js');
   startMovieCourse();
+  /* v627: الترجمة تبدأ لما قسم الكورسات يتفتح — مش مع فتح التطبيق */
+  try{
+    document.addEventListener('click', function(ev){
+      var t = ev.target && ev.target.closest ? ev.target.closest('#accNav .nv-item[data-tab="courses"]') : null;
+      if(t && window.__mcCapLoad){ try{ window.__mcCapLoad(); }catch(e){} }
+    }, true);
+  }catch(e){}
   var i=0;
   function C(u){ return new Promise(function(res){ var l=document.createElement('link'); l.rel='stylesheet'; l.href=accV(u); l.onload=res; l.onerror=res; document.head.appendChild(l); }); }
   function J(u){ return fetch(accV(u)).then(function(r){return r.json();}).then(function(d){ window.__SQ_DATA=d; }).catch(function(){}); }
@@ -13658,7 +13689,9 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
 .accw-stage{position:absolute;inset:0;background:#0d0a0d;}
 .accw-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;}
 .accw-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
-.accw-stage.live .accw-poster{display:none;}
+.accw-stage .accw-poster{display:block;z-index:3;}   /* v627: البوستر يفضل فوق اللاعب لحد ما أول فريم حقيقي يرسم */
+.accw-stage #accWFrame{position:relative;z-index:1;}
+.accw-stage.framed .accw-poster{display:none;}
 .accw-stage.live .accw-play{display:none;}
 .accw-veil{position:absolute;left:0;right:0;height:46px;z-index:5;pointer-events:none;display:flex;align-items:center;gap:10px;padding:0 12px;}
 .accw-veil.top{top:0;background:#0d0a0d;}
@@ -13910,6 +13943,8 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
             if(playing){ try{ e.target.playVideo(); }catch(_){} }
           },
           onStateChange:function(e){
+            /* v627 (بنده ١): أول فريم حقيقي وصل — ساعتها بس البوستر يتشال */
+            if(e.data===1){ try{ var _st0=document.getElementById('accWStage'); if(_st0) _st0.classList.add('framed'); }catch(_e){} }
             if(!playing) return;
             if(e.data===1){ gotTime=true; startPoll(); }
             if(e.data===0){ finish(); }
@@ -14729,6 +14764,75 @@ body.acc-present #wordsContainer .mc-dark{max-width:none!important;margin-left:0
 @media (orientation:landscape) and (min-width:600px){#wordsContainer:has(> .word-card){grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 #wordsContainer:has(> .word-card) > .qz-btn-wrap{grid-column:1/-1!important}
 </style>
+<script id="accSkeletons">
+/* v627 (بند ٤): الأقسام اللي بتيجي متأخرة في الرئيسية (فيديو المستوى، الشادونج، الريلز)
+   بتقعد بارتفاع محفوظ من آخر زيارة، فمفيش حاجة تحت jumping. المحتوى بيملاها زي ما هو. */
+(function(){
+  var KEY = 'accSecH3';
+  var IDS = ['accWideHome','accShHome','accrWrap'];
+  var cache = {};
+  try{ cache = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }catch(e){ cache = {}; }
+  function el(id){ return document.getElementById(id); }
+  function reserve(){
+    IDS.forEach(function(id){
+      var n = el(id); if(!n) return;
+      var h = Math.round(cache[id] || 0);
+      if(h < 60) return;
+      var now = Math.round(n.getBoundingClientRect().height);
+      if(now >= h * 0.55) return;          /* المحتوى وصل — مفيش داعي للحجز */
+      n.style.minHeight = h + 'px';
+      n.classList.add('acc-sk');
+    });
+  }
+  function measure(){
+    var out = {};
+    IDS.forEach(function(id){
+      var n = el(id); if(!n) return;
+      var keep = n.style.minHeight;
+      n.style.minHeight = '';
+      var h = Math.round(n.getBoundingClientRect().height);
+      n.style.minHeight = keep;
+      n.classList.remove('acc-sk');
+      if(h > 60 && n.children.length) out[id] = h;
+    });
+    try{ localStorage.setItem(KEY, JSON.stringify(out)); }catch(e){}
+  }
+  function clearSkeleton(){
+    IDS.forEach(function(id){ var n = el(id); if(n && n.children.length){ n.classList.remove('acc-sk'); } });
+  }
+  reserve();
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', reserve);
+  /* الأقسام المتأخرة بتتخلق بعد كده — بنحجز أول ما تظهر */
+  (function watch(){
+    var n = 0;
+    var t = setInterval(function(){
+      reserve();
+      if(++n > 40){ clearInterval(t); }        /* ٤ ثواني بس */
+    }, 100);
+  })();
+  window.addEventListener('load', function(){
+    setTimeout(function(){ reserve(); }, 400);
+    setTimeout(function(){ clearSkeleton(); }, 2600);
+    setTimeout(measure, 4200);
+  });
+  /* لو الأقسام اتبنت بعد كده، الحجز بيتشال أول ما يبقى فيه محتوى حقيقي */
+  try{
+    var mo = new MutationObserver(function(){ clearSkeleton(); });
+    IDS.forEach(function(id){ var n = el(id); if(n) mo.observe(n, { childList:true }); });
+    setTimeout(function(){ try{ mo.disconnect(); }catch(e){} }, 9000);
+  }catch(e){}
+})();
+</script>
+<style>
+/* v627: هيكل بارتفاع محفوظ بدل فراغ بيقفز */
+#accWideHome.acc-sk,#accShHome.acc-sk,#accrWrap.acc-sk{
+  position:relative;border-radius:18px;background:#F4F1F8;
+  background-image:linear-gradient(100deg,#F4F1F8 0%,#FBF9FE 40%,#F4F1F8 80%);
+  background-size:220% 100%;animation:accSkShimmer 1.15s linear infinite;
+}
+@keyframes accSkShimmer{0%{background-position:120% 0}100%{background-position:-20% 0}}
+@media (prefers-reduced-motion: reduce){#accWideHome.acc-sk,#accShHome.acc-sk,#accrWrap.acc-sk{animation:none}}
+</style>
 <script id="accStripTouch">
 /* ١ يناير (طلب المستر — بند ١٠): الشريط يتبع الصباع، ومفيش توسيط أثناء السحب. */
 (function(){
@@ -14766,6 +14870,10 @@ body.acc-present #wordsContainer .mc-dark{max-width:none!important;margin-left:0
   function inLesson(){
     try{ return document.querySelectorAll('#wordsContainer .word-card').length > 0; }catch(e){ return false; }
   }
+  /* v627 (بند ٦): الرجوع من قسم الكورسات يرجّع للرئيسية جوه التطبيق، مش يخرج منه */
+  function onCourses(){
+    try{ return !!document.querySelector('#accNav .nv-item[data-tab="courses"].on'); }catch(e){ return false; }
+  }
   function toHome(){
     try{
       var b=document.querySelector('#accNav .nv-item[data-tab="home"]');
@@ -14777,7 +14885,7 @@ body.acc-present #wordsContainer .mc-dark{max-width:none!important;margin-left:0
   window.addEventListener('popstate', function(){
     var handled=false;
     if(closeReel()) handled=true;
-    else if(inLesson() && toHome()) handled=true;
+    else if((inLesson() || onCourses()) && toHome()) handled=true;
     if(handled){ try{ history.pushState({accGuard:1}, ''); }catch(e){} }
   });
 })();
