@@ -14930,9 +14930,12 @@ body.acc-present #wordsContainer .mc-dark{max-width:none!important;margin-left:0
     if(!out) return;
     if(!list.length){ out.style.display='none'; out.innerHTML=''; return; }
     out.innerHTML=list.map(function(r,i){
-      return '<button type="button" class="acc-sr" data-i="'+i+'"><span class="acc-sr-t">'+r.t+'</span>'+
-             '<span class="acc-sr-l">'+String(r.label).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];})+'</span>'+
-             (r.cname?'<span class="acc-sr-c">'+String(r.cname).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];})+'</span>':'')+
+      var nm=String(r.label).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});
+      var cn=r.cname?String(r.cname).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}):'';
+      return '<button type="button" class="acc-sr" data-i="'+i+'">'+
+             '<span class="acc-sr-l" dir="auto">'+nm+'</span>'+
+             '<span class="acc-sr-m"><span class="acc-sr-t">'+r.t+'</span>'+
+             (cn?'<span class="acc-sr-c" dir="auto">'+cn+'</span>':'')+'</span>'+
              '</button>';
     }).join('');
     out.style.display='block';
@@ -15013,15 +15016,18 @@ body.acc-present #wordsContainer .mc-dark{max-width:none!important;margin-left:0
 #accSearch input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-family:inherit;font-size:13px;
   font-weight:800;color:#1b1720;text-align:right;}
 #accSearch input::placeholder{color:#a2909c;font-weight:700;}
-#accSearch .acc-s-out{display:none;position:absolute;z-index:9401;left:0;right:0;top:52px;background:#fff;border-radius:16px;
+#accSearch .acc-s-out{display:none;position:static;margin-top:8px;background:#fff;border-radius:16px;
   border:1px solid rgba(51,43,36,.10);box-shadow:0 20px 40px -24px rgba(40,10,30,.6);overflow:hidden;max-height:46vh;overflow-y:auto;}
-#accSearch .acc-sr{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;border-bottom:1px solid #F4EFF8;
-  padding:11px 13px;font-family:inherit;text-align:right;cursor:pointer;}
+#accSearch .acc-sr{display:flex;flex-direction:column;align-items:stretch;gap:5px;width:100%;background:none;border:0;
+  border-bottom:1px solid #F4EFF8;padding:10px 13px;font-family:inherit;text-align:right;cursor:pointer;}
 #accSearch .acc-sr:last-child{border-bottom:0;}
 #accSearch .acc-sr-t{flex:0 0 auto;font-size:9.5px;font-weight:900;color:#6D28D9;background:rgba(109,40,217,.10);
   border-radius:999px;padding:3px 8px;}
-#accSearch .acc-sr-l{flex:1;min-width:0;font-size:12.5px;font-weight:800;color:#1b1720;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-#accSearch .acc-sr-c{flex:0 0 auto;font-size:10px;font-weight:700;color:#a2909c;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#accSearch .acc-sr-l{display:block;font-size:12.5px;font-weight:800;color:#1b1720;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;unicode-bidi:isolate;text-align:start;}
+#accSearch .acc-sr-m{display:flex;align-items:center;gap:6px;}
+#accSearch .acc-sr-c{flex:1;min-width:0;font-size:10px;font-weight:700;color:#a2909c;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;unicode-bidi:isolate;text-align:start;}
 </style>
 <script id="accStripTouch">
 /* ١ يناير (طلب المستر — بند ١٠): الشريط يتبع الصباع، ومفيش توسيط أثناء السحب. */
