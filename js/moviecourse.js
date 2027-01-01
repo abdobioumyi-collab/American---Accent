@@ -793,7 +793,7 @@
             }catch(e){}
           },
           onStateChange: function(ev){
-            if(ev && (ev.data === 1 || ev.data === 3)){ var po = document.getElementById('mcPoster'); if(po) po.classList.add('hide'); }
+            if(ev && ev.data === 1){ var po = document.getElementById('mcPoster'); if(po) po.classList.add('hide'); }
             if(ev && ev.data === 1){ try{ mcKillCaps(ev.target); }catch(e){} }
             if(ev && ev.data === 0) unlockQuiz();     /* 0 = ENDED */
           }
@@ -1122,7 +1122,7 @@
         if(typeof inf.duration === 'number' && isFinite(inf.duration) && inf.duration > 0){ _mcInfo.d = inf.duration; }
         if(typeof inf.playerState === 'number'){
           _mcInfo.state = inf.playerState;
-          if(inf.playerState === 1 || inf.playerState === 3){ var po = document.getElementById('mcPoster'); if(po) po.classList.add('hide'); }
+          if(inf.playerState === 1){ var po = document.getElementById('mcPoster'); if(po) po.classList.add('hide'); }
           if(inf.playerState === 0) unlockQuiz();
         }
       }catch(e){}
