@@ -502,6 +502,8 @@
     "/eɪ/ (صوت إي المشدد)": "/audio/ipa/ei-diphthong.mp3",
     "/θ/": "/audio/ipa/th-voiceless.mp3",
     "/ð/": "/audio/ipa/th-voiced.mp3",
+    "/θ/ (th مثل الثاء)": "/audio/ipa/th-voiceless.mp3",
+    "/ð/ (th مثل الذال)": "/audio/ipa/th-voiced.mp3",
     "/p/": "/audio/ipa/p.mp3",
     "/v/": "/audio/ipa/v.mp3",
     "/ŋ/": "/audio/ipa/ng.mp3",
