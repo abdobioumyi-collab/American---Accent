@@ -2,8 +2,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="634">
-<link rel="preload" as="script" href="js/voice.js?v=634">
+<meta name="acc-build" content="635">
+<link rel="preload" as="script" href="js/voice.js?v=635">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#F4F1FF!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#F4F1FF;visibility:visible!important}
 #accVerSplash .sp{width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#6D28D9;animation:accSpin .8s linear infinite}
@@ -86,7 +86,7 @@
 </script>
 <!-- v627 (بند ٣): ملفات الترجمة مش بتتحمّل مع فتح التطبيق. الفهرس الصغير بس هو اللي بيوصل،
      والنص (٦٤٠ كيلو) بييجي لما قسم الفيديوهات يتفتح أو فيديو يتفتح. -->
-<script src="js/mc-cap-index.js?v=634"></script>
+<script src="js/mc-cap-index.js?v=635"></script>
 <script src="js/mc-cap-off.js?v=505"></script>
 <script>/* ٢٤ ديسمبر: مفيش أي قفل اتجاه على مستوى الصفحة — نسيب النظام يعرض زرار اللف زي أي موقع */
 try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}</script>
@@ -1597,7 +1597,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=634">
+<link rel="manifest" href="manifest.json?v=635">
 <meta name="theme-color" content="#6D28D9">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1690,7 +1690,7 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
 </script>
 
 
-<link rel="stylesheet" href="purple.css?v=634">
+<link rel="stylesheet" href="purple.css?v=635">
 </head>
 <body>
 
@@ -2124,20 +2124,18 @@ window.__ytCoverChain=function(img,id){
     try{ if(window.__acc && window.__acc.prefetch) window.__acc.prefetch(); }catch(e){}
   }
   function build(){
-    /* v613: لو الريلز مفكوك عشان الكورسات/درس مفتوح، ما يتبنيش من ورا الفك */
-    if(window.__accReelsOff) return;
-    if(document.getElementById('accrWrap')) return;
-    /* v632 (شكوى المستر): الريلز كانت بتتبني تاني وإحنا في الكورسات، فبتنزل تحت الكورسات
-       لأن التابات ما بتعرفش العقدة الجديدة. ما تتبنيش غير وإحنا في الرئيسية أو الريلز. */
-    try{
-      var on = document.querySelector('#accNav .nv-item.on');
-      var tab = on ? String(on.getAttribute('data-tab') || '') : '';
-      if(tab && tab !== 'home' && tab !== 'reels') return;
-    }catch(e){}
-    var sec=document.createElement('section'); sec.className='accr-wrap'; sec.id='accrWrap';
+    /* v635 (كلامه بالحرف): القسم موجود في الصفحة من أول رسم، والمحتوى بيملا مكانه.
+       مفيش بناء متوقف على التاب ومفيش تكرار: عقدة واحدة بتتبني مرة واحدة،
+       والتنقل بين التابات بيخفيها ويوريها، ما بيعملش واحدة جديدة ولا بيشيلها. */
+    var _host=document.getElementById('accrWrap');
+    if(_host && _host.querySelector('#accrRail')) return;
+    var sec=_host;
+    if(!sec){ sec=document.createElement('section'); sec.className='accr-wrap'; sec.id='accrWrap'; }
     sec.innerHTML='<div class="accr-head"><i class="fa-solid fa-clapperboard"></i><b class="accv-t">ريلز</b><span class="accv-rule"></span><i class="accv-dot"></i></div><div class="accr-rail" id="accrRail"></div>';
-    var honor=document.querySelector('section.honor-wrap');
-    if(honor&&honor.parentNode) honor.parentNode.insertBefore(sec,honor); else document.body.insertBefore(sec,document.body.firstChild);
+    if(!_host){
+      var honor=document.querySelector('section.honor-wrap');
+      if(honor&&honor.parentNode) honor.parentNode.insertBefore(sec,honor); else document.body.insertBefore(sec,document.body.firstChild);
+    }
     rail=sec.querySelector('#accrRail');
     FEED.forEach(function(r,idx){
       var d=document.createElement('div'); d.className='accr-item'; d.setAttribute('role','button'); d.tabIndex=0;
@@ -12419,7 +12417,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 /* الأجزاء اللي مش محتاجة تتحمّل قبل أول رسم: الإدارة، القواعد، الامتحان، الصوت، القصص.
    بتتحمّل بالترتيب بعد ما التطبيق يرسم أول شاشة، فالشاشة الأولى مش مستنياها. */
 (function(){
-  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=634'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
+  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=635'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
   /* v227: كورس الفيديوهات كان آخر الطابور التسلسلي، فعلى نت بطيء ممكن ياخد
      وقت طويل قبل ما يظهر في الشريط. بيتحمّل دلوقتي بالتوازي مع باقي الإضافات،
      وboot بتاعه بيعيد رسم الشريط أول ما يوصل. */
@@ -13131,7 +13129,9 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
   }
 
   var _reelsNode = null, _reelsNext = null;
-  function unmountReels(){
+  /* v635: مفيش فك من الـDOM ومفيش إعادة تركيب. العقدة بتفضل مكانها، والتابات بتخفيها. */
+  function unmountReels(){ return; }
+  function _unmountReelsOld(){
     /* v613: فك حقيقي من الـDOM (مش إخفاء) + قفل إعادة البناء لحد ما نرجع للرئيسية/الريلز */
     window.__accReelsOff = true;
     var w = document.getElementById('accrWrap');
@@ -13140,7 +13140,8 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
     if(window.__accrStill) window.__accrStill.stop();
     if(w.parentNode) w.parentNode.removeChild(w);
   }
-  function mountReels(){
+  function mountReels(){ return; }
+  function _mountReelsOld(){
     window.__accReelsOff = false;
     /* v632: لو فيه نسخة زيادة اتبنت في وقت غلط، بتتشال قبل ما نرجّع الأصلية */
     try{
@@ -13158,8 +13159,8 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
     /* v613: ريل الريلز ما يتركبش أصلًا في مركز الكورسات ولا تحت أي درس مفتوح
        (مثال: درس this/that في القواعد، النزول لتحت ما يلاقيش ريلز) — فك من الـDOM مش إخفاء.
        بيرجع بس في الرئيسية/الريلز والدرج مقفول. */
-    var _dr=document.getElementById('accLvlDrawer');
-    if(tab==='courses' || tab==='account' || (_dr && _dr.classList.contains('open'))) unmountReels(); else mountReels();
+    /* v635: القسم مش بيتفك ولا بيتبني من جديد — التاب بيخفي ويوري بس */
+    window.__accReelsOff = false;
     document.body.className=document.body.className.replace(/\s*acc-tab-\S+/g,'')+' acc-tab-'+tab;
     var P=panes();
     var cur=P[tab]||[], all=[];
@@ -13677,16 +13678,18 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
     }).catch(function(){ setLbl('اضغط وسجل صوتك','التقييم مش متاح دلوقتي — جرب تاني'); });
   }
   function build(){
-    if(document.getElementById('accShHome')) return;
+    /* v635: القسم متخلوق من أول رسم، وهنا بنملا مكانه بس — مرة واحدة */
+    var host=document.getElementById('accShHome');
+    if(host && host.getAttribute('data-built')==='1') return;
     var wrap=document.getElementById('accrWrap'); if(!wrap||!wrap.parentNode) return;
     var d=pick(); if(!d||!d.lines.length) return;
     data=d;
-    var sec=document.createElement('section'); sec.id='accShHome';
-    wrap.parentNode.insertBefore(sec,wrap.nextSibling);
+    if(!host){ host=document.createElement('section'); host.id='accShHome'; wrap.parentNode.insertBefore(host,wrap.nextSibling); }
+    host.setAttribute('data-built','1');
     render();
   }
   var tries=0;
-  function tryBuild(){ build(); if(document.getElementById('accShHome')||++tries>60) clearInterval(iv); }
+  function tryBuild(){ build(); var _h=document.getElementById('accShHome'); if((_h&&_h.getAttribute('data-built')==='1')||++tries>60) clearInterval(iv); }
   var iv=setInterval(tryBuild,700);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){setTimeout(tryBuild,600);}); else setTimeout(tryBuild,600);
   window.__accShHome={rebuild:function(){cur=0;data=null;done={};takes={};stopMine();var h=document.getElementById('accShHome');if(h)h.remove();build();},go:go,advance:advance,setTake:setTake,cur:function(){return cur;},mine:function(){return {has:!!(takes[cur]&&mineURLs[cur]),playing:!!(mineAudio&&!mineAudio.paused),t:mineAudio?Math.round(mineAudio.currentTime*100)/100:0};},pick:pick,scoreWith:scoreWith,sound:function(){return {pass:SND.pass,fail:SND.fail,ctx:AC?AC.state:'none'};},say:say,last:function(){return window.__accShLast||null;},aud:function(){var o={mode:(window.__accShLast||{}).mode||null,ready:!!shReady};try{o.state=shYt.getPlayerState();o.t=Math.round(shYt.getCurrentTime()*100)/100;o.muted=shYt.isMuted();o.vol=shYt.getVolume();}catch(e){}return o;},clip:function(){var L=data&&data.lines[cur];return L?lineAudioURL(L.text):'';}};
@@ -14365,18 +14368,20 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
     return (tr.clientWidth||1);
   }
   function build(){
-    if(document.getElementById('accWideHome')) return;
+    /* v635: القسم متخلوق من أول رسم، وهنا بنملا مكانه بس — مرة واحدة */
+    var host=document.getElementById('accWideHome');
+    if(host && host.getAttribute('data-built')==='1') return;
     var anchor=document.getElementById('accrWrap')||document.getElementById('accShHome');
     if(!anchor||!anchor.parentNode) return;
     var d=pick(); if(!d) return;
     vids=d.vids||[]; vi=0;
     data={level:d.level,video:vids[0].video,lines:vids[0].lines}; cur=0;
-    var sec=document.createElement('section'); sec.id='accWideHome';
-    anchor.parentNode.insertBefore(sec,anchor.nextSibling);
+    if(!host){ host=document.createElement('section'); host.id='accWideHome'; anchor.parentNode.insertBefore(host,anchor.nextSibling); }
+    host.setAttribute('data-built','1');
     render();
   }
   var tries=0;
-  function tryBuild(){ build(); if(document.getElementById('accWideHome')||++tries>60) clearInterval(iv); }
+  function tryBuild(){ build(); var _h=document.getElementById('accWideHome'); if((_h&&_h.getAttribute('data-built')==='1')||++tries>60) clearInterval(iv); }
   var iv=setInterval(tryBuild,700);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){setTimeout(tryBuild,700);}); else setTimeout(tryBuild,700);
   /* v603 (طلبه: السحب مش بيعمل حاجة): بنمسك السحب بإيدينا على تراك الفيديوهات،
@@ -14865,6 +14870,73 @@ body.acc-present #wordsContainer .mc-dark{max-width:none!important;margin-left:0
   }catch(e){}
 })();
 </script>
+<script id="accHomeSections">
+/* v635 (كلامه بالحرف): الأقسام التلاتة (الريلز، فيديو المستوى، الشادونج) موجودة في الصفحة
+   من أول رسم بهيكل بارتفاع ثابت، والمحتوى بيملا الهيكل. مفيش قسم وجوده متوقف على تاب
+   أو على إن حد بناه، ومفيش عقدة بتتشال وتتبني تاني — التنقل بيخفي ويوري بس. */
+(function(){
+  'use strict';
+  var WANT=[['accrWrap','accr-wrap'],['accWideHome',''],['accShHome','']];
+  function watchFill(n){
+    try{
+      new MutationObserver(function(){
+        if(n.children.length && n.scrollHeight>40){ n.classList.remove('acc-sk'); n.style.minHeight=''; }
+      }).observe(n,{childList:true});
+    }catch(e){}
+  }
+  function ensure(){
+    var honor=document.querySelector('section.honor-wrap');
+    if(!honor||!honor.parentNode) return false;
+    for(var i=0;i<WANT.length;i++){
+      var id=WANT[i][0], n=document.getElementById(id);
+      if(!n){
+        n=document.createElement('section'); n.id=id;
+        if(WANT[i][1]) n.className=WANT[i][1];
+        n.classList.add('acc-sk');
+        honor.parentNode.insertBefore(n,honor);   /* نفس ترتيب الصفحة: ريلز، فيديو المستوى، شادونج */
+        watchFill(n);
+      }else if(!n.__accWatch){ n.__accWatch=1; if(n.classList.contains('acc-sk')) watchFill(n); }
+    }
+    return true;
+  }
+  if(!ensure()){ var k=0, t=setInterval(function(){ if(ensure()||++k>150) clearInterval(t); },80); }
+  window.__accSectionsEnsure=ensure;
+})();
+</script>
+<style>
+/* v635: ارتفاع الهيكل قبل ما المحتوى يوصل — مقاس من الصفحة الحقيقية على عرض ٣٩٠ و٩٠٠ */
+#accrWrap.acc-sk{min-height:clamp(360px,148vw,1050px)}
+#accWideHome.acc-sk{min-height:clamp(300px,204vw,1015px)}
+#accShHome.acc-sk{min-height:clamp(420px,143vw,560px)}
+</style>
+<script id="accNavScroll">
+/* v635 (طلبه): شريط التابات تحت بيختفي وهو بيسكرول وبيرجع أول ما يوقف أو يرجع لفوق. */
+(function(){
+  'use strict';
+  var nav=null, idle=null, lastY=0;
+  function el(){ return nav || (nav=document.getElementById('accNav')); }
+  function hide(){ var e=el(); if(e) e.classList.add('acc-nav-down'); }
+  function show(){ var e=el(); if(e) e.classList.remove('acc-nav-down'); }
+  function later(){ clearTimeout(idle); idle=setTimeout(show,170); }
+  function onScroll(){
+    var e=el(); if(!e) return;
+    var y=window.pageYOffset||document.documentElement.scrollTop||0;
+    if(y<=24){ show(); lastY=y; clearTimeout(idle); return; }
+    if(Math.abs(y-lastY)>6){ lastY=y; hide(); }
+    later();
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('touchend',later,{passive:true});
+  window.addEventListener('pointerup',later,{passive:true});
+  document.addEventListener('click',function(e){ if(e.target&&e.target.closest&&e.target.closest('#accNav')) show(); },true);
+  setInterval(function(){ if((window.pageYOffset||0)<=24) show(); },1500);
+})();
+</script>
+<style>
+#accNav{transition:transform .24s cubic-bezier(.22,.8,.24,1),opacity .24s ease;}
+#accNav.acc-nav-down{transform:translateY(calc(100% + 30px));opacity:.001;pointer-events:none;}
+@media (prefers-reduced-motion:reduce){#accNav{transition:none}}
+</style>
 <style>
 /* v627: هيكل بارتفاع محفوظ بدل فراغ بيقفز */
 #accWideHome.acc-sk,#accShHome.acc-sk,#accrWrap.acc-sk{
@@ -15507,9 +15579,9 @@ header.hero .hero-name,header.hero h1{text-shadow:0 2px 0 rgba(255,255,255,.6),0
   window.addEventListener('acc:audio-missing', clearAll);
 })();
 </script>
-<script src="purple.js?v=634" defer></script>
-<link rel="stylesheet" href="css/aa-smooth.css?v=634">
-<script src="js/aa-smooth.js?v=634" defer></script>
+<script src="purple.js?v=635" defer></script>
+<link rel="stylesheet" href="css/aa-smooth.css?v=635">
+<script src="js/aa-smooth.js?v=635" defer></script>
 </body>
 </html>
 
