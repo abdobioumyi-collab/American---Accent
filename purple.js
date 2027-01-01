@@ -124,6 +124,13 @@
       wrap.appendChild(im); vb.appendChild(wrap);
     }
     var img=document.getElementById('accrOvPosterImg');
+    /* v643 (بنده ١٥): لو الغلاف موجود من غير صورته، img بيبقى null وكل تغيير ريل
+       بيرمي استثناء في طبقة البوستر. بنعملها لو مش موجودة. */
+    if(!img){
+      img=document.createElement('img'); img.id='accrOvPosterImg'; img.alt='';
+      img.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;';
+      wrap.appendChild(img);
+    }
     if(id){
       img.onerror=function(){ img.onerror=null; img.src='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'; };
       img.src='https://i.ytimg.com/vi/'+id+'/maxresdefault.jpg';
