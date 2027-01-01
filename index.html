@@ -2047,13 +2047,16 @@ window.__ytCoverChain=function(img,id){
      load, so the two can never disagree about which of his is first. */
   function shuffledFeed(){ var arr=FEED.slice(), rnd=mulberry32(daySeed());
     var mine=arr.filter(function(r){ return r.mine; });
-    var rest=arr.filter(function(r){ return !r.mine; });
+    var first=null;
+    if(mine.length){
+      var k=0; try{ k=parseInt(localStorage.getItem('accr_mine_rot')||'0',10)||0; }catch(e){}
+      first=mine[((k%mine.length)+mine.length)%mine.length];
+      try{ localStorage.setItem('accr_mine_rot', String((k+1)%mine.length)); }catch(e){}
+    }
+    /* everything except the one already pinned in first place, so nothing repeats within one load */
+    var rest=arr.filter(function(r){ return !first || r.yt!==first.yt; });
     for(var i=rest.length-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)); var tmp=rest[i]; rest[i]=rest[j]; rest[j]=tmp; }
-    if(!mine.length) return rest;
-    var k=0; try{ k=parseInt(localStorage.getItem('accr_mine_rot')||'0',10)||0; }catch(e){}
-    var first=mine[((k%mine.length)+mine.length)%mine.length];
-    try{ localStorage.setItem('accr_mine_rot', String((k+1)%mine.length)); }catch(e){}
-    return [first].concat(rest); }
+    return first?[first].concat(rest):rest; }
   /* ١ يناير (طلب المستر — بند ٦٢٥): مكتبة Cake English — ٢٤ رابط من القناة،
      اتشال منها ٧ لأن شاشتها زحمة أو جودتها ضعيفة. نفس مسار المشغّل ونفس الغلاف. */
   /* ١ يناير ٦٣٠: اتشالوا كمان «Flap T» و«Connect speech» من الريلز (دروس النطق فضلت زي ما هي
@@ -2061,12 +2064,19 @@ window.__ytCoverChain=function(img,id){
   /* ١ يناير ٦٢٨: المستر شاف واحد منهم مش مناسب لمنصة أطفال، فاتشالوا ٣
      (اللبس مش محتشم): h7ybc3n1bR8 و OKTZJkhFfVc و TIxl56muPIc. الباقي ١٤. */
   var CAKE_FEED=[{"yt": "cA79qOginsw", "t": "3 Ways to Answer 'How does that sound?'💡", "ch": "CAKE ENGLISH", "ar": ""},{"yt": "04m005JlMnY", "t": "4 Animal Idioms 🐭🐴😺", "ch": "CAKE ENGLISH", "ar": ""},{"yt": "w1EJE8eA_pc", "t": "Tongue Twister Challenge 💥", "ch": "CAKE ENGLISH", "ar": ""},{"yt": "sltxHQaNkvc", "t": "Meaning of \"I've got a lot on my plate\"🍽️", "ch": "CAKE ENGLISH", "ar": ""},{"yt": "ySMtlJWE3h4", "t": "Say this instead of 'I don't understand'", "ch": "CAKE ENGLISH", "ar": ""},{"yt": "It_l5Z_eMiw", "t": "Do you know any words that rhyme with 'CAKE'?", "ch": "CAKE ENGLISH", "ar": ""},{"yt": "qZdIQd22Dh0", "t": "Do you know any of these homophones?", "ch": "CAKE ENGLISH", "ar": ""},{"yt": "V9NUe4NvpmQ", "t": "How well do you know your vocabulary?", "ch": "CAKE ENGLISH", "ar": ""},{"yt": "dbS6PqnISLM", "t": "US🇺🇸 vs UK🇬🇧 Vocabulary | Save for more!", "ch": "CAKE ENGLISH", "ar": ""},{"yt": "1PMC-9OHXzw", "t": "Meaning of 'Iffy'?", "ch": "CAKE ENGLISH", "ar": ""},{"yt": "1drCsorB4w0", "t": "Stop saying 'VERY' ❌", "ch": "CAKE ENGLISH", "ar": ""},{"yt": "m47VpfiRfj0", "t": "Pharmacy & Medicine English Expressions 💊", "ch": "CAKE ENGLISH", "ar": ""},{"yt": "QYXwFVXTKws", "t": "Essential Informal English Contractions 💡", "ch": "CAKE ENGLISH", "ar": ""}];
-  /* 2 Jan 2027 - his own videos from his channel BioGlish: one with a student, one on grammar,
-     one on American shortcuts. Titles are exactly as they are on YouTube; no invented Arabic. */
+  /* 2 Jan 2027 - his own videos from his channel BioGlish. The five he ticked in his own grid
+     rotate in the pinned first slot; the grammar video and the shortcuts video stay in the shuffle only. */
   var HIS_FEED=[
-    {"yt":"dNqdxaSKsVU","t":"مستقبل ابنك يستحق إنك تبدأ الاستثمار فيه من النهارده… وتعلّمه الـ American Accent !","ch":"BioGlish","ar":"","mine":1},
-    {"yt":"M5QMkVRR3YQ","t":"مش هتتلخبط في الأزمنة تاني بعد الفيديو دا","ch":"BioGlish","ar":"","mine":1},
-    {"yt":"lrmFHANrp1U","t":"4 shortcuts Americans really use, with clips from movies and TV","ch":"BioGlish","ar":"","mine":1}
+    /* pinned rotation - the five he ticked with a check, one per load, in turn.
+       Labels are the words printed on his own thumbnails; his YouTube titles for these are hashtag strings. */
+    {"yt":"dNqdxaSKsVU","t":"How old are you?","ch":"BioGlish","ar":"","mine":1},
+    {"yt":"DdwxCHjry1A","t":"Gonna","ch":"BioGlish","ar":"","mine":1},
+    {"yt":"a3dZmlh3gRI","t":"We are get out","ch":"BioGlish","ar":"","mine":1},
+    {"yt":"1Xp6EJ5wd4s","t":"ACTIVE GYM IS OPEN 24","ch":"BioGlish","ar":"","mine":1},
+    {"yt":"zjFzf_tqY9E","t":"Light L","ch":"BioGlish","ar":"","mine":1},
+    /* his, but in the shuffle only, never pinned */
+    {"yt":"M5QMkVRR3YQ","t":"مش هتتلخبط في الأزمنة تاني بعد الفيديو دا","ch":"BioGlish","ar":"","his":1},
+    {"yt":"lrmFHANrp1U","t":"4 shortcuts Americans really use, with clips from movies and TV","ch":"BioGlish","ar":"","his":1}
   ];
   FEED=FEED.concat(CAKE_FEED).concat(HIS_FEED);
   FEED=shuffledFeed();
