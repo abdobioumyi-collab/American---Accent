@@ -2,8 +2,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="661">
-<link rel="preload" as="script" href="js/voice.js?v=661">
+<meta name="acc-build" content="662">
+<link rel="preload" as="script" href="js/voice.js?v=662">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#F4F1FF!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#F4F1FF;visibility:visible!important}
 #accVerSplash .sp{width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#6D28D9;animation:accSpin .8s linear infinite}
@@ -86,7 +86,7 @@
 </script>
 <!-- v627 (بند ٣): ملفات الترجمة مش بتتحمّل مع فتح التطبيق. الفهرس الصغير بس هو اللي بيوصل،
      والنص (٦٤٠ كيلو) بييجي لما قسم الفيديوهات يتفتح أو فيديو يتفتح. -->
-<script src="js/mc-cap-index.js?v=661"></script>
+<script src="js/mc-cap-index.js?v=662"></script>
 <script src="js/mc-cap-off.js?v=505"></script>
 <script>/* ٢٤ ديسمبر: مفيش أي قفل اتجاه على مستوى الصفحة — نسيب النظام يعرض زرار اللف زي أي موقع */
 try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}</script>
@@ -1604,7 +1604,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=661">
+<link rel="manifest" href="manifest.json?v=662">
 <meta name="theme-color" content="#6D28D9">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1697,7 +1697,7 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
 </script>
 
 
-<link rel="stylesheet" href="purple.css?v=661">
+<link rel="stylesheet" href="purple.css?v=662">
 </head>
 <body>
 
@@ -6423,13 +6423,14 @@ function paintBuildStamp(){
   try{
     const el = document.getElementById('buildStamp');
     const no = document.getElementById('buildNo');
-    if(no){
-      /* ١ يناير: الشارة كانت بتطلع «No. 1» لما الرسم يحصل قبل ما __accNo يتظبط.
-         بنقرا رقم البناء من الميتا نفسه هنا، فمهما كان الترتيب الرقم بيبان صح. */
-      var _v = window.__accNo;
-      if(!_v){ try{ var _m = document.querySelector('meta[name="acc-build"]'); _v = _m ? parseInt(_m.getAttribute('content'), 10) : 0; }catch(e){} }
-      no.textContent = String(_v || 1);
-    }
+    /* ١ يناير (بنده ٥٩): الرقم من مصدر واحد بس، وهو ميتا الصفحة نفسها.
+       مفيش رقم احتياطي خالص: لو المصدر لسه مالوش قيمة، السطر ما بيتكتبش وما بيبانش
+       ولا لمحة واحدة. الرقم الغلط أسوأ من سطر مختفي. */
+    var _v = 0;
+    try{ var _m = document.querySelector('meta[name="acc-build"]'); _v = _m ? parseInt(_m.getAttribute('content'), 10) : 0; }catch(e){ _v = 0; }
+    if(!(_v > 0)) _v = 0;
+    if(no) no.textContent = _v ? String(_v) : '';
+    if(el) el.style.display = _v ? 'inline-block' : 'none';
     /* رقم البناء الحقيقي وبصمة الكود مخفيين هنا للتحقق بس، مش على الشاشة */
     if(el){
       el.setAttribute('data-build', window.__accBuild || '');
@@ -12433,7 +12434,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 /* الأجزاء اللي مش محتاجة تتحمّل قبل أول رسم: الإدارة، القواعد، الامتحان، الصوت، القصص.
    بتتحمّل بالترتيب بعد ما التطبيق يرسم أول شاشة، فالشاشة الأولى مش مستنياها. */
 (function(){
-  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=661'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
+  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=662'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
   /* v227: كورس الفيديوهات كان آخر الطابور التسلسلي، فعلى نت بطيء ممكن ياخد
      وقت طويل قبل ما يظهر في الشريط. بيتحمّل دلوقتي بالتوازي مع باقي الإضافات،
      وboot بتاعه بيعيد رسم الشريط أول ما يوصل. */
@@ -12575,7 +12576,7 @@ function closeBookPreview(){
 })();
 </script>
 <div id="buildStamp" style="display:block;padding:20px 12px 28px;text-align:center;direction:ltr;">
-  <span style="display:inline-block;padding:6px 14px;border-radius:999px;background:rgba(154,144,134,.10);font:700 11.5px/1.2 'Poppins',sans-serif;color:#9A9086;letter-spacing:.6px;">Version 2026 &middot; No. <span id="buildNo">1</span></span>
+  <span id="buildStamp" style="display:none;padding:6px 14px;border-radius:999px;background:rgba(154,144,134,.10);font:700 11.5px/1.2 'Poppins',sans-serif;color:#9A9086;letter-spacing:.6px;">Version 2026 &middot; No. <span id="buildNo"></span></span>
 </div>
 <!-- ===== حالة الأوفلاين: شريحة صغيرة + تحضير أصوات الدرس ===== -->
 <style id="acc-off-css">
@@ -15954,9 +15955,9 @@ header.hero .hero-name,header.hero h1{text-shadow:0 2px 0 rgba(255,255,255,.6),0
   window.addEventListener('acc:audio-missing', clearAll);
 })();
 </script>
-<script src="purple.js?v=661" defer></script>
-<link rel="stylesheet" href="css/aa-smooth.css?v=661">
-<script src="js/aa-smooth.js?v=661" defer></script>
+<script src="purple.js?v=662" defer></script>
+<link rel="stylesheet" href="css/aa-smooth.css?v=662">
+<script src="js/aa-smooth.js?v=662" defer></script>
 </body>
 </html>
 
