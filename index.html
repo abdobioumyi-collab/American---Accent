@@ -2,11 +2,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="691">
+<meta name="acc-build" content="692">
 <link rel="preconnect" href="https://i.ytimg.com">
 <link rel="preconnect" href="https://www.youtube-nocookie.com">
 <link rel="preconnect" href="https://www.youtube.com">
-<link rel="preload" as="script" href="js/voice.js?v=691">
+<link rel="preload" as="script" href="js/voice.js?v=692">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#F4F1FF!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#F4F1FF;visibility:visible!important}
 #accVerSplash .sp{width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#6D28D9;animation:accSpin .8s linear infinite}
@@ -89,7 +89,7 @@
 </script>
 <!-- v627 (بند ٣): ملفات الترجمة مش بتتحمّل مع فتح التطبيق. الفهرس الصغير بس هو اللي بيوصل،
      والنص (٦٤٠ كيلو) بييجي لما قسم الفيديوهات يتفتح أو فيديو يتفتح. -->
-<script src="js/mc-cap-index.js?v=691"></script>
+<script src="js/mc-cap-index.js?v=692"></script>
 <script src="js/mc-cap-off.js?v=505"></script>
 <script>/* ٢٤ ديسمبر: مفيش أي قفل اتجاه على مستوى الصفحة — نسيب النظام يعرض زرار اللف زي أي موقع */
 try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}</script>
@@ -1615,7 +1615,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=691">
+<link rel="manifest" href="manifest.json?v=692">
 <meta name="theme-color" content="#6D28D9">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1708,9 +1708,11 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
 </script>
 
 
-<link rel="stylesheet" href="purple.css?v=691">
+<link rel="stylesheet" href="purple.css?v=692">
 </head>
 <body>
+<div id="accBoot" aria-hidden="true"><div class="acc-boot-mark"><i></i>AMERICAN ACCENT<span>Mr. Abdel Rahman Bayomyi</span></div></div>
+
 
 <!-- Student Verification Gate -->
 <div class="gate-overlay" id="gateOverlay">
@@ -1975,6 +1977,19 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
   /* v678 (طلبه: يفتح في لمح البصر): الشاشة الكبيرة بتتقفل مخفية بس، مش display:none،
      عشان المشغّل يتبني بحجمه الصح قبل اللمس بدل ما يتبني في لحظة الدوسة. */
   .accr-ov.warm{display:flex;visibility:hidden;pointer-events:none;opacity:0;}
+  /* v692 (طلبه: افتتاحية ناعمة بدل ما البرنامج يفتح كأنه مقفول): ستارة بتطلع وبتختفي
+     لوحدها في أقل من ثانية، من غير أي جافاسكريبت يوقف حاجة، وpointer-events none
+     فمش بتمنع أي لمسة. */
+  #accBoot{position:fixed;inset:0;z-index:99998;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(160deg,#1b1030,#2a1650 55%,#3d2170);pointer-events:none;
+    animation:accBootOut .55s cubic-bezier(.4,0,.2,1) .42s forwards;}
+  .acc-boot-mark{color:#fff;text-align:center;font-weight:900;letter-spacing:.06em;font-size:15px;
+    animation:accBootIn .5s cubic-bezier(.2,.8,.2,1) both;}
+  .acc-boot-mark span{display:block;margin-top:9px;font-size:11px;font-weight:700;color:#c9b8ea;letter-spacing:.02em;}
+  .acc-boot-mark i{display:block;width:34px;height:34px;margin:0 auto 14px;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%,#a78bfa,#5b21b6);box-shadow:0 10px 30px -8px rgba(139,92,246,.8);}
+  @keyframes accBootIn{from{opacity:0;transform:translateY(12px) scale(.94)}to{opacity:1;transform:none}}
+  @keyframes accBootOut{to{opacity:0;visibility:hidden}}
   .accr-msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;max-width:82%;
     background:rgba(12,8,18,.82);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:14px;
     padding:12px 16px;font-size:12.5px;font-weight:800;line-height:1.6;text-align:center;display:none;}
@@ -2676,25 +2691,27 @@ window.__ytCoverChain=function(img,id){
     var n=ovIdx+d;
     var st=document.getElementById('accrOvStage');
     if(n<0||n>=FEED.length){ snapBack(st); return; }
+    if(!st){ ovRender(n); return; }
+    /* v692 (كلامه: مفيش نعومة خالص): حركة واحدة متصلة — الكارت بيكمّل في نفس اتجاه
+       الصباع لحد ما يخرج من الشاشة، والريل الجديد بيبدأ من الناحية التانية ويكمّل لنصها.
+       مفيش وقفة في النص ومفيش قفزة ومفيش وميض. */
     var dir=(d>0)?-1:1;
-    if(st){
-      st.classList.remove('drag');
-      st.style.transition='transform .12s ease, opacity .12s ease';
-      st.style.transform='translateY('+(dir*72)+'px) scale(.98)';
-      st.style.opacity='.35'; /* v672: ما نطفيش الشاشة للسواد بين ريل وريل */
-    }
+    var H=Math.max(st.getBoundingClientRect().height||0, window.innerHeight||0) * 1.02;
+    st.classList.remove('drag');
+    st.style.transition='transform .26s cubic-bezier(.3,.7,.2,1)';
+    st.style.transform='translateY('+(dir*H)+'px)';
     setTimeout(function(){
       ovRender(n);
-      if(!st) return;
       st.style.transition='none';
-      st.style.transform='translateY('+(-dir*72)+'px) scale(.98)';
-      st.style.opacity='.35';
+      st.style.transform='translateY('+(-dir*H)+'px)';
       void st.offsetHeight;
-      st.style.transition='transform .2s cubic-bezier(.2,.8,.2,1), opacity .18s ease';
-      st.style.transform='translateY(0) scale(1)';
-      st.style.opacity='1';
-      setTimeout(function(){ st.style.transition=''; st.style.transform=''; st.style.opacity=''; try{ if(window.__accrDragRestore) window.__accrDragRestore(); }catch(e){} },280);
-    },125);
+      st.style.transition='transform .3s cubic-bezier(.2,.8,.2,1)';
+      st.style.transform='translateY(0)';
+      setTimeout(function(){
+        st.style.transition=''; st.style.transform='';
+        try{ if(window.__accrDragRestore) window.__accrDragRestore(); }catch(e){}
+      },320);
+    },270);
   }
   function closeOv(){
     if(!ov) return;
@@ -12672,7 +12689,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 /* الأجزاء اللي مش محتاجة تتحمّل قبل أول رسم: الإدارة، القواعد، الامتحان، الصوت، القصص.
    بتتحمّل بالترتيب بعد ما التطبيق يرسم أول شاشة، فالشاشة الأولى مش مستنياها. */
 (function(){
-  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=691'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
+  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=692'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
   /* v227: كورس الفيديوهات كان آخر الطابور التسلسلي، فعلى نت بطيء ممكن ياخد
      وقت طويل قبل ما يظهر في الشريط. بيتحمّل دلوقتي بالتوازي مع باقي الإضافات،
      وboot بتاعه بيعيد رسم الشريط أول ما يوصل. */
@@ -16423,9 +16440,9 @@ header.hero .hero-name,header.hero h1{text-shadow:0 2px 0 rgba(255,255,255,.6),0
   window.addEventListener('acc:audio-missing', clearAll);
 })();
 </script>
-<script src="purple.js?v=691" defer></script>
-<link rel="stylesheet" href="css/aa-smooth.css?v=691">
-<script src="js/aa-smooth.js?v=691" defer></script>
+<script src="purple.js?v=692" defer></script>
+<link rel="stylesheet" href="css/aa-smooth.css?v=692">
+<script src="js/aa-smooth.js?v=692" defer></script>
 </body>
 </html>
 
