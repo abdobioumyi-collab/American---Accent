@@ -2,11 +2,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="679">
+<meta name="acc-build" content="680">
 <link rel="preconnect" href="https://i.ytimg.com">
 <link rel="preconnect" href="https://www.youtube-nocookie.com">
 <link rel="preconnect" href="https://www.youtube.com">
-<link rel="preload" as="script" href="js/voice.js?v=679">
+<link rel="preload" as="script" href="js/voice.js?v=680">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#F4F1FF!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#F4F1FF;visibility:visible!important}
 #accVerSplash .sp{width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#6D28D9;animation:accSpin .8s linear infinite}
@@ -89,7 +89,7 @@
 </script>
 <!-- v627 (بند ٣): ملفات الترجمة مش بتتحمّل مع فتح التطبيق. الفهرس الصغير بس هو اللي بيوصل،
      والنص (٦٤٠ كيلو) بييجي لما قسم الفيديوهات يتفتح أو فيديو يتفتح. -->
-<script src="js/mc-cap-index.js?v=679"></script>
+<script src="js/mc-cap-index.js?v=680"></script>
 <script src="js/mc-cap-off.js?v=505"></script>
 <script>/* ٢٤ ديسمبر: مفيش أي قفل اتجاه على مستوى الصفحة — نسيب النظام يعرض زرار اللف زي أي موقع */
 try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}</script>
@@ -1615,7 +1615,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=679">
+<link rel="manifest" href="manifest.json?v=680">
 <meta name="theme-color" content="#6D28D9">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1708,7 +1708,7 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
 </script>
 
 
-<link rel="stylesheet" href="purple.css?v=679">
+<link rel="stylesheet" href="purple.css?v=680">
 </head>
 <body>
 
@@ -2398,9 +2398,30 @@ window.__ytCoverChain=function(img,id){
   /* v678 (طلبه بالحرف: «عايز أول ما أدوس يفتح في لمح البصر»): مشغّل الشاشة الكبيرة
      بيتولد قبل اللمس — ساكت وواقف ومخفي. اللمسة بتنقله لتشغيل بس، مش بتبنيه. */
   var reelWarmT=null, reelWarmId='';
-  /* v679: مشغّل الشاشة الكبيرة ما بيتولدش قبل اللمس — اتولد قبل كده وطلع إطاره
-     غلط فوق الشاشة (نصها أسود ونصها بوستر)، فاتشال لحد ما يتظبط. */
-  function reelWarm(n){ return; }
+  /* v680 (طلبه: يفتح في لمح البصر): مشغّل الشاشة الكبيرة بيتولد قبل اللمس — ساكت،
+     واقف، والشاشة مخفية بس متخططة. الإطار بيملا الصندوق بالقاعدة بتاعت #accrOvVbox. */
+  function reelWarm(n){
+    try{
+      if(ovIdx>=0) return;
+      if(!FEED||!FEED.length) return;
+      if(typeof n!=='number'||n<0||n>=FEED.length) n=0;
+      var r=FEED[n]; if(!r||!r.yt) return;
+      ovBuild();
+      loadYtApi();
+      if(!(window.YT&&window.YT.Player)){ clearTimeout(reelWarmT); reelWarmT=setTimeout(function(){ reelWarm(n); },300); return; }
+      if(yt) return;
+      var host=document.getElementById('accrOvPlayer'); if(!host) return;
+      if(host.querySelector('iframe')) return;
+      if(ov) ov.classList.add('warm');
+      reelWarmId=r.yt;
+      yt=new YT.Player(host,{
+        videoId:r.yt,
+        playerVars:{autoplay:0,mute:1,controls:0,rel:0,modestbranding:1,playsinline:1,loop:1,
+          playlist:r.yt,iv_load_policy:3,fs:0,disablekb:1,origin:location.origin},
+        events:{ onReady:function(e){ try{ e.target.mute(); e.target.pauseVideo(); }catch(_e){} } }
+      });
+    }catch(e){ reelWarmId=''; }
+  }
   function prewarmReels(n){
     /* v672: التسخين بوسترات الجيران بس، وبيبدأ فورًا مش بعد ٩٠٠ مللي.
        مفيش لاعبين مخفيين ومفيش نقل إطارات — البوستر الجار جاهز قبل السوايب. */
@@ -2624,13 +2645,16 @@ window.__ytCoverChain=function(img,id){
         of.contentWindow.postMessage('{"event":"command","func":"stopVideo","args":""}','*');
       }
     }catch(e){}
-    try{ if(yt && yt.destroy) yt.destroy(); }catch(e){}
-    yt=null;
-    try{ var h=document.getElementById('accrOvPlayer'); if(h) h.innerHTML=''; }catch(e){}
+    /* v680: المشغّل بيفضل عايش ساكت ورا الشاشة المخفية — بناؤه من جديد في كل فتحة
+       هو اللي كان بيخلي الفتحة تستنى. */
+    try{ if(yt && yt.pauseVideo) yt.pauseVideo(); }catch(e){}
+    try{ if(yt && yt.stopVideo) yt.stopVideo(); }catch(e){}
+    try{ if(yt && yt.mute) yt.mute(); }catch(e){}
+    setTimeout(function(){ try{ if(yt && ovIdx<0){ yt.mute(); yt.pauseVideo(); } }catch(e){} }, 350);
     reelWarmId='';
     ov.classList.remove('show');
     unlockScroll();
-    setTimeout(function(){ ov.style.display='none'; },220);
+    setTimeout(function(){ if(ovIdx<0){ ov.classList.add('warm'); ov.style.display=''; } },220);
     ovIdx=-1;
     if(n>=0) centerOn(n);
   }
@@ -12584,7 +12608,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 /* الأجزاء اللي مش محتاجة تتحمّل قبل أول رسم: الإدارة، القواعد، الامتحان، الصوت، القصص.
    بتتحمّل بالترتيب بعد ما التطبيق يرسم أول شاشة، فالشاشة الأولى مش مستنياها. */
 (function(){
-  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=679'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
+  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=680'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
   /* v227: كورس الفيديوهات كان آخر الطابور التسلسلي، فعلى نت بطيء ممكن ياخد
      وقت طويل قبل ما يظهر في الشريط. بيتحمّل دلوقتي بالتوازي مع باقي الإضافات،
      وboot بتاعه بيعيد رسم الشريط أول ما يوصل. */
@@ -16327,9 +16351,9 @@ header.hero .hero-name,header.hero h1{text-shadow:0 2px 0 rgba(255,255,255,.6),0
   window.addEventListener('acc:audio-missing', clearAll);
 })();
 </script>
-<script src="purple.js?v=679" defer></script>
-<link rel="stylesheet" href="css/aa-smooth.css?v=679">
-<script src="js/aa-smooth.js?v=679" defer></script>
+<script src="purple.js?v=680" defer></script>
+<link rel="stylesheet" href="css/aa-smooth.css?v=680">
+<script src="js/aa-smooth.js?v=680" defer></script>
 </body>
 </html>
 
