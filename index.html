@@ -5306,10 +5306,30 @@ let adminPassInMemory = '';
   /* v677: كل كتابة من لوحة الإدارة بقت تعدّي على admin_write بدل الكتابة المباشرة على الجداول.
      نفس شكل الرد القديم {data, error} عشان الشاشات ما تحتاجش تغيير: data = الصف لو رجع صف واحد،
      أو المصفوفة، أو null. أي رفض أو خطأ بيرجع error، فالشاشة لازم تبيّن فشل مش تحفظ صامت. */
+  /* v677: اللوحة بتفضل مفتوحة ٣٠ يوم على الجهاز، لكن كلمة السر مش محفوظة في الذاكرة بعد إعادة
+     التحميل. من غير السطر ده كل كتابة إدارية كانت هترجع 42501 بعد أي تحديث للصفحة.
+     بنسأل مرة واحدة بس في الجلسة، ونتحقق من admin_verify، وبعدها بتفضل في الذاكرة. */
+  function awPass(){
+    return new Promise(function(resolve){
+      if(adminPassInMemory) return resolve(true);
+      var entered = '';
+      try{ entered = window.prompt('اكتب كلمة مرور الإدارة لتأكيد العملية:') || ''; }catch(e){ entered = ''; }
+      if(!entered) return resolve(false);
+      var cl = null;
+      try{ cl = _supabase; }catch(e){ cl = null; }
+      if(!cl) return resolve(false);
+      cl.rpc('admin_verify', { p_password: entered }).then(function(r){
+        if(r && !r.error && r.data){ adminPassInMemory = entered; resolve(true); }
+        else { try{ alert('كلمة المرور غلط، والعملية ما اتنفذتش.'); }catch(e){} resolve(false); }
+      }, function(){ resolve(false); });
+    });
+  }
   function aw(table, op, rows, filter){
+    return awPass().then(function(ok){
+    if(!ok) return { data: null, error: { code: '42501', message: 'admin password required' } };
     var cl = null;
     try{ cl = _supabase; }catch(e){ cl = null; }
-    if(!cl) return Promise.resolve({ data: null, error: { message: 'no client' } });
+    if(!cl) return { data: null, error: { message: 'no client' } };
     var args = { p_password: adminPassInMemory || '', p_table: table, p_op: op };
     if(rows !== null && rows !== undefined) args.p_rows = rows;
     if(filter !== null && filter !== undefined) args.p_filter = filter;
@@ -5319,6 +5339,7 @@ let adminPassInMemory = '';
       var arr = (d && d.rows) || [];
       return { data: arr.length === 1 ? arr[0] : (arr.length ? arr : null), error: null, rows: arr, count: d.count };
     }, function(e){ return { data: null, error: e || { message: 'rpc failed' } }; });
+    });
   }
   try{ window.__awImpl = aw; }catch(e){}
 let adminUnlockedThisSession = (sessionStorage.getItem('bayomyiAdminUnlocked') === '1');
