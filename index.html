@@ -2,11 +2,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="707">
+<meta name="acc-build" content="710">
 <link rel="preconnect" href="https://i.ytimg.com">
 <link rel="preconnect" href="https://www.youtube-nocookie.com">
 <link rel="preconnect" href="https://www.youtube.com">
-<link rel="preload" as="script" href="js/voice.js?v=707">
+<link rel="preload" as="script" href="js/voice.js?v=710">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#F4F1FF!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#F4F1FF;visibility:visible!important}
 #accVerSplash .sp{width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#6D28D9;animation:accSpin .8s linear infinite}
@@ -104,7 +104,7 @@
 </script>
 <!-- v627 (بند ٣): ملفات الترجمة مش بتتحمّل مع فتح التطبيق. الفهرس الصغير بس هو اللي بيوصل،
      والنص (٦٤٠ كيلو) بييجي لما قسم الفيديوهات يتفتح أو فيديو يتفتح. -->
-<script src="js/mc-cap-index.js?v=707"></script>
+<script src="js/mc-cap-index.js?v=710"></script>
 <script src="js/mc-cap-off.js?v=505"></script>
 <script>/* ٢٤ ديسمبر: مفيش أي قفل اتجاه على مستوى الصفحة — نسيب النظام يعرض زرار اللف زي أي موقع */
 try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}</script>
@@ -1630,7 +1630,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=707">
+<link rel="manifest" href="manifest.json?v=710">
 <meta name="theme-color" content="#6D28D9">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1723,7 +1723,7 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
 </script>
 
 
-<link rel="stylesheet" href="purple.css?v=707">
+<link rel="stylesheet" href="purple.css?v=710">
 </head>
 <body>
 <div id="accBoot" aria-hidden="true"><div class="acc-boot-mark"><i></i>AMERICAN ACCENT<span>Mr. Abdel Rahman Bayomyi</span></div></div>
@@ -2372,7 +2372,7 @@ window.__ytCoverChain=function(img,id){
     requestAnimationFrame(function(){ requestAnimationFrame(accrCentreFirst); });
   }
   function nearestIdx(){ var rr=rail.getBoundingClientRect(), c0=rr.left+rr.width/2, best=0, bd=1e9; items.forEach(function(it,idx){var r=it.getBoundingClientRect(), c=r.left+r.width/2, d=Math.abs(c-c0); if(d<bd){bd=d;best=idx;}}); return best; } function centerOn(idx,instant){ var it=items[idx]; if(!it) return; var rr=rail.getBoundingClientRect(), ir=it.getBoundingClientRect(); var shift=(ir.left+ir.width/2)-(rr.left+rr.width/2); rail.scrollLeft=rail.scrollLeft+shift; markActive(idx); }
-  var ov=null, ovIdx=-1, ovY=0, ovOpenAt=0, yt=null, ytLoading=false, dragY=0, dragging=false, lockY=0, ovPlayIv=null;
+  var ov=null, ovIdx=-1, ovY=0, ovOpenAt=0, yt=null, ytLoading=false, dragY=0, dragging=false, lockY=0, ovPlayIv=null, ovShieldIv=null, ovWantPlay=false;
 
   function loadYtApi(){
     if(window.YT && window.YT.Player) return;
@@ -2539,7 +2539,8 @@ window.__ytCoverChain=function(img,id){
         playerVars:{autoplay:0,mute:1,controls:0,rel:0,modestbranding:1,playsinline:1,loop:1,
           playlist:r.yt,iv_load_policy:3,fs:0,disablekb:1,origin:location.origin},
         events:{
-          onReady:function(e){ try{ e.target.mute(); e.target.pauseVideo(); }catch(_e){} },
+          onReady:function(e){ try{ e.target.mute(); e.target.pauseVideo(); }catch(_e){}
+            if(ovWantPlay){ ovWantPlay=false; try{ sound(e.target); }catch(_e){} } },
           onStateChange:function(e){
             if(e.data===1){ ovPosterHide(); ovMsgHide(); }
           },
@@ -2570,12 +2571,8 @@ window.__ytCoverChain=function(img,id){
       '<div class="accr-ov-botbar" id="accrOvBot" style="background:linear-gradient(0deg,#0B0710 0%,#0B0710 80%,rgba(11,7,16,0) 100%)"></div>'+
       '<div class="accr-ov-tap" id="accrOvTap"></div></div>'+
       '<div class="accr-ov-card"><div class="accr-chips" id="accrOvChips"></div><b id="accrOvTitle" dir="auto"></b><span id="accrOvSub" dir="auto"></span>'+
-        '<div class="accr-speedrow" id="accrOvSpeedRow"><span class="accr-speedpill" id="accrOvSpeedPill">السرعة 1× · دوس تاني</span></div>'+
-        '<div class="accr-navrow" id="accrOvNav"><button type="button" id="accrOvPrev">‹ السابق</button><button type="button" id="accrOvNext">التالي ›</button></div>'+
         '<div class="accr-acts" id="accrOvActs">'+
         '<button class="accr-b" data-like><i class="fa-regular fa-heart"></i><span>إعجاب</span></button>'+
-        '<button class="accr-b" data-save><i class="fa-regular fa-bookmark"></i><span>حفظ</span></button>'+
-        '<button class="accr-b" data-share><i class="fa-solid fa-share-nodes"></i><span>مشاركة</span></button>'+
       '</div></div>'+
 '</div>';
     document.body.appendChild(ov);
@@ -2636,7 +2633,7 @@ window.__ytCoverChain=function(img,id){
         /* v697 (طلبه: لمسة الشاشة تسرّع الريل): لمسة واحدة بتلف السرعة
            1× ← 1.5× ← 2× ← 1×، والسرعة ظاهرة على الشاشة. اللمسة ما بتوقفش الفيديو. */
         try{
-          if(!yt||!yt.getPlayerState) return;
+          if(!yt||!yt.getPlayerState){ ovWantPlay=true; return; }
           if(yt.getPlayerState()!==1){ sound(yt); return; }
           var R=[1,1.5,2], cur=1;
           try{ cur=yt.getPlaybackRate?yt.getPlaybackRate():1; }catch(e){ cur=1; }
@@ -2756,14 +2753,14 @@ window.__ytCoverChain=function(img,id){
        قبل أي حاجة — الفيديو يستنى ما يهمش، مفيش لحظة سودا. */
     try{
       var ps0=document.getElementById('accrOvPoster');
-      if(ps0){ ps0.src='https://i.ytimg.com/vi/'+r.yt+'/sddefault.jpg'; ps0.classList.remove('hide'); ps0.style.display='block'; ps0.style.opacity='1'; }
+      if(ps0){ ps0.src=window.__ytCover(r.yt); try{ window.__ytCoverChain(ps0,r.yt); }catch(e){} ps0.classList.remove('hide'); ps0.style.display='block'; ps0.style.opacity='1'; }
     }catch(e){}
     /* v698: كلمات الريل في شريط لوحده، ودوسة على كلمة بتشغّل نطقها (مفيش صوت من غير دوسة) */
     try{
       var ch=document.getElementById('accrOvChips');
       if(ch){
-        var words=String(r.t||'').replace(/[\u061F!?.,:"'()\[\]]/g,' ').split(/\s+/)
-                    .filter(function(w){ return w.length>=2 && /[A-Za-z]/.test(w); }).slice(0,5);
+        var words=String(r.t||'').replace(/['\u2019]/g,'').replace(/[\u061F!?.,:"()\[\]]/g,' ').split(/\s+/)
+                    .filter(function(w){ return w.length>=1 && /[A-Za-z]/.test(w); }).slice(0,6);
         ch.innerHTML = words.map(function(w){ return '<button type="button" class="accr-chip" data-w="'+w.replace(/"/g,'')+'">'+w+'</button>'; }).join('');
         ch.style.display = words.length ? '' : 'none';
         Array.prototype.forEach.call(ch.querySelectorAll('.accr-chip'), function(b){
@@ -2781,8 +2778,8 @@ window.__ytCoverChain=function(img,id){
     ovSpeedStatic(1);
     var lk=liked().indexOf(r.yt)>=0, sv=saved().indexOf(r.yt)>=0;
     var bl=ov.querySelector('#accrOvActs [data-like]'), bs=ov.querySelector('#accrOvActs [data-save]');
-    bl.classList.toggle('on',lk); var bli=bl.querySelector('i'); if(bli) bli.className='fa-'+(lk?'solid':'regular')+' fa-heart';
-    bs.classList.toggle('on',sv); var bsi=bs.querySelector('i'); if(bsi) bsi.className='fa-'+(sv?'solid':'regular')+' fa-bookmark';
+    if(bl){ bl.classList.toggle('on',lk); var bli=bl.querySelector('i'); if(bli) bli.className='fa-'+(lk?'solid':'regular')+' fa-heart'; }
+    if(bs){ bs.classList.toggle('on',sv); var bsi=bs.querySelector('i'); if(bsi) bsi.className='fa-'+(sv?'solid':'regular')+' fa-bookmark'; }
     playerFor(n);
     try{ prewarmReels(n); }catch(e){}
   }
@@ -2800,11 +2797,24 @@ window.__ytCoverChain=function(img,id){
     clearInterval(ovPlayIv);
     /* v694 (كلامه: نداءات تشغيل متكررة بتوقف الريل على شاشة يوتيوب): محاولات محدودة
        وبس. أول ما يشتغل، الحارس بيقف خلاص. */
+    /* v708 (شكواه: زرار يوتيوب الأحمر ظاهر فوق الفيديو): البوستر بيفضل فوق المشغّل
+       طول ما الفيديو مش شغّال، فمفيش أي علامة من يوتيوب تبان في أي حالة. */
+    clearInterval(ovShieldIv);
+    ovShieldIv=setInterval(function(){
+      try{
+        if(ovIdx<0 || !ov) return;
+        var st=(yt && yt.getPlayerState) ? yt.getPlayerState() : -1;
+        var fr=document.querySelector('#accrOvVbox iframe');
+        if(fr){ fr.style.opacity = (st===1) ? '1' : '0'; }
+        if(st===1){ ovPosterHide(); } else { ovPosterShow(); }
+      }catch(e){}
+    },400);
     var _tries=0;
     ovPlayIv=setInterval(function(){
       try{
         if(ovIdx<0||!yt||!yt.getPlayerState){ clearInterval(ovPlayIv); ovPlayIv=null; return; }
         var _s=yt.getPlayerState();
+        if(ovWantPlay && _s!==1){ ovWantPlay=false; sound(yt); }
         if(_s===1){ ovPosterHide(); ovMsgHide(); clearInterval(ovPlayIv); ovPlayIv=null; return; }
         _tries++;
         if(_tries<=2){ sound(yt); return; }
@@ -12862,7 +12872,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 /* الأجزاء اللي مش محتاجة تتحمّل قبل أول رسم: الإدارة، القواعد، الامتحان، الصوت، القصص.
    بتتحمّل بالترتيب بعد ما التطبيق يرسم أول شاشة، فالشاشة الأولى مش مستنياها. */
 (function(){
-  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=707'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
+  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=710'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
   /* v227: كورس الفيديوهات كان آخر الطابور التسلسلي، فعلى نت بطيء ممكن ياخد
      وقت طويل قبل ما يظهر في الشريط. بيتحمّل دلوقتي بالتوازي مع باقي الإضافات،
      وboot بتاعه بيعيد رسم الشريط أول ما يوصل. */
@@ -16654,6 +16664,26 @@ html body #accrOv .accr-ov-card #accrOvActs .accr-b span{
   transform:translateX(-50%)!important;font-size:9.5px!important;font-weight:800!important;
   color:#fff!important;opacity:.92!important;white-space:nowrap!important;}
 html body #accrOv .accr-ov-card #accrOvActs .accr-b{position:relative!important;overflow:visible!important;}
+/* v708: شريط الكلمات أكبر وواسع، ومساحة تحت للسرعة والسابق/التالي */
+html body #accrOv .accr-ov-card #accrOvChips{gap:10px!important;margin-bottom:14px!important;justify-content:center!important;}
+html body #accrOv .accr-ov-card .accr-chip{
+  padding:9px 16px!important;font-size:14px!important;font-weight:800!important;letter-spacing:.1px!important;}
+html body #accrOv .accr-ov-card .accr-speedrow{margin-top:16px!important;}
+html body #accrOv .accr-ov-card .accr-navrow{height:44px!important;margin-top:18px!important;}
+html body #accrOv .accr-ov-card{padding-bottom:6px!important;}
+/* v709 (طلبه في الفويس 347416659): الكلام مرة واحدة تحت، لا زرار يوتيوب، لا سرعة،
+   لا سابق/تالي، ولا حفظ ولا مشاركة — إعجاب بس. */
+html body #accrOv .accr-ov-topbar{display:none!important;}
+html body #accrOv .accr-ov-card #accrOvTitle{font-size:19px!important;line-height:1.45!important;padding:0 22px!important;}
+html body #accrOv .accr-ov-card #accrOvSub{font-size:13px!important;margin-top:8px!important;}
+html body #accrOv .accr-ov-card #accrOvChips{margin-bottom:16px!important;}
+html body #accrOv .accr-ov-card{padding:70px 0 34px!important;}
+html body #accrOv .accr-ov-card #accrOvActs{bottom:262px!important;right:12px!important;gap:0!important;}
+html body #accrOv .accr-ov-card #accrOvActs .accr-b{width:50px!important;min-width:50px!important;height:50px!important;min-height:50px!important;}
+html body #accrOv .accr-ov-poster{background:#0b0710!important;}
+html body #accrOv .accr-ov-vbox{background:#0b0710!important;}
+html body #accrOv .accr-ov-vbox iframe{transition:opacity .18s ease;}
+html body #accrOv .accr-ov-vbox{background:#0b0710!important;}
 </style>
 <script id="accTapAudio">
 /* 31 Dec (his note): the first tap must behave like the second.
@@ -16715,9 +16745,9 @@ html body #accrOv .accr-ov-card #accrOvActs .accr-b{position:relative!important;
   window.addEventListener('acc:audio-missing', clearAll);
 })();
 </script>
-<script src="purple.js?v=707" defer></script>
-<link rel="stylesheet" href="css/aa-smooth.css?v=707">
-<script src="js/aa-smooth.js?v=707" defer></script>
+<script src="purple.js?v=710" defer></script>
+<link rel="stylesheet" href="css/aa-smooth.css?v=710">
+<script src="js/aa-smooth.js?v=710" defer></script>
 </body>
 </html>
 
