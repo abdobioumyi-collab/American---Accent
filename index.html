@@ -2,11 +2,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="698">
+<meta name="acc-build" content="699">
 <link rel="preconnect" href="https://i.ytimg.com">
 <link rel="preconnect" href="https://www.youtube-nocookie.com">
 <link rel="preconnect" href="https://www.youtube.com">
-<link rel="preload" as="script" href="js/voice.js?v=698">
+<link rel="preload" as="script" href="js/voice.js?v=699">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#F4F1FF!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#F4F1FF;visibility:visible!important}
 #accVerSplash .sp{width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#6D28D9;animation:accSpin .8s linear infinite}
@@ -104,7 +104,7 @@
 </script>
 <!-- v627 (بند ٣): ملفات الترجمة مش بتتحمّل مع فتح التطبيق. الفهرس الصغير بس هو اللي بيوصل،
      والنص (٦٤٠ كيلو) بييجي لما قسم الفيديوهات يتفتح أو فيديو يتفتح. -->
-<script src="js/mc-cap-index.js?v=698"></script>
+<script src="js/mc-cap-index.js?v=699"></script>
 <script src="js/mc-cap-off.js?v=505"></script>
 <script>/* ٢٤ ديسمبر: مفيش أي قفل اتجاه على مستوى الصفحة — نسيب النظام يعرض زرار اللف زي أي موقع */
 try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}</script>
@@ -1630,7 +1630,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=698">
+<link rel="manifest" href="manifest.json?v=699">
 <meta name="theme-color" content="#6D28D9">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1723,7 +1723,7 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
 </script>
 
 
-<link rel="stylesheet" href="purple.css?v=698">
+<link rel="stylesheet" href="purple.css?v=699">
 </head>
 <body>
 <div id="accBoot" aria-hidden="true"><div class="acc-boot-mark"><i></i>AMERICAN ACCENT<span>Mr. Abdel Rahman Bayomyi</span></div></div>
@@ -2022,9 +2022,11 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
     background:rgba(12,8,18,.82);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:14px;
     padding:12px 16px;font-size:12.5px;font-weight:800;line-height:1.6;text-align:center;display:none;}
   .acc-ver{text-align:center;font-size:10.5px;font-weight:700;letter-spacing:.02em;color:#9c93a6;padding:16px 0 26px;opacity:.8;}
-.accr-ov-stage{width:76vw;max-width:360px;transform:scale(.86);transition:transform .26s cubic-bezier(.2,.8,.2,1);}
-.accr-ov.show .accr-ov-stage{transform:scale(1);}
-.accr-ov-vbox{position:relative;width:100%;aspect-ratio:9/16;background:linear-gradient(160deg,#EDE4FF,#F9E8F1);border-radius:18px 18px 0 0;overflow:hidden;
+/* v699 (تصميم ٦ زي ما اترسم): الريل بيملا الشاشة، والشريط والكابشن والكلام والفعلات
+   في ستاك تحت فوق الفيديو نفسه — مفيش سواد كبير ومفيش تداخل. */
+.accr-ov-stage{width:100vw;max-width:none;height:100vh;height:100dvh;transform:none;}
+.accr-ov.show .accr-ov-stage{transform:none;}
+.accr-ov-vbox{position:relative;width:100%;height:100%;aspect-ratio:auto;border-radius:0;background:linear-gradient(160deg,#EDE4FF,#F9E8F1);border-radius:18px 18px 0 0;overflow:hidden;
   box-shadow:0 26px 60px -18px rgba(0,0,0,.6);}
 .accr-ov-vbox iframe{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);height:100%;width:auto;
   aspect-ratio:16/9;min-width:177.78%;border:0;}
@@ -2059,10 +2061,29 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
 /* page scroll lock while a reel is open (body has overflow:auto!important in the app) */
 html.accr-locked,body.accr-locked{overflow:hidden!important;overscroll-behavior:none!important;}
 .accr-ov-stage.drag{transition:none!important;}
-.accr-ov-card{background:#fff;border-radius:0 0 18px 18px;padding:11px 14px 10px;min-height:34px;}
+.accr-ov-card{position:absolute;left:0;right:0;bottom:0;z-index:6;background:linear-gradient(0deg,rgba(8,5,14,.94) 0%,rgba(8,5,14,.72) 58%,rgba(8,5,14,0) 100%);
+  border-radius:0;padding:20px 16px 28px;min-height:0;}
+.accr-ov-card b{color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.75);}
+.accr-ov-card span{color:rgba(255,255,255,.86);}
+.accr-acts{display:flex;flex-direction:row;gap:10px;margin-top:12px;}
+.accr-acts .accr-b{flex:0 0 auto;width:auto;min-width:66px;padding:9px 14px;border-radius:14px;
+  display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800;}
+.accr-acts .accr-b .accr-ico{width:18px;height:18px;}
 .accr-ov-card b{font-size:13.5px;font-weight:900;line-height:1.4;color:#1b1720;display:block;}
 .accr-ov-card span{display:block;margin-top:4px;font-size:11px;font-weight:700;line-height:1.6;color:#6b5f6a;}
+#accrOv .accr-ov-card #accrOvTitle{text-align:left!important;direction:ltr!important;}
+#accrOv .accr-ov-card #accrOvSub{text-align:right!important;direction:rtl!important;}
 .accr-ov-stage .accr-acts{margin-top:8px;}
+/* v699: الفعلات بقت جوّه الكارت كصف تحت الكلام، مش عمود عايم على اليمين */
+#accrOv .accr-ov-card #accrOvActs{position:static!important;right:auto!important;bottom:auto!important;top:auto!important;
+  left:auto!important;transform:none!important;display:flex!important;flex-direction:row!important;gap:10px!important;
+  width:auto!important;height:auto!important;margin-top:12px!important;align-items:center!important;}
+#accrOv .accr-ov-card #accrOvActs .accr-b{flex:0 0 auto!important;width:auto!important;min-width:70px!important;
+  height:40px!important;min-height:40px!important;padding:0 14px!important;border-radius:999px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;font-size:11px!important;}
+#accrOv .accr-ov-card b{color:#fff!important;}
+#accrOv .accr-ov-card span{color:rgba(255,255,255,.88)!important;}
+#accrOv .accr-ov-vbox{border-radius:0!important;}
 
 </style>
 
@@ -2542,12 +2563,12 @@ window.__ytCoverChain=function(img,id){
       '<button type="button" class="accr-ov-x2" id="accrOvX2" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>'+
       '<div class="accr-ov-botbar" id="accrOvBot" style="background:linear-gradient(0deg,#0B0710 0%,#0B0710 80%,rgba(11,7,16,0) 100%)"></div>'+
       '<div class="accr-ov-tap" id="accrOvTap"></div></div>'+
-      '<div class="accr-ov-card"><div class="accr-chips" id="accrOvChips"></div><b id="accrOvTitle" dir="auto"></b><span id="accrOvSub" dir="auto"></span></div>'+
-      '<div class="accr-acts" id="accrOvActs">'+
-        '<button class="accr-b" data-like><svg class="accr-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20.6 4.7 13.8A4.9 4.9 0 0 1 4.7 6.7a4.9 4.9 0 0 1 6.9 0l.4.4.4-.4a4.9 4.9 0 0 1 6.9 0 4.9 4.9 0 0 1 0 7.1z"/></svg><span>إعجاب</span></button>'+
-        '<button class="accr-b" data-save><svg class="accr-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.5 3.8h11a1 1 0 0 1 1 1v15.4l-6.5-4.2-6.5 4.2V4.8a1 1 0 0 1 1-1z"/></svg><span>حفظ</span></button>'+
-        '<button class="accr-b" data-share><svg class="accr-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="17.6" cy="5.4" r="2.7"/><circle cx="6.4" cy="12" r="2.7"/><circle cx="17.6" cy="18.6" r="2.7"/></g><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M8.8 10.6 15.2 7M8.8 13.4 15.2 17"/></g></svg><span>مشاركة</span></button>'+
-      '</div></div>';
+      '<div class="accr-ov-card"><div class="accr-chips" id="accrOvChips"></div><b id="accrOvTitle" dir="auto"></b><span id="accrOvSub" dir="auto"></span><div class="accr-acts" id="accrOvActs">'+
+        '<button class="accr-b" data-like><i class="fa-regular fa-heart"></i><span>إعجاب</span></button>'+
+        '<button class="accr-b" data-save><i class="fa-regular fa-bookmark"></i><span>حفظ</span></button>'+
+        '<button class="accr-b" data-share><i class="fa-solid fa-share-nodes"></i><span>مشاركة</span></button>'+
+      '</div></div>'+
+'</div>';
     document.body.appendChild(ov);
 
     /* 1 Jan: the tiles answer on pointerup and capture first, so a tap can never be swallowed by the tap layer */
@@ -2725,7 +2746,7 @@ window.__ytCoverChain=function(img,id){
       var ch=document.getElementById('accrOvChips');
       if(ch){
         var words=String(r.t||'').replace(/[\u061F!?.,:"'()\[\]]/g,' ').split(/\s+/)
-                    .filter(function(w){ return w.length>2 && /[A-Za-z]/.test(w); }).slice(0,6);
+                    .filter(function(w){ return w.length>=2 && /[A-Za-z]/.test(w); }).slice(0,8);
         ch.innerHTML = words.map(function(w){ return '<button type="button" class="accr-chip" data-w="'+w.replace(/"/g,'')+'">'+w+'</button>'; }).join('');
         ch.style.display = words.length ? '' : 'none';
         Array.prototype.forEach.call(ch.querySelectorAll('.accr-chip'), function(b){
@@ -12823,7 +12844,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 /* الأجزاء اللي مش محتاجة تتحمّل قبل أول رسم: الإدارة، القواعد، الامتحان، الصوت، القصص.
    بتتحمّل بالترتيب بعد ما التطبيق يرسم أول شاشة، فالشاشة الأولى مش مستنياها. */
 (function(){
-  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=698'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
+  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=699'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
   /* v227: كورس الفيديوهات كان آخر الطابور التسلسلي، فعلى نت بطيء ممكن ياخد
      وقت طويل قبل ما يظهر في الشريط. بيتحمّل دلوقتي بالتوازي مع باقي الإضافات،
      وboot بتاعه بيعيد رسم الشريط أول ما يوصل. */
@@ -16603,9 +16624,9 @@ header.hero .hero-name,header.hero h1{text-shadow:0 2px 0 rgba(255,255,255,.6),0
   window.addEventListener('acc:audio-missing', clearAll);
 })();
 </script>
-<script src="purple.js?v=698" defer></script>
-<link rel="stylesheet" href="css/aa-smooth.css?v=698">
-<script src="js/aa-smooth.js?v=698" defer></script>
+<script src="purple.js?v=699" defer></script>
+<link rel="stylesheet" href="css/aa-smooth.css?v=699">
+<script src="js/aa-smooth.js?v=699" defer></script>
 </body>
 </html>
 
