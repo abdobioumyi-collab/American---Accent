@@ -5631,7 +5631,7 @@ function updateExamButtonVisibility(){
 async function toggleShowExamButtonSetting(){
   const val = document.getElementById('setShowExamButton').checked;
   try{
-    const { error } = await _supabaseaw('app_settings','update',{ show_exam_button: val },{id: 1});
+    const { error } = await aw('app_settings','update',{ show_exam_button: val },{id: 1});
     if(error) throw error;
     appSettings.show_exam_button = val;
     updateExamButtonVisibility();
@@ -7377,7 +7377,7 @@ async function qgResetStudentView(){
   }))) return;
   try{
     if(studentCode){
-      const { error } = await _supabaseaw('lesson_progress','delete',null,{student_code: studentCode});
+      const { error } = await _supabase.from('lesson_progress').delete().eq('student_code', studentCode);
       if(error) throw error;
     }
     QG.progress = {};
@@ -7390,7 +7390,7 @@ function qgAfterLogin(){ try{ if(qgOn() && currentCategoryId) loadLessonsForCate
 // ---------- لوحة الإدارة ----------
 async function toggleCategoryQuizGate(id, on){
   try{
-    const { error } = await _supabaseaw('course_categories','update',{ quiz_gate: on },{id: id});
+    const { error } = await aw('course_categories','update',{ quiz_gate: on },{id: id});
     if(error) throw error;
     DC.dirty();
     await loadCategories();
@@ -7400,7 +7400,7 @@ async function toggleCategoryQuizGate(id, on){
 }
 async function toggleCategoryQuizEnabled(id, on){
   try{
-    const { error } = await _supabaseaw('course_categories','update',{ quiz_enabled: on },{id: id});
+    const { error } = await aw('course_categories','update',{ quiz_enabled: on },{id: id});
     if(error) throw error;
     DC.dirty();
     await loadCategories();
@@ -7410,7 +7410,7 @@ async function toggleCategoryQuizEnabled(id, on){
 }
 async function toggleLessonQuizSkip(id, val, categoryId){
   try{
-    const { error } = await _supabaseaw('lessons','update',{ quiz_skip: val },{id: id});
+    const { error } = await aw('lessons','update',{ quiz_skip: val },{id: id});
     if(error) throw error;
     DC.dirty();
     renderLessonsListForCategory(categoryId);
@@ -8540,7 +8540,7 @@ function handleWordImageFile(event, rowId, lessonId){
       ctx.drawImage(img, 0, 0, w, h);
       const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
       try{
-        const { error } = await _supabaseaw('course','update',{ image_url: dataUrl },{id: rowId});
+        const { error } = await aw('course','update',{ image_url: dataUrl },{id: rowId});
         if(error) throw error;
         showToast('🖼️ تم رفع الصورة بنجاح!');
         renderWordImagesManager(lessonId);
@@ -8557,7 +8557,7 @@ function handleWordImageFile(event, rowId, lessonId){
 
 async function deleteWordImage(rowId, lessonId){
   try{
-    const { error } = await _supabaseaw('course','update',{ image_url: null },{id: rowId});
+    const { error } = await aw('course','update',{ image_url: null },{id: rowId});
     if(error) throw error;
     showToast('🗑️ تم حذف الصورة.');
     renderWordImagesManager(lessonId);
@@ -8591,7 +8591,7 @@ async function saveDataToSupabase(){
       });
     }catch(e){ console.error(e); }
 
-    const { error: deleteError } = await _supabaseaw('course','delete',null,{lesson_id: lessonId});
+    const { error: deleteError } = await aw('course','delete',null,{lesson_id: lessonId});
     if(deleteError) throw deleteError;
 
     if(textData !== ''){
@@ -8635,7 +8635,7 @@ async function saveDataToSupabase(){
       });
 
       if(records.length > 0){
-        const { error: insertError } = await _supabaseaw('course','insert',records,null);
+        const { error: insertError } = await aw('course','insert',records,null);
         if(insertError) throw insertError;
       }
     }
@@ -8784,7 +8784,7 @@ async function editCategoryName(id, currentName){
   const newName = prompt('✏️ تعديل اسم الكورس:', currentName);
   if(newName && newName.trim() && newName.trim() !== currentName){
     try{
-      const { error } = await _supabaseaw('course_categories','update',{name: newName.trim()},{id: id});
+      const { error } = await aw('course_categories','update',{name: newName.trim()},{id: id});
       if(error) throw error;
       await loadCategories();
       renderCategoriesList();
@@ -8800,7 +8800,7 @@ async function editCategoryBadge(id, currentBadge){
   const newBadge = prompt('🏷️ العلامة التوضيحية اللي هتظهر تحت اسم الكورس (اسيبها فاضية عشان تشيلها):', currentBadge);
   if(newBadge === null) return;
   try{
-    const { error } = await _supabaseaw('course_categories','update',{ badge: newBadge.trim() || null },{id: id});
+    const { error } = await aw('course_categories','update',{ badge: newBadge.trim() || null },{id: id});
     if(error) throw error;
     await loadCategories();
     renderCategoriesList();
@@ -8863,7 +8863,7 @@ function renderLevelsLockList(){
 
 async function toggleLevelLock(lvl, shouldLock){
   try{
-    const { error } = await _supabaseaw('app_settings','update',{ [`level_${lvl}_locked`]: shouldLock },{id: 1});
+    const { error } = await aw('app_settings','update',{ [`level_${lvl}_locked`]: shouldLock },{id: 1});
     if(error) throw error;
     appSettings[`level_${lvl}_locked`] = shouldLock;
     renderLevelsLockList();
@@ -8881,7 +8881,7 @@ async function editLevelLockMessage(lvl){
   const newMsg = prompt('✏️ اكتب الرسالة اللي هتظهر للطالب لما يحاول يدخل المستوى ده وهو مقفول (اسيبها فاضية عشان ترجع للرسالة الافتراضية):', current);
   if(newMsg === null) return;
   try{
-    const { error } = await _supabaseaw('app_settings','update',{ [`level_${lvl}_lock_msg`]: newMsg.trim() || null },{id: 1});
+    const { error } = await aw('app_settings','update',{ [`level_${lvl}_lock_msg`]: newMsg.trim() || null },{id: 1});
     if(error) throw error;
     appSettings[`level_${lvl}_lock_msg`] = newMsg.trim() || null;
     if(selectedLevel === lvl && isLevelLocked(lvl)){ loadCategories(); }
@@ -8921,7 +8921,7 @@ async function saveExamQuestions(){
   const textData = document.getElementById('adminExamTextarea').value.trim();
 
   try{
-    const { error: deleteError } = await _supabaseaw('exam_questions','delete',null,{level: level});
+    const { error: deleteError } = await aw('exam_questions','delete',null,{level: level});
     if(deleteError) throw deleteError;
 
     let skipped = 0;
@@ -8943,7 +8943,7 @@ async function saveExamQuestions(){
       });
 
       if(records.length > 0){
-        const { error: insertError } = await _supabaseaw('exam_questions','insert',records,null);
+        const { error: insertError } = await aw('exam_questions','insert',records,null);
         if(insertError) throw insertError;
       }
     }
@@ -9067,7 +9067,7 @@ async function editCertName(resultId, currentName){
     return;
   }
   try{
-    const { error } = await _supabaseaw('exam_results','update',{ cert_name: trimmed },{id: resultId});
+    const { error } = await aw('exam_results','update',{ cert_name: trimmed },{id: resultId});
     if(error) throw error;
     showToast('✅ تم تحديث اسم الشهادة بنجاح');
     await loadExamResultsList();
@@ -9083,7 +9083,7 @@ async function editCategoryLevel(id, currentLevel){
   const num = parseInt(input.trim(), 10);
   if(isNaN(num) || num < 0 || num > 3){ alert('❌ برجاء كتابة رقم من 0 إلى 3 بس.'); return; }
   try{
-    const { error } = await _supabaseaw('course_categories','update',{ level: num },{id: id});
+    const { error } = await aw('course_categories','update',{ level: num },{id: id});
     if(error) throw error;
     await loadCategories();
     renderCategoriesList();
@@ -9104,9 +9104,9 @@ async function moveCategory(id, direction){
     const swapIdx = direction === 'up' ? idx - 1 : idx + 1;
     if(swapIdx < 0 || swapIdx >= list.length){ showToast('لا يمكن التحريك أكثر من كده 🚫'); return; }
     const a = list[idx], b = list[swapIdx];
-    const { error: e1 } = await _supabaseaw('course_categories','update',{ order_index: b.order_index },{id: a.id});
+    const { error: e1 } = await aw('course_categories','update',{ order_index: b.order_index },{id: a.id});
     if(e1) throw e1;
-    const { error: e2 } = await _supabaseaw('course_categories','update',{ order_index: a.order_index },{id: b.id});
+    const { error: e2 } = await aw('course_categories','update',{ order_index: a.order_index },{id: b.id});
     if(e2) throw e2;
     await loadCategories();
     renderCategoriesList();
@@ -9119,7 +9119,7 @@ async function moveCategory(id, direction){
 
 async function toggleCategoryActive(id, isActive){
   try{
-    const { error } = await _supabaseaw('course_categories','update',{is_active: isActive},{id: id});
+    const { error } = await aw('course_categories','update',{is_active: isActive},{id: id});
     if(error) throw error;
     await loadCategories();
     renderCategoriesList();
@@ -9153,7 +9153,7 @@ async function addCategory(){
 
   try{
     const maxOrder = categories.reduce((m, c) => Math.max(m, c.order_index || 0), 0);
-    const { error } = await _supabaseaw('course_categories','insert',{ name, badge: badge || null, order_index: maxOrder + 1, is_active: true, level },null);
+    const { error } = await aw('course_categories','insert',{ name, badge: badge || null, order_index: maxOrder + 1, is_active: true, level },null);
     if(error) throw error;
     input.value = '';
     badgeInput.value = '';
@@ -9169,7 +9169,7 @@ async function addCategory(){
 async function deleteCategory(id, name){
   if(!confirm(`هل أنت متأكد من حذف كورس "${name}"؟ سيتم حذف كل الدروس والكلمات بداخله نهائيًا.`)) return;
   try{
-    const { error } = await _supabaseaw('course_categories','delete',null,{id: id});
+    const { error } = await aw('course_categories','delete',null,{id: id});
     if(error) throw error;
     await loadCategories();
     renderCategoriesList();
@@ -9270,7 +9270,7 @@ async function setExamAllowed(code, level, current){
   const num = parseInt(input.trim(), 10);
   if(isNaN(num) || num < 0 || num > 20){ alert('❌ برجاء كتابة رقم من 0 إلى 20 بس.'); return; }
   try{
-    const { error } = await _supabaseaw('students','update',{ ['exam_allowed_' + level]: num },{student_code: code});
+    const { error } = await aw('students','update',{ ['exam_allowed_' + level]: num },{student_code: code});
     if(error) throw error;
     showToast(num > 0 ? `✅ سمحت للطالب بـ ${num} محاولة في المستوى ${names[level]}` : `🔒 تم منع الطالب من دخول اختبار المستوى ${names[level]}`);
     await loadStudentsList();
@@ -9285,7 +9285,7 @@ async function resetExamAttempts(code, level){
   const names = {1:'الأول', 2:'الثاني', 3:'الثالث'};
   if(!confirm(`متأكد إنك عايز تمسح كل نتائج هذا الطالب في اختبار المستوى ${names[level]}؟ ده هيدي له نفس عدد المحاولات المسموحة من الأول تاني.`)) return;
   try{
-    const { error } = await _supabaseaw('exam_results','delete',null,{student_code: code, level: level});
+    const { error } = await aw('exam_results','delete',null,{student_code: code, level: level});
     if(error) throw error;
     showToast(`🔄 تم مسح نتائج الطالب في المستوى ${names[level]} وإعادة فرصه`);
     await loadExamResultsList();
@@ -9309,7 +9309,7 @@ async function bulkSetExamLevel(level, open){
     : `متأكد إنك عايز تقفل اختبار المستوى ${names[level]} على كل الطلاب فورًا؟`;
   if(!confirm(confirmMsg)) return;
   try{
-    const { error } = await _supabaseaw('students','update',{ ['exam_allowed_' + level]: attempts },{student_code: {neq: '__none__'}});
+    const { error } = await aw('students','update',{ ['exam_allowed_' + level]: attempts },{student_code: {neq: '__none__'}});
     if(error) throw error;
     showToast(open ? `🔓 تم فتح اختبار المستوى ${names[level]} لكل الطلاب (${attempts} محاولة)` : `🔒 تم قفل اختبار المستوى ${names[level]} على كل الطلاب`);
     await loadStudentsList();
@@ -9326,7 +9326,7 @@ async function saveExamDuration(level){
   const minutes = parseInt(input.value, 10);
   if(!minutes || minutes < 1){ alert('برجاء إدخال وقت صحيح بالدقايق (رقم أكبر من صفر).'); return; }
   try{
-    const { error } = await _supabaseaw('app_settings','update',{ ['exam_duration_' + level]: minutes },{id: 1});
+    const { error } = await aw('app_settings','update',{ ['exam_duration_' + level]: minutes },{id: 1});
     if(error) throw error;
     appSettings = appSettings || {};
     appSettings['exam_duration_' + level] = minutes;
@@ -9380,7 +9380,7 @@ async function toggleStudentExamLevel(code, level, switchEl){
   const numInput = row ? row.querySelector('input[type="number"]') : null;
   const attempts = switchEl.checked ? (parseInt(numInput?.value, 10) || 1) : 0;
   try{
-    const { error } = await _supabaseaw('students','update',{ ['exam_allowed_' + level]: attempts },{student_code: code});
+    const { error } = await aw('students','update',{ ['exam_allowed_' + level]: attempts },{student_code: code});
     if(error) throw error;
     showToast(switchEl.checked ? `🔓 فُتح المستوى ${level} لهذا الطالب (${attempts} محاولة)` : `🔒 اتقفل المستوى ${level} على هذا الطالب`);
     const cached = studentsCache.find(s => s.student_code === code);
@@ -9402,7 +9402,7 @@ async function setStudentExamAttemptsInline(code, level, inputEl){
   const row = inputEl.closest('.examctrl-level-item');
   const switchEl = row ? row.querySelector('input[type="checkbox"]') : null;
   try{
-    const { error } = await _supabaseaw('students','update',{ ['exam_allowed_' + level]: val },{student_code: code});
+    const { error } = await aw('students','update',{ ['exam_allowed_' + level]: val },{student_code: code});
     if(error) throw error;
     if(switchEl) switchEl.checked = val > 0;
     showToast(`✅ تم تحديد ${val} محاولة لهذا الطالب في المستوى ${level}`);
@@ -9441,20 +9441,20 @@ async function addStudent(){
 
 async function kickStudent(code){
   if(!confirm(`طرد الرقم ${code} دلوقتي؟ هيتقفل عليه فورًا وممكن يدخل تاني بكتابة اسمه ورقمه.`)) return;
-  const { error } = await _supabaseaw('students','update',{ device_id: 'kicked-' + Date.now() },{student_code: code});
+  const { error } = await aw('students','update',{ device_id: 'kicked-' + Date.now() },{student_code: code});
   if(error){ console.error(error); alert('حدث خطأ أثناء الطرد.'); return; }
   showToast(`🚪 تم طرد ${code}`); await loadStudentsList();
 }
 
 async function banStudent(code){
   if(!confirm(`حظر الرقم ${code}؟ هيتطرد فورًا ومش هيقدر يدخل تاني (لا بالرقم ولا بالاسم ولا من نفس الجهاز) لحد ما تفك الحظر.`)) return;
-  const { error } = await _supabaseaw('students','update',{ status: 'banned' },{student_code: code});
+  const { error } = await aw('students','update',{ status: 'banned' },{student_code: code});
   if(error){ console.error(error); alert('حدث خطأ أثناء الحظر.'); return; }
   showToast(`🚫 تم حظر ${code}`); await loadStudentsList();
 }
 
 async function unbanStudent(code){
-  const { error } = await _supabaseaw('students','update',{ status: 'active', device_id: null },{student_code: code});
+  const { error } = await aw('students','update',{ status: 'active', device_id: null },{student_code: code});
   if(error){ console.error(error); alert('حدث خطأ أثناء فك الحظر.'); return; }
   showToast(`✅ تم فك الحظر عن ${code}`); await loadStudentsList();
 }
@@ -9462,7 +9462,7 @@ async function unbanStudent(code){
 async function deleteStudent(code){
   if(!confirm(`متأكد إنك عايز تحذف الرقم ${code} نهائيًا؟ هيتم طرده فورًا لو داخل دلوقتي.`)) return;
   try{
-    const { error } = await _supabaseaw('students','delete',null,{student_code: code});
+    const { error } = await aw('students','delete',null,{student_code: code});
     if(error) throw error;
     showToast(`🗑️ تم حذف الرقم ${code}`);
     await loadStudentsList();
@@ -9475,7 +9475,7 @@ async function deleteStudent(code){
 async function saveGateThreshold(){
   const val = parseInt(document.getElementById('setGateThreshold').value, 10) || 5;
   try{
-    const { error } = await _supabaseaw('app_settings','update',{ gate_word_threshold: val },{id: 1});
+    const { error } = await aw('app_settings','update',{ gate_word_threshold: val },{id: 1});
     if(error) throw error;
     appSettings.gate_word_threshold = val;
     showToast(`✅ هيظهر طلب الرقم بعد ${val} كلمة لكل الطلاب`);
@@ -9543,7 +9543,7 @@ function renderPendingStudentsList(){
 async function approvePendingRequest(id, code, name, type){
   try{
     if(type === 'device_change'){
-      const { error: updErr } = await _supabaseaw('students','update',{ device_id: null, status: 'active' },{student_code: code});
+      const { error: updErr } = await aw('students','update',{ device_id: null, status: 'active' },{student_code: code});
       if(updErr) throw updErr;
     } else {
       const defaultAttempts = (appSettings && appSettings.exam_default_attempts) || 0;
@@ -9551,14 +9551,14 @@ async function approvePendingRequest(id, code, name, type){
       if(insErr){
         if(insErr.code === '23505'){
           // الرقم متسجل بالفعل (اتضاف يدوي مثلاً) - يبقى المطلوب فك ربط جهازه القديم بس
-          const { error: updErr2 } = await _supabaseaw('students','update',{ device_id: null, status: 'active' },{student_code: code});
+          const { error: updErr2 } = await aw('students','update',{ device_id: null, status: 'active' },{student_code: code});
           if(updErr2) throw updErr2;
         } else {
           throw insErr;
         }
       }
     }
-    const { error: delErr } = await _supabaseaw('pending_students','delete',null,{id: id});
+    const { error: delErr } = await aw('pending_students','delete',null,{id: id});
     if(delErr) throw delErr;
     showToast(type === 'device_change' ? `✅ تم فك ربط الجهاز القديم لـ ${name} (${code})، هيقدر يدخل من الجهاز الجديد` : `✅ تم تفعيل اشتراك ${name} (${code})`);
     await loadPendingStudentsList();
@@ -9573,7 +9573,7 @@ async function approvePendingRequest(id, code, name, type){
 async function rejectPendingRequest(id, name){
   if(!confirm(`متأكد إنك عايز ترفض طلب ${name}؟`)) return;
   try{
-    const { error } = await _supabaseaw('pending_students','delete',null,{id: id});
+    const { error } = await aw('pending_students','delete',null,{id: id});
     if(error) throw error;
     showToast(`❌ تم رفض طلب ${name}`);
     await loadPendingStudentsList();
@@ -9766,7 +9766,7 @@ async function editLessonName(id, currentName, categoryId){
   const newName = prompt('✏️ تعديل اسم الدرس:', currentName);
   if(newName && newName.trim() && newName.trim() !== currentName){
     try{
-      const { error } = await _supabaseaw('lessons','update',{name: newName.trim()},{id: id});
+      const { error } = await aw('lessons','update',{name: newName.trim()},{id: id});
       if(error) throw error;
       renderLessonsListForCategory(categoryId);
       if(parseInt(categoryId) === parseInt(currentCategoryId)) loadLessonsForCategory(currentCategoryId);
@@ -9789,9 +9789,9 @@ async function moveLesson(id, direction, categoryId){
     const swapIdx = direction === 'up' ? idx - 1 : idx + 1;
     if(swapIdx < 0 || swapIdx >= list.length){ showToast('لا يمكن التحريك أكثر من كده 🚫'); return; }
     const a = list[idx], b = list[swapIdx];
-    const { error: e1 } = await _supabaseaw('lessons','update',{ order_index: b.order_index },{id: a.id});
+    const { error: e1 } = await aw('lessons','update',{ order_index: b.order_index },{id: a.id});
     if(e1) throw e1;
-    const { error: e2 } = await _supabaseaw('lessons','update',{ order_index: a.order_index },{id: b.id});
+    const { error: e2 } = await aw('lessons','update',{ order_index: a.order_index },{id: b.id});
     if(e2) throw e2;
     renderLessonsListForCategory(categoryId);
     if(parseInt(categoryId) === parseInt(currentCategoryId)) loadLessonsForCategory(currentCategoryId);
@@ -9805,7 +9805,7 @@ async function moveLesson(id, direction, categoryId){
 
 async function toggleLessonActive(id, isActive, categoryId){
   try{
-    const { error } = await _supabaseaw('lessons','update',{is_active: isActive},{id: id});
+    const { error } = await aw('lessons','update',{is_active: isActive},{id: id});
     if(error) throw error;
     renderLessonsListForCategory(categoryId);
     if(parseInt(categoryId) === parseInt(currentCategoryId)) loadLessonsForCategory(currentCategoryId);
@@ -9826,7 +9826,7 @@ async function addLesson(){
   try{
     const { data: existing } = await _supabase.from('lessons').select('order_index').eq('category_id', categoryId);
     const maxOrder = (existing || []).reduce((m, l) => Math.max(m, l.order_index || 0), 0);
-    const { error } = await _supabaseaw('lessons','insert',{ category_id: categoryId, name, order_index: maxOrder + 1, is_active: true },null);
+    const { error } = await aw('lessons','insert',{ category_id: categoryId, name, order_index: maxOrder + 1, is_active: true },null);
     if(error) throw error;
     input.value = '';
     renderLessonsListForCategory(categoryId);
@@ -9842,7 +9842,7 @@ async function addLesson(){
 async function deleteLesson(id, name, categoryId){
   if(!confirm(`هل أنت متأكد من حذف درس "${name}"؟ سيتم حذف كل كلماته نهائيًا.`)) return;
   try{
-    const { error } = await _supabaseaw('lessons','delete',null,{id: id});
+    const { error } = await aw('lessons','delete',null,{id: id});
     if(error) throw error;
     renderLessonsListForCategory(categoryId);
     if(parseInt(categoryId) === parseInt(currentCategoryId)) loadLessonsForCategory(currentCategoryId);
@@ -9918,7 +9918,7 @@ function renderThemeGrid(){
 
 async function saveTheme(name){
   try{
-    const { error } = await _supabaseaw('app_settings','update',{ theme_name: name },{id: 1});
+    const { error } = await aw('app_settings','update',{ theme_name: name },{id: 1});
     if(error) throw error;
     appSettings.theme_name = name;
     applyTheme(name);
@@ -10008,7 +10008,7 @@ async function saveSettings(){
     updated.logo_size = pendingLogoSize;
   }
   try{
-    const { error } = await _supabaseaw('app_settings','update',updated,{id: 1});
+    const { error } = await aw('app_settings','update',updated,{id: 1});
     if(error) throw error;
     appSettings = { ...appSettings, ...updated };
     pendingLogoDataUrl = null;
@@ -10586,7 +10586,7 @@ async function vaAddVideo(lessonId){
   const existing = vaData.videos.filter(v => String(v.lesson_id) === String(lessonId));
   const order_index = existing.length ? Math.max.apply(null, existing.map(v => v.order_index || 0)) + 1 : 0;
   try{
-    const { data, error } = await _supabaseaw('lesson_videos','insert',{ lesson_id: lessonId, level, title, url, order_index },null);
+    const { data, error } = await aw('lesson_videos','insert',{ lesson_id: lessonId, level, title, url, order_index },null);
     if(error) throw error;
     vaData.videos.push(data);
     vaRender();
@@ -10600,7 +10600,7 @@ async function vaAddVideo(lessonId){
 async function vaDeleteVideo(id){
   if(!confirm('تمسح الفيديو ده؟')) return;
   try{
-    const { error } = await _supabaseaw('lesson_videos','delete',null,{id: id});
+    const { error } = await aw('lesson_videos','delete',null,{id: id});
     if(error) throw error;
     vaData.videos = vaData.videos.filter(v => String(v.id) !== String(id));
     vaRender();
@@ -15983,7 +15983,7 @@ header.hero .hero-name,header.hero h1{text-shadow:0 2px 0 rgba(255,255,255,.6),0
   function remove(yt){
     var c=code(); if(!c||!yt) return;
     var d=db(); if(!d) return;
-    daw('saved_reels','delete',null,{student_code: c, item_id: String(yt)})
+    d.from('saved_reels').delete().eq('student_code', c).eq('item_id', String(yt))
       .then(function(r){ if(r && r.error) console.warn('[saves] cloud remove skipped:', r.error.message); })
       .catch(function(){});
   }

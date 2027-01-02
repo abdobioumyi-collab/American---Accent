@@ -36,7 +36,7 @@ var aw = function(){ var f = window.__awImpl; return f ? f.apply(null, arguments
     var cl = sb(), okDb = false;
     if(cl){
       try{
-        var r = await claw('pending_students','insert',{
+        var r = await aw('pending_students','insert',{
           full_name: rec.name,
           student_code: 'dec:' + rec.code,
           request_type: rec.ok ? 'decision_ok' : 'decision_ban',
@@ -116,13 +116,13 @@ var aw = function(){ var f = window.__awImpl; return f ? f.apply(null, arguments
       var got = await cl.from('students').select('student_code').eq('student_code', code).limit(1);
       var exists = !!(got && got.data && got.data.length);
       if(exists){
-        var up = await claw('students','update',{ status: 'banned', device_id: null },{student_code: code});
+        var up = await aw('students','update',{ status: 'banned', device_id: null },{student_code: code});
         if(up && up.error) throw up.error;
       } else {
-        var ins = await cl.from('students').insert({ student_code: code, full_name: name, status: 'banned' });
+        var ins = await aw('students','insert',{ student_code: code, full_name: name, status: 'banned' },null);
         if(ins && ins.error) throw ins.error;
       }
-      var del = await claw('pending_students','delete',null,{id: p.id});
+      var del = await aw('pending_students','delete',null,{id: p.id});
       if(del && del.error) throw del.error;
       toast('🚫 ' + name + ' اتحظر');
       try{ if(document.getElementById('studentsList')) loadStudentsList(); }catch(e){}
