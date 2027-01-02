@@ -299,6 +299,49 @@
     try{ localStorage.setItem(IDX_KEY, JSON.stringify(a.slice(0, 300))); }catch(e){}
   }
   var LAST_PATH = '';
+  /* v675 (طلب المستر): التسجيل بيتحوّل WAV قبل الرفع، لأن webm مش بيتشغّل على الآيفون.
+     التحويل بيحصل وقت الرفع مش وقت التشغيل، فالتسجيل اللي على السيرفر بيتشغّل على أي جهاز،
+     ولو التحويل فشل بنرفع الأصل زي ما هو — التسجيل ما بيضيعش أبدًا. */
+  function wavEncode(blob){
+    return new Promise(function(resolve){
+      try{
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if(!AC || !blob || !blob.size) return resolve(null);
+        var fr = new FileReader();
+        fr.onerror = function(){ resolve(null); };
+        fr.onload = function(){
+          var ac;
+          try{ ac = new AC(); }catch(e){ return resolve(null); }
+          var done = function(buf){
+            try{
+              if(!buf || !buf.length) return resolve(null);
+              var rate = 16000, n = Math.max(1, Math.round(buf.duration * rate));
+              var src = buf.getChannelData(0);
+              var pcm = new Int16Array(n);
+              for(var i = 0; i < n; i++){
+                var t = i / rate * buf.sampleRate, i0 = Math.floor(t), f = t - i0;
+                var a = src[i0] || 0, b2 = src[i0 + 1] || 0;
+                var v = a * (1 - f) + b2 * f;
+                if(v > 1) v = 1; else if(v < -1) v = -1;
+                pcm[i] = v < 0 ? v * 0x8000 : v * 0x7FFF;
+              }
+              var head = new ArrayBuffer(44), dv = new DataView(head);
+              var wr = function(off, str){ for(var k = 0; k < str.length; k++) dv.setUint8(off + k, str.charCodeAt(k)); };
+              wr(0,'RIFF'); dv.setUint32(4, 36 + pcm.byteLength, true); wr(8,'WAVE');
+              wr(12,'fmt '); dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,1,true);
+              dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true); dv.setUint16(32,2,true); dv.setUint16(34,16,true);
+              wr(36,'data'); dv.setUint32(40, pcm.byteLength, true);
+              resolve(new Blob([head, pcm], { type: 'audio/wav' }));
+            }catch(e){ resolve(null); }
+            try{ ac.close && ac.close(); }catch(e){}
+          };
+          try{ ac.decodeAudioData(fr.result.slice(0), done, function(){ resolve(null); }); }
+          catch(e){ resolve(null); }
+        };
+        fr.readAsArrayBuffer(blob);
+      }catch(e){ resolve(null); }
+    });
+  }
   window.__accSaveTake = function(blob, mime, secs, ctx){
     try{
       if(!blob || !blob.size) return;
@@ -309,15 +352,27 @@
       }
       var lesson = (ctx && (ctx.lesson != null)) ? String(ctx.lesson) : 'x';
       var at = Date.now();
-      var path = 'takes/' + code + '/' + lesson + '/' + at + '.webm';
-      LAST_PATH = path;
-      var row = { path: path, code: code, name: myName(), lesson: lesson, line: (ctx && ctx.line != null) ? ctx.line : null, at: at, secs: secs || 0, score: null, mime: mime || 'video/webm' };
-      var idx = idxRead(); idx.unshift(row); idxWrite(idx);
-      idbPut(path, blob);
-      var s = sb();
-      if(s && s.storage && code !== 'unnamed'){
-        try{ s.storage.from('accent-audio').upload(path, blob, { contentType: mime || 'video/webm', upsert: false }).then(function(){}, function(){}); }catch(e){}
-      }
+      var mt = String(mime || '').split(';')[0].toLowerCase();
+      var universal = /^audio\/(wav|x-wav|mp4|aac|mpeg|mp3)$/.test(mt);
+      var ext = mt === 'audio/mp4' ? 'm4a' : (mt === 'audio/aac' ? 'aac' : (mt === 'audio/mpeg' ? 'mp3' : 'wav'));
+      var finishSave = function(sendBlob, sendMime, sendExt){
+        try{
+          var path = 'takes/' + code + '/' + lesson + '/' + at + '.' + sendExt;
+          LAST_PATH = path;
+          var row = { path: path, code: code, name: myName(), lesson: lesson, line: (ctx && ctx.line != null) ? ctx.line : null, at: at, secs: secs || 0, score: null, mime: sendMime };
+          var idx = idxRead(); idx.unshift(row); idxWrite(idx);
+          idbPut(path, sendBlob);
+          var s = sb();
+          if(s && s.storage && code !== 'unnamed'){
+            try{ s.storage.from('accent-audio').upload(path, sendBlob, { contentType: sendMime, upsert: false }).then(function(){}, function(){}); }catch(e){}
+          }
+        }catch(e){}
+      };
+      if(universal){ finishSave(blob, mt, ext); return; }
+      wavEncode(blob).then(function(w){
+        if(w && w.size) finishSave(w, 'audio/wav', 'wav');
+        else finishSave(blob, mt || 'audio/webm', 'webm');
+      }, function(){ finishSave(blob, mt || 'audio/webm', 'webm'); });
     }catch(e){}
   };
   window.__accTakeScore = function(pct){
