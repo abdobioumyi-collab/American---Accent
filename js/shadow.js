@@ -485,8 +485,15 @@
     }catch(e){ cb(null); }
   }
   window.__shPool = function(){ shadowPool(function(){}); };
+  /* v677 (كلامه: الجملة بتتغير بعد ما يدوس سجّل): نفس الأربعة بتتخزن لليوم وللمستوى،
+     فأي إعادة رسم بترجع نفس الجمل بدل ما تختار تاني. */
+  var DAY_CACHE = { key: '', out: null };
   function dailyFour(){
     var lvl = shadowLevel();
+    var _d = new Date();
+    var _day = Math.floor(Date.UTC(_d.getFullYear(), _d.getMonth(), _d.getDate()) / 86400000);
+    var _key = lvl + '|' + _day + '|' + (SHADOW_POOL ? 'p' : 'f');
+    if(DAY_CACHE.key === _key && DAY_CACHE.out) return DAY_CACHE.out;
     var P = SHADOW_POOL && (SHADOW_POOL['v' + lvl] || SHADOW_POOL.v1);
     if(P && P.ordinary && P.ordinary.length){
       var d = new Date();
@@ -496,6 +503,7 @@
       function mk(x){ return { text:x.t, ar:x.ar || '', clip:x.clip, lesson:x.lesson || '' }; }
       for(var i = 0; i < 3 && i < n; i++) out.push(mk(o[(s0 + i) % n]));
       out.push(mk(L[day % L.length]));
+      DAY_CACHE = { key: _key, out: out };
       return out;
     }
     /* الاحتياطي: لو ملف البنك ما وصلش، نفس السلوك القديم */
@@ -507,6 +515,7 @@
     var pool = arr.slice(), out2 = [];
     for(var i2=pool.length-1;i2>0;i2--){ var j=Math.floor(rnd()*(i2+1)); var t2=pool[i2]; pool[i2]=pool[j]; pool[j]=t2; }
     for(var k=0;k<4 && k<pool.length;k++) out2.push(pool[k]);
+    DAY_CACHE = { key: _key, out: out2 };
     return out2;
   }
   window.__shDailyFour = dailyFour;
@@ -631,6 +640,8 @@
   }
 
   function shRender(lesson){
+    /* v677: ممنوع أي إعادة رسم والسطر بيتسجل — ده اللي كان بيغيّر الجملة في نص التسجيل */
+    try{ if(typeof REC !== 'undefined' && REC && REC.state === 'recording') return; }catch(e){}
     inject();
     window.__shActive = true;
     var already = document.querySelector('.sh-wrap');
@@ -659,7 +670,7 @@
   }
 
   /* ===== تشغيل السطر، التسجيل، والـ IPA ===== */
-  var REC = null, CHUNKS = [], URLM = null, IDX = 0, RATE = 1;
+  var REC = null, CHUNKS = [], URLM = null, IDX = 0, RATE = 1, REC_LINE = -1, LAST_IDX = {};
   /* المايك بيتفتح مرة واحدة مع فتح الدرس ويفضل شغال، والتسجيل بيبدأ فورًا عند اللمس */
   var WARM = null, WARM_WANT = false, MIC_ERR = '', WARM_P = null;
   function warmMic(cb){
@@ -804,6 +815,7 @@
     function show(i){
       if(!lines.length) return;
       IDX = Math.max(0, Math.min(i, lines.length - 1));
+      try{ LAST_IDX[lesson.id] = IDX; }catch(e){}
       var l = lines[IDX];
       var en = document.getElementById('shEn'), ar = document.getElementById('shAr');
       if(en){
@@ -870,7 +882,10 @@
       }).catch(function(){});
     }
     paintReady();
-    show(0);
+    /* v677: بنرجع لنفس السطر اللي كان واقف عليه، مش لأول سطر */
+    var _startIdx = 0;
+    try{ _startIdx = LAST_IDX[lesson.id] || 0; }catch(e){ _startIdx = 0; }
+    show(_startIdx);
     var po0 = document.getElementById('shPoster');
     if(po0) po0.onclick = function(){ clip(IDX); };
 
@@ -1346,7 +1361,9 @@
     });
 
     function scoreTake(blob){
-      var l = lines[IDX];
+      /* v677: بنقيّم السطر اللي اتسجل فعلاً، حتى لو الطالب عدّى لسطر تاني وهو مستني */
+      var _li = (REC_LINE >= 0) ? REC_LINE : IDX;
+      var l = lines[_li];
       var el = document.getElementById('shScore');
       if(!l) return;
       /* قاعدة الأوفلاين: التسجيل بيتحفظ، ومفيش درجة من غير نت.
@@ -1394,9 +1411,10 @@
           pass = sc >= passMin();
         }
       }catch(e){ sc = scoreLine(spoken, l.text); pass = sc >= passMin(); }
-      var add = pass ? awardLine(lesson.id, IDX) : 0;
-      showScore(sc, pass, add);
+      var add = pass ? awardLine(lesson.id, _li) : 0;
+      if(IDX === _li) showScore(sc, pass, add);   /* النتيجة تتحط على سطرها بس */
       if(pass){ markTake(true); }
+      REC_LINE = -1;
     }
     /* لما النت يرجع: بنقيّم التسجيل المعلّق لو الصفحة لسه على نفس السطر */
     var PENDING = null;
@@ -1447,8 +1465,16 @@
           markTake(true);
           if(note) note.textContent = '';
           TAKE_INFO = null;
+          /* v677 (كلامه: الدرجة بتتأخر): بنوريه على طول إننا بنحسب، والدرجة تظهر أول ما تيجي.
+             والتحليل بيبدأ فورًا بدل ما يستنى ٩٠٠ مللي. */
+          try{
+            var _sc0 = document.getElementById('shScore');
+            if(_sc0){ _sc0.className = 'sh-score tip'; _sc0.style.display = ''; _sc0.textContent = 'بنحسب درجتك…'; }
+            var _bx0 = document.getElementById('shScoreBox');
+            if(_bx0) _bx0.className = 'sh-scorebox';
+          }catch(e){}
           analyzeTake(blob, function(info){ TAKE_INFO = info; });
-          setTimeout(function(){ scoreTake(blob); }, 900);
+          scoreTake(blob);
         };
         /* كل تسجيل بيبدأ نضيف: مفيش نص قديم ولا درجة قديمة ولا قياس قديم */
         heard = ''; TAKE_INFO = null; SR_ERR = '';
@@ -1456,6 +1482,7 @@
         var _fb = document.getElementById('shFb'); if(_fb){ _fb.className = 'sh-fb'; _fb.innerHTML = ''; }
         var _sc = document.getElementById('shScore'); if(_sc){ _sc.className = 'sh-score'; _sc.textContent = ''; _sc.style.display = 'none'; }
         takeStart = Date.now();
+        REC_LINE = IDX;   /* السطر يتقفل من أول ما يدوس سجّل لحد النتيجة */
         REC.start();
         setMic('rec');
         if(note) note.textContent = 'بنسمعك… اقرأ السطر';
@@ -1467,6 +1494,9 @@
       /* قاعدة الأوفلاين: مفيش تسجيل من غير نت */
       if(accOffline()){ if(note) note.textContent = MSG_OFFLINE_REC; return; }
       if(!window.MediaRecorder){ if(note) note.textContent = 'المايك مش متاح على الجهاز ده'; return; }
+      /* v677 (كلامه: الدرجة بتتأخر): موديل التحليل ٤١ ميجا بيبدأ ينزل مع دوسة الزرار،
+         بيستغل وقت التسجيل نفسه بدل ما يبدأ بعد ما يسجّل. */
+      try{ if(STT.warmVosk) STT.warmVosk(); }catch(e){}
       if(WARM && WARM.active){ beginWith(WARM); return; }
       if(note) note.textContent = 'بنجهز المايك…';
       warmMic(function(st){
