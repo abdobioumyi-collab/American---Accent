@@ -2,11 +2,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="703">
+<meta name="acc-build" content="706">
 <link rel="preconnect" href="https://i.ytimg.com">
 <link rel="preconnect" href="https://www.youtube-nocookie.com">
 <link rel="preconnect" href="https://www.youtube.com">
-<link rel="preload" as="script" href="js/voice.js?v=703">
+<link rel="preload" as="script" href="js/voice.js?v=706">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#F4F1FF!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#F4F1FF;visibility:visible!important}
 #accVerSplash .sp{width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#6D28D9;animation:accSpin .8s linear infinite}
@@ -104,7 +104,7 @@
 </script>
 <!-- v627 (بند ٣): ملفات الترجمة مش بتتحمّل مع فتح التطبيق. الفهرس الصغير بس هو اللي بيوصل،
      والنص (٦٤٠ كيلو) بييجي لما قسم الفيديوهات يتفتح أو فيديو يتفتح. -->
-<script src="js/mc-cap-index.js?v=703"></script>
+<script src="js/mc-cap-index.js?v=706"></script>
 <script src="js/mc-cap-off.js?v=505"></script>
 <script>/* ٢٤ ديسمبر: مفيش أي قفل اتجاه على مستوى الصفحة — نسيب النظام يعرض زرار اللف زي أي موقع */
 try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}</script>
@@ -1630,7 +1630,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=703">
+<link rel="manifest" href="manifest.json?v=706">
 <meta name="theme-color" content="#6D28D9">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1723,7 +1723,7 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
 </script>
 
 
-<link rel="stylesheet" href="purple.css?v=703">
+<link rel="stylesheet" href="purple.css?v=706">
 </head>
 <body>
 <div id="accBoot" aria-hidden="true"><div class="acc-boot-mark"><i></i>AMERICAN ACCENT<span>Mr. Abdel Rahman Bayomyi</span></div></div>
@@ -2491,7 +2491,11 @@ window.__ytCoverChain=function(img,id){
     }catch(e){}
   }
   window.__accSpeakWord=accSpeakWord;
+  function ovSpeedStatic(rate){
+    try{ var s=document.getElementById('accrOvSpeedPill'); if(s) s.textContent='السرعة '+rate+'× · دوس تاني'; }catch(e){}
+  }
   function ovSpeedPill(rate){
+    ovSpeedStatic(rate);
     try{
       var vb=document.getElementById('accrOvVbox'); if(!vb) return;
       var p=document.getElementById('accrOvSpeed');
@@ -2565,7 +2569,10 @@ window.__ytCoverChain=function(img,id){
       '<button type="button" class="accr-ov-x2" id="accrOvX2" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>'+
       '<div class="accr-ov-botbar" id="accrOvBot" style="background:linear-gradient(0deg,#0B0710 0%,#0B0710 80%,rgba(11,7,16,0) 100%)"></div>'+
       '<div class="accr-ov-tap" id="accrOvTap"></div></div>'+
-      '<div class="accr-ov-card"><div class="accr-chips" id="accrOvChips"></div><b id="accrOvTitle" dir="auto"></b><span id="accrOvSub" dir="auto"></span><div class="accr-acts" id="accrOvActs">'+
+      '<div class="accr-ov-card"><div class="accr-chips" id="accrOvChips"></div><b id="accrOvTitle" dir="auto"></b><span id="accrOvSub" dir="auto"></span>'+
+        '<div class="accr-speedrow" id="accrOvSpeedRow"><span class="accr-speedpill" id="accrOvSpeedPill">السرعة 1× · دوس تاني</span></div>'+
+        '<div class="accr-navrow" id="accrOvNav"><button type="button" id="accrOvPrev">‹ السابق</button><button type="button" id="accrOvNext">التالي ›</button></div>'+
+        '<div class="accr-acts" id="accrOvActs">'+
         '<button class="accr-b" data-like><i class="fa-regular fa-heart"></i><span>إعجاب</span></button>'+
         '<button class="accr-b" data-save><i class="fa-regular fa-bookmark"></i><span>حفظ</span></button>'+
         '<button class="accr-b" data-share><i class="fa-solid fa-share-nodes"></i><span>مشاركة</span></button>'+
@@ -2605,6 +2612,14 @@ window.__ytCoverChain=function(img,id){
       if(sh){ actShare(r); return; }
       if(e.target===ov && Date.now()-ovOpenAt>400) closeOv();
     });
+
+    /* v704: السابق/التالي زي الموكاب */
+    (function(){
+      var pv=ov.querySelector('#accrOvPrev'), nx=ov.querySelector('#accrOvNext');
+      function go(d){ try{ stepOv(d); }catch(e){} }
+      if(pv) pv.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); go(-1); });
+      if(nx) nx.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); go(1); });
+    })();
 
     var tap=ov.querySelector('#accrOvTap');
     var ovTapTimer=null, ovTapAt=0;
@@ -2748,7 +2763,7 @@ window.__ytCoverChain=function(img,id){
       var ch=document.getElementById('accrOvChips');
       if(ch){
         var words=String(r.t||'').replace(/[\u061F!?.,:"'()\[\]]/g,' ').split(/\s+/)
-                    .filter(function(w){ return w.length>=2 && /[A-Za-z]/.test(w); }).slice(0,8);
+                    .filter(function(w){ return w.length>=2 && /[A-Za-z]/.test(w); }).slice(0,5);
         ch.innerHTML = words.map(function(w){ return '<button type="button" class="accr-chip" data-w="'+w.replace(/"/g,'')+'">'+w+'</button>'; }).join('');
         ch.style.display = words.length ? '' : 'none';
         Array.prototype.forEach.call(ch.querySelectorAll('.accr-chip'), function(b){
@@ -2763,6 +2778,7 @@ window.__ytCoverChain=function(img,id){
       }
     }catch(e){}
     var sub=ov.querySelector('#accrOvSub'); sub.textContent=r.ar||''; sub.style.display=r.ar?'':'none';
+    ovSpeedStatic(1);
     var lk=liked().indexOf(r.yt)>=0, sv=saved().indexOf(r.yt)>=0;
     var bl=ov.querySelector('#accrOvActs [data-like]'), bs=ov.querySelector('#accrOvActs [data-save]');
     bl.classList.toggle('on',lk); var bli=bl.querySelector('i'); if(bli) bli.className='fa-'+(lk?'solid':'regular')+' fa-heart';
@@ -12846,7 +12862,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 /* الأجزاء اللي مش محتاجة تتحمّل قبل أول رسم: الإدارة، القواعد، الامتحان، الصوت، القصص.
    بتتحمّل بالترتيب بعد ما التطبيق يرسم أول شاشة، فالشاشة الأولى مش مستنياها. */
 (function(){
-  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=703'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
+  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=706'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
   /* v227: كورس الفيديوهات كان آخر الطابور التسلسلي، فعلى نت بطيء ممكن ياخد
      وقت طويل قبل ما يظهر في الشريط. بيتحمّل دلوقتي بالتوازي مع باقي الإضافات،
      وboot بتاعه بيعيد رسم الشريط أول ما يوصل. */
@@ -16574,6 +16590,11 @@ html body #accrOv .accr-ov-card{
     rgba(6,4,10,.93) 66%,rgba(6,4,10,.80) 82%,rgba(6,4,10,.42) 93%,rgba(6,4,10,0) 100%)!important;
   padding:48px 18px 30px!important;}
 /* v703: الفعلات دوائر أيقونات بس — الكلام اللي كان تحت الزراير كان بيطلع برّه الكارت */
+html body #accrOv .accr-ov-card #accrOvActs .accr-b{position:relative!important;overflow:visible!important;}
+html body #accrOv .accr-ov-card #accrOvActs .accr-b span{
+  display:block!important;position:absolute!important;bottom:-15px!important;left:50%!important;
+  transform:translateX(-50%)!important;font-size:9.5px!important;font-weight:800!important;
+  color:#fff!important;opacity:.92!important;white-space:nowrap!important;}
 html body #accrOv .accr-ov-card #accrOvActs{gap:14px!important;}
 html body #accrOv .accr-ov-card #accrOvActs .accr-b{width:46px!important;min-width:46px!important;
   height:46px!important;min-height:46px!important;padding:0!important;border-radius:50%!important;}
@@ -16585,6 +16606,49 @@ html body #accrOv .accr-ov-card #accrOvTitle{
 html body #accrOv .accr-ov-card #accrOvSub{
   color:#fff!important;text-shadow:0 2px 12px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.9)!important;
   margin-top:9px!important;}
+
+/* v704: تصميم ٦ زي الموكاب بالظبط — الفيديو من الحرف للحرف، والشريط والكابشن
+   والعربي والسرعة والسابق/التالي فوقه على جراديينت غامق ناعم، والفعلات على اليمين. */
+html body #accrOv .accr-ov-card{
+  background:linear-gradient(0deg,rgba(11,7,16,.97) 0%,rgba(11,7,16,.95) 50%,rgba(11,7,16,.88) 72%,rgba(11,7,16,.50) 88%,rgba(11,7,16,0) 100%)!important;
+  padding:64px 0 0!important;display:flex!important;flex-direction:column!important;align-items:center!important;
+  left:0!important;right:0!important;bottom:0!important;z-index:8!important;}
+html body #accrOv .accr-ov-card #accrOvChips{
+  position:static!important;width:100%!important;display:flex!important;flex-direction:row!important;
+  gap:8px!important;padding:0 14px!important;justify-content:center!important;align-items:center!important;
+  overflow-x:auto!important;margin:0 0 12px!important;height:auto!important;}
+html body #accrOv .accr-ov-card .accr-chip{
+  background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.28)!important;
+  color:#fff!important;border-radius:999px!important;padding:7px 13px!important;font-size:12px!important;
+  font-weight:800!important;white-space:nowrap!important;flex:0 0 auto!important;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);}
+html body #accrOv .accr-ov-card .accr-chip.on{background:#6D28D9!important;border-color:#6D28D9!important;}
+html body #accrOv .accr-ov-card #accrOvTitle{
+  width:100%!important;text-align:center!important;direction:ltr!important;margin:0!important;
+  padding:0 18px!important;font-size:17px!important;font-weight:900!important;line-height:1.4!important;
+  color:#fff!important;text-shadow:0 2px 12px rgba(0,0,0,.8)!important;}
+html body #accrOv .accr-ov-card #accrOvSub{
+  width:100%!important;text-align:center!important;direction:rtl!important;margin:6px 0 0!important;
+  padding:0 18px!important;font-size:12.5px!important;font-weight:700!important;line-height:1.6!important;
+  color:#fff!important;text-shadow:0 1px 6px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.9)!important;}
+html body #accrOv .accr-ov-card .accr-speedrow{display:flex!important;justify-content:center!important;width:100%!important;margin-top:11px!important;}
+html body #accrOv .accr-ov-card .accr-speedpill{
+  display:inline-flex!important;align-items:center!important;gap:6px!important;
+  background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.28)!important;
+  border-radius:999px!important;padding:6px 12px!important;color:#fff!important;
+  font-size:11.5px!important;font-weight:900!important;}
+html body #accrOv .accr-ov-card .accr-navrow{
+  width:100%!important;height:38px!important;margin-top:9px!important;display:flex!important;
+  align-items:center!important;justify-content:center!important;gap:26px!important;
+  background:linear-gradient(0deg,#0b0710,rgba(11,7,16,0))!important;}
+html body #accrOv .accr-ov-card .accr-navrow button{
+  background:none!important;border:0!important;color:#fff!important;font-family:inherit!important;
+  font-size:12px!important;font-weight:800!important;padding:8px 12px!important;cursor:pointer!important;}
+/* الفعلات على اليمين زي الموكاب، مش صف جوه الكارت */
+html body #accrOv .accr-ov-card #accrOvActs{
+  position:absolute!important;right:10px!important;bottom:214px!important;left:auto!important;top:auto!important;
+  flex-direction:column!important;align-items:center!important;gap:22px!important;margin:0!important;
+  width:auto!important;height:auto!important;background:none!important;}
 </style>
 <script id="accTapAudio">
 /* 31 Dec (his note): the first tap must behave like the second.
@@ -16646,9 +16710,9 @@ html body #accrOv .accr-ov-card #accrOvSub{
   window.addEventListener('acc:audio-missing', clearAll);
 })();
 </script>
-<script src="purple.js?v=703" defer></script>
-<link rel="stylesheet" href="css/aa-smooth.css?v=703">
-<script src="js/aa-smooth.js?v=703" defer></script>
+<script src="purple.js?v=706" defer></script>
+<link rel="stylesheet" href="css/aa-smooth.css?v=706">
+<script src="js/aa-smooth.js?v=706" defer></script>
 </body>
 </html>
 
