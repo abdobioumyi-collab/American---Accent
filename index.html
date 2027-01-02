@@ -2,11 +2,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="acc-build" content="673">
+<meta name="acc-build" content="674">
 <link rel="preconnect" href="https://i.ytimg.com">
 <link rel="preconnect" href="https://www.youtube-nocookie.com">
 <link rel="preconnect" href="https://www.youtube.com">
-<link rel="preload" as="script" href="js/voice.js?v=673">
+<link rel="preload" as="script" href="js/voice.js?v=674">
 <style>html.acc-verwait,html.acc-verwait body{visibility:hidden!important;background:#F4F1FF!important}
 #accVerSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#F4F1FF;visibility:visible!important}
 #accVerSplash .sp{width:44px;height:44px;border-radius:50%;border:4px solid #EADFCF;border-top-color:#6D28D9;animation:accSpin .8s linear infinite}
@@ -89,7 +89,7 @@
 </script>
 <!-- v627 (بند ٣): ملفات الترجمة مش بتتحمّل مع فتح التطبيق. الفهرس الصغير بس هو اللي بيوصل،
      والنص (٦٤٠ كيلو) بييجي لما قسم الفيديوهات يتفتح أو فيديو يتفتح. -->
-<script src="js/mc-cap-index.js?v=673"></script>
+<script src="js/mc-cap-index.js?v=674"></script>
 <script src="js/mc-cap-off.js?v=505"></script>
 <script>/* ٢٤ ديسمبر: مفيش أي قفل اتجاه على مستوى الصفحة — نسيب النظام يعرض زرار اللف زي أي موقع */
 try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}</script>
@@ -1615,7 +1615,7 @@ html[data-hl="shadow"] .k-word.k-on{color:#111!important;text-shadow:0 2px 0 var
     text-align:center;box-sizing:border-box}
 </style>
 
-<link rel="manifest" href="manifest.json?v=673">
+<link rel="manifest" href="manifest.json?v=674">
 <meta name="theme-color" content="#6D28D9">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1708,7 +1708,7 @@ body.mc-land #wordsContainer .mc-quizbtn{width:100%!important}
 </script>
 
 
-<link rel="stylesheet" href="purple.css?v=673">
+<link rel="stylesheet" href="purple.css?v=674">
 </head>
 <body>
 
@@ -12510,7 +12510,7 @@ u();document.addEventListener('visibilitychange',function(){if(!document.hidden)
 /* الأجزاء اللي مش محتاجة تتحمّل قبل أول رسم: الإدارة، القواعد، الامتحان، الصوت، القصص.
    بتتحمّل بالترتيب بعد ما التطبيق يرسم أول شاشة، فالشاشة الأولى مش مستنياها. */
 (function(){
-  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=673'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
+  var Q=[function(){ return C('css/gx-lessons.css'); },function(){ return C('css/gxb.css'); },function(){ return C('css/sq-story.css'); },function(){ return C('css/accadmin.css'); },function(){ return C('css/accadmin2.css'); },function(){ return C('css/acc-print.css'); },function(){ return C('css/karaoke.css'); },function(){ return C('css/pronscorestyle.css'); },function(){ return C('css/cefr-progress.css'); },function(){ return S('js/sq.js?v=674'); },function(){ return S('js/karaoke.js'); },function(){ return S('js/pronscore.js'); },function(){ return J('data/stories.json'); },function(){ return S('js/sqmodule.js?v=534'); },function(){ return S('js/sentex.js'); },function(){ return S('js/loginwatch.js'); },function(){ return S('js/voicetakes.js'); },function(){ return S('js/panels.js'); },function(){ return S('js/seedstudents.js'); },function(){ return S('js/profile.js'); },function(){ return S('js/admin.js'); },function(){ return S('js/admin2.js'); },];
   /* v227: كورس الفيديوهات كان آخر الطابور التسلسلي، فعلى نت بطيء ممكن ياخد
      وقت طويل قبل ما يظهر في الشريط. بيتحمّل دلوقتي بالتوازي مع باقي الإضافات،
      وboot بتاعه بيعيد رسم الشريط أول ما يوصل. */
@@ -13318,15 +13318,22 @@ var CSS_TEXT="\n/* ===== BOTTOM NAV (his pick: raised middle, very short bar) ==
       if(!lessons.length){ box.innerHTML='<div class="acc-pf-t"><i class="fa-solid fa-microphone"></i> تسجيلاتي</div><div class="acc-acct-empty">لسه مفيش تسجيلات — سجّل فقرة من القصة وهتلاقيها هنا.</div>'; return; }
       var jobs=lessons.slice(0,6).map(function(f){
         return sb.storage.from('accent-audio').list('takes/'+code+'/'+f.name,{limit:20,sortBy:{column:'created_at',order:'desc'}})
-          .then(function(rr){ return ((rr&&rr.data)||[]).filter(function(x){ return /\.(webm|m4a|mp4|ogg|wav)$/i.test(x.name||''); }).map(function(x){ return {lesson:f.name, name:x.name}; }); }, function(){ return []; });
+          .then(function(rr){ return ((rr&&rr.data)||[]).filter(function(x){ return /\.(webm|m4a|mp4|ogg|wav)$/i.test(x.name||'') && ((x.metadata&&x.metadata.size)||0) >= 2000; }).map(function(x){ return {lesson:f.name, name:x.name, size:(x.metadata&&x.metadata.size)||0}; }); }, function(){ return []; });
       });
       Promise.all(jobs).then(function(lists){
         var files=[]; lists.forEach(function(l){ files=files.concat(l); });
         if(!files.length){ box.innerHTML='<div class="acc-pf-t"><i class="fa-solid fa-microphone"></i> تسجيلاتي</div><div class="acc-acct-empty">لسه مفيش تسجيلات.</div>'; return; }
         var head='<div class="acc-pf-t"><i class="fa-solid fa-microphone"></i> تسجيلاتي <b>'+N2(files.length)+'</b></div>';
         box.innerHTML=head+files.slice(0,5).map(function(f,i){
-          var p='takes/'+code+'/'+f.lesson+'/'+f.name, url='';
-          try{ url=sb.storage.from('accent-audio').getPublicUrl(p).data.publicUrl; }catch(e){}
+          /* v674: التسجيلات بتتسجل webm من كروم، والآيفون مش بيشغّل webm. بنشغّل نسخة m4a
+             (اتعملت من نفس الملف واترفعت جنبه) على أي جهاز ما بيقراش webm. */
+          var nm=f.name, p='takes/'+code+'/'+f.lesson+'/'+nm, url='';
+          try{
+            var canWebm=true;
+            try{ canWebm = !!document.createElement('audio').canPlayType('audio/webm;codecs=opus'); }catch(e2){ canWebm=false; }
+            if(!canWebm && /\.webm$/i.test(nm)) p='takes/'+code+'/'+f.lesson+'/'+nm.replace(/\.webm$/i,'.m4a');
+            url=sb.storage.from('accent-audio').getPublicUrl(p).data.publicUrl;
+          }catch(e){}
           return '<button type="button" class="acc-pf-take" data-take="'+esc(url)+'"><i class="fa-solid fa-play"></i><span>'+esc(f.lesson)+'</span></button>';
         }).join('');
         Array.prototype.forEach.call(box.querySelectorAll('[data-take]'),function(b){
@@ -14561,13 +14568,13 @@ body.accw-zoomed #accWideHome .accw-playwrap{display:none!important;}
     if(tr){
       /* the page is RTL, so the track scrolls into negative offsets; the rail above behaves the same way */
       tr.scrollLeft=-vi*trackPitch(tr);
-      /* v673 (كلامه: السوايب في فيديوهات المستوى باظ): نفس إحساس الريلز بالظبط —
-         السناپ بيتشال طول ما الإصبع على الشريط ويرجع بعد ما يرفع، فالإصبع ما بيتخانقش
-         مع السناپ، والمشغّل ما يتغيّرش في نص السوايب. */
-      var __accwRelSnap=function(){ setTimeout(function(){ tr.__accwTouch=false; tr.style.scrollSnapType=''; },160); };
-      tr.addEventListener('touchstart',function(){ tr.__accwTouch=true; tr.style.scrollSnapType='none'; },{passive:true});
-      tr.addEventListener('touchend',__accwRelSnap,{passive:true});
-      tr.addEventListener('touchcancel',__accwRelSnap,{passive:true});
+      /* v674: ممنوع نلمس scroll-snap-type وقت الإيماءة — ده اللي خلّى الشريط ميت في 673.
+         بنسجّل بس إن الصباع على الشريط، عشان المشغّل ما يتغيّرش في نص السوايب،
+         والسكرول نفسه يفضل سكرول المتصفح الطبيعي زي 672 بالظبط. */
+      var __accwRelTouch=function(){ setTimeout(function(){ tr.__accwTouch=false; try{ tr.dispatchEvent(new Event('scroll')); }catch(e){} },170); };
+      tr.addEventListener('touchstart',function(){ tr.__accwTouch=true; },{passive:true});
+      tr.addEventListener('touchend',__accwRelTouch,{passive:true});
+      tr.addEventListener('touchcancel',__accwRelTouch,{passive:true});
       tr.addEventListener('scroll',function(){
         zoomNudge(true);
         clearTimeout(settleT);
@@ -16217,9 +16224,9 @@ header.hero .hero-name,header.hero h1{text-shadow:0 2px 0 rgba(255,255,255,.6),0
   window.addEventListener('acc:audio-missing', clearAll);
 })();
 </script>
-<script src="purple.js?v=673" defer></script>
-<link rel="stylesheet" href="css/aa-smooth.css?v=673">
-<script src="js/aa-smooth.js?v=673" defer></script>
+<script src="purple.js?v=674" defer></script>
+<link rel="stylesheet" href="css/aa-smooth.css?v=674">
+<script src="js/aa-smooth.js?v=674" defer></script>
 </body>
 </html>
 
